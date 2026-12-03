@@ -1,8 +1,11 @@
 # Build context for docker/Dockerfile (BuildKit reads this file, next to the Dockerfile, instead of the root .dockerignore).
-# Only what the image needs: the two code folders, minus builds, caches, generated bindings, secrets and local files.
+# Allow-list: only the two code folders enter the context; then drop builds, caches, generated bindings, secrets and local files,
+# so no env file, key, worktree, recording, skill, doc or .git ever reaches the daemon (and a change there never busts a layer cache).
 **
 !codes/backend/
 !codes/frontend/
+
+# builds and dependencies (rebuilt inside the image)
 codes/backend/target/
 codes/backend/storage/
 codes/backend/bindings/
@@ -10,12 +13,36 @@ codes/backend/tests/
 codes/frontend/node_modules/
 codes/frontend/dist/
 codes/frontend/.vite/
+**/node_modules/
+**/target/
+**/*.tsbuildinfo
+**/.eslintcache
+**/coverage/
+
+# secrets and local state
 **/.env
 **/.env.*
 !**/.env.example
 **/*.pem
 **/*.key
-**/*.tsbuildinfo
+**/*.p12
+**/*.pfx
+**/.npmrc
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.dump
+
+# logs, reports, recordings, editor and OS files
 **/*.log
+**/lighthouse/
+**/lh-*.json
+**/*.mp4
+**/*.mov
+**/*.mkv
+**/*.webm
 **/.DS_Store
-**/coverage/
+**/.idea/
+**/.vscode/
+**/*.swp
+docker/Dockerfile.dockerignore

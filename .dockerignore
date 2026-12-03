@@ -1,8 +1,10 @@
 # Same as docker/Dockerfile.dockerignore (that one wins for docker/Dockerfile); kept for tools that only read the root file.
-# Only what the image needs: the two code folders, minus builds, caches, generated bindings, secrets and local files.
+# Keep the two files identical below this line.
 **
 !codes/backend/
 !codes/frontend/
+
+# builds and dependencies (rebuilt inside the image)
 codes/backend/target/
 codes/backend/storage/
 codes/backend/bindings/
@@ -10,8 +12,35 @@ codes/backend/tests/
 codes/frontend/node_modules/
 codes/frontend/dist/
 codes/frontend/.vite/
+**/node_modules/
+**/target/
+**/*.tsbuildinfo
+**/.eslintcache
+**/coverage/
+
+# secrets and local state
 **/.env
 **/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/.npmrc
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.dump
+
+# logs, reports, recordings, editor and OS files
 **/*.log
+**/lighthouse/
+**/lh-*.json
+**/*.mp4
+**/*.mov
+**/*.mkv
+**/*.webm
 **/.DS_Store
-**/coverage/
+**/.idea/
+**/.vscode/
+**/*.swp

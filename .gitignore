@@ -8,6 +8,13 @@ docker/.envs/*.env
 docker/docker-compose.override.yml
 *.pem
 *.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+.npmrc
+.netrc
+secrets/
 
 # rust
 codes/backend/target/
@@ -22,26 +29,63 @@ codes/frontend/dist/
 codes/frontend/.vite/
 *.tsbuildinfo
 coverage/
+.eslintcache
+.npm/
+.parcel-cache/
+npm-debug.log*
+
+# local databases and dumps (Postgres is external; dumps hold real rows)
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
 
 # reports and scratch
 *.log
 lighthouse/
+.lighthouseci/
 *.lighthouse.json
+lh-*.json
 *.orig
 *.bak
 
 # os / editors
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
 *.swp
+*.swo
+*~
 
-# tools: personal settings and caches (shared instructions stay tracked)
+# raw screen recordings and design-reference media stay on the author's disk (notes and frames worth keeping go in aidlc-docs as small .md/.webp)
+*.mp4
+*.mov
+*.mkv
+*.webm
+CleanShot*
+/screenshots/
+/.playwright-mcp/
+aidlc-docs/**/frames/
+aidlc-docs/**/screens/
+
+# tools: personal settings and caches (shared instructions and the vendored skills in .claude/skills stay tracked)
 .claude/settings.local.json
 .claude/worktrees/
+.claude/scheduled_tasks.lock
 .impeccable/cache/
 .impeccable/live/
 .impeccable/hook.cache.json
+# third-party search data of the ui-ux-pro-max skill: `sh .claude/skills/ui-ux-pro-max/fetch-data.sh` restores it (see .claude/skills/SOURCES.md)
+.claude/skills/ui-ux-pro-max/data/
+# the Impeccable engine binary lives in the user cache (~/.impeccable), never in the repo
+.claude/skills/*/scripts/bin/
+.claude/skills/**/__pycache__/
+# the `npx skills` shared agent folder and the knowledge graph the graphify skill derives from the repo
+.agents/
+.scratch/
+graphify-out/
 
 # AIDLC session log (local only)
 aidlc-docs/audit.md
