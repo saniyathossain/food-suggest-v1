@@ -48,13 +48,13 @@ export function GlowBars({ values, labels, title, markLabel }: { values: number[
   const max = Math.max(1, ...values);
   const top = values.indexOf(Math.max(...values));
   return (
-    <ul role="img" aria-label={title} className="absolute inset-0 flex items-end gap-1.5">
+    <div role="img" aria-label={title} className="absolute inset-0 flex items-end gap-1.5">
       {values.map((value, index) => (
-        <li key={labels[index] ?? index} title={`${labels[index]}: ${value}`} className="relative flex h-full min-w-0 flex-1 items-end">
+        <span key={labels[index] ?? index} title={`${labels[index]}: ${value}`} className="relative flex h-full min-w-0 flex-1 items-end">
           <span className={cn('w-full rounded-t-[6px] rounded-b-[2px]', index === top ? 'bg-white' : 'bg-white/28')} style={{ height: `${Math.max(6, (value / max) * 100)}%` }} />
           {index === top && <span className="glow-mark-label absolute -top-5 left-1/2 -translate-x-1/2">{markLabel}</span>}
-        </li>
+        </span>
       ))}
-    </ul>
+    </div>
   );
 }

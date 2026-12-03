@@ -13,6 +13,7 @@
 | U2 Accounts + saved plans | folded into Platform | |
 | **Growth pass (graphs, richer content, more conditions + engine criteria, admin, plan features, search/docs)** | requirements answered (defaults); **Track 1 graphs started 2026-11-23**; **Track 2 backend/admin/data built 2026-11-23** (meal log, tier features, medical reviewer, engine criteria + why, PCOS/anaemia drafts, admin ops, search index, API docs); browser verification in `growth-2026-11-23/verification.md` | `growth-2026-11-23/plan.md` |
 | **Premium pass (liquid-glass UI, journey, admin console sidebar + data tables, charts, medicines library + photos, tier spotlight, security filter)** | built 2026-11-23 on the private instance (port 8110), rules recorded in `.claude/instructions/aidlc-workflow.md` and `CLAUDE.md`; data sync config and DB-driven links are separate sessions | `growth-2026-11-23/` |
+| **Design, motion and performance pass (skills vendored, video analysis, Lighthouse)** | built 2026-12-03 on the private instance (port 8110): skills in `.claude/skills/` (`SOURCES.md`), ignore files tightened, CLS/a11y/bundle fixes, warm 24/24 runs 98–100, cold LCP lower on every page; nothing committed | `design-motion-perf-2026-12-03/` (`video-analysis.md`, `lighthouse.md`) |
 | U3 Admin v2 (all entities, audit, roles) | partly built (sidebar, data tables, food edit/delete, medicine photos); condition delete, brand add/delete open | |
 | U4 More conditions + countries | planned | |
 | U5 Mobile (Expo) | planned | |

@@ -6,10 +6,16 @@ import type { Lang } from '@/lib/types';
 
 const FONT_WAIT_MS = 600;
 
+/** The Bangla face's stylesheet is its own chunk (not in index.css): an English page never asks for the 109 KB font just because it
+    shows the word বাংলা, a Bangla page and a language switch fetch it here. */
+const banglaFace = (): Promise<unknown> => import('@fontsource-variable/noto-sans-bengali/wght.css');
+
 /** The Bangla face, fetched on first use; having it before the swap keeps the text from jumping. Gives up after 600 ms. */
 export function banglaFontReady(): Promise<void> {
   if (!('fonts' in document)) return Promise.resolve();
-  const loaded = document.fonts.load('16px "Noto Sans Bengali Variable"', 'ক').then(() => undefined, () => undefined);
+  const loaded = banglaFace()
+    .then(() => document.fonts.load('16px "Noto Sans Bengali Variable"', 'ক'))
+    .then(() => undefined, () => undefined);
   return Promise.race([loaded, new Promise<void>((resolve) => window.setTimeout(resolve, FONT_WAIT_MS))]);
 }
 
@@ -26,6 +32,7 @@ export function warmOtherLanguage(): void {
     if (other === 'bn') void banglaFontReady();
   };
   const idle = (window as Idle).requestIdleCallback;
-  if (idle) idle(run, { timeout: 4000 });
-  else window.setTimeout(run, 2000);
+  const later = (): number => window.setTimeout(() => (idle ? idle(run, { timeout: 4000 }) : run()), 4000);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
 }

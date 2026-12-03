@@ -14,9 +14,9 @@ import { useAuth } from '@/lib/auth';
 import { match, navigate, usePath } from '@/lib/router';
 import type { Bootstrap } from '@/lib/types';
 import Home from '@/pages/Home';
-import { MealIsland } from '@/components/island/MealIsland';
 import { StatusIsland } from '@/components/island/StatusIsland';
 
+const MealIsland = lazy(() => import('@/components/island/MealIsland').then((module) => ({ default: module.MealIsland })));
 const Condition = lazy(() => import('@/pages/Condition'));
 const Plan = lazy(() => import('@/pages/Plan'));
 const Foods = lazy(() => import('@/pages/Foods'));
@@ -68,8 +68,10 @@ function whenIdle(): void {
     chunks.forEach((load) => void load().catch(() => undefined));
     void import('@/lib/smooth').then((module) => module.installSmoothScroll());
   };
-  if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 4000 });
-  else window.setTimeout(run, 1500);
+  // After the page's own load plus a breath: a hundred chunk requests at first paint compete with the hero image and the first data call.
+  const later = () => window.setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 4000 }) : run()), 2500);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
 }
 
 /** Pages behind sign-in: signed out goes to /login and comes back after. */
@@ -166,7 +168,11 @@ export default function App() {
           <Screen boot={boot} path={path} />
         </Suspense>
       )}
-      {boot && <MealIsland boot={boot} />}
+      {boot && (
+        <Suspense fallback={null}>
+          <MealIsland boot={boot} />
+        </Suspense>
+      )}
     </StatusIsland>
   );
 }

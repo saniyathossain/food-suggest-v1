@@ -273,6 +273,9 @@ html[data-hidden] *::after {
   font-variant-numeric: tabular-nums;
   transition: background-color 200ms ease, color 200ms ease;
 }
+.chip-count-pending {
+  color: transparent;
+}
 .chip:is([aria-pressed='true'], [data-on='true']) .chip-count {
   background: color-mix(in srgb, var(--fg) 20%, transparent);
   color: inherit;

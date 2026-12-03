@@ -28,7 +28,7 @@ export function Lane({ verdict, count, children }: { verdict: Verdict; count: nu
 
 export function Lanes({ children, columns = 4 }: { children: ReactNode; columns?: 3 | 4 }) {
   return (
-    <div className={cn('rail -mx-[clamp(14px,2.4vw,32px)] snap-x snap-mandatory scroll-px-[clamp(14px,2.4vw,32px)] items-start gap-4 px-[clamp(14px,2.4vw,32px)] pb-2 md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0 [&>*]:snap-start', columns === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3')}>
+    <div className={cn('rail -mx-4 snap-x snap-mandatory scroll-px-4 items-start gap-4 px-4 pb-2 md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0 [&>*]:snap-start', columns === 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3')}>
       {children}
     </div>
   );

@@ -21,6 +21,12 @@
   .text-large-title {
     font-size: clamp(30px, 9vw, 38px);
   }
+  /* the hero title on a phone: four lines at most, so the call to action under it is in the first screen (journey: the first step is
+     visible without scrolling) */
+  :is(.text-display, h1.text-display) {
+    font-size: clamp(32px, 9.2vw, 40px);
+    line-height: 1.05;
+  }
 }
 /* hero and large titles: optical tracking, a touch of weight shaved at the biggest sizes so the italic does not clot */
 :is(.text-display, h1.text-display) {

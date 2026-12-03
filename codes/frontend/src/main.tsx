@@ -7,7 +7,7 @@ import { markDeviceStrain } from '@/lib/device';
 import { loadLanguage } from '@/lib/i18n';
 import { readPrefs } from '@/lib/prefs';
 import { installReveal } from '@/lib/reveal';
-import { warmOtherLanguage } from '@/lib/warm';
+import { banglaFontReady, warmOtherLanguage } from '@/lib/warm';
 import { watchForNewBuild } from '@/lib/stale';
 import '@/index.css';
 
@@ -28,7 +28,8 @@ markDeviceStrain();
 installChrome();
 const root = document.getElementById('root');
 // a Bangla reader's dictionary arrives before the first render (never an English flash); English needs no wait
-const ready = loadLanguage(readPrefs().lang).catch(() => undefined);
+const startLang = readPrefs().lang;
+const ready = Promise.all([loadLanguage(startLang), startLang === 'bn' ? banglaFontReady() : undefined]).catch(() => undefined);
 if (root) void ready.then(() => render(root));
 
 function render(root: HTMLElement): void {

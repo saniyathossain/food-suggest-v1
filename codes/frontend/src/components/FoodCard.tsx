@@ -52,11 +52,11 @@ export function FoodCard({ food, category, sizes, ratio = '4 / 3', className, ch
         <div className="relative grid" style={{ aspectRatio: ratio }}>
           {food.cutout ? (
             <span className="absolute inset-x-[9%] bottom-[4%] top-[12%]">
-              <Cutout src={food.cutout} alt={food.name} ratio="auto" sizes={sizes} zoom className="size-full" />
+              <Cutout src={food.cutout} alt={food.name} category={food.category} ratio="auto" sizes={sizes} zoom className="size-full" />
             </span>
           ) : food.image ? (
             <span className="absolute inset-0">
-              <Photo src={food.image} alt={food.name} ratio="auto" sizes={sizes} zoom className="size-full" />
+              <Photo src={food.image} alt={food.name} category={food.category} ratio="auto" sizes={sizes} zoom className="size-full" />
             </span>
           ) : (
             <Artwork category={food.category} name={food.name} />

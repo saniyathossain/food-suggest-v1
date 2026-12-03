@@ -31,9 +31,9 @@ export function Gallery({ photos, name, category, variant }: Props) {
     <div className="grid gap-3">
       <div key={current.url} className="anim-fade">
         {current.transparent ? (
-          <Cutout src={current.url} alt={name} eager ratio="1 / 1" sizes="(max-width: 768px) 100vw, 420px" className="max-md:max-h-[320px]" />
+          <Cutout src={current.url} alt={name} category={category} eager ratio="1 / 1" sizes="(max-width: 768px) 100vw, 420px" className="max-md:max-h-[320px]" />
         ) : (
-          <Photo src={current.url} alt={name} eager ratio="1 / 1" sizes="(max-width: 768px) 100vw, 420px" className="rounded-2xl shadow-md" />
+          <Photo src={current.url} alt={name} category={category} eager ratio="1 / 1" sizes="(max-width: 768px) 100vw, 420px" className="rounded-2xl shadow-md" />
         )}
       </div>
       {ordered.length > 1 && (
@@ -51,9 +51,9 @@ export function Gallery({ photos, name, category, variant }: Props) {
               )}
             >
               {photo.transparent ? (
-                <Cutout src={photo.url} alt="" ratio="1 / 1" sizes="64px" shadow={false} className="size-full p-1" />
+                <Cutout src={photo.url} alt="" category={category} ratio="1 / 1" sizes="64px" shadow={false} className="size-full p-1" />
               ) : (
-                <Photo src={photo.url} alt="" ratio="1 / 1" sizes="64px" className="size-full" />
+                <Photo src={photo.url} alt="" category={category} small ratio="1 / 1" sizes="64px" className="size-full" />
               )}
             </button>
           ))}

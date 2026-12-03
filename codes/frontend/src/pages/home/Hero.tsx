@@ -14,12 +14,12 @@ export function Hero({ boot }: { boot: Bootstrap }) {
   const { next } = useNextSlot(boot);
   return (
     <section aria-labelledby="hero-title" className="surface rounded-[32px]">
-      <div className="grid items-center gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10 lg:p-10">
-        <div className="order-2 grid gap-5 lg:order-1">
+      <div className="grid items-center gap-4 p-4 sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10 lg:p-10">
+        <div className="order-2 grid gap-4 lg:order-1 lg:gap-5">
           <h1 id="hero-title" className="page-in whitespace-pre-line text-display font-extrabold tracking-[-0.035em]">
             {t.home.title}
           </h1>
-          <p className="max-w-[52ch] text-callout text-muted-foreground sm:text-body">{t.home.lead}</p>
+          <p className="max-w-[52ch] text-callout text-muted-foreground max-sm:line-clamp-4 sm:text-body">{t.home.lead}</p>
           <div className="flex flex-wrap items-center gap-3">
             <a href="#builder" className={buttonClass('default', 'lg')}>
               <Sparkles size={20} /> {t.home.build}
@@ -31,7 +31,7 @@ export function Hero({ boot }: { boot: Bootstrap }) {
         </div>
         <figure className="relative order-1 m-0 grid gap-3 lg:order-2">
           {next?.cutout ? (
-            <Cutout src={next.cutout} alt={next.name} eager float ratio="4 / 3" sizes="(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px" className="mx-auto w-full max-w-[560px] max-lg:max-h-[300px]" />
+            <Cutout src={next.cutout} alt={next.name} eager float ratio="4 / 3" sizes="(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px" className="mx-auto w-full max-w-[560px] max-lg:max-h-[min(22svh,172px)]" />
           ) : (
             <Photo src={next?.image} alt={next?.name ?? ''} tone="#16a34a" eager ratio="4 / 3" sizes="(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px" className="w-full rounded-3xl" />
           )}

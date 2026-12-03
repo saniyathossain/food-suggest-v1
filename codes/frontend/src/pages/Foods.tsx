@@ -104,15 +104,15 @@ export default function Foods({ boot }: { boot: Bootstrap }) {
         <SortSelect label={t.list.sort} value={sort} onChange={(next) => setFilters({ sort: next })} options={FOOD_SORTS.map((item) => ({ value: item, label: t.list.sorts[item] }))} />
       </div>
       <div className="rail mt-4 gap-2 pb-1 sm:flex-wrap" role="group" aria-label={t.foods.filters}>
-        <FilterChip on={inSeason} onClick={() => setFilters({ inSeason: !inSeason })} label={t.foods.inSeason} count={seasonCount}>
+        <FilterChip on={inSeason} onClick={() => setFilters({ inSeason: !inSeason })} label={t.foods.inSeason} count={seasonCount} pending={!results && 'wide'}>
           <Leaf size={17} className="text-mango" />
         </FilterChip>
-        <FilterChip on={lowGi} onClick={() => setFilters({ lowGi: !lowGi })} label={t.foods.lowGi} count={lowGiCount}>
+        <FilterChip on={lowGi} onClick={() => setFilters({ lowGi: !lowGi })} label={t.foods.lowGi} count={lowGiCount} pending={!results && 'wide'}>
           <Droplet size={17} className="text-leaf" />
         </FilterChip>
-        <FilterChip on={categories.length === 0} onClick={() => setFilters({ categories: [], subcategories: [] })} label={t.foods.all} count={results?.filter((food) => !lowGi || isLowGi(food)).length} />
+        <FilterChip on={categories.length === 0} onClick={() => setFilters({ categories: [], subcategories: [] })} label={t.foods.all} count={results?.filter((food) => !lowGi || isLowGi(food)).length} pending={!results && 'wide'} />
         {boot.categories.map((item) => (
-          <FilterChip key={item.slug} on={categories.includes(item.slug)} onClick={() => pickCategory(item.slug)} label={item.name} color={groupTone(item.slug)} count={results ? counts.get(item.slug) ?? 0 : undefined}>
+          <FilterChip key={item.slug} on={categories.includes(item.slug)} onClick={() => pickCategory(item.slug)} label={item.name} color={groupTone(item.slug)} count={results ? counts.get(item.slug) ?? 0 : undefined} pending={!results}>
             <CategoryIcon slug={item.slug} size={17} />
           </FilterChip>
         ))}
@@ -141,6 +141,7 @@ export default function Foods({ boot }: { boot: Bootstrap }) {
       <div className="mt-6">
         {error && <ErrorBox />}
         {!shown && !error && <FoodGridBones />}
+        {shown && <h2 className="sr-only">{t.foods.listLabel}</h2>}
         {shown && <p aria-live="polite" className="mb-3 text-footnote text-muted-foreground">{translate('foods.results', shown.length)}</p>}
         {shown?.length === 0 && (
           <EmptyState

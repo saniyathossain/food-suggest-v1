@@ -4,11 +4,12 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Check } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
 
-type Props = { on: boolean; onClick: () => void; label: string; count?: number | undefined; color?: string | undefined; children?: ReactNode };
+type Props = { on: boolean; onClick: () => void; label: string; count?: number | undefined; pending?: boolean | 'wide' | undefined; color?: string | undefined; children?: ReactNode };
 
-/** A chip whose count is zero and that is not on cannot narrow anything: it stays on screen, dimmed and inert, so the row does not jump. */
+/** `pending` keeps the count's room while the numbers load (two digits, `'wide'` for three), so the row does not re-wrap when they arrive (layout shift).
+    A chip whose count is zero and that is not on cannot narrow anything: it stays on screen, dimmed and inert, so the row does not jump. */
 
-export function FilterChip({ on, onClick, label, count, color, children }: Props) {
+export function FilterChip({ on, onClick, label, count, pending, color, children }: Props) {
   const { num } = useI18n();
   return (
     <button type="button" className="chip press shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45" aria-pressed={on} disabled={!on && count === 0} onClick={onClick} style={color ? ({ '--chip-fg': color } as CSSProperties) : undefined}>
@@ -20,7 +21,7 @@ export function FilterChip({ on, onClick, label, count, color, children }: Props
         children
       )}
       {label}
-      {count !== undefined && <span className="chip-count">{num(count)}</span>}
+      {count !== undefined ? <span className="chip-count">{num(count)}</span> : pending && <span aria-hidden className="chip-count chip-count-pending">{pending === 'wide' ? '000' : '00'}</span>}
     </button>
   );
 }

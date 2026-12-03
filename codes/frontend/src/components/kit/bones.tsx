@@ -78,7 +78,7 @@ export function ShelfBones({ count = 4 }: Readonly<{ count?: number | undefined 
 /** Verdict lanes (components/Lanes.tsx): a tinted header with its tile, then food rows; a side-scrolling rail on a phone. */
 export function LaneBones({ count = 4 }: Readonly<{ count?: number | undefined }>) {
   return (
-    <div aria-busy="true" className="rail -mx-[clamp(14px,2.4vw,32px)] items-start gap-4 px-[clamp(14px,2.4vw,32px)] pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4 [&>*]:shrink-0">
+    <div aria-busy="true" className="rail -mx-4 items-start gap-4 px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4 [&>*]:shrink-0">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="surface flex w-[min(84vw,360px)] flex-col overflow-hidden rounded-xl md:w-auto">
           <div className="mb-2 flex items-center gap-3 bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)] p-4">

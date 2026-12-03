@@ -4,7 +4,8 @@ import { refusalText, type Admin } from '@/components/admin/useAdmin';
 import { useGet } from '@/components/admin/useOps';
 import { SectionTitle } from '@/components/kit/section';
 import { toast } from '@/components/kit/toast';
-import { HardDrive, Trash } from '@/components/icons/page';
+import { Thumb } from '@/components/kit/thumb';
+import { HardDrive, Pill, Trash } from '@/components/icons/page';
 import { IconButton } from '@/components/ui/icon-button';
 import { send } from '@/lib/api';
 import { confirmDialog } from '@/lib/confirm';
@@ -50,7 +51,7 @@ export function MediaUsage({ admin }: { admin: Admin }) {
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {data.unused_items.map((item) => (
                   <li key={item.id} className="relative overflow-hidden rounded-xl border bg-card">
-                    <img src={item.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                    <Thumb src={item.url} className="aspect-square w-full object-cover" fallback={<span className="grid aspect-square w-full place-items-center bg-muted text-muted-foreground"><Pill size={22} /></span>} />
                     <span className="flex items-center justify-between gap-2 p-2 text-caption text-muted-foreground"><span>#{item.id} · {megabytes(Number(item.bytes))}</span><IconButton icon={Trash} label={t.admin.delete} tone="danger" onClick={() => void remove(item.id)} /></span>
                   </li>
                 ))}

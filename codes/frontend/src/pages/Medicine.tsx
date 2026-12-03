@@ -5,6 +5,7 @@ import { Pill, ExternalLink, Info } from '@/components/icons/page';
 import { Crumbs } from '@/components/journey/Crumbs';
 import { EmptyState } from '@/components/journey/EmptyState';
 import { ErrorBox } from '@/components/kit/loaderror';
+import { Thumb } from '@/components/kit/thumb';
 import { PageBones } from '@/components/kit/routeskeleton';
 import { MedicineCardView } from '@/pages/Medicines';
 import { buttonClass } from '@/components/ui/button-styles';
@@ -61,7 +62,7 @@ export default function Medicine({ slug }: { slug: string }) {
     <main className="page grid gap-8">
       <Crumbs trail={[{ href: '/medicines', label: t.library.title }]} here={generic.name} />
       <header className="surface grid gap-4 rounded-[30px] p-5 sm:p-8 md:grid-cols-[auto_1fr_auto] md:items-center">
-        {data.image ? <img src={`${data.image}?w=192`} alt="" className="size-16 rounded-3xl object-cover" /> : <span className="tile size-16 rounded-3xl [--tone:var(--river)]"><Pill size={30} /></span>}
+        {data.image ? <Thumb src={`${data.image}?w=192`} lazy={false} className="size-16 rounded-3xl object-cover" fallback={<span className="tile size-16 rounded-3xl [--tone:var(--river)]"><Pill size={30} /></span>} /> : <span className="tile size-16 rounded-3xl [--tone:var(--river)]"><Pill size={30} /></span>}
         <div className="grid gap-1.5">
           <h1 className="text-[clamp(30px,4vw,44px)] leading-[1.05]">{generic.name}</h1>
           <p className="flex flex-wrap items-center gap-2 text-subhead text-muted-foreground">

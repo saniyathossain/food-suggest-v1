@@ -3,6 +3,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+// Fonts are NOT preloaded from the page head: every glyph on screen is drawn by React after the first bundle runs, so a preload only competes
+// with that bundle for bandwidth (measured 2026-12-03: LCP of /recipes on mobile went 1.2 s -> 6.6 s under Lighthouse's throttling).
 const API = process.env.API_PROXY ?? 'http://localhost:8100';
 
 // Dev: /api, /media and /readyz are proxied to the Rust API (API_PROXY). Prod: the API serves dist/ itself.

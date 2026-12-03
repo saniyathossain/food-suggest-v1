@@ -607,6 +607,7 @@ export const en = {
   foods: {
     lowGi: 'Low GI',
     title: 'Food lookup',
+    listLabel: 'Foods that match',
     lead: 'Search any food in English or বাংলা to see how it fits each condition.',
     placeholder: 'Search rice, ilish, mishti, cha…',
     all: 'All',

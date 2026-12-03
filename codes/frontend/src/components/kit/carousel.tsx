@@ -42,7 +42,7 @@ export function Carousel({ label, children, className, previous, next }: Props) 
     <div className={cn('group/rail relative', className)} role="region" aria-label={label}>
       <div
         ref={rail}
-        className="rail -mx-[clamp(14px,2.4vw,32px)] snap-x snap-mandatory scroll-px-[clamp(14px,2.4vw,32px)] gap-4 px-[clamp(14px,2.4vw,32px)] pb-3 pt-1 [&>*]:snap-start [&>*]:shrink-0"
+        className="rail -mx-4 lg:-mx-8 snap-x snap-mandatory scroll-px-4 lg:scroll-px-8 gap-4 px-4 lg:px-8 pb-3 pt-1 [&>*]:snap-start [&>*]:shrink-0"
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}

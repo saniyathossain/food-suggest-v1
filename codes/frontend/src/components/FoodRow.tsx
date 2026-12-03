@@ -15,11 +15,11 @@ export function FoodThumb({ image, cutout, name, category, size = 'size-12' }: T
   if (cutout) {
     return (
       <span className={`${size} thumb-tile grid shrink-0 place-items-center`}>
-        <Cutout src={cutout} alt="" ratio="1 / 1" sizes="64px" shadow={false} className="size-[88%]" />
+        <Cutout src={cutout} alt="" category={category} ratio="1 / 1" sizes="64px" shadow={false} className="size-[88%]" />
       </span>
     );
   }
-  if (image) return <Photo src={image} alt={name} ratio="1 / 1" sizes="56px" className={`${size} thumb-tile shrink-0`} />;
+  if (image) return <Photo src={image} alt={name} category={category} small ratio="1 / 1" sizes="56px" className={`${size} thumb-tile shrink-0`} />;
   return (
     <span aria-hidden className={`${size} thumb-tile relative shrink-0 overflow-hidden`}>
       <Artwork category={category} small />

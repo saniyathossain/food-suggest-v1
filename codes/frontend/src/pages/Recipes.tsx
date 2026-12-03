@@ -82,7 +82,7 @@ export default function Recipes() {
             <legend className="mb-1 flex items-center gap-2 text-footnote font-bold text-muted-foreground"><ChefHat size={16} /> {t.recipes.mealType}</legend>
             <div className="flex flex-wrap gap-1.5">
               {KINDS.map((item) => (
-                <FilterChip key={item} on={kinds.includes(item)} onClick={() => setKinds(toggle(kinds, item) as RecipeKind[])} label={t.recipes.kinds[item]} count={count('kind', (recipe) => recipe.kind === item)} />
+                <FilterChip key={item} on={kinds.includes(item)} onClick={() => setKinds(toggle(kinds, item) as RecipeKind[])} label={t.recipes.kinds[item]} count={count('kind', (recipe) => recipe.kind === item)} pending={!data} />
               ))}
             </div>
           </fieldset>
@@ -90,7 +90,7 @@ export default function Recipes() {
             <legend className="mb-1 flex items-center gap-2 text-footnote font-bold text-muted-foreground"><ChefHat size={16} /> {t.recipes.difficultyTitle}</legend>
             <div className="flex flex-wrap gap-1.5">
               {LEVELS.map((item) => (
-                <FilterChip key={item} on={levels.includes(item)} onClick={() => setLevels(toggle(levels, item) as Difficulty[])} label={t.recipes.difficulty[item]} count={count('level', (recipe) => recipe.difficulty === item)} />
+                <FilterChip key={item} on={levels.includes(item)} onClick={() => setLevels(toggle(levels, item) as Difficulty[])} label={t.recipes.difficulty[item]} count={count('level', (recipe) => recipe.difficulty === item)} pending={!data} />
               ))}
             </div>
           </fieldset>
@@ -98,12 +98,12 @@ export default function Recipes() {
             <legend className="mb-1 flex items-center gap-2 text-footnote font-bold text-muted-foreground"><Clock size={16} /> {t.list.time}</legend>
             <div className="flex flex-wrap gap-1.5">
               {TIMES.map((minutes) => (
-                <FilterChip key={minutes} on={within === minutes} onClick={() => setWithin(within === minutes ? 0 : minutes)} label={t.list.under.replace('{n}', num(minutes))} count={count('time', (recipe) => recipe.minutes <= minutes)} />
+                <FilterChip key={minutes} on={within === minutes} onClick={() => setWithin(within === minutes ? 0 : minutes)} label={t.list.under.replace('{n}', num(minutes))} count={count('time', (recipe) => recipe.minutes <= minutes)} pending={!data} />
               ))}
             </div>
           </fieldset>
           <div className="flex flex-wrap gap-1.5">
-            <FilterChip on={video} onClick={() => setVideo(!video)} label={t.list.video} count={count('video', (recipe) => recipe.has_video)}>
+            <FilterChip on={video} onClick={() => setVideo(!video)} label={t.list.video} count={count('video', (recipe) => recipe.has_video)} pending={!data}>
               <Youtube size={16} />
             </FilterChip>
             {mine.length > 0 && (
@@ -144,7 +144,7 @@ export default function Recipes() {
             </div>
             <div className="flex -space-x-2.5">
               {data?.slice(0, 5).map((recipe) => (
-                <Photo key={recipe.slug} src={recipe.image} alt="" ratio="1 / 1" sizes="48px" className="size-9 rounded-full ring-2 ring-card" />
+                <Photo key={recipe.slug} src={recipe.image} alt="" small ratio="1 / 1" sizes="48px" className="size-9 rounded-full ring-2 ring-card" />
               ))}
             </div>
           </section>

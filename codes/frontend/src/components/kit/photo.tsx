@@ -55,13 +55,16 @@ type Props = {
   zoom?: boolean | undefined;
   /** the food group (or nothing) the artwork stands in with when there is no picture */
   category?: string | undefined;
+  /** a thumbnail under about 64 px: the stand-in artwork shrinks to a bare icon bead */
+  small?: boolean | undefined;
   className?: string | undefined;
 };
 
-export function Photo({ src, alt = '', tone = '#16a34a', sizes, ratio = '16 / 9', eager = false, zoom = false, category, className }: Props) {
+export function Photo({ src, alt = '', tone = '#16a34a', sizes, ratio = '16 / 9', eager = false, zoom = false, category, small = false, className }: Props) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = failedSrc === src;
   const show = Boolean(src) && !failed && (near || eager);
   return (
     <div
@@ -70,7 +73,7 @@ export function Photo({ src, alt = '', tone = '#16a34a', sizes, ratio = '16 / 9'
       style={{ ...toneStyle(tone), aspectRatio: ratio }}
       aria-hidden={alt === '' ? true : undefined}
     >
-      {(!src || failed) && <Artwork category={category} name={alt} />}
+      {(!src || failed) && <Artwork category={category} name={alt} small={small} />}
       {show && src && (
         <span
           className={cn('absolute inset-0 block', zoom && 'transition-[scale] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04] motion-reduce:transition-none')}
@@ -87,7 +90,7 @@ export function Photo({ src, alt = '', tone = '#16a34a', sizes, ratio = '16 / 9'
             decoding="async"
             fetchPriority={eager ? 'high' : 'low'}
             onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
+            onError={() => setFailedSrc(src ?? null)}
           />
         </span>
       )}

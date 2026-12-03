@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/journey/EmptyState';
 import { FilterChip } from '@/components/kit/filterchip';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { SortSelect } from '@/components/kit/sortselect';
+import { Thumb } from '@/components/kit/thumb';
 import { Disclaimer } from '@/components/Sources';
 import { useCursorList } from '@/lib/cursorlist';
 import { toggle } from '@/lib/foodfilters';
@@ -29,13 +30,14 @@ export function MedicineCardView({ item }: { item: MedicineCard }) {
   return (
     <a href={`/medicines/${item.slug}`} onClick={onLink} className="surface group grid content-start gap-3 rounded-[26px] p-5">
       <div className="flex items-start gap-3">
-        {item.image ? (
-          <img src={`${item.image}?w=96`} alt="" loading="lazy" className="size-11 shrink-0 rounded-2xl object-cover" />
-        ) : (
-          <span className="tile size-11 rounded-2xl" style={{ ['--tone' as string]: toneOf(item.group_slug) }}>
-            <Pill size={20} />
-          </span>
-        )}
+        {(() => {
+          const tile = (
+            <span className="tile size-11 rounded-2xl" style={{ ['--tone' as string]: toneOf(item.group_slug) }}>
+              <Pill size={20} />
+            </span>
+          );
+          return item.image ? <Thumb src={`${item.image}?w=96`} className="size-11 shrink-0 rounded-2xl object-cover" fallback={tile} /> : tile;
+        })()}
         <div className="grid min-w-0 gap-0.5">
           <strong className="truncate text-callout leading-tight transition-colors group-hover:text-primary">{item.name}</strong>
           <span className="truncate text-footnote text-muted-foreground">{item.group}</span>

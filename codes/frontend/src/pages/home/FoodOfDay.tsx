@@ -32,9 +32,9 @@ export function FoodOfDay({ boot, foods }: { boot: Bootstrap; foods: FoodSearch[
     <section aria-labelledby="fotd-title" className="tone-ground grid overflow-hidden rounded-2xl [--tone:var(--saffron)] md:grid-cols-2">
       <a href={`/food/${food.slug}`} onClick={onLink} className="group block" aria-hidden tabIndex={-1}>
         {food.cutout ? (
-          <Cutout src={food.cutout} alt="" ratio="4 / 3" sizes="(max-width: 768px) 90vw, 46vw" zoom className="h-full p-6 sm:p-10 md:aspect-auto!" />
+          <Cutout src={food.cutout} alt="" category={food.category} ratio="4 / 3" sizes="(max-width: 768px) 90vw, 46vw" zoom className="h-full p-6 sm:p-10 md:aspect-auto!" />
         ) : (
-          <Photo src={food.image} alt="" ratio="4 / 3" sizes="(max-width: 768px) 100vw, 50vw" zoom className="h-full md:aspect-auto!" />
+          <Photo src={food.image} alt="" category={food.category} ratio="4 / 3" sizes="(max-width: 768px) 100vw, 50vw" zoom className="h-full md:aspect-auto!" />
         )}
       </a>
       <div className="grid content-center gap-4 p-6 sm:p-10">
