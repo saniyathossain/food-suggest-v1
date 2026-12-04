@@ -28,6 +28,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: ${APP_MEM_LIMIT:-512m}
+    # no swap on top of the memory ceiling (same as the dev web container)
+    memswap_limit: ${APP_MEM_LIMIT:-512m}
     cpus: ${APP_CPUS:-1.0}
     pids_limit: 128
     stop_grace_period: 10s

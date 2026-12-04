@@ -2,6 +2,9 @@
 SHELL := /bin/bash
 COMPOSE := docker compose -f docker/docker-compose.yml
 DEV := $(COMPOSE) -f docker/docker-compose.dev.yml
+# Docker Desktop here has 6 CPUs and 6 GB for every container: an uncapped cargo run takes them all and every other container (the app, the
+# dev server, other projects) crawls. Builds run with a ceiling; raise it for a faster build: make check BUILD_CAPS='--cpus 5 --memory 5g'
+BUILD_CAPS ?= --cpus 3 --memory 4g
 
 .PHONY: help env db s3 media types types-check routes make-migration migrate-status cache-clear up dev down logs build migrate seed fresh about admin-token check web-build
 
@@ -51,7 +54,7 @@ admin-token: ## Print the admin token for /admin
 	@grep -E '^ADMIN_TOKEN=' docker/.envs/app.env | cut -d= -f2-
 
 types: ## Generate TypeScript types from the Rust enums + DTOs (ts-rs) into codes/frontend/src/generated
-	docker run --rm -e TS_RS_EXPORT_DIR=/frontend/src/generated -v "$$PWD/codes/backend":/app -v "$$PWD/codes/frontend/src/generated":/frontend/src/generated -v food-cargo:/usr/local/cargo/registry -v food-target:/app/target -w /app rust:1-slim cargo test --quiet export_bindings
+	docker run --rm $(BUILD_CAPS) -e TS_RS_EXPORT_DIR=/frontend/src/generated -v "$$PWD/codes/backend":/app -v "$$PWD/codes/frontend/src/generated":/frontend/src/generated -v food-cargo:/usr/local/cargo/registry -v food-target:/app/target -w /app rust:1-slim cargo test --quiet export_bindings
 
 types-check: types ## Fail when generated types differ from the committed ones
 	git diff --exit-code -- codes/frontend/src/generated
@@ -73,4 +76,4 @@ check: ## Typecheck web + cargo check (in Docker)
 	@# returns a Promise in current Chrome) and React crashes calling it on unmount; write `useEffect(() => { call(); }, …)`
 	@! grep -rnE 'use(Layout)?Effect\(\(\) => [^{(]' codes/frontend/src --include='*.ts' --include='*.tsx' | grep -vE '=> (stop|\(\) =>)' || (echo 'expression-bodied useEffect found (see above): use a block body'; exit 1)
 	cd codes/frontend && npx tsc -p tsconfig.json --noEmit
-	docker run --rm -v "$$PWD/codes/backend":/app -v food-cargo:/usr/local/cargo/registry -v food-target:/app/target -w /app rust:1-slim cargo check --locked
+	docker run --rm $(BUILD_CAPS) -v "$$PWD/codes/backend":/app -v food-cargo:/usr/local/cargo/registry -v food-target:/app/target -w /app rust:1-slim cargo check --locked
