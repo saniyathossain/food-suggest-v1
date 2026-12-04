@@ -128,3 +128,105 @@ Checked by eye and by each image's tags: the right food or dish, no people or lo
 | food-sandesh.webp | [5720667](https://pixabay.com/photos/naru-5720667/) | naru |
 | food-shim.webp | [918008](https://pixabay.com/photos/beans-918008/) | beans |
 | food-sunflower-seeds.webp | [5981155](https://pixabay.com/photos/sunflower-seeds-5981155/) | sunflower, seeds |
+
+| food-pangas.webp | [5202388](https://pixabay.com/photos/gourmet-fish-fillet-raw-fresh-5202388/) | gourmet, fish, fillet |
+| food-lettuce.webp | [3521400](https://pixabay.com/photos/cabbage-fresh-leafy-greens-healthy-3521400/) | cabbage, fresh, leafy greens |
+| food-soybean-oil.webp | [4108085](https://pixabay.com/photos/glass-bottle-oil-wellness-flowers-4108085/) | glass, nature, bottle |
+| food-cauliflower.webp | [4637372](https://pixabay.com/photos/cauliflower-brassica-oleracea-var-4637372/) | cauliflower, brassica oleracea var, botrytis l |
+| food-kohlrabi.webp | [2266665](https://pixabay.com/photos/kohlrabi-vegetables-wild-cabbage-2266665/) | kohlrabi, vegetables, wild cabbage |
+| food-spring-onion.webp | [699943](https://pixabay.com/photos/green-onions-new-onion-vegetables-699943/) | green onions, new onion, vegetables |
+| food-pear.webp | [3560106](https://pixabay.com/photos/pear-fruit-growth-immature-3560106/) | pear, fruit, growth |
+| food-katla.webp | [1839879](https://pixabay.com/photos/bucket-fish-food-fresh-fresh-fish-1839879/) | bucket, fish, food |
+| food-mrigel.webp | [4274442](https://pixabay.com/photos/fish-ice-nature-sale-sea-water-4274442/) | fish, ice, nature |
+| food-koral.webp | [2377238](https://pixabay.com/photos/isolated-fish-seas-ocean-food-2377238/) | isolated, fish, seas |
+| food-salmon.webp | [3139390](https://pixabay.com/photos/salmon-fish-seafood-silver-skin-3139390/) | salmon, fish, seafood |
+| food-pistachio.webp | [3223610](https://pixabay.com/photos/pistachios-meal-yummy-nibble-snack-3223610/) | pistachios, meal, yummy |
+| food-rice-flour.webp | [5939269](https://pixabay.com/photos/bath-powder-clay-pot-containers-5939269/) | bath powder, clay pot, containers |
+| food-dhundul.webp | [4946135](https://pixabay.com/photos/gourd-luffa-loopah-vine-tree-4946135/) | gourd, luffa, loopah |
+| food-komola.webp | [2043983](https://pixabay.com/photos/mandarins-oranges-fruits-food-2043983/) | mandarins, oranges, fruits |
+| food-kagoji-lebu.webp | [2133091](https://pixabay.com/photos/lime-citrus-fruit-angry-green-2133091/) | lime, citrus fruit, angry |
+| food-plum.webp | [1898196](https://pixabay.com/photos/plums-box-apricots-fruits-1898196/) | plums, box, apricots |
+| food-peach.webp | [2573836](https://pixabay.com/photos/peaches-fruits-food-ripe-sliced-2573836/) | peaches, fruits, food |
+| food-blueberry.webp | [1326154](https://pixabay.com/photos/blueberries-bunch-berries-fruits-1326154/) | blueberries, bunch, berries |
+| food-cardamom.webp | [8140138](https://pixabay.com/photos/green-cardamom-aroma-cardamom-asian-8140138/) | green cardamom, 4k wallpaper, aroma |
+| food-fennel-seed.webp | [2617](https://pixabay.com/photos/fennel-seeds-spice-spill-jar-2617/) | fennel, seeds, spice |
+| food-mustard-seed.webp | [231302](https://pixabay.com/photos/mustard-seed-spice-231302/) | mustard, seed, spice |
+| food-tomato-paste.webp | [4021352](https://pixabay.com/photos/mediterranean-diet-tomato-bread-4021352/) | mediterranean diet, tomato, bread |
+| food-banana-puree.webp | [3245358](https://pixabay.com/photos/food-healthy-diet-nutrients-3245358/) | food, healthy, diet |
+| food-pizza.webp | [5275191](https://pixabay.com/photos/pizza-kitchen-pizzeria-food-tomato-5275191/) | pizza, kitchen, pizzeria |
+| food-burger.webp | [5630646](https://pixabay.com/photos/hamburger-sandwich-fast-food-5630646/) | hamburger, sandwich, fast food |
+| food-french-toast.webp | [2588645](https://pixabay.com/photos/bread-pastry-bake-food-restaurant-2588645/) | bread, pastry, bake |
+| food-pastry.webp | [20414](https://pixabay.com/photos/cookies-palmiers-puff-pastry-sweets-20414/) | cookies, palmiers, puff pastry |
+| food-croissant.webp | [101636](https://pixabay.com/photos/bread-croissant-food-breakfast-101636/) | bread, croissant, food |
+| food-chocolate-cake.webp | [1850011](https://pixabay.com/photos/cake-chocolate-chocolate-cake-1850011/) | cake, chocolate, chocolate cake |
+| food-vanilla-cake.webp | [727854](https://pixabay.com/photos/cake-sweet-food-bakery-dessert-727854/) | cake, sweet, food |
+| food-cheesecake.webp | [1971556](https://pixabay.com/photos/cake-piece-of-cake-recipe-a-piece-1971556/) | cake, piece of cake, recipe |
+| food-brownie.webp | [4967195](https://pixabay.com/photos/chocolate-cake-chocolate-pistachios-4967195/) | chocolate cake, chocolate, pistachios |
+| food-doughnut.webp | [3665638](https://pixabay.com/photos/donut-doughnut-snack-dessert-3665638/) | donut, doughnut, snack |
+| food-cookie.webp | [1832917](https://pixabay.com/photos/biscuit-cookie-chocolate-yummy-1832917/) | biscuit, cookie, chocolate |
+| food-muffin.webp | [3371523](https://pixabay.com/photos/muffins-blueberry-muffins-cakes-3371523/) | muffins, blueberry muffins, cakes |
+| food-orange-juice.webp | [1614822](https://pixabay.com/photos/fresh-orange-juice-squeezed-1614822/) | fresh orange juice, squeezed, refreshing |
+| food-apple-juice.webp | [1584170](https://pixabay.com/photos/juice-apple-glass-drink-1584170/) | juice, apple, glass |
+| food-pineapple-juice.webp | [4834341](https://pixabay.com/photos/pineapple-fruit-food-healthy-meal-4834341/) | pineapple, fruit, food |
+| food-pomegranate-juice.webp | [5954321](https://pixabay.com/photos/pomegranate-fruit-sweet-vitamins-5954321/) | pomegranate, fruit, sweet |
+| food-mango-juice.webp | [7556620](https://pixabay.com/photos/juice-mango-juice-beverage-7556620/) | juice, mango juice, beverage |
+| food-carrot-juice.webp | [1623079](https://pixabay.com/photos/carrot-juice-juice-carrots-1623079/) | carrot juice, juice, carrots |
+| food-tomato-juice.webp | [316308](https://pixabay.com/photos/tomato-isolated-vegetarian-meal-316308/) | tomato, isolated, vegetarian |
+| food-milkshake.webp | [3287788](https://pixabay.com/photos/milkshake-drink-glass-strawberry-3287788/) | milkshake, drink, glass |
+| food-hot-chocolate.webp | [1058197](https://pixabay.com/photos/hot-chocolate-drink-dairy-winter-1058197/) | hot chocolate, drink, dairy |
+| food-chocolate-milk.webp | [5097106](https://pixabay.com/photos/milk-glass-of-milk-glass-drink-5097106/) | milk, glass of milk, glass |
+| food-espresso.webp | [2714970](https://pixabay.com/photos/coffee-coffee-cup-cup-drink-beans-2714970/) | coffee, coffee cup, cup |
+| food-lemon-tea.webp | [4907217](https://pixabay.com/photos/drinks-cups-lemon-tea-fruits-4907217/) | drinks, cups, lemon |
+| food-almond-milk.webp | [3636559](https://pixabay.com/photos/almonds-milk-drink-healthy-3636559/) | almonds, milk, drink |
+| food-kacchi-biryani.webp | [6950994](https://pixabay.com/photos/food-bowl-meal-dinner-fast-food-6950994/) | food, bowl, meal |
+| food-badam-sharbat.webp | [4211525](https://pixabay.com/photos/blueberries-breakfast-drinks-table-4211525/) | blueberries, breakfast, drinks |
+| food-rooh-afza.webp | [836684](https://pixabay.com/photos/drink-pink-healthy-red-bottle-836684/) | drink, pink, healthy |
+| food-rasgulla.webp | [10140639](https://pixabay.com/photos/rasgulla-sweets-dessert-rasgula-10140639/) | rasgulla, sweets, dessert |
+| food-rasmalai.webp | [10140661](https://pixabay.com/photos/angoori-anguri-balls-bangali-bowl-10140661/) | angoori, anguri, balls |
+| food-firni.webp | [4594906](https://pixabay.com/photos/dessert-sweet-dry-fruits-4594906/) | dessert, sweet, dry fruits |
+| food-broiler-chicken.webp | [1140](https://pixabay.com/photos/chicken-broiler-flesh-1140/) | chicken, broiler, flesh |
+| food-layer-chicken.webp | [1884873](https://pixabay.com/photos/chicken-roast-chicken-1884873/) | chicken, roast chicken, grilled chicken |
+| food-sonali-chicken.webp | [6935865](https://pixabay.com/photos/dressed-chicken-raw-food-chicken-6935865/) | dressed chicken, raw, food |
+| food-deshi-chicken.webp | [451984](https://pixabay.com/photos/hen-chicken-farmyard-female-chicken-451984/) | hen, chicken, farmyard |
+| food-roasting-chicken.webp | [1807883](https://pixabay.com/photos/chicken-roast-chicken-1807883/) | chicken, roast chicken, grilled chicken |
+| food-chicken-wing.webp | [2709068](https://pixabay.com/photos/wings-chicken-wings-chicken-2709068/) | wings, chicken wings, chicken |
+| condition-hypertension.webp | [2175501](https://pixabay.com/photos/vegetables-heart-love-health-vegan-2175501/) | vegetables, heart, love |
+| condition-high-cholesterol.webp | [4891741](https://pixabay.com/photos/oats-fruits-healthy-breakfast-4891741/) | oats, fruits, healthy |
+| condition-gout.webp | [1914118](https://pixabay.com/photos/cherry-berry-food-fresh-tasty-1914118/) | cherry, berry, food |
+| condition-acid-reflux.webp | [7951848](https://pixabay.com/photos/porridge-banana-baby-food-meal-7951848/) | porridge, banana, baby food |
+| recipe-palong-shak-moong-dal.webp | [7249247](https://pixabay.com/photos/curry-food-dish-meal-cuisine-7249247/) | curry, food, dish, meal, cuisine, delicious, tasty, dinner, lunch, vegetables, meat, asian, curry, curry, curr |
+| recipe-pabda-jhol.webp | [3688482](https://pixabay.com/photos/fish-curry-red-gravy-fish-3688482/) | fish curry, red gravy, fish, indian food, nature, non vegetarian, sea-fish, seafood, sundried, sardinella |
+| recipe-koi-tomato-jhol.webp | [10396680](https://pixabay.com/photos/food-fish-dish-sauce-lemon-juice-10396680/) | food, fish dish, sauce, lemon juice, fast food, dinner, decorative presentation, fresh, exotic, red plate, tra |
+| recipe-shorshe-ilish-bhapa.webp | [8140118](https://pixabay.com/photos/ilish-ilishi-hilsa-hilsa-herring-8140118/) | ilish, ilishi, hilsa, hilsa herring, hilsa shad, national fish of bangladesh, sorse ilish, hilsha fish, hilsha |
+| recipe-chingri-lau.webp | [139166](https://pixabay.com/photos/shrimp-curry-spices-taste-meal-139166/) | shrimp, curry, spices, taste, meal, indian, indian snacks, nourishment, cook, yummy, snack, food indian, tasty |
+| recipe-lemon-grilled-tilapia.webp | [4709068](https://pixabay.com/photos/grill-restaurant-food-grilled-4709068/) | grill, restaurant, food, grilled, dinner, barbeque, chef, fresh, meat, fish, cook, kitchen, blue food, blue ki |
+| recipe-deshi-chicken-soup.webp | [2030706](https://pixabay.com/photos/chicken-soup-chicken-soup-food-2030706/) | chicken, soup, chicken soup, food, cuisine, lunch, meal, dinner, dish, meat, vegetable, healthy, menu, restaur |
+| recipe-egg-palong-scramble.webp | [1835633](https://pixabay.com/photos/breakfast-egg-food-healthy-peppers-1835633/) | breakfast, egg, food, healthy, peppers, spinach, whites, breakfast, breakfast, egg, food, spinach, spinach, sp |
+| recipe-chola-dal-curry.webp | [6950993](https://pixabay.com/photos/food-meal-dinner-fast-food-6950993/) | food, meal, dinner, fast food, chinese food, food and drink industry, bangalore, karnataka, india, fast food |
+| recipe-rajma-curry.webp | [7662225](https://pixabay.com/photos/kidney-beans-red-beans-beans-food-7662225/) | kidney beans, red beans, beans, food, vegetables, uncooked, home cooking, comfort food, meal, kidney beans, ki |
+| recipe-red-rice-vegetable-polao.webp | [3856048](https://pixabay.com/photos/vegetable-palau-meal-food-indian-3856048/) | vegetable palau, meal, food, indian, rice, cooking, spice, taste, restaurant |
+| recipe-baby-rice-moong-puree.webp | [2972858](https://pixabay.com/photos/pumpkin-soup-soup-2972858/) | pumpkin soup, soup, cream of pumpkin soup, orange, pumpkin seeds, pumpkin, eat, meal, warm, food, cooked, vege |
+| recipe-lau-shorba.webp | [4508015](https://pixabay.com/photos/pumpkin-soup-soup-4508015/) | pumpkin soup, soup, hokkaido soup ginger, carrot, ingredients, cook, kitchen, preparation, spicy, meal, yummy |
+| recipe-potol-bhaji.webp | [8274421](https://pixabay.com/photos/salad-food-meal-dish-healthy-8274421/) | salad, food, meal, dish, healthy, vegan, vegetables, organic, fresh, food, food, meal, meal, dish, dish, dish |
+| recipe-korola-bhaji.webp | [1711011](https://pixabay.com/photos/food-dinner-lunch-fried-pork-meat-1711011/) | food, dinner, lunch, fried, pork, meat, green chili, yummy, delicious, bitter gourd, vegetables, restaurant, c |
+| recipe-kochu-shak-bhaji.webp | [5921491](https://pixabay.com/photos/meal-food-tofu-rice-dish-cooked-5921491/) | meal, food, tofu, rice, dish, cooked, fried, tasty, delicious, cuisine, pan, bowls, kaiseki, flat lay, meal, f |
+| recipe-mishti-kumra-bhaji.webp | [1819752](https://pixabay.com/photos/curry-vegetables-vegetarian-cook-1819752/) | curry, vegetables, vegetarian, cook, yummy, nourishment, meal, food, enjoyment, fresh, healthy, vegan, vitamin |
+| recipe-cabbage-peas-torkari.webp | [6386360](https://pixabay.com/photos/green-curry-thai-food-spices-herbs-6386360/) | green curry, thai food, spices, herbs, cuisine, curry, dish, food, lunch, dinner, meal, spicy, delicious, masa |
+| recipe-phulkopi-bhaji.webp | [2925919](https://pixabay.com/photos/broccoli-fry-mix-grilled-dish-2925919/) | broccoli, fry, mix, 4k wallpaper, grilled, dish, vegetables, food, dinner, background, white, free background |
+| recipe-carrot-beetroot-salad.webp | [3172948](https://pixabay.com/photos/beetroot-salad-mixed-salad-food-3172948/) | beetroot, salad, mixed salad, food, healthy, vegetables, diet, leaf, turnip, red beet, bio, vegetable plants |
+| recipe-tomato-bhorta.webp | [4022488](https://pixabay.com/photos/tomatoes-red-summer-mediterranean-4022488/) | tomatoes, red, summer, mediterranean, vegetables, eat, delicious, food, vitamins, kitchen, vegetarian, tomato |
+| recipe-cucumber-doi-raita.webp | [2362686](https://pixabay.com/photos/food-curry-indian-cuisine-asian-2362686/) | food, curry, indian, cuisine, asian, traditional, spicy, meal, pepper, bowl, dish, chili, red, dinner, cooking |
+| recipe-moringa-leaves-bhaji.webp | [4032597](https://pixabay.com/photos/moringa-green-healthy-4032597/) | moringa, green, healthy, leafy vegetables, vegetable, fresh, nutrition, moringa leaves, green vegetables, gree |
+| recipe-dherosh-bhaji.webp | [7357328](https://pixabay.com/photos/okra-vegetables-chopped-okra-7357328/) | okra, vegetables, chopped okra, chopped vegetables, close up, okra, okra, okra, okra, okra |
+| recipe-ruti-mixed-sabzi.webp | [9737957](https://pixabay.com/photos/food-delivery-app-banner-recipe-card-9737957/) | food delivery, app banner, recipe card, background restaurant menu, design ethnic, cookbook spice, indian spic |
+| recipe-oats-banana-porridge.webp | [7951848](https://pixabay.com/photos/porridge-banana-baby-food-meal-7951848/) | porridge, banana, baby food, meal, breakfast, oats, porridge, porridge, porridge, banana, banana, banana, bana |
+| recipe-low-oil-jhalmuri.webp | [1554538](https://pixabay.com/photos/rice-puffed-rice-foods-lightness-1554538/) | rice, puffed rice, foods, lightness, grains of rice, puffed rice, puffed rice, puffed rice, puffed rice, puffe |
+| recipe-vegetable-omelette.webp | [4046229](https://pixabay.com/photos/food-omlette-breakfast-delicious-4046229/) | food, omlette, breakfast, delicious, plate, eggs, morning, fresh, brown egg, brown eggs, brown breakfast, brow |
+| recipe-mung-sprouts-chaat.webp | [8377608](https://pixabay.com/photos/tomato-onion-pepper-spicy-chili-8377608/) | tomato, onion, wallpaper hd, 4k wallpaper, desktop backgrounds, pepper, beautiful wallpaper, spicy, mac wallpa |
+| recipe-roasted-chola-chaat.webp | [6757562](https://pixabay.com/photos/peanut-salt-hazelnut-nuts-food-6757562/) | peanut, salt, hazelnut, nuts, food, healthy, market, diet, vitamin, fresh, raw, nutrition, snack, protein, veg |
+| recipe-lemon-ginger-warm-water.webp | [1714106](https://pixabay.com/photos/tea-ginger-healthy-healing-cure-1714106/) | tea, ginger, healthy, healing, cure, natural remedy, vitamins, aroma, drink, beverage, ginger, ginger, ginger |
+| recipe-salted-lassi.webp | [3219503](https://pixabay.com/photos/food-cream-delicious-epicure-milk-3219503/) | food, cream, delicious, epicure, milk, lassi, indian, chilled, lassi, lassi, lassi, lassi, lassi |
+| recipe-haldi-doodh.webp | [3492107](https://pixabay.com/photos/drink-beverage-cup-glass-cafe-3492107/) | drink, beverage, cup, glass, cafe, table, wood, morning, latte, golden milk, tea cup, turmeric, hot, aroma, fo |
+| recipe-rice-kanji.webp | [2765178](https://pixabay.com/photos/mush-food-egg-yolk-2765178/) | mush, food, egg yolk, mush, mush, mush, mush, mush |
+| recipe-bel-sharbat.webp | [6278853](https://pixabay.com/photos/beli-drink-fruit-mug-food-6278853/) | beli, drink, fruit, mug, food, bengal quince, golden apple, sri lankan, sri, lanka, india, fruit, bengal quinc |
+| recipe-barley-vegetable-soup.webp | [2152265](https://pixabay.com/photos/potato-soup-potato-soup-wild-garlic-2152265/) | potato soup, potato, soup, wild garlic, edible, food, nourishment, having lunch, healthy, enjoy the meal, meal |
