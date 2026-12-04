@@ -22,13 +22,13 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
   return <div className="grid content-start gap-1.5"><Label htmlFor={id}>{label}</Label>{children}{hint && <p className="text-caption text-muted-foreground">{hint}</p>}</div>;
 }
 
-type Props = { admin: Admin; source: SyncSource | 'new' | null; platforms: SyncPlatform[]; vaultReady: boolean; onClose: () => void; onSaved: () => void };
+type Props = { admin: Admin; source: SyncSource | 'new' | null; preset?: SyncPlatform | null; platforms: SyncPlatform[]; vaultReady: boolean; onClose: () => void; onSaved: () => void };
 
-export function SyncForm({ admin, source, platforms, vaultReady, onClose, onSaved }: Props) {
+export function SyncForm({ admin, source, preset: starter, platforms, vaultReady, onClose, onSaved }: Props) {
   const { t, num, lang } = useI18n();
   const copy = t.admin.syncSources;
   const fresh = source === 'new';
-  const [draft, setDraft] = useState<Draft>(() => (source && source !== 'new' ? fromSource(source) : blank()));
+  const [draft, setDraft] = useState<Draft>(() => (source && source !== 'new' ? fromSource(source) : starter ? withPlatform(blank(), starter, true) : blank()));
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<SyncTest | null>(null);
@@ -73,7 +73,7 @@ export function SyncForm({ admin, source, platforms, vaultReady, onClose, onSave
   );
   return (
     <Dialog open={source !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent wide>
+      <DialogContent wide className="sw-scope">
         <DialogHeader>
           <DialogTitle>{fresh ? copy.add : copy.edit}</DialogTitle>
           <DialogDescription>{copy.lead}</DialogDescription>

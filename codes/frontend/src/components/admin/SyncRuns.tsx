@@ -1,84 +1,131 @@
-// Super admin: the history of external sync runs, newest first, paged on the server. Filter by source and by result; each row shows
-// how many attempts the run took and what it saved, and the error text when it failed.
-import { useEffect, useState } from 'react';
-import { DataTable, type Column } from '@/components/admin/DataTable';
-import { StatusBadge, useWhen } from '@/components/admin/syncParts';
+// Super admin: the history of external sync runs as a timeline, newest first. One rail, a node per run (lime = finished, dark = failed,
+// pulsing = running), the run beside it: when, by hand or schedule, and chips for how many tries it took and what it saved. Days are
+// headings on the rail. Filter by result and source, search the source or the error; "Show more" adds the next page from the server.
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { SyncPills } from '@/components/admin/SyncPills';
+import { useWhen } from '@/components/admin/syncParts';
 import { type Admin } from '@/components/admin/useAdmin';
-import { SectionTitle } from '@/components/kit/section';
-import { Clock } from '@/components/icons/page';
+import { CircleAlert, Check, Database, Minus, Pencil, Plus, Repeat } from '@/components/icons/page';
+import { Loader, Search } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { send } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { Page, SyncRun, SyncSource, SyncStatus } from '@/lib/types';
 
-const STATUSES: SyncStatus[] = ['running', 'ok', 'failed'];
+const PER_PAGE = 25;
+const NODE = { ok: Check, failed: CircleAlert, running: Loader } as const;
 
-export function SyncRuns({ admin, sources, refresh }: { admin: Admin; sources: SyncSource[]; refresh: number }) {
-  const { t, num } = useI18n();
+function Chip({ icon: Glyph, label, count, tone }: { icon: typeof Check; label: string; count: string; tone?: 'retry' | 'zero' | undefined }) {
+  return (
+    <span className="sw-chip" data-tone={tone}>
+      <span className="sw-chip-icon"><Glyph size={14} /></span>
+      {label} <b>×{count}</b>
+    </span>
+  );
+}
+
+function RunItem({ run }: { run: SyncRun }) {
+  const { t, num, lang } = useI18n();
+  const copy = t.admin.syncSources;
+  const Node = NODE[run.status];
+  const time = new Date(Number(run.started_at) * 1000).toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+  const retried = run.attempts > 1;
+  return (
+    <li className="sw-run">
+      <span className="sw-node" data-state={run.status}><Node size={18} /></span>
+      <article className="sw-run-card" data-state={run.status}>
+        <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <strong className="min-w-0 truncate text-headline">{run.source_name}</strong>
+          <span className="text-footnote text-muted-foreground">{time} · {copy.by[run.started_by === 'schedule' ? 'schedule' : 'manual']} · {copy.status[run.status]}</span>
+        </header>
+        <div className="flex flex-wrap gap-2">
+          {run.attempts > 0 && <Chip icon={Repeat} label={retried ? copy.retried : copy.attempts} count={num(retried ? run.attempts - 1 : run.attempts)} tone={retried ? 'retry' : undefined} />}
+          {run.status === 'ok' && (
+            <>
+              <Chip icon={Database} label={copy.seen} count={num(run.rows_seen)} />
+              <Chip icon={Plus} label={copy.created} count={num(run.rows_created)} tone={run.rows_created === 0 ? 'zero' : undefined} />
+              <Chip icon={Pencil} label={copy.updated} count={num(run.rows_updated)} tone={run.rows_updated === 0 ? 'zero' : undefined} />
+              <Chip icon={Minus} label={copy.skipped} count={num(run.rows_skipped)} tone={run.rows_skipped === 0 ? 'zero' : undefined} />
+            </>
+          )}
+        </div>
+        {run.error && <p className="break-words text-subhead [color:light-dark(#991b1b,#fca5a5)]">{run.error}</p>}
+      </article>
+    </li>
+  );
+}
+
+type Props = { admin: Admin; sources: SyncSource[]; refresh: number; status: string; onStatus: (value: string) => void };
+
+export function SyncRuns({ admin, sources, refresh, status, onStatus }: Props) {
+  const { t, num, lang } = useI18n();
   const copy = t.admin.syncSources;
   const when = useWhen();
   const [source, setSource] = useState('');
-  const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
+  const [items, setItems] = useState<SyncRun[]>([]);
+  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
-  const [perPage, setPerPage] = useState(25);
-  const [data, setData] = useState<Page<SyncRun> | null>(null);
   const [loading, setLoading] = useState(false);
+  const ticket = useRef(0);
+  const fetchPage = (next: number) => {
+    const mine = ++ticket.current;
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(next), per_page: String(PER_PAGE), ...(source ? { source } : {}), ...(status ? { status } : {}), ...(query.trim() ? { q: query.trim() } : {}) });
+    void send<Page<SyncRun>>(`/api/v1/admin/sync-runs?${params}`, 'GET', undefined, admin.token)
+      .then((answer) => {
+        if (mine !== ticket.current) return;
+        setItems((now) => (next === 0 ? answer.items : [...now, ...answer.items]));
+        setTotal(Number(answer.total));
+        setPage(next);
+      })
+      .catch(() => undefined)
+      .finally(() => mine === ticket.current && setLoading(false));
+  };
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setLoading(true);
-      const params = new URLSearchParams({ page: String(page), per_page: String(perPage), ...(source ? { source } : {}), ...(status ? { status } : {}), ...(query.trim() ? { q: query.trim() } : {}) });
-      void send<Page<SyncRun>>(`/api/v1/admin/sync-runs?${params}`, 'GET', undefined, admin.token).then(setData).catch(() => undefined).finally(() => setLoading(false));
-    }, 200);
+    const timer = window.setTimeout(() => fetchPage(0), 200);
     return () => window.clearTimeout(timer);
-  }, [source, status, query, page, perPage, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rows = data?.items ?? [];
-  const columns: Column<SyncRun>[] = [
-    {
-      key: 'source',
-      label: copy.source,
-      sort: (first, second) => first.source_name.localeCompare(second.source_name),
-      text: (row) => row.source,
-      cell: (row) => (
-        <span className="grid min-w-0">
-          <strong className="truncate">{row.source_name}</strong>
-          <span className="text-caption text-muted-foreground">{when(Number(row.started_at))} · {copy.by[row.started_by === 'schedule' ? 'schedule' : 'manual']}</span>
-        </span>
-      ),
-    },
-    { key: 'status', label: t.admin.modeStatus, sort: (first, second) => first.status.localeCompare(second.status), text: (row) => row.status, cell: (row) => <StatusBadge status={row.status} /> },
-    { key: 'attempts', label: copy.attempts, align: 'end', sort: (first, second) => first.attempts - second.attempts, text: (row) => row.attempts, cell: (row) => num(row.attempts) },
-    { key: 'seen', label: copy.seen, align: 'end', hideBelow: 'sm', text: (row) => row.rows_seen, cell: (row) => num(row.rows_seen) },
-    { key: 'created', label: copy.created, align: 'end', hideBelow: 'md', text: (row) => row.rows_created, cell: (row) => num(row.rows_created) },
-    { key: 'updated', label: copy.updated, align: 'end', hideBelow: 'md', text: (row) => row.rows_updated, cell: (row) => num(row.rows_updated) },
-    { key: 'skipped', label: copy.skipped, align: 'end', hideBelow: 'md', text: (row) => row.rows_skipped, cell: (row) => num(row.rows_skipped) },
-    { key: 'finished', label: copy.finished, hideBelow: 'lg', text: (row) => (row.finished_at ? when(Number(row.finished_at)) : ''), cell: (row) => <span className="whitespace-nowrap text-footnote text-muted-foreground">{when(row.finished_at)}</span> },
-    { key: 'error', label: copy.error, hideBelow: 'lg', text: (row) => row.error ?? '', cell: (row) => <span className="block max-w-[36ch] truncate text-footnote text-avoid-ink" title={row.error ?? ''}>{row.error ?? ''}</span> },
-  ];
+  }, [source, status, query, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dayOf = (run: SyncRun) => new Date(Number(run.started_at) * 1000).toDateString();
+  const label = (run: SyncRun) => {
+    const day = new Date(Number(run.started_at) * 1000);
+    const apart = Math.round((new Date(new Date().toDateString()).getTime() - new Date(day.toDateString()).getTime()) / 86_400_000);
+    if (apart === 0) return copy.today;
+    if (apart === 1) return copy.yesterday;
+    return day.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: day.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  };
+  const pills = [{ value: '', label: copy.all }, ...(['running', 'ok', 'failed'] as SyncStatus[]).map((value) => ({ value, label: copy.status[value] }))];
   return (
-    <section className="surface grid gap-4 rounded-2xl p-5 sm:p-6">
-      <SectionTitle icon={Clock} title={copy.runsTitle} lead={copy.runsLead} accent="river" className="mb-0" />
-      <DataTable
-        label={copy.runsTitle}
-        rows={rows}
-        columns={columns}
-        rowKey={(row) => String(row.id)}
-        exportName="sync-runs"
-        empty={<p className="text-center text-subhead text-muted-foreground">{copy.noRuns}</p>}
-        server={{ total: Number(data?.total ?? 0), page, perPage: Number(data?.per_page ?? perPage), onPage: setPage, query, onQuery: setQuery, loading, onPerPage: setPerPage }}
-        filters={
-          <div className="flex flex-wrap items-center gap-3">
-            <Select value={source} onChange={(event) => { setSource(event.target.value); setPage(0); }} aria-label={copy.source} className="h-10 min-w-48 rounded-full">
-              <option value="">{copy.allSources}</option>
-              {sources.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-            </Select>
-            <Select value={status} onChange={(event) => { setStatus(event.target.value); setPage(0); }} aria-label={copy.filterStatus}>
-              <option value="">{copy.all}</option>
-              {STATUSES.map((value) => <option key={value} value={value}>{copy.status[value]}</option>)}
-            </Select>
-          </div>
-        }
-      />
-    </section>
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <SyncPills pills={pills} value={status} onChange={onStatus} label={copy.statusFilter} />
+        <Select value={source} onChange={(event) => setSource(event.target.value)} aria-label={copy.source} className="h-10 min-w-48 rounded-full">
+          <option value="">{copy.allSources}</option>
+          {sources.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+        </Select>
+        <label className="field flex h-10 min-w-[12rem] flex-1 items-center gap-2 rounded-full px-4">
+          <Search size={16} className="text-muted-foreground" />
+          <span className="sr-only">{t.table.search}</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.table.search} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
+        </label>
+      </div>
+      {items.length === 0 && !loading ? (
+        <p className="sw-card text-center text-subhead text-muted-foreground">{copy.noRuns}</p>
+      ) : (
+        <ol className="sw-timeline" aria-busy={loading} aria-label={copy.runsTitle}>
+          {items.map((run, at) => (
+            <Fragment key={run.id}>
+              {(at === 0 || dayOf(items[at - 1] as SyncRun) !== dayOf(run)) && <li className="sw-day" title={when(Number(run.started_at))}>{label(run)}</li>}
+              <RunItem run={run} />
+            </Fragment>
+          ))}
+        </ol>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-footnote text-muted-foreground">
+        <p aria-live="polite">{copy.shownOf.replace('{n}', num(items.length)).replace('{m}', num(total))}</p>
+        {items.length < total && <Button variant="outline" size="sm" state={loading ? 'busy' : 'idle'} onClick={() => fetchPage(page + 1)}>{copy.showMore}</Button>}
+      </div>
+    </div>
   );
 }

@@ -1,0 +1,393 @@
+/* External sync: its own small world on the admin page. Warm grey ground, white raised pills, near-black ink and one lime-yellow signal
+   (the reference: a clinical timeline dashboard). Everything is scoped: `.sw-scope` remaps the app's own tokens inside it so the kit parts
+   (switch, select, input, button, data table) follow without being touched, and it is also put on the add / edit dialog, which the page
+   portals out of the panel. Lime marks the live thing only: the chosen action, a finished run, a switch that is on in dark. Never text on
+   a light ground. Light and dark live in one declaration each (light-dark), as in tokens.css. */
+.sw-scope {
+  --sw-ground: light-dark(#e4e3dc, #1b1c17);
+  --sw-card: light-dark(#eeede7, #25261f);
+  --sw-field: light-dark(#f8f7f3, #30312a);
+  --sw-track: light-dark(#d3d2c9, #12130f);
+  --sw-soft: light-dark(#e9e8e1, #2c2d26);
+  --sw-pill: light-dark(#ffffff, #eeede4);
+  --sw-pill-ink: #17180f;
+  --sw-line: light-dark(#c9c8bd, #3b3c33);
+  --sw-ink: light-dark(#17180f, #f1f0e8);
+  --sw-muted: light-dark(#585850, #adaca1);
+  --sw-lime: #e2f538;
+  --sw-lime-ink: #1a1c06;
+
+  --background: var(--sw-ground);
+  --foreground: var(--sw-ink);
+  --card: var(--sw-card);
+  --popover: light-dark(#f6f5f0, #2c2d26);
+  --muted: var(--sw-soft);
+  --muted-foreground: var(--sw-muted);
+  --faint-foreground: light-dark(#6a6a60, #94938a);
+  --border: var(--sw-line);
+  --input: var(--sw-line);
+  --accent: light-dark(rgb(23 24 15 / 0.06), rgb(255 255 255 / 0.07));
+  --primary: light-dark(#17180f, #e2f538);
+  --primary-foreground: light-dark(#ffffff, #1a1c06);
+  --primary-soft: light-dark(rgb(23 24 15 / 0.07), rgb(226 245 56 / 0.14));
+  --ring: light-dark(#17180f, #e2f538);
+
+  /* the app's sunny call-to-action button follows the world: lime with dark ink, a neutral lift instead of the sun's glow */
+  --sun: var(--sw-lime);
+  --sun-hover: color-mix(in srgb, var(--sw-lime) 86%, #fff);
+  --sun-ink: var(--sw-lime-ink);
+  --lift-sun-sm: 0 1px 1px rgb(0 0 0 / 0.16), 0 4px 10px -6px rgb(0 0 0 / 0.4);
+  --lift-sun: 0 1px 1px rgb(0 0 0 / 0.16), 0 8px 16px -8px rgb(0 0 0 / 0.45);
+}
+
+/* the panel the whole page sits in */
+.sw-panel {
+  background: var(--sw-ground);
+  color: var(--sw-ink);
+  border-radius: 2rem;
+  padding: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .sw-panel {
+    padding: 1.75rem;
+  }
+}
+.sw-card {
+  background: var(--sw-card);
+  border-radius: 1.5rem;
+  padding: 1rem;
+}
+@media (min-width: 40rem) {
+  .sw-card {
+    padding: 1.25rem;
+  }
+}
+
+/* fields rest as a lighter well, not the frosted glass of the rest of the app */
+.sw-scope .field {
+  background: var(--sw-field);
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.sw-scope .field:is(input, textarea, select):focus,
+.sw-scope .field:focus-within,
+.sw-scope .field[data-state='open'] {
+  border-color: var(--sw-ink);
+  box-shadow: 0 0 0 3px light-dark(rgb(23 24 15 / 0.12), rgb(226 245 56 / 0.28));
+}
+.sw-scope .field::placeholder {
+  color: var(--faint-foreground);
+}
+
+/* ---- pill tab bar: a dark track, a white raised pill that glides under the chosen tab ---- */
+.sw-tabs {
+  position: relative;
+  display: inline-flex;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.3125rem;
+  border-radius: 999px;
+  background: var(--sw-track);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sw-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--sw-ink) 74%, transparent);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+.sw-tab:hover {
+  color: var(--sw-ink);
+}
+.sw-tab[aria-selected='true'] {
+  color: var(--sw-pill-ink);
+}
+.sw-tab:focus-visible {
+  outline: 2px solid var(--sw-lime);
+  outline-offset: 2px;
+}
+.sw-tab-count {
+  min-width: 1.5rem;
+  padding-inline: 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+  text-align: center;
+}
+.sw-glider {
+  position: absolute;
+  z-index: 0;
+  inset-block: 0.3125rem;
+  left: 0;
+  border-radius: 999px;
+  background: var(--sw-pill);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 8px 18px -10px rgb(0 0 0 / 0.35);
+  opacity: 0;
+}
+.sw-glider[data-ready] {
+  opacity: 1;
+  transition: transform 340ms cubic-bezier(0.2, 0.9, 0.25, 1), width 340ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@media (min-width: 30rem) {
+  .sw-tab {
+    padding-inline: 1.25rem;
+  }
+}
+/* on a phone the three tabs must fit the rail: words only */
+@media (max-width: 29.99rem) {
+  .sw-tab-count,
+  .sw-tab > svg {
+    display: none;
+  }
+}
+
+/* ---- filter pills: quiet when off, the white pill when chosen ---- */
+.sw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  background: var(--sw-soft);
+  color: var(--sw-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.sw-pill:hover {
+  color: var(--sw-ink);
+}
+.sw-pill[aria-checked='true'] {
+  background: var(--sw-pill);
+  color: var(--sw-pill-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 6px 14px -9px rgb(0 0 0 / 0.3);
+}
+.sw-pill:focus-visible {
+  outline: 2px solid var(--sw-ink);
+  outline-offset: 2px;
+}
+.sw-pill-n {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+/* ---- vitals: label small, figure large, the way the reference reads a patient ---- */
+.sw-vitals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem 1.75rem;
+  margin: 0;
+}
+.sw-vital {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-radius: 1rem;
+  text-align: start;
+  color: inherit;
+}
+.sw-vital-press {
+  margin: -0.125rem -0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.75rem;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.sw-vital-press:hover {
+  background: var(--accent);
+}
+.sw-vital-press:focus-visible {
+  outline: 2px solid var(--sw-ink);
+}
+.sw-vital dt {
+  color: var(--sw-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.sw-vital dd {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.sw-vital dd small {
+  color: var(--sw-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* ---- the lime action and the dark pill chips ---- */
+.sw-lime {
+  background: var(--sw-lime);
+  color: var(--sw-lime-ink);
+}
+.sw-lime:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sw-lime) 88%, #fff);
+}
+.sw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.875rem 0 0.25rem;
+  border-radius: 999px;
+  background: light-dark(#6f6f68, #3c3d34);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sw-chip-icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--sw-pill);
+  color: var(--sw-pill-ink);
+}
+.sw-chip b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sw-chip[data-tone='zero'] {
+  background: var(--sw-soft);
+  color: var(--sw-muted);
+}
+.sw-chip[data-tone='zero'] .sw-chip-icon {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--sw-line);
+  color: var(--sw-muted);
+}
+.sw-chip[data-tone='retry'] {
+  background: var(--sw-lime);
+  color: var(--sw-lime-ink);
+}
+.sw-chip[data-tone='retry'] .sw-chip-icon {
+  background: var(--sw-lime-ink);
+  color: var(--sw-lime);
+}
+
+/* ---- the timeline of runs: one rail, a node per run, the run beside it ---- */
+.sw-timeline {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sw-timeline::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: 1.25rem;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: linear-gradient(to bottom, transparent, var(--sw-line) 1.5rem, var(--sw-line) calc(100% - 1.5rem), transparent);
+}
+.sw-day {
+  position: relative;
+  padding-inline-start: 3.5rem;
+  color: var(--sw-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sw-run {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.sw-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--sw-lime);
+  color: var(--sw-lime-ink);
+  box-shadow: 0 0 0 6px var(--sw-ground);
+}
+.sw-node[data-state='failed'] {
+  background: light-dark(#2b2c24, #3b3c33);
+  color: light-dark(#ffffff, #fca5a5);
+}
+.sw-node[data-state='running'] {
+  background: var(--sw-pill);
+  color: var(--sw-pill-ink);
+  animation: sw-pulse 1.6s ease-in-out infinite;
+}
+@keyframes sw-pulse {
+  50% {
+    box-shadow: 0 0 0 6px var(--sw-ground), 0 0 0 9px color-mix(in srgb, var(--sw-lime) 55%, transparent);
+  }
+}
+.sw-run-card {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--sw-card);
+}
+.sw-run-card[data-state='failed'] {
+  background: color-mix(in srgb, var(--avoid) 9%, var(--sw-card));
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-node[data-state='running'] {
+    animation: none;
+  }
+  .sw-glider[data-ready] {
+    transition: none;
+  }
+  .sw-tab,
+  .sw-pill {
+    transition: none;
+  }
+}
+
+/* ---- the data table inside the panel: no second frame, a quiet header band ---- */
+.sw-scope .table-frame {
+  background: transparent;
+  border-color: var(--sw-line);
+  border-radius: 1.25rem;
+}
+.sw-scope .data-table thead th {
+  background: var(--sw-soft);
+  color: var(--sw-muted);
+}
+.sw-scope .data-table tbody tr:hover {
+  background: var(--accent);
+}
+.sw-scope .data-table .field {
+  background: var(--sw-field);
+}
