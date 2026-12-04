@@ -26,6 +26,7 @@ const RECIPES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/databas
 const POSTS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/posts.sql"));
 const WORDING: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_siyam.sql"));
 const ACCOUNTS_MEDICINES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/accounts_medicines.sql"));
+const RECIPES_MORE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_more.sql"));
 const RECIPE_VIDEOS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipe_videos.sql"));
 const MEDICINES_MORE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/medicines_more.sql"));
 const HEALTH: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_health.sql"));
@@ -225,6 +226,8 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     Ok(true)
 }
 
+    // last: it links each recipe to catalogue foods, so every food seed above must have run
+    transaction.execute_unprepared(RECIPES_MORE).await?;
 async fn insert_all(db: &DatabaseTransaction, seed: &SeedFile) -> Result<(), DbErr> {
     let code = seed.country.code.clone();
     country::ActiveModel { id: NotSet, code: Set(code.clone()), name: Set(seed.country.name.to_json()), active: Set(true), sort: Set(0) }
