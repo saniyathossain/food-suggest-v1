@@ -40,14 +40,14 @@ export function useLinks(): NavLink[] {
 }
 
 export const navItem =
-  'nav-link press inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-subhead 2xl:px-4 font-medium text-foreground/72 [&_svg]:opacity-85';
+  'nav-link press inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-subhead font-medium text-foreground/72 [&_svg]:opacity-85';
 
 /** Static twin of the Radix menu trigger, shown until the menu's chunk arrives (keeps Radix off the first paint). */
 export function ConditionsTrigger() {
   const { t } = useI18n();
   return (
     <button type="button" className={navItem}>
-      <LayoutGrid size={17} className="max-2xl:hidden" /> {t.nav.conditions} <ChevronDown size={14} />
+      <LayoutGrid size={17} className="@max-[1359px]/bar:hidden" /> {t.nav.conditions} <ChevronDown size={14} />
     </button>
   );
 }
@@ -74,17 +74,17 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
     return () => window.removeEventListener('menu:toggle', toggle);
   }, []);
   return (
-    <header data-chrome className="gutter sticky top-0 z-40 pt-[calc(10px+env(safe-area-inset-top))]">
+    <header data-chrome className="gutter @container/bar sticky top-0 z-40 pt-[calc(10px+env(safe-area-inset-top))]">
       <div className="glass flex h-[60px] min-w-0 items-center gap-2 rounded-2xl pl-3.5 pr-2">
         <a href="/" onClick={onLink} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1 text-title-3 font-extrabold tracking-tight">
           <img src="/favicon.svg" alt="" width="32" height="32" />
           <span>{t.app.name}</span>
         </a>
-        <nav ref={liquid.host} aria-label={t.nav.main} className="nav-track liquid-host ml-3 hidden min-w-0 items-center gap-1 xl:flex">
+        <nav ref={liquid.host} aria-label={t.nav.main} className="nav-track liquid-host ml-3 hidden min-w-0 items-center gap-1 overflow-x-clip xl:flex">
           <LiquidPill pill={liquid.pill} />
           {links.filter((link) => !link.menuOnly).map((link) => (
             <a key={link.href} href={link.href} onClick={onLink} className={navItem} aria-current={section === link.href ? 'page' : undefined}>
-              <link.Glyph size={17} className="max-2xl:hidden" /> {link.label}
+              <link.Glyph size={17} className="@max-[1359px]/bar:hidden" /> {link.label}
             </a>
           ))}
           <Suspense fallback={<ConditionsTrigger />}>
@@ -92,10 +92,10 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           </Suspense>
         </nav>
         <span className="flex-1" />
-        <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card text-subhead text-muted-foreground transition-colors hover:bg-muted hover:text-foreground 2xl:px-3 2xl:pr-2">
+        <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card text-subhead text-muted-foreground transition-colors hover:bg-muted hover:text-foreground @min-[1480px]/bar:px-3 @min-[1480px]/bar:pr-2">
           <Search size={18} />
-          <span className="hidden 2xl:inline">{t.spotlight.button}</span>
-          <kbd className="hidden rounded-md border bg-card px-1.5 text-caption font-semibold 2xl:inline">⌘K</kbd>
+          <span className="hidden @min-[1480px]/bar:inline">{t.spotlight.button}</span>
+          <kbd className="hidden rounded-md border bg-card px-1.5 text-caption font-semibold @min-[1480px]/bar:inline">⌘K</kbd>
         </button>
         <PreferenceButtons className="max-xl:hidden" />
         {auth.me && ['super_admin', 'admin', 'editor', 'medical_reviewer'].includes(auth.me.role) && (
@@ -107,10 +107,6 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           <a href="/account" onClick={onLink} aria-label={t.auth.account} title={auth.me?.name ?? t.auth.account} aria-current={path === '/account' ? 'page' : undefined} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1">
             <span className="grid size-10 place-items-center rounded-full bg-cta text-subhead font-bold text-cta-ink">
               {(auth.me?.name ?? '?').trim().charAt(0).toUpperCase() || <UserRound size={18} />}
-            </span>
-            <span className="hidden min-w-0 max-w-[140px] leading-tight 2xl:grid">
-              <strong className="truncate text-subhead">{auth.me?.name}</strong>
-              <span className="truncate text-caption text-muted-foreground">{auth.me?.email}</span>
             </span>
           </a>
         ) : (
