@@ -171,6 +171,15 @@ export type { LinkInputDto as LinkInput } from '../generated/LinkInputDto';
 export type { LinkPatchDto as LinkPatch } from '../generated/LinkPatchDto';
 export type { LinkSavedDto as LinkSaved } from '../generated/LinkSavedDto';
 
+// food combinations: which foods go well together and which are better not eaten together (codes/backend/src/app/dtos/pairs.rs)
+export type { PairKind } from '../generated/PairKind';
+export type { PairFoodDto as PairFood } from '../generated/PairFoodDto';
+export type { FoodPairDto as FoodPair } from '../generated/FoodPairDto';
+export type { PairRowDto as PairRow } from '../generated/PairRowDto';
+export type { PairCountDto as PairCount } from '../generated/PairCountDto';
+export type { PairsPageDto as PairsPage } from '../generated/PairsPageDto';
+export type { MealPairDto as MealPair } from '../generated/MealPairDto';
+
 // a condition's details: symptoms, causes, warning signs (codes/backend/src/app/dtos/{catalog,details}.rs)
 export type { DetailKind } from '../generated/DetailKind';
 export type { DetailGroupDto as DetailGroup } from '../generated/DetailGroupDto';

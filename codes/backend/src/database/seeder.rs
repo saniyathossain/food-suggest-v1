@@ -41,6 +41,8 @@ const GROWTH_PHOTOS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/d
 const BABY_POSTS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/posts_baby.sql"));
 const GROWTH_PHOTOS_2: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth2.sql"));
 const GROWTH_PHOTOS_3: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth3.sql"));
+const GROWTH_PHOTOS_4: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth4.sql"));
+const FOOD_PAIRS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_pairs_data.sql"));
 const GROWTH_CATALOG_2: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth2.sql"));
 const BP_LOW: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/bp_low.sql"));
 const CHICKEN_KINDS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth3.sql"));
@@ -222,14 +224,16 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     transaction.execute_unprepared(BABY_POSTS).await?;
     transaction.execute_unprepared(GROWTH_PHOTOS_2).await?;
     transaction.execute_unprepared(GROWTH_PHOTOS_3).await?;
+    transaction.execute_unprepared(GROWTH_PHOTOS_4).await?;
+    transaction.execute_unprepared(FOOD_PAIRS).await?;
     transaction.execute_unprepared(BASELINE_REVIEW).await?;
+    // last: it links each recipe to catalogue foods, so every food seed above must have run
+    transaction.execute_unprepared(RECIPES_MORE).await?;
+    transaction.execute_unprepared(RECIPES_MORE_PHOTOS).await?;
     transaction.commit().await?;
     Ok(true)
 }
 
-    // last: it links each recipe to catalogue foods, so every food seed above must have run
-    transaction.execute_unprepared(RECIPES_MORE).await?;
-    transaction.execute_unprepared(RECIPES_MORE_PHOTOS).await?;
 async fn insert_all(db: &DatabaseTransaction, seed: &SeedFile) -> Result<(), DbErr> {
     let code = seed.country.code.clone();
     country::ActiveModel { id: NotSet, code: Set(code.clone()), name: Set(seed.country.name.to_json()), active: Set(true), sort: Set(0) }

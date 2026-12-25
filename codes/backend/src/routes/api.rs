@@ -1,4 +1,4 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, health, insights, details, library, links, me, meals, ops, options, plan, staff};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, health, insights, details, library, links, me, meals, ops, options, pairs, plan, staff};
 use crate::app::http::middleware::require_admin;
 use crate::bootstrap::AppState;
 use crate::app::services::media::MAX_UPLOAD_BYTES;
@@ -74,6 +74,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/conditions/{slug}", get(catalog::condition))
         .route("/foods", get(catalog::foods))
         .route("/links", get(links::list))
+        .route("/pairs", get(pairs::list))
         .route("/library/medicines", get(library::list))
         .route("/library/medicines/{slug}", get(library::detail))
         .route("/foods/{slug}", get(catalog::food))
@@ -123,6 +124,7 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/api/v1/conditions/{slug}", "public", "condition: foods, timing, habits, sources"),
     ("GET", "/api/v1/foods", "public", "food search"),
     ("GET", "/api/v1/links", "public", "what is linked to X: ?from=food:rice (kind:key, required) &to=condition|medicine|allergen|criterion|food &verdict= &q= &cursor= &limit= (cursor-paged, stricter verdict wins per pair, counts per kind)"),
+    ("GET", "/api/v1/pairs", "public", "food combinations: ?food=slug &kind=pairs_well|boosts_absorption|avoid_together|keep_apart &q= &sort=kind|az &cursor= &limit= (cursor-paged, counts per kind); a food's own pairs also ride on GET /foods/{slug}"),
     ("GET", "/api/v1/admin/links", "admin", "every link, both ends and both languages: ?from= &to= &verdict= &q= &page= &per_page="),
     ("POST", "/api/v1/admin/links", "editor", "add a link; written to the table that holds that kind of pair (rules, medicine notes, allergens, else links)"),
     ("PATCH", "/api/v1/admin/links/{id}", "editor", "change a link's verdict, reason, source or on/off (id from the list: link:12, rule:55 …)"),

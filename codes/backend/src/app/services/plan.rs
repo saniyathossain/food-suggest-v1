@@ -7,7 +7,7 @@ use crate::app::exceptions::AppError;
 use crate::app::models::{food_rule, meal_slot};
 use crate::app::repositories::CatalogSnapshot;
 use crate::app::services::catalog::media_url;
-use crate::app::services::{criteria, diet_mode, preparation, CatalogIndex, CatalogService};
+use crate::app::services::{criteria, diet_mode, pairs, preparation, CatalogIndex, CatalogService};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Countries whose people the WHO Asian BMI action points and the IDF South Asian waist limits apply to.
@@ -119,17 +119,15 @@ impl PlanService {
         blocked: &BTreeMap<i32, Allergen>,
     ) -> MealDto {
         let slugs: Vec<&str> = slot.items.as_array().map(|items| items.iter().filter_map(|item| item.as_str()).collect()).unwrap_or_default();
-        let mut items: Vec<MealItemDto> = slugs
+        let chosen: Vec<(i32, MealItemDto)> = slugs
             .into_iter()
             .filter_map(|slug| index.food_by_slug(slug))
             .filter(|food| !blocked.contains_key(&food.id))
-            .map(|food| MealItemDto {
-                slug: food.slug.clone(),
-                name: index.text(&food.name),
-                verdict: Self::verdict_of(verdicts, food.id),
-            })
-            .filter(|item| item.verdict != Verdict::Avoid)
+            .map(|food| (food.id, MealItemDto { slug: food.slug.clone(), name: index.text(&food.name), verdict: Self::verdict_of(verdicts, food.id) }))
+            .filter(|(_, item)| item.verdict != Verdict::Avoid)
             .collect();
+        let food_ids: Vec<i32> = chosen.iter().map(|(id, _)| *id).collect();
+        let mut items: Vec<MealItemDto> = chosen.into_iter().map(|(_, item)| item).collect();
         items.sort_by_key(|item| item.verdict.strictness() == 2);
         MealDto {
             slug: slot.slug.clone(),
@@ -138,6 +136,7 @@ impl PlanService {
             image: media_url(slot.media_id),
             cutout: media_url(slot.cutout_media_id),
             items,
+            pair_notes: pairs::for_meal(index, &food_ids),
         }
     }
 

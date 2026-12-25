@@ -10,6 +10,7 @@ pub mod links;
 pub mod me;
 pub mod ops;
 pub mod options;
+pub mod pairs;
 pub mod meals;
 pub mod media;
 pub mod page;

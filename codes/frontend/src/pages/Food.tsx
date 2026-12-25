@@ -8,6 +8,7 @@ import { PlanNext } from '@/components/journey/NextStep';
 import { LinkedWith } from '@/components/links/LinkedWith';
 import { FoodHero } from '@/components/food/FoodHero';
 import { Nutrition } from '@/components/food/Nutrition';
+import { Pairs } from '@/components/food/Pairs';
 import { FoodThumb } from '@/components/FoodRow';
 import { FoodBones } from '@/components/kit/routeskeleton';
 import { ErrorBox } from '@/components/kit/loaderror';
@@ -99,7 +100,7 @@ function SwapList({ data }: { data: FoodDetail }) {
 function withDefaults(raw: FoodDetail | undefined): FoodDetail | undefined {
   if (!raw) return undefined;
   const partial = raw as Partial<FoodDetail> & FoodDetail;
-  return { ...raw, season: partial.season ?? [], variants: partial.variants ?? [], photos: partial.photos ?? [], in_season: partial.in_season ?? false, origin: partial.origin ?? 'local' };
+  return { ...raw, season: partial.season ?? [], variants: partial.variants ?? [], photos: partial.photos ?? [], pairs: partial.pairs ?? [], in_season: partial.in_season ?? false, origin: partial.origin ?? 'local' };
 }
 
 export default function Food({ slug }: { slug: string }) {
@@ -122,6 +123,7 @@ export default function Food({ slug }: { slug: string }) {
             <FoodHero data={data} variant={variant} />
             <Nutrition key={data.slug} variants={data.variants} bestWay={data.best_way} glycemic={data.glycemic} chosen={variant} setChosen={setChosen} />
             <ByCondition data={data} />
+            <Pairs pairs={data.pairs} />
             <Meals data={data} />
             <SwapList data={data} />
             {data.recipes.length > 0 && (

@@ -15,6 +15,7 @@ pub mod food_category;
 pub mod food_rule;
 pub mod food_subcategory;
 pub mod food_media;
+pub mod food_pair;
 pub mod food_variant;
 pub mod food_variant_rule;
 pub mod habit;

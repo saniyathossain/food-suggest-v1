@@ -11,6 +11,7 @@ pub mod links;
 pub mod meal;
 pub mod mode;
 pub mod options;
+pub mod pairs;
 pub mod ops;
 pub mod plan;
 pub mod share;

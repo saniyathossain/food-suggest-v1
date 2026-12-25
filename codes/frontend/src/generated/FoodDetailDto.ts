@@ -2,6 +2,7 @@
 import type { CategoryDto } from "./CategoryDto";
 import type { FoodConditionVerdictDto } from "./FoodConditionVerdictDto";
 import type { FoodOrigin } from "./FoodOrigin";
+import type { FoodPairDto } from "./FoodPairDto";
 import type { FoodPhotoDto } from "./FoodPhotoDto";
 import type { FoodSwapDto } from "./FoodSwapDto";
 import type { FoodVariantDto } from "./FoodVariantDto";
@@ -35,4 +36,8 @@ glycemic: GlycemicDto | null, category: CategoryDto, subcategory: SubcategoryDto
 /**
  * recipes that use this food
  */
-recipes: Array<RecipeCardDto>, verdicts: Array<FoodConditionVerdictDto>, meal_slots: Array<MealSlotBriefDto>, swaps: Array<FoodSwapDto>, sources: Array<SourceDto>, };
+recipes: Array<RecipeCardDto>, verdicts: Array<FoodConditionVerdictDto>, meal_slots: Array<MealSlotBriefDto>, swaps: Array<FoodSwapDto>, 
+/**
+ * foods that go well with this one, and foods better not eaten with it (helpful kinds first)
+ */
+pairs: Array<FoodPairDto>, sources: Array<SourceDto>, };

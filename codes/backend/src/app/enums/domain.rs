@@ -779,6 +779,60 @@ impl Locale {
     }
 }
 
+/// How two foods relate when eaten together (food_pairs.relation; the SQL CHECK holds the same words). The first two are good news,
+/// the last two a caution: the page groups them as "Pairs well with" and "Better not together".
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum PairKind {
+    /// a balanced plate: each makes up for what the other lacks
+    #[sea_orm(string_value = "pairs_well")]
+    PairsWell,
+    /// one helps the body take up a nutrient of the other (vitamin C with iron, fat with lycopene)
+    #[sea_orm(string_value = "boosts_absorption")]
+    BoostsAbsorption,
+    /// together they stack salt, sugar, fat or stimulants
+    #[sea_orm(string_value = "avoid_together")]
+    AvoidTogether,
+    /// fine on the same day, but a couple of hours apart (tea or coffee and iron-rich food)
+    #[sea_orm(string_value = "keep_apart")]
+    KeepApart,
+}
+
+impl PairKind {
+    /// The order a page lists them in: what helps first, then what to watch.
+    pub const ALL: [Self; 4] = [Self::BoostsAbsorption, Self::PairsWell, Self::KeepApart, Self::AvoidTogether];
+
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::PairsWell => "pairs_well",
+            Self::BoostsAbsorption => "boosts_absorption",
+            Self::AvoidTogether => "avoid_together",
+            Self::KeepApart => "keep_apart",
+        }
+    }
+
+    pub fn parse(word: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.word() == word.trim())
+    }
+
+    /// True for the two kinds that are good news.
+    pub const fn is_positive(self) -> bool {
+        matches!(self, Self::PairsWell | Self::BoostsAbsorption)
+    }
+
+    /// Position in `ALL`, for sorting.
+    pub const fn rank(self) -> u8 {
+        match self {
+            Self::BoostsAbsorption => 0,
+            Self::PairsWell => 1,
+            Self::KeepApart => 2,
+            Self::AvoidTogether => 3,
+        }
+    }
+}
+
 /// What a link joins: a food, a condition, a medicine generic, an allergen, or a criterion (a band of a reading, or an audience).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
 #[ts(export)]

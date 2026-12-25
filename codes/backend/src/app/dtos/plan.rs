@@ -134,6 +134,8 @@ pub struct MealDto {
     /// the slot's dish as a transparent image, when one exists
     pub cutout: Option<String>,
     pub items: Vec<MealItemDto>,
+    /// foods of this meal that go well together, or are better not eaten together (cautions first)
+    pub pair_notes: Vec<crate::app::dtos::pairs::MealPairDto>,
 }
 
 #[derive(Debug, Serialize, Clone, TS)]

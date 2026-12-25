@@ -284,6 +284,8 @@ pub struct FoodDetailDto {
     pub verdicts: Vec<FoodConditionVerdictDto>,
     pub meal_slots: Vec<MealSlotBriefDto>,
     pub swaps: Vec<FoodSwapDto>,
+    /// foods that go well with this one, and foods better not eaten with it (helpful kinds first)
+    pub pairs: Vec<crate::app::dtos::pairs::FoodPairDto>,
     pub sources: Vec<SourceDto>,
 }
 

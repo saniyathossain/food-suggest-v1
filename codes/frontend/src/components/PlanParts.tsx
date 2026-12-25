@@ -6,6 +6,7 @@ import { Leaf } from '@/components/icons/page';
 import { Cutout } from '@/components/kit/cutout';
 import { Photo } from '@/components/kit/photo';
 import { FoodRow } from '@/components/FoodRow';
+import { PairKindPill, isGood } from '@/components/food/pairkind';
 import { Lane, Lanes } from '@/components/Lanes';
 import { verdictColor } from '@/components/Verdict';
 import { clock, useI18n } from '@/lib/i18n';
@@ -66,6 +67,21 @@ export function PlanMeals({ data }: { data: Plan }) {
                 </li>
               ))}
             </ul>
+            {meal.pair_notes.length > 0 && (
+              <ul aria-label={t.pairs.inMeal} className="grid gap-1.5 border-t pt-3">
+                {meal.pair_notes.map((note, index) => (
+                  <li key={index} className="grid gap-0.5 text-footnote">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <PairKindPill kind={note.relation} />
+                      <b className="font-semibold">
+                        {note.first} {isGood(note.relation) ? '+' : '·'} {note.second}
+                      </b>
+                    </span>
+                    <span className="text-muted-foreground">{note.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </li>
       ))}

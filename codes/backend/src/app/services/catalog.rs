@@ -6,7 +6,7 @@ use crate::app::dtos::catalog::{
 use crate::app::enums::{AgeGroup, Allergen, DetailKind, Gender, Locale, Verdict};
 use crate::app::exceptions::AppError;
 use crate::app::repositories::CatalogSnapshot;
-use crate::app::services::{content, diet_mode, preparation, CatalogIndex};
+use crate::app::services::{content, diet_mode, pairs, preparation, CatalogIndex};
 use crate::app::support::clock::current_month;
 use crate::app::support::i18n::matches;
 
@@ -240,6 +240,7 @@ impl CatalogService {
                 })
                 .collect(),
             swaps: Self::swaps(snapshot, &index, food),
+            pairs: pairs::for_food(&index, food.id),
             sources: Self::sources_for(&index, &condition_ids),
         })
     }

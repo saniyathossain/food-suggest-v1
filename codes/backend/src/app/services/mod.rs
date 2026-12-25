@@ -14,6 +14,7 @@ pub mod media;
 pub mod medication;
 pub mod ops;
 pub mod options;
+pub mod pairs;
 pub mod personal;
 mod plan;
 pub mod preparation;
