@@ -4,7 +4,7 @@ use crate::app::enums::Role;
 use crate::app::exceptions::AppError;
 use crate::app::models::{audit_entry, password_reset, session, user};
 use crate::app::support::secrets::now;
-use sea_orm::sea_query::{Expr, Func};
+use sea_orm::sea_query::{Expr, ExprTrait, Func};
 use sea_orm::ActiveValue::{NotSet, Set};
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbBackend, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Statement,
@@ -65,7 +65,7 @@ impl AccountRepository {
         .insert(&self.db)
         .await?;
         let stamp = Statement::from_sql_and_values(DbBackend::Postgres, "UPDATE users SET last_login_at = now() WHERE id = $1", [user_id.into()]);
-        self.db.execute(stamp).await?;
+        self.db.execute_raw(stamp).await?;
         Ok(())
     }
 

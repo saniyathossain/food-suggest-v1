@@ -103,8 +103,8 @@ export function LaneBones({ count = 4 }: Readonly<{ count?: number | undefined }
 /** A food card (components/FoodCard.tsx): the picture inset in the card, name, category, the energy strip, verdicts. */
 export function FoodCardBone({ ratio = 'aspect-[16/9]' }: Readonly<{ ratio?: string | undefined }>) {
   return (
-    <div aria-hidden className="surface flex flex-col gap-1 rounded-[26px] p-2.5">
-      <Bone className={cn('w-full rounded-[20px]', ratio)} />
+    <div aria-hidden className="surface flex flex-col gap-1 rounded-xl p-2.5">
+      <Bone className={cn('w-full rounded-lg', ratio)} />
       <div className="grid gap-2 px-2 pb-2 pt-2.5">
         <TextBone className="h-5 w-3/5" />
         <TextBone className="h-3 w-2/5" />
@@ -135,8 +135,8 @@ export function FoodGridBones({ count = 8 }: Readonly<{ count?: number | undefin
 /** A recipe card (components/recipe/RecipeCard.tsx): photo, title, two lines, three chips, the difficulty footer. */
 export function RecipeCardBone({ className }: Readonly<{ className?: string | undefined }>) {
   return (
-    <div aria-hidden className={cn('surface flex flex-col gap-3 rounded-[26px] p-2.5', className)}>
-      <Bone className="aspect-[4/3] w-full rounded-[20px]" />
+    <div aria-hidden className={cn('surface flex flex-col gap-3 rounded-xl p-2.5', className)}>
+      <Bone className="aspect-[4/3] w-full rounded-lg" />
       <div className="grid gap-2 px-1.5 pb-1.5">
         <TextBone className="h-5 w-3/4" />
         <TextBone className="h-3" />
@@ -220,7 +220,7 @@ export function TierBones() {
   return (
     <div aria-busy="true" className="grid gap-5 md:grid-cols-3">
       {[0, 1, 2].map((index) => (
-        <div key={index} className="surface grid content-start gap-5 rounded-[28px] p-6">
+        <div key={index} className="surface grid content-start gap-5 rounded-xl p-6">
           <div className="grid gap-2">
             <TextBone className="h-5 w-20" />
             <TextBone className="h-3 w-4/5" />

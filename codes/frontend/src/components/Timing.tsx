@@ -10,12 +10,12 @@ import { cn, tone } from '@/lib/utils';
 export function TimingList({ items, showCondition = false }: { items: Timing[]; showCondition?: boolean }) {
   const { t, lang } = useI18n();
   return (
-    <ol className="relative grid gap-3 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-px before:bg-border">
+    <ol className="relative grid content-start gap-3 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-px before:bg-border">
       {items.map((item, index) => {
         const good = item.kind === 'do';
         return (
           <li key={`${item.title}-${index}`} className="relative grid grid-cols-[40px_1fr] gap-3">
-            <span aria-label={t.timing[item.kind]} className={cn('z-10 grid size-10 place-items-center rounded-full text-white ring-4 ring-background', good ? 'bg-recommended' : 'bg-avoid')}>
+            <span role="img" aria-label={t.timing[item.kind]} className={cn('z-10 grid size-10 place-items-center rounded-full text-white ring-4 ring-background', good ? 'bg-recommended' : 'bg-avoid')}>
               {good ? <Check size={18} strokeWidth={2.6} /> : <Close size={18} strokeWidth={2.6} />}
             </span>
             <div className="surface rounded-xl p-4">

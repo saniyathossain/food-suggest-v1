@@ -19,14 +19,14 @@ export default function Home({ boot }: { boot: Bootstrap }) {
       <div className="page grid gap-12 pt-6 lg:gap-14">
         {status === 'loading' && (
           <div aria-busy="true" className="grid gap-4 md:grid-cols-[1fr_1.3fr_1fr]">
-            <span className="shimmer block h-[420px] rounded-[28px]" />
-            <span className="shimmer block h-[420px] rounded-[28px]" />
-            <span className="shimmer block h-[420px] rounded-[28px] max-md:hidden" />
+            <span className="shimmer block h-[420px] rounded-xl" />
+            <span className="shimmer block h-[420px] rounded-xl" />
+            <span className="shimmer block h-[420px] rounded-xl max-md:hidden" />
           </div>
         )}
         {status === 'out' && <Landing boot={boot} />}
         {status === 'in' && (
-          <Suspense fallback={<span aria-busy="true" className="shimmer block h-[420px] rounded-[28px]" />}>
+          <Suspense fallback={<span aria-busy="true" className="shimmer block h-[420px] rounded-xl" />}>
             <Dashboard boot={boot} />
           </Suspense>
         )}

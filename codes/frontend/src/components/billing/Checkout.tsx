@@ -112,7 +112,7 @@ export function Checkout({ tier }: { tier: Tier }) {
           <p className="text-footnote font-semibold text-muted-foreground">{t.billing.method}</p>
           <div className="grid gap-2" role="radiogroup" aria-label={t.billing.method}>
             {gateways.map((item) => (
-              <button key={item.slug} type="button" role="radio" aria-checked={gateway?.slug === item.slug} onClick={() => setChosen(item.slug)} className={cn('press flex cursor-pointer items-center gap-3 rounded-2xl border bg-card px-3.5 py-2.5 text-left text-subhead transition-colors', gateway?.slug === item.slug && 'border-foreground')}>
+              <button key={item.slug} type="button" role="radio" aria-checked={gateway?.slug === item.slug} onClick={() => setChosen(item.slug)} className={cn('press flex cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left text-subhead transition-colors', gateway?.slug === item.slug ? 'border-transparent bg-primary-soft' : 'bg-card')}>
                 <span className="grid size-9 place-items-center rounded-full bg-accent">{item.driver === 'sslcommerz' ? <CreditCard size={18} /> : <Wallet size={18} />}</span>
                 <span className="grid">
                   <strong>{item.name}</strong>

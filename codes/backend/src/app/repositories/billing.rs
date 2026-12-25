@@ -3,7 +3,7 @@
 use crate::app::enums::PaymentStatus;
 use crate::app::exceptions::AppError;
 use crate::app::models::{payment, payment_gateway, user};
-use sea_orm::sea_query::{Expr, Func};
+use sea_orm::sea_query::{Expr, ExprTrait, Func};
 
 use sea_orm::{ActiveModelTrait, ColumnTrait, Condition, DatabaseConnection, DbBackend, EntityTrait, FromQueryResult, Order, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, QueryTrait, Statement, TransactionTrait};
 use serde_json::Value;

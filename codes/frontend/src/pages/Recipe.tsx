@@ -1,4 +1,4 @@
-// One recipe, FlavorFit's recipe page: a white sheet with the dish photo inset on the left and the title, meta chips (kind,
+// One recipe: a white sheet with the dish photo inset on the left and the title, meta chips (kind,
 // time, servings, difficulty in chef hats), summary and condition fit on the right; the cooking video (our photo as poster,
 // YouTube only when pressed, then a floating mini player when you scroll on); ingredients as tiles you tick off while
 // cooking; the method as numbered step cards; tips on a mint card. Nothing here is invented: every value is the recipe's.
@@ -50,7 +50,7 @@ function Fit({ data }: { data: RecipeData }) {
       <p className="text-footnote font-semibold text-muted-foreground">{t.recipes.fit}</p>
       <ul className="flex flex-wrap gap-1.5">
         {ordered.map((entry) => (
-          <li key={entry.condition.slug} className={cn('inline-flex items-center gap-2 rounded-full border bg-card py-1 pl-2.5 pr-1 text-footnote font-semibold', mine.includes(entry.condition.slug) && 'border-foreground')} style={tone(entry.condition.color)} title={entry.verdict !== 'recommended' && entry.verdict !== 'ok' ? `${t.recipes.because} ${entry.because}` : undefined}>
+          <li key={entry.condition.slug} className={cn('inline-flex items-center gap-2 rounded-full border py-1 pl-2.5 pr-1 text-footnote font-semibold', mine.includes(entry.condition.slug) ? 'border-transparent bg-primary-soft' : 'bg-card')} style={tone(entry.condition.color)} title={entry.verdict !== 'recommended' && entry.verdict !== 'ok' ? `${t.recipes.because} ${entry.because}` : undefined}>
             <i className="dot" /> {entry.condition.name} <VerdictBadge verdict={entry.verdict} />
           </li>
         ))}
@@ -67,7 +67,7 @@ function Ingredients({ data }: { data: RecipeData }) {
     <section aria-labelledby="ingredients-title" className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 id="ingredients-title" className="flex items-center gap-2.5 text-title-2">
-          <span className="grid size-9 place-items-center rounded-xl border bg-card text-foreground"><ListChecks size={18} /></span>
+          <span className="tile size-9 rounded-md [--tone:var(--violet)]"><ListChecks size={18} /></span>
           {t.recipes.ingredients}
         </h2>
         <p className="text-footnote font-semibold text-muted-foreground" aria-live="polite">
@@ -78,8 +78,8 @@ function Ingredients({ data }: { data: RecipeData }) {
         {data.ingredients.map((item, index) => {
           const ticked = done.includes(index);
           return (
-            <li key={`${item.item}${index}`}>
-              <button type="button" role="checkbox" aria-checked={ticked} onClick={() => flip(index)} className={cn('press grid h-full w-full cursor-pointer content-between gap-3 rounded-[20px] border p-3.5 text-left transition-colors', ticked ? 'border-transparent bg-[var(--tint-mint)] text-[var(--tint-ink)]' : 'bg-card hover:border-foreground/25')}>
+            <li key={`${item.item}${index}`} className="grid grid-rows-[1fr_auto] content-start">
+              <button type="button" role="checkbox" aria-checked={ticked} onClick={() => flip(index)} className={cn('press grid w-full cursor-pointer content-between gap-3 rounded-lg border p-3.5 text-left transition-colors', ticked ? 'border-transparent bg-[var(--tint-mint)] text-[var(--tint-ink)]' : 'bg-card hover:border-foreground/25')}>
                 <span className={cn('grid size-6 place-items-center rounded-full border-2 transition-colors', ticked ? 'border-foreground bg-ink text-ink-foreground' : 'border-border')}>
                   {ticked && <Check size={13} strokeWidth={2.4} />}
                 </span>
@@ -89,7 +89,7 @@ function Ingredients({ data }: { data: RecipeData }) {
                 </span>
               </button>
               {item.food && (
-                <a href={`/food/${item.food}`} onClick={onLink} className="mt-1 inline-block px-1 text-caption font-semibold text-primary hover:underline">
+                <a href={`/food/${item.food}`} onClick={onLink} className="mt-1 inline-block px-1 justify-self-start py-1 text-caption font-semibold text-primary">
                   {item.food_name ?? item.item}
                 </a>
               )}
@@ -106,12 +106,12 @@ function Steps({ data }: { data: RecipeData }) {
   return (
     <section aria-labelledby="steps-title" className="grid gap-4">
       <h2 id="steps-title" className="flex items-center gap-2.5 text-title-2">
-        <span className="grid size-9 place-items-center rounded-xl border bg-card text-foreground"><Utensils size={18} /></span>
+        <span className="tile size-9 rounded-md [--tone:var(--violet)]"><Utensils size={18} /></span>
         {t.recipes.steps}
       </h2>
       <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data.steps.map((step, index) => (
-          <li key={step} className="surface grid content-start gap-3 rounded-[24px] p-5">
+          <li key={step} className="surface grid content-start gap-3 rounded-xl p-5">
             <span className="flex items-center justify-between gap-3">
               <span className="text-caption font-semibold text-muted-foreground">{t.recipes.stepOf.replace('{n}', num(index + 1)).replace('{m}', num(data.steps.length))}</span>
               <span className="grid size-9 place-items-center rounded-full bg-ink text-subhead font-extrabold text-ink-foreground">{num(index + 1)}</span>
@@ -132,8 +132,8 @@ export default function Recipe({ slug }: { slug: string }) {
   return (
     <main className="page grid grid-cols-[minmax(0,1fr)] gap-10">
       <Crumbs trail={[{ href: '/recipes', label: t.nav.recipes }]} here={data.title} />
-      <header className="surface grid gap-6 rounded-[32px] p-3 sm:p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
-        <Photo src={data.image} alt={data.title} eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 620px" tone="#e8a33d" className="rounded-[24px]" />
+      <header className="surface grid gap-6 rounded-xl p-3 sm:p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
+        <Photo src={data.image} alt={data.title} eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 620px" tone="#e8a33d" className="rounded-xl" />
         <div className="grid content-center gap-5 px-2 pb-3 lg:px-0 lg:py-4 lg:pr-6">
           <h1 className="text-display">{data.title}</h1>
           <div className="flex flex-wrap gap-1.5">
@@ -156,7 +156,7 @@ export default function Recipe({ slug }: { slug: string }) {
           <VideoPlayer url={data.video_url} title={data.title} channel={data.video_channel} poster={data.image} />
           <div className="order-first grid content-start gap-2 lg:order-none lg:gap-3 lg:pt-2">
             <h2 id="video-title" className="flex items-center gap-2.5 text-title-2">
-              <span className="grid size-9 place-items-center rounded-xl border bg-card text-foreground"><Youtube size={18} /></span>
+              <span className="tile size-9 rounded-md [--tone:var(--violet)]"><Youtube size={18} /></span>
               {t.video.label}
             </h2>
             <p className="text-subhead text-muted-foreground">{t.video.note}</p>

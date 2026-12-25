@@ -2,13 +2,14 @@
 // built on, and common questions. Its own chunk, loaded after the first paint.
 import { ArrowRight, BookOpen, Check, ShieldKey } from '@/components/icons/page';
 import { Carousel } from '@/components/kit/carousel';
-import { GlowBars, GlowCard, GlowLine } from '@/components/kit/glow';
+import { TintBars, TintCard, TintLine } from '@/components/kit/tintcard';
 import { SectionTitle } from '@/components/kit/section';
 import { ArticleCard } from '@/pages/Read';
 import { endpoints, useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
 import type { Bootstrap, FoodSearch, PostCard, RecipeCard } from '@/lib/types';
+import { tone } from '@/lib/utils';
 
 const SOURCES = ['NHS', 'WHO', 'NIH · MedlinePlus', 'Harvard T.H. Chan', 'British Heart Foundation', 'Diabetes UK', 'USDA FoodData Central', 'Bangladesh Dietary Guidelines'];
 
@@ -26,30 +27,30 @@ function Inside({ boot }: { boot: Bootstrap }) {
   return (
     <section aria-labelledby="inside-title" className="grid gap-8">
       <div className="grid gap-2">
-        <h2 id="inside-title" className="text-[clamp(28px,3vw,40px)]">{t.more.insideTitle}</h2>
+        <h2 id="inside-title" className="text-large-title">{t.more.insideTitle}</h2>
         <p className="text-callout text-muted-foreground">{t.more.insideLead}</p>
       </div>
       <div className="grid gap-5 md:grid-cols-3 xl:gap-7">
-        <GlowCard
-          glow="green"
+        <TintCard
+          tint="green"
           label={t.more.foodsLabel.replace('{n}', num(foods?.length ?? 0)).replace('{m}', num(perMonth[month] ?? 0))}
           statement={t.more.foodsLine}
           word={t.more.foodsWord}
-          chart={foods && <GlowLine values={perMonth} mark={month} markLabel={`${monthName(month)} · ${num(perMonth[month] ?? 0)}`} title={t.dash.perMonth} />}
+          chart={foods && <TintLine values={perMonth} mark={month} markLabel={`${monthName(month)} · ${num(perMonth[month] ?? 0)}`} title={t.dash.perMonth} />}
         />
-        <GlowCard
-          glow="violet"
+        <TintCard
+          tint="violet"
           label={t.more.conditionsLabel.replace('{n}', num(boot.conditions.length))}
           statement={t.more.conditionsLine}
           word={t.more.conditionsWord}
-          chart={<GlowBars values={rules} labels={boot.conditions.map((item) => item.name)} title={t.more.rulesTitle} markLabel={t.more.rules.replace('{n}', num(topRules))} />}
+          chart={<TintBars values={rules} labels={boot.conditions.map((item) => item.name)} title={t.more.rulesTitle} markLabel={t.more.rules.replace('{n}', num(topRules))} />}
         />
-        <GlowCard
-          glow="amber"
+        <TintCard
+          tint="amber"
           label={t.more.recipesLabel.replace('{n}', num(recipes?.length ?? 0)).replace('{m}', num(videos))}
           statement={t.more.recipesLine}
           word={t.more.recipesWord}
-          chart={recipes && <GlowBars values={minutes} labels={recipes.map((recipe) => recipe.title)} title={t.more.minutesTitle} markLabel={`${num(Math.max(0, ...minutes))} ${t.recipes.minutes}`} />}
+          chart={recipes && <TintBars values={minutes} labels={recipes.map((recipe) => recipe.title)} title={t.more.minutesTitle} markLabel={`${num(Math.max(0, ...minutes))} ${t.recipes.minutes}`} />}
         />
       </div>
     </section>
@@ -81,10 +82,10 @@ function Articles() {
 function Trust() {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="trust-title" className="surface grid gap-6 rounded-[30px] p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+    <section aria-labelledby="trust-title" className="surface grid gap-6 rounded-xl p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
       <div className="grid gap-3">
-        <span className="grid size-12 place-items-center rounded-xl border bg-card"><ShieldKey size={22} /></span>
-        <h2 id="trust-title" className="text-[clamp(26px,2.6vw,34px)]">{t.more.trustTitle}</h2>
+        <span aria-hidden className="tile size-11 rounded-lg" style={tone('var(--river)')}><ShieldKey size={22} /></span>
+        <h2 id="trust-title" className="text-title-1">{t.more.trustTitle}</h2>
         <p className="text-callout text-muted-foreground">{t.more.trustLead}</p>
       </div>
       <ul className="flex flex-wrap gap-2">
@@ -104,15 +105,15 @@ function Questions() {
   return (
     <section aria-labelledby="faq-title" className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <div className="grid content-start gap-2">
-        <h2 id="faq-title" className="text-[clamp(28px,3vw,40px)]">{t.more.faqTitle}</h2>
+        <h2 id="faq-title" className="text-large-title">{t.more.faqTitle}</h2>
         <p className="text-callout text-muted-foreground">{t.more.faqLead}</p>
       </div>
-      <div className="grid gap-3">
+      <div className="surface divide-y rounded-xl px-5 sm:px-7">
         {items.map(([question, answer]) => (
-          <details key={question} className="surface group rounded-[22px] p-5 open:pb-6">
+          <details key={question} className="group py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-callout font-semibold [&::-webkit-details-marker]:hidden">
               {question}
-              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border transition-transform group-open:rotate-45">+</span>
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-accent transition-transform duration-200 group-open:rotate-45">+</span>
             </summary>
             <p className="mt-3 text-subhead text-muted-foreground">{answer}</p>
           </details>

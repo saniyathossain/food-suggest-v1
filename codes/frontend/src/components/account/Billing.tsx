@@ -52,7 +52,7 @@ export function Billing({ me }: { me: Me }) {
       <div className="grid gap-4 md:grid-cols-[minmax(0,320px)_1fr]">
         <div className="pastel grid content-between gap-6 p-5 [--tile:var(--tint-lilac)]">
           <div className="grid gap-1">
-            <p className="flex items-center gap-2 text-caption font-semibold uppercase tracking-wider opacity-70"><Crown size={14} /> {t.tiers.current}</p>
+            <p className="flex items-center gap-2 text-footnote font-semibold opacity-80"><Crown size={14} /> {t.tiers.current}</p>
             <p className="text-title-1 font-extrabold tracking-tight">{me.tier.name}</p>
             {me.tier_expires_on && <p className="text-subhead opacity-80">{t.billing.until.replace('{day}', digits(me.tier_expires_on, lang))}</p>}
           </div>

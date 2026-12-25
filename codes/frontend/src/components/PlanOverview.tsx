@@ -23,7 +23,7 @@ export function PlanOverview({ draft }: { draft: Profile }) {
   if (!data) {
     return (
       <div aria-busy="true" className="grid gap-3 md:grid-cols-3">
-        {[0, 1, 2].map((index) => <span key={index} className="shimmer block h-44 rounded-[22px]" />)}
+        {[0, 1, 2].map((index) => <span key={index} className="shimmer block h-44 rounded-lg" />)}
       </div>
     );
   }
@@ -58,15 +58,15 @@ export function PlanOverview({ draft }: { draft: Profile }) {
         })}
       </ul>
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="grid content-start gap-2 rounded-[22px] border bg-card/60 p-4">
-          <p className="flex items-center gap-2 text-callout font-bold"><Clock size={17} /> {t.overview.meals}</p>
+        <div className="grid content-start gap-2 rounded-lg border bg-card/60 p-4">
+          <div className="flex items-center gap-2 text-callout font-bold"><Clock size={17} /> {t.overview.meals}</div>
           <ol className="flex flex-wrap gap-1.5">
             {data.meals.map((meal) => (
               <li key={meal.slug} className="rounded-full bg-muted px-3 py-1 text-footnote"><strong className="font-semibold">{clock(meal.time, lang)}</strong> · {meal.name}</li>
             ))}
           </ol>
         </div>
-        <div className="grid content-start gap-2 rounded-[22px] border bg-card/60 p-4">
+        <div className="grid content-start gap-2 rounded-lg border bg-card/60 p-4">
           <p className="flex items-center gap-2 text-callout font-bold"><Leaf size={17} /> {t.overview.tips}</p>
           <ul className="grid gap-1.5">
             {tips.map((tip) => (

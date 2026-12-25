@@ -46,8 +46,8 @@ export function FoodBadges({ inSeason, imported, gi = null, age = null }: { inSe
 
 export function FoodCard({ food, category, sizes, ratio = '4 / 3', className, children }: Props) {
   return (
-    <a href={`/food/${food.slug}`} onClick={onLink} className={cn('surface group flex flex-col gap-1 rounded-[26px] p-2.5', className)}>
-      <div className="relative overflow-hidden rounded-[20px] bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)]">
+    <a href={`/food/${food.slug}`} onClick={onLink} className={cn('surface group flex flex-col gap-1 rounded-xl p-2.5', className)}>
+      <div className="relative overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)]">
         {/* the picture itself, no backdrop: a transparent dish sits on the card and lifts under the pointer; a photo fills the top */}
         <div className="relative grid" style={{ aspectRatio: ratio }}>
           {food.cutout ? (

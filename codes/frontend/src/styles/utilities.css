@@ -28,17 +28,15 @@
 /* ---- surfaces ---------------------------------------------------------------- */
 
 /* liquid glass: ONLY the floating top bar, its menus and its sheets. What slides underneath is diffused into colour, never into
-   letters; the top edge catches the light. Weak devices (data-strained) and reduced transparency get the solid pane. */
+   letters. One hairline and a soft fall. Weak devices (data-strained) and reduced transparency get the solid pane. */
 @utility glass {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(120% 140% at 50% -40%, color-mix(in srgb, var(--glass-shine) 60%, transparent), transparent 55%),
-    var(--glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
-  backdrop-filter: blur(22px) saturate(1.9) brightness(1.04);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
   border: 1px solid var(--glass-edge);
-  box-shadow: var(--sh-lg);
+  box-shadow: var(--sh-md);
   html[data-strained] & {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -52,35 +50,35 @@
 }
 /* glass for what is read on top of the page (menus, sheets, Spotlight): the same frost, a denser pane */
 @utility glass-dense {
-  background:
-    radial-gradient(120% 140% at 50% -40%, color-mix(in srgb, var(--glass-shine) 40%, transparent), transparent 55%),
-    var(--glass-dense);
+  background: var(--glass-dense);
 }
 
-/* a content card: solid white on the tinted ground, a hairline and a low shadow (Pathya is solid, not frosted). A card that is a
-   link rises a little under the pointer. */
+/* a content card: a pane over the still mesh (no live blur, so any number of them is free), one hairline, a soft fall below. A card
+   that is a link answers with its edge and its shade; it does not jump. */
 @utility surface {
-  /* liquid glass without a live blur (cheap at any count): a glint in the top-left corner, a sheen along the top, the frosted
-     tint, and one bright rim */
-  background:
-    radial-gradient(130% 85% at 0% 0%, var(--pane-glint), transparent 46%),
-    linear-gradient(180deg, var(--pane-sheen), transparent 30%),
-    var(--pane);
+  background: var(--pane);
   color: var(--card-foreground);
   border: 1px solid var(--pane-rim);
-  /* one hairline edge (no inner line), the sheen lives in the fill */
-  box-shadow: 0 1px 2px var(--shade), 0 10px 30px -18px var(--shade-deep);
+  box-shadow: 0 1px 2px var(--shade), 0 14px 30px -24px var(--shade-deep);
   transition:
-    transform 320ms var(--ease-spring),
-    box-shadow 320ms var(--ease-spring),
+    transform 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out),
+    background-color 200ms ease,
     border-color 200ms ease;
   &:is(a, [role='link']):hover {
-    transform: translate3d(0, -3px, 0);
-    box-shadow: var(--sh-lg);
-    border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+    background: var(--card);
+    box-shadow: 0 1px 2px var(--shade), 0 18px 34px -20px var(--shade-deep);
+    border-color: color-mix(in srgb, var(--foreground) 14%, transparent);
   }
   &:is(a, [role='link']):active {
-    transform: translate3d(0, -1px, 0) scale(0.995);
+    transform: scale(0.985);
+    transition-duration: 100ms;
+  }
+  html[data-strained] & {
+    background: var(--card);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--card);
   }
 }
 /* a quieter pane: the muted fill, no shadow (disclaimers, notes) */
@@ -117,8 +115,11 @@
   place-items: center;
   flex: none;
   color: color-mix(in srgb, var(--tone) 72%, var(--foreground));
-  background: color-mix(in srgb, var(--tone) 15%, var(--card));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) 16%, var(--card));
+  /* on a ground of its own tint it would vanish: there it is a light pane */
+  .tone-ground & {
+    background: color-mix(in srgb, var(--card) 66%, transparent);
+  }
 }
 /* a section's accent family (--tone): a soft tinted ground behind a whole band of the page */
 @utility tone-ground {
@@ -128,7 +129,7 @@
 }
 /* a soft wash of a tone (--tone): a lane's head, a verdict's icon */
 @utility tone-soft {
-  color: color-mix(in srgb, var(--tone) 82%, var(--foreground));
+  color: color-mix(in srgb, var(--tone) 62%, var(--foreground));
   background: color-mix(in srgb, var(--tone) 13%, transparent);
 }
 /* a small dot of a tone */
@@ -143,76 +144,14 @@
 
 /* ---- presses and lights -------------------------------------------------------- */
 
-/* a springy press for anything clickable */
+/* the press for anything clickable: it gives at once and settles back without a bounce */
 @utility press {
   transition-property: transform, background-color, color, border-color, box-shadow, opacity;
-  transition-duration: 320ms;
-  transition-timing-function: var(--ease-bounce), ease, ease, ease, ease, ease;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out), ease, ease, ease, ease, ease;
   &:active:not(:disabled) {
-    transform: scale(0.96);
-    transition-duration: 90ms;
-    transition-timing-function: var(--ease-out), ease, ease, ease, ease, ease;
-  }
-}
-
-/* a light that sweeps across a filled button once per hover */
-@utility shine {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(110deg, transparent 32%, rgb(255 255 255 / 0.34) 50%, transparent 68%);
-    transform: translateX(-130%);
-    transition: transform 750ms var(--ease-out);
-  }
-  &:hover::before {
-    transform: translateX(130%);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &::before {
-      display: none;
-    }
-  }
-}
-
-/* a light that circles the border, for the one thing on a page that wants attention (kit/beam.tsx) */
-@property --beam-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-@utility beam {
-  position: relative;
-  &[data-lit]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1.5px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: conic-gradient(
-      from var(--beam-angle),
-      transparent 0 78%,
-      var(--brand) 88%,
-      color-mix(in srgb, var(--brand) 45%, white) 94%,
-      transparent 100%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: beam-spin 5s linear 3;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &::after {
-      animation: none;
-    }
+    transform: scale(0.97);
+    transition-duration: 100ms;
   }
 }
 
@@ -256,7 +195,6 @@
   border-radius: 999px;
   border: 1px solid transparent;
   background: var(--card);
-  box-shadow: 0 1px 2px var(--shade);
   font-size: var(--text-subhead);
   font-weight: 600;
   white-space: nowrap;
@@ -271,7 +209,7 @@
     border-color: color-mix(in srgb, var(--chip-fg, var(--primary)) 40%, var(--border));
   }
   &:is(button):active {
-    transform: scale(0.95);
+    transform: scale(0.97);
   }
   &:is([aria-pressed='true'], [data-on='true']) {
     color: var(--background);
@@ -345,12 +283,13 @@
     color: var(--foreground);
   }
   & > button:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
+  /* the raised plate, as on iOS: the one part of a flat control with a shadow */
   & > button[aria-pressed='true'] {
-    color: var(--background);
-    background: var(--foreground);
-    box-shadow: 0 4px 10px -4px var(--shade-deep);
+    color: var(--foreground);
+    background: var(--plate);
+    box-shadow: 0 1px 2px var(--shade-deep);
   }
 }
 @utility seg-sm {
@@ -369,12 +308,10 @@
 
 /* ---- type -------------------------------------------------------------------------- */
 
-/* a small uppercase label over a figure or a section */
+/* a small label over a figure, set as words */
 @utility eyebrow {
-  font-size: var(--text-caption);
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--text-footnote);
+  font-weight: 600;
   color: var(--muted-foreground);
 }
 /* a large figure: tight tracking, digits of one width */
@@ -574,16 +511,16 @@
   background-color: var(--tile, var(--tint-mint));
   color: var(--tint-ink);
   --muted-foreground: color-mix(in srgb, var(--tint-ink) 80%, var(--tile, var(--tint-mint)));
-  border-radius: 1.5rem;
+  border-radius: var(--radius);
 }
 
-/* FlavorFit's violet promo card: white ink, a soft inner glow */
+/* the violet promo card, one to a page: white ink on it */
 @utility promo {
   background:
-    radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 0.18), transparent 60%),
+    radial-gradient(90% 120% at 100% 0%, rgb(255 255 255 / 0.1), transparent 65%),
     var(--violet);
   color: #fff;
-  border-radius: 1.75rem;
+  border-radius: var(--radius);
 }
 
 /* A data table (admin): a rounded header band in the muted ink, roomy rows that light up under the pointer, figures in tabular
@@ -595,10 +532,8 @@
     padding: 0.625rem 0.75rem;
     background: var(--muted);
     color: var(--muted-foreground);
-    font-size: var(--text-caption);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--text-footnote);
+    font-weight: 600;
     white-space: nowrap;
     border: 0;
   }
@@ -618,6 +553,12 @@
   }
   & tbody tr:last-child td {
     border-bottom: 0;
+  }
+  & tr > :first-child {
+    padding-inline-start: 1.125rem;
+  }
+  & tr > :last-child {
+    padding-inline-end: 1.125rem;
   }
 }
 

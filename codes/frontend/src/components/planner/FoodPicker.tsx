@@ -53,7 +53,7 @@ export function FoodPicker({ foods, verdicts, onAdd, onClose }: Props) {
             <FoodThumb image={chosen.image} cutout={chosen.cutout} name={chosen.name} category={chosen.category} size="size-14" />
             <div className="min-w-0 flex-1">
               <strong className="block truncate text-callout">{chosen.name}</strong>
-              <button type="button" onClick={() => setChosen(null)} className="text-footnote font-semibold text-primary hover:underline">
+              <button type="button" onClick={() => setChosen(null)} className="text-footnote font-semibold text-primary transition-colors hover:text-foreground">
                 {t.planner.change}
               </button>
             </div>

@@ -32,7 +32,7 @@ export function SyncPlatforms({ platforms, onUse }: Props) {
               <p className="text-subhead text-muted-foreground">{item.note[lang] || item.note.en}</p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <a href={item.docs_url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-footnote font-semibold underline-offset-4 hover:underline">
+              <a href={item.docs_url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-footnote font-semibold underline-offset-4 transition-colors hover:text-foreground">
                 {copy.platformDocs}
                 <ExternalLink size={14} />
               </a>

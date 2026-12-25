@@ -8,7 +8,7 @@ import { onLink, usePath } from '@/lib/router';
 import { sectionOf } from '@/lib/section';
 import { cn } from '@/lib/utils';
 
-const item = 'ios-tab press grid min-w-0 flex-1 cursor-pointer justify-items-center gap-0.5 rounded-2xl px-1 pb-1 pt-1.5 text-[10.5px] font-semibold leading-none text-foreground/60 transition-colors';
+const item = 'ios-tab press grid min-w-0 flex-1 cursor-pointer justify-items-center gap-0.5 rounded-2xl px-1 pb-1 pt-1.5 text-[11px] font-semibold leading-[1.35] text-foreground/60 transition-colors';
 
 function Tab({ href, label, Glyph, current }: { href: string; label: string; Glyph: AppIcon; current: boolean }) {
   return (

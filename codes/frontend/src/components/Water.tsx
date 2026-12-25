@@ -18,8 +18,8 @@ export function WaterWidget({ className }: { className?: string | undefined }) {
     if (glasses > count) toast(`${num(glasses)} / ${num(GOAL)} ${t.widget.glasses}`);
   };
   return (
-    <section aria-labelledby="water-title" className={cn('pastel relative isolate overflow-hidden rounded-[28px] p-5 [--tile:var(--tint-sky)] [--tone:var(--ok)] sm:p-6', className)}>
-      {/* FlavorFit's water tile: the tile fills with a slow wave as glasses are logged */}
+    <section aria-labelledby="water-title" className={cn('pastel relative isolate overflow-hidden rounded-xl p-5 [--tile:var(--tint-sky)] [--tone:var(--ok)] sm:p-6', className)}>
+      {/* the tile fills with a slow wave as glasses are logged */}
       <span aria-hidden className="water-fill absolute inset-x-0 bottom-0 -z-10" style={{ height: `${Math.round((count / GOAL) * 100)}%` }}>
         <svg viewBox="0 0 400 20" preserveAspectRatio="none" className="water-wave absolute -top-[14px] left-0 h-4 w-[200%]">
           <path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 T 250 10 T 300 10 T 350 10 T 400 10 V 20 H 0 Z" fill="currentColor" />

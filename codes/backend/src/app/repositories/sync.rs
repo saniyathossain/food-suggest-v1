@@ -213,12 +213,12 @@ impl SyncRepository {
     }
 
     pub async fn sources(&self) -> Result<Vec<SourceRow>, AppError> {
-        let rows = self.db.query_all(statement(&format!("SELECT {SOURCE_COLUMNS} FROM sync_sources ORDER BY slug"), vec![])).await?;
+        let rows = self.db.query_all_raw(statement(&format!("SELECT {SOURCE_COLUMNS} FROM sync_sources ORDER BY slug"), vec![])).await?;
         Ok(rows.iter().filter_map(to_source).collect())
     }
 
     pub async fn source(&self, slug: &str) -> Result<Option<SourceRow>, AppError> {
-        let row = self.db.query_one(statement(&format!("SELECT {SOURCE_COLUMNS} FROM sync_sources WHERE slug = $1"), vec![slug.to_owned().into()])).await?;
+        let row = self.db.query_one_raw(statement(&format!("SELECT {SOURCE_COLUMNS} FROM sync_sources WHERE slug = $1"), vec![slug.to_owned().into()])).await?;
         Ok(row.as_ref().and_then(to_source))
     }
 
@@ -226,7 +226,7 @@ impl SyncRepository {
     pub async fn insert(&self, config: &SourceConfig) -> Result<bool, AppError> {
         let sql = "INSERT INTO sync_sources (slug, name, kind, base_url, method, headers, query_template, timeout_ms, max_retries, backoff_base_ms, backoff_factor, backoff_max_ms, jitter, schedule_hours, active, body, mode, platform) \
                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)";
-        match self.db.execute(statement(sql, config_values(config))).await {
+        match self.db.execute_raw(statement(sql, config_values(config))).await {
             Ok(_) => Ok(true),
             Err(error) if duplicate(&error) => Ok(false),
             Err(error) => Err(error.into()),
@@ -235,33 +235,33 @@ impl SyncRepository {
 
     pub async fn update(&self, config: &SourceConfig) -> Result<bool, AppError> {
         let sql = "UPDATE sync_sources SET name = $2, kind = $3, base_url = $4, method = $5, headers = $6, query_template = $7, timeout_ms = $8, max_retries = $9, backoff_base_ms = $10, backoff_factor = $11, backoff_max_ms = $12, jitter = $13, schedule_hours = $14, active = $15, body = $16, mode = $17, platform = $18, updated_at = now() WHERE slug = $1";
-        Ok(self.db.execute(statement(sql, config_values(config))).await?.rows_affected() == 1)
+        Ok(self.db.execute_raw(statement(sql, config_values(config))).await?.rows_affected() == 1)
     }
 
     /// Remember the request that just passed "Test" for this source.
     pub async fn set_tested(&self, slug: &str, hash: &str) -> Result<(), AppError> {
-        self.db.execute(statement("UPDATE sync_sources SET tested_hash = $2 WHERE slug = $1", vec![slug.to_owned().into(), hash.to_owned().into()])).await?;
+        self.db.execute_raw(statement("UPDATE sync_sources SET tested_hash = $2 WHERE slug = $1", vec![slug.to_owned().into(), hash.to_owned().into()])).await?;
         Ok(())
     }
 
     pub async fn platforms(&self) -> Result<Vec<PlatformRow>, AppError> {
-        let rows = self.db.query_all(statement("SELECT slug, name, kind, base_url, method, headers, query_template, body, mode, docs_url, note FROM sync_platforms ORDER BY sort, slug", vec![])).await?;
+        let rows = self.db.query_all_raw(statement("SELECT slug, name, kind, base_url, method, headers, query_template, body, mode, docs_url, note FROM sync_platforms ORDER BY sort, slug", vec![])).await?;
         Ok(rows.iter().filter_map(to_platform).collect())
     }
 
     pub async fn platform_exists(&self, slug: &str) -> Result<bool, AppError> {
-        Ok(self.db.query_one(statement("SELECT 1 AS found FROM sync_platforms WHERE slug = $1", vec![slug.to_owned().into()])).await?.is_some())
+        Ok(self.db.query_one_raw(statement("SELECT 1 AS found FROM sync_platforms WHERE slug = $1", vec![slug.to_owned().into()])).await?.is_some())
     }
 
     pub async fn delete(&self, slug: &str) -> Result<bool, AppError> {
-        Ok(self.db.execute(statement("DELETE FROM sync_sources WHERE slug = $1", vec![slug.to_owned().into()])).await?.rows_affected() == 1)
+        Ok(self.db.execute_raw(statement("DELETE FROM sync_sources WHERE slug = $1", vec![slug.to_owned().into()])).await?.rows_affected() == 1)
     }
 
     /// Close runs that never finished (a restart mid-run), so their sources can run again.
     pub async fn close_stale(&self) -> Result<(), AppError> {
         let stale = format!("status = 'running' AND started_at < now() - {STALE_AFTER}");
-        self.db.execute(statement(&format!("UPDATE sync_sources SET last_status = 'failed', last_error = 'the run was interrupted' WHERE last_status = 'running' AND id IN (SELECT source_id FROM sync_runs WHERE {stale})"), vec![])).await?;
-        self.db.execute(statement(&format!("UPDATE sync_runs SET status = 'failed', finished_at = now(), error = 'the run was interrupted (the server restarted or it hung)' WHERE {stale}"), vec![])).await?;
+        self.db.execute_raw(statement(&format!("UPDATE sync_sources SET last_status = 'failed', last_error = 'the run was interrupted' WHERE last_status = 'running' AND id IN (SELECT source_id FROM sync_runs WHERE {stale})"), vec![])).await?;
+        self.db.execute_raw(statement(&format!("UPDATE sync_runs SET status = 'failed', finished_at = now(), error = 'the run was interrupted (the server restarted or it hung)' WHERE {stale}"), vec![])).await?;
         Ok(())
     }
 
@@ -270,7 +270,7 @@ impl SyncRepository {
         self.close_stale().await?;
         let transaction = self.db.begin().await?;
         let inserted = transaction
-            .query_one(statement(
+            .query_one_raw(statement(
                 "INSERT INTO sync_runs (source_id, started_by, user_id) VALUES ($1, $2, $3) ON CONFLICT (source_id) WHERE status = 'running' DO NOTHING RETURNING id",
                 vec![source_id.into(), started_by.to_owned().into(), user_id.into()],
             ))
@@ -279,7 +279,7 @@ impl SyncRepository {
             transaction.rollback().await?;
             return Ok(None);
         };
-        transaction.execute(statement("UPDATE sync_sources SET last_run_at = now(), last_status = 'running', last_error = NULL WHERE id = $1", vec![source_id.into()])).await?;
+        transaction.execute_raw(statement("UPDATE sync_sources SET last_run_at = now(), last_status = 'running', last_error = NULL WHERE id = $1", vec![source_id.into()])).await?;
         transaction.commit().await?;
         Ok(Some(id))
     }
@@ -290,19 +290,19 @@ impl SyncRepository {
         let error: Option<String> = result.error.as_ref().map(|text| text.chars().take(500).collect());
         let transaction = self.db.begin().await?;
         transaction
-            .execute(statement(
+            .execute_raw(statement(
                 "UPDATE sync_runs SET finished_at = now(), status = $2, attempts = $3, rows_seen = $4, rows_created = $5, rows_updated = $6, rows_skipped = $7, error = $8 WHERE id = $1",
                 vec![run_id.into(), status.as_str().to_owned().into(), i16::try_from(result.attempts).unwrap_or(i16::MAX).into(), count(result.seen).into(), count(result.created).into(), count(result.updated).into(), count(result.skipped).into(), error.clone().into()],
             ))
             .await?;
-        transaction.execute(statement("UPDATE sync_sources SET last_status = $2, last_error = $3 WHERE id = $1", vec![source_id.into(), status.as_str().to_owned().into(), error.into()])).await?;
+        transaction.execute_raw(statement("UPDATE sync_sources SET last_status = $2, last_error = $3 WHERE id = $1", vec![source_id.into(), status.as_str().to_owned().into(), error.into()])).await?;
         transaction.commit().await?;
         Ok(())
     }
 
     pub async fn run(&self, run_id: i64) -> Result<Option<RunRow>, AppError> {
         let sql = format!("SELECT {RUN_COLUMNS} FROM sync_runs r JOIN sync_sources s ON s.id = r.source_id WHERE r.id = $1");
-        Ok(self.db.query_one(statement(&sql, vec![run_id.into()])).await?.as_ref().and_then(to_run))
+        Ok(self.db.query_one_raw(statement(&sql, vec![run_id.into()])).await?.as_ref().and_then(to_run))
     }
 
     /// One page of runs, newest first, with the total.
@@ -314,17 +314,17 @@ impl SyncRepository {
         let per_page = i64::try_from(filter.per_page.clamp(1, 100)).unwrap_or(25);
         let offset = i64::try_from(filter.page).unwrap_or(0).saturating_mul(per_page);
         let from = "FROM sync_runs r JOIN sync_sources s ON s.id = r.source_id";
-        let total = self.db.query_one(statement(&format!("SELECT count(*)::bigint AS total {from} WHERE {wanted}"), vec![source.into(), status.clone().into(), text.clone().into()])).await?;
+        let total = self.db.query_one_raw(statement(&format!("SELECT count(*)::bigint AS total {from} WHERE {wanted}"), vec![source.into(), status.clone().into(), text.clone().into()])).await?;
         let total = total.and_then(|row| row.try_get::<i64>("", "total").ok()).unwrap_or_default();
         let sql = format!("SELECT {RUN_COLUMNS} {from} WHERE {wanted} ORDER BY r.started_at DESC, r.id DESC LIMIT $4 OFFSET $5");
-        let rows = self.db.query_all(statement(&sql, vec![source.into(), status.into(), text.into(), per_page.into(), offset.into()])).await?;
+        let rows = self.db.query_all_raw(statement(&sql, vec![source.into(), status.into(), text.into(), per_page.into(), offset.into()])).await?;
         Ok((rows.iter().filter_map(to_run).collect(), u64::try_from(total).unwrap_or_default()))
     }
 
     /// Active scheduled sources whose last run is older than their interval (or that never ran).
     pub async fn due(&self) -> Result<Vec<SourceRow>, AppError> {
         let sql = format!("SELECT {SOURCE_COLUMNS} FROM sync_sources WHERE active AND schedule_hours IS NOT NULL AND (last_run_at IS NULL OR last_run_at <= now() - schedule_hours * interval '1 hour') ORDER BY last_run_at NULLS FIRST LIMIT 20");
-        let rows = self.db.query_all(statement(&sql, vec![])).await?;
+        let rows = self.db.query_all_raw(statement(&sql, vec![])).await?;
         Ok(rows.iter().filter_map(to_source).collect())
     }
 }

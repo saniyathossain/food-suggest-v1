@@ -78,7 +78,7 @@ export function BloodPressureCard({ me, person, onChanged }: { me: Me; person: P
   };
   const band = finding?.band;
   return (
-    <section aria-labelledby="bp-title" className="surface grid gap-5 rounded-[28px] p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <section aria-labelledby="bp-title" className="surface grid gap-5 rounded-xl p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="grid content-start gap-4">
         <h3 id="bp-title" className="text-title-3 font-bold">{t.bp.title}</h3>
         {upper && lower ? (
@@ -105,7 +105,7 @@ export function BloodPressureCard({ me, person, onChanged }: { me: Me; person: P
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
               {finding.source && <span>{finding.source.publisher}: {finding.source.title}</span>}
               {finding.suggests && (
-                <a href={`/condition/${finding.suggests.slug}`} onClick={onLink} className="font-semibold text-primary hover:underline">
+                <a href={`/condition/${finding.suggests.slug}`} onClick={onLink} className="font-semibold text-primary transition-colors hover:text-foreground">
                   {t.bp.openPage.replace('{name}', finding.suggests.name)}
                 </a>
               )}

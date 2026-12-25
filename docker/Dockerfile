@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1.7
 # One image: the Rust API serving the built React app. Build context is the repository root.
 
-ARG NODE_IMAGE=node:24-alpine
-ARG RUST_IMAGE=rust:1-slim-bookworm
-ARG RUNTIME_IMAGE=debian:bookworm-slim
+ARG NODE_IMAGE=node:26-alpine
+ARG RUST_IMAGE=rust:1-slim-trixie
+ARG RUNTIME_IMAGE=debian:trixie-slim
 
 # ---------------------------------------------------------------- web assets
 FROM ${NODE_IMAGE} AS web
 # Same npm as the developer machines (the lockfile format follows npm's major); bump with package.json's engines.
-ARG NPM_VERSION=11.6.2
+ARG NPM_VERSION=12.2.3
 RUN npm install -g npm@${NPM_VERSION} --no-audit --no-fund
 WORKDIR /web
 COPY codes/frontend/package.json codes/frontend/package-lock.json ./
@@ -34,6 +34,10 @@ CMD ["cargo", "run", "--", "serve"]
 FROM ${RUNTIME_IMAGE} AS runtime
 ARG VERSION=dev
 ENV APP_VERSION=${VERSION} APP_ENV=production WEB_ROOT=/app/public LANG=C.UTF-8
+# the API's HTTPS client (reqwest) trusts the system's certificate list, which the slim image does not carry
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 10001 food \
  && useradd --uid 10001 --gid food --no-create-home --shell /usr/sbin/nologin food \
  && mkdir -p /app/storage/app /app/storage/logs \

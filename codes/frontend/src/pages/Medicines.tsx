@@ -28,7 +28,7 @@ const toneOf = (slug: string): string => TONES[[...slug].reduce((sum, char) => s
 export function MedicineCardView({ item }: { item: MedicineCard }) {
   const { t, num } = useI18n();
   return (
-    <a href={`/medicines/${item.slug}`} onClick={onLink} className="surface group grid content-start gap-3 rounded-[26px] p-5">
+    <a href={`/medicines/${item.slug}`} onClick={onLink} className="surface group grid content-start gap-3 rounded-xl p-5">
       <div className="flex items-start gap-3">
         {(() => {
           const tile = (
@@ -93,7 +93,7 @@ export default function Medicines() {
         </label>
         <SortSelect label={t.list.sort} value={sort} onChange={setSort} options={SORTS.map((item) => ({ value: item, label: item === 'conflicts' ? t.library.mostNotes : t.list.sorts[SORT_LABEL[item]] }))} />
       </div>
-      <div className="grid gap-2">
+      <div className="grid gap-5">
         <div className="rail gap-2 pb-1 sm:flex-wrap" role="group" aria-label={t.library.when}>
           {TIMINGS.map((value) => (
             <FilterChip key={value} on={timings.includes(value)} onClick={() => setTimings(toggle(timings, value) as FoodTiming[])} label={t.meds.foodOptions[value]} count={list.first?.timings.find((item) => item.value === value)?.count} />
@@ -121,7 +121,7 @@ export default function Medicines() {
       {!list.first && !list.error && (
         <div aria-busy="true" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, index) => (
-            <span key={index} className="shimmer block h-44 rounded-[26px]" />
+            <span key={index} className="shimmer block h-44 rounded-xl" />
           ))}
         </div>
       )}

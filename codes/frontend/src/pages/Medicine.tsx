@@ -26,7 +26,7 @@ function Cite({ source }: { source: Source | null }) {
   return (
     <p className="text-caption text-muted-foreground">
       {source.url ? (
-        <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+        <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary transition-colors hover:text-foreground">
           {source.publisher}: {source.title} <ExternalLink size={12} />
         </a>
       ) : (
@@ -61,7 +61,7 @@ export default function Medicine({ slug }: { slug: string }) {
   return (
     <main className="page grid gap-8">
       <Crumbs trail={[{ href: '/medicines', label: t.library.title }]} here={generic.name} />
-      <header className="surface grid gap-4 rounded-[30px] p-5 sm:p-8 md:grid-cols-[auto_1fr_auto] md:items-center">
+      <header className="surface grid gap-4 rounded-xl p-5 sm:p-8 md:grid-cols-[auto_1fr_auto] md:items-center">
         {data.image ? <Thumb src={`${data.image}?w=192`} lazy={false} className="size-16 rounded-3xl object-cover" fallback={<span className="tile size-16 rounded-3xl [--tone:var(--river)]"><Pill size={30} /></span>} /> : <span className="tile size-16 rounded-3xl [--tone:var(--river)]"><Pill size={30} /></span>}
         <div className="grid gap-1.5">
           <h1 className="text-[clamp(30px,4vw,44px)] leading-[1.05]">{generic.name}</h1>
@@ -76,14 +76,14 @@ export default function Medicine({ slug }: { slug: string }) {
       </header>
       {generic.how_to_take && (
         <section className="surface-soft grid gap-1.5 rounded-2xl p-5">
-          <h2 className="flex items-center gap-2 text-callout font-bold not-italic [font-family:var(--font-sans)]"><Info size={17} /> {t.meds.label}</h2>
+          <h2 className="flex items-center gap-2 text-callout font-bold"><Info size={17} /> {t.meds.label}</h2>
           <p className="text-subhead">{generic.how_to_take}</p>
           <Cite source={generic.source} />
         </section>
       )}
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section aria-labelledby="food-notes" className="grid gap-3">
-          <h2 id="food-notes" className="text-title-3 font-bold not-italic [font-family:var(--font-sans)]">{t.library.foodTitle}</h2>
+          <h2 id="food-notes" className="text-title-3 font-bold">{t.library.foodTitle}</h2>
           {data.foods.length === 0 && <p className="text-subhead text-muted-foreground">{t.library.noFood}</p>}
           <ul className="grid gap-3">
             {data.foods.map((row) => (
@@ -102,7 +102,7 @@ export default function Medicine({ slug }: { slug: string }) {
           </ul>
         </section>
         <section aria-labelledby="drug-notes" className="grid gap-3">
-          <h2 id="drug-notes" className="text-title-3 font-bold not-italic [font-family:var(--font-sans)]">{t.library.drugTitle}</h2>
+          <h2 id="drug-notes" className="text-title-3 font-bold">{t.library.drugTitle}</h2>
           {data.drugs.length === 0 && <p className="text-subhead text-muted-foreground">{t.library.noDrugs}</p>}
           <ul className="grid gap-3">
             {data.drugs.map((row) => (
@@ -115,7 +115,7 @@ export default function Medicine({ slug }: { slug: string }) {
         </section>
       </div>
       <section aria-labelledby="brands" className="grid gap-3">
-        <h2 id="brands" className="text-title-3 font-bold not-italic [font-family:var(--font-sans)]">{t.library.brands}</h2>
+        <h2 id="brands" className="text-title-3 font-bold">{t.library.brands}</h2>
         {data.brands.length === 0 ? (
           <EmptyState icon={Pill} title={t.library.noBrands} lead={t.library.noBrandsLead} />
         ) : (
@@ -131,7 +131,7 @@ export default function Medicine({ slug }: { slug: string }) {
       </section>
       {data.related.length > 0 && (
         <section aria-labelledby="related" className="grid gap-3">
-          <h2 id="related" className={cn('text-title-3 font-bold not-italic [font-family:var(--font-sans)]')}>{t.library.related}</h2>
+          <h2 id="related" className={cn('text-title-3 font-bold')}>{t.library.related}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {data.related.map((item) => (
               <MedicineCardView key={item.slug} item={item} />

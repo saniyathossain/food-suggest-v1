@@ -25,6 +25,7 @@ const CATALOG_MORE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/da
 const RECIPES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes.sql"));
 const POSTS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/posts.sql"));
 const WORDING: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_siyam.sql"));
+const PLAIN_WORDING: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_plain.sql"));
 const ACCOUNTS_MEDICINES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/accounts_medicines.sql"));
 const RECIPES_MORE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_more.sql"));
 const RECIPES_MORE_PHOTOS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_more_photos.sql"));
@@ -182,7 +183,7 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
         return Ok(false);
     }
     // a reseed truncates the catalogue with CASCADE, which would also empty people's profiles, medicines and history
-    let accounts = db.query_one(sea_orm::Statement::from_string(db.get_database_backend(), "SELECT count(*)::bigint AS n FROM users")).await?;
+    let accounts = db.query_one_raw(sea_orm::Statement::from_string(db.get_database_backend(), "SELECT count(*)::bigint AS n FROM users")).await?;
     let people: i64 = accounts.and_then(|row| row.try_get("", "n").ok()).unwrap_or(0);
     if people > 0 {
         return Err(DbErr::Custom(format!("{people} accounts exist: reseeding would delete their profiles, medicines and history. Refusing.")));
@@ -230,6 +231,7 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     // last: it links each recipe to catalogue foods, so every food seed above must have run
     transaction.execute_unprepared(RECIPES_MORE).await?;
     transaction.execute_unprepared(RECIPES_MORE_PHOTOS).await?;
+    transaction.execute_unprepared(PLAIN_WORDING).await?;
     transaction.commit().await?;
     Ok(true)
 }

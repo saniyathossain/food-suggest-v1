@@ -1,7 +1,7 @@
 # Dev overlay: Vite with hot reload on http://127.0.0.1:5180, proxying /api to the app container.
 services:
   web:
-    image: ${NODE_IMAGE:-node:24-alpine}
+    image: ${NODE_IMAGE:-node:26-alpine}
     working_dir: /web
     command: sh -c "npm ci --no-audit --no-fund && npx vite --host 0.0.0.0 --port 5180"
     environment:

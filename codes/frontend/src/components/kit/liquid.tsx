@@ -1,6 +1,5 @@
-// The liquid tab indicator (iOS 26's liquid glass tab bar): one pill behind a row of tabs that, when the chosen tab changes, stretches
-// toward the new one like a droplet — reaching across both, squashing a little — then lets go and settles on it with a spring. The
-// pill is a glass bead: the brand ink with a top sheen, a lit rim and a soft drop. It moves with transform and size on one element
+// The tab indicator (iOS 26's tab bar): one tint behind a row of tabs that, when the chosen tab changes, reaches across to the new one,
+// lets go of the old one and settles without a bounce. It moves with transform and size on one element
 // (Web Animations, no layout thrash), re-measures on resize without animating, and simply jumps for people who ask for less motion.
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reducedMotion } from '@/lib/utils';
@@ -42,14 +41,14 @@ export function useLiquid<Host extends HTMLElement>(key: unknown, target: string
     if (from && (from.x !== box.x || from.y !== box.y) && !reducedMotion()) {
       const left = Math.min(from.x, box.x);
       const reach = Math.max(from.x + from.w, box.x + box.w) - left;
-      const squash = 0.82;
+      const squash = 0.94;
       bead.animate(
         [
           { transform: `translate(${from.x}px, ${from.y}px)`, width: `${from.w}px`, height: `${from.h}px` },
           { transform: `translate(${left}px, ${box.y + (box.h * (1 - squash)) / 2}px)`, width: `${reach}px`, height: `${box.h * squash}px`, offset: 0.42 },
           { transform: `translate(${box.x}px, ${box.y}px)`, width: `${box.w}px`, height: `${box.h}px` },
         ],
-        { duration: 560, easing: 'cubic-bezier(0.34, 1.32, 0.4, 1)' },
+        { duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
       );
     }
     const observer = new ResizeObserver(() => {

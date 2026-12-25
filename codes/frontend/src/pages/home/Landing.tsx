@@ -19,14 +19,14 @@ function How() {
   const { t, num } = useI18n();
   const steps = t.landing.steps.split(';').map((step) => step.split('|') as [string, string]);
   return (
-    <section aria-labelledby="how-title" className="grid gap-8">
-      <h2 id="how-title" className="text-[clamp(28px,3vw,40px)]">{t.landing.howTitle}</h2>
-      <ol className="grid gap-6 md:grid-cols-3 xl:gap-8">
+    <section aria-labelledby="how-title" className="grid gap-6">
+      <h2 id="how-title" className="text-large-title">{t.landing.howTitle}</h2>
+      <ol className="surface grid rounded-xl max-md:divide-y md:grid-cols-3 md:divide-x">
         {steps.map(([title, detail], index) => (
-          <li key={title} className="surface grid content-start gap-4 rounded-[30px] p-7 sm:p-8">
-            <span className="grid size-11 place-items-center rounded-full bg-cta text-callout font-extrabold text-cta-ink">{num(index + 1)}</span>
-            <h3 className="text-title-3">{title}</h3>
-            <p className="text-subhead text-muted-foreground">{detail}</p>
+          <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-4 gap-y-1.5 p-5 sm:p-7">
+            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary-soft text-subhead font-bold tabular-nums text-[var(--chip-on-ink)]">{num(index + 1)}</span>
+            <h3 className="self-center text-title-3">{title}</h3>
+            <p className="col-start-2 text-subhead text-muted-foreground">{detail}</p>
           </li>
         ))}
       </ol>
@@ -39,7 +39,7 @@ function Invite() {
   return (
     <section className="promo grid gap-5 p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
       <div className="grid max-w-2xl gap-2">
-        <h2 className="text-[clamp(26px,3vw,38px)] leading-[1.05] text-white">{t.landing.ctaTitle}</h2>
+        <h2 className="text-large-title text-white">{t.landing.ctaTitle}</h2>
         <p className="text-callout text-white/85">{t.landing.ctaLead}</p>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -59,7 +59,7 @@ export function Landing({ boot }: { boot: Bootstrap }) {
     <div className="grid gap-14 lg:gap-16">
       <Hero boot={boot} />
       <How />
-      <Suspense fallback={<span className="shimmer block h-[380px] rounded-[28px]" />}>
+      <Suspense fallback={<span className="shimmer block h-[380px] rounded-xl" />}>
         <Builder boot={boot} />
       </Suspense>
       <Suspense fallback={null}>

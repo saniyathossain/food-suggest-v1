@@ -1,8 +1,7 @@
 /* Typography, the finishing layer (Pathya). tokens.css holds the faces and the scale; base.css the element defaults. Here: what the
    scale needs to feel set rather than defaulted, for both scripts.
 
-   Latin   · a phone reads 16 px body (the 17 px token is for screens with room); headings tighten as they grow, small caps-style
-             labels (eyebrows) open up; figures are tabular and lining wherever they sit in a column or a counter, proportional
+   Latin   · a phone reads 16 px body (the 17 px token is for screens with room); headings tighten as they grow; figures are tabular and lining wherever they sit in a column or a counter, proportional
              inside running text; the hero number (`numeral`) gets optical tracking.
    Bangla  · letter-spacing is ALWAYS zero: tracking pulls conjuncts (যুক্তাক্ষর) apart and breaks the headline's matra line;
              the face needs more line height (matras above, below-base marks under), a little more size at small sizes (Bengali
@@ -19,25 +18,18 @@
   }
   h1.text-large-title,
   .text-large-title {
-    font-size: clamp(30px, 9vw, 38px);
+    font-size: clamp(27px, 7.6vw, 34px);
   }
   /* the hero title on a phone: four lines at most, so the call to action under it is in the first screen (journey: the first step is
      visible without scrolling) */
   :is(.text-display, h1.text-display) {
-    font-size: clamp(32px, 9.2vw, 40px);
-    line-height: 1.05;
+    font-size: clamp(31px, 8.8vw, 38px);
+    line-height: 1.12;
   }
 }
-/* hero and large titles: optical tracking, a touch of weight shaved at the biggest sizes so the italic does not clot */
+/* the hero title: a touch tighter again at the biggest size */
 :is(.text-display, h1.text-display) {
-  letter-spacing: -0.035em;
-  font-weight: 750;
-}
-/* the small label above a title */
-.eyebrow {
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-size: 11.5px;
+  letter-spacing: -0.028em;
 }
 /* figures: one width in anything that counts or lines up; the big numeral also keeps its zero plain */
 :is(.numeral, .tabular, [data-figure], output, time, td, dd.numeral, [class*='tabular-nums']) {
@@ -53,7 +45,7 @@
   font-size: 0.5em;
   font-weight: 600;
   letter-spacing: 0;
-  opacity: 0.7;
+  color: var(--muted-foreground);
   margin-inline-start: 0.2em;
 }
 /* long reading (articles, plan text): a measure and a rhythm */
@@ -84,9 +76,6 @@ html[lang='bn'] body {
   }
 }
 html[lang='bn'] :is(h1, h2, .text-display, .text-large-title, .text-title-1) {
-  /* the display face ships only as an italic Latin: in Bangla headings the UI face carries any Latin word (a name, "BMI") upright */
-  font-family: var(--font-sans);
-  font-style: normal;
   font-weight: 700;
   line-height: 1.32;
   text-wrap: balance;

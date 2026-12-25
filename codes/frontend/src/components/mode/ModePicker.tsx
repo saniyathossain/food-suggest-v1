@@ -26,8 +26,8 @@ export function ModePicker({ modes, value, onChange }: { modes: DietModeBrief[];
             onClick={() => onChange(mode.slug)}
             style={{ '--tone': KIND_TONE[mode.kind] } as React.CSSProperties}
             className={cn(
-              'press grid content-start gap-2 rounded-[24px] border-2 p-4 text-left transition-[border-color,background-color,box-shadow] duration-200',
-              active ? 'border-foreground bg-card shadow-[0_10px_24px_-14px_var(--shade-deep)]' : 'border-transparent bg-card hover:border-[color-mix(in_srgb,var(--foreground)_20%,transparent)]',
+              'press grid content-start gap-2 rounded-xl border p-4 text-left transition-[border-color,background-color] duration-200',
+              active ? 'border-transparent bg-primary-soft' : 'bg-card hover:border-primary/30',
             )}
           >
             <span className="flex items-center gap-2.5">

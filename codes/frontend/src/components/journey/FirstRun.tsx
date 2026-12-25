@@ -3,7 +3,6 @@
 // conditions → step 3, both → step 4 until the plan has been opened), and the reader can put it away.
 import { useState } from 'react';
 import { ArrowRight, Check } from '@/components/icons/page';
-import { Beam } from '@/components/kit/beam';
 import { buttonClass } from '@/components/ui/button-styles';
 import { checklistHidden, hideChecklist, markPlanSeen, planSeen } from '@/lib/firstrun';
 import { useI18n } from '@/lib/i18n';
@@ -34,12 +33,11 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
   const to = step.key === 'plan' ? '/plan' : '/welcome';
   const finished = steps.filter((item) => item.done).length;
   return (
-    <Beam when="always" className="rounded-[30px]">
-    <section aria-labelledby="first-run-title" className="first-run surface grid gap-5 rounded-[30px] p-5 sm:p-7">
+    <section aria-labelledby="first-run-title" className="first-run surface grid gap-5 rounded-xl p-5 sm:p-7">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <p className="eyebrow">{t.journey.gettingStarted}</p>
-          <h2 id="first-run-title" className="text-title-2 font-bold not-italic [font-family:var(--font-sans)]">
+          <h2 id="first-run-title" className="text-title-2 font-bold">
             {t.journey.firstTitle}
           </h2>
         </div>
@@ -54,9 +52,9 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
             <li
               key={item.key}
               aria-current={now ? 'step' : undefined}
-              className={cn('first-run-step grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl border p-3 transition-colors', now ? 'border-primary/40 bg-primary-soft' : 'border-border bg-muted/50', item.done && 'text-muted-foreground')}
+              className={cn('first-run-step grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl p-3 transition-colors', now ? 'bg-primary-soft' : 'bg-muted/60', item.done && 'text-muted-foreground')}
             >
-              <span className={cn('grid size-8 place-items-center rounded-full text-footnote font-bold tabular-nums', item.done ? 'bg-recommended text-white' : now ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground ring-1 ring-border')}>
+              <span className={cn('grid size-8 place-items-center rounded-full text-footnote font-bold tabular-nums', item.done ? 'bg-recommended text-white' : now ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}>
                 {item.done ? <Check size={15} strokeWidth={2.6} className="check-pop" /> : num(index + 1)}
               </span>
               <span className="min-w-0 truncate text-subhead font-semibold">{t.journey.steps[item.key].name}</span>
@@ -65,7 +63,7 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
         })}
       </ol>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <p className="min-w-0 flex-1 basis-64 text-subhead text-muted-foreground">{copy.lead}</p>
+        <p className="min-w-0 max-w-none flex-1 basis-64 text-subhead text-muted-foreground">{copy.lead}</p>
         <div className="flex items-center gap-2">
           <a
             href={to}
@@ -90,6 +88,5 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
         </div>
       </div>
     </section>
-    </Beam>
   );
 }

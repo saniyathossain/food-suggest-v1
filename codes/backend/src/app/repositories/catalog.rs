@@ -106,7 +106,7 @@ impl CatalogRepository {
         let today = crate::app::support::clock::today();
         for table in ["posts", "recipes"] {
             let sql = format!("UPDATE {table} SET published = true WHERE NOT published AND publish_on IS NOT NULL AND publish_on <= $1");
-            self.db.execute(sea_orm::Statement::from_sql_and_values(sea_orm::DbBackend::Postgres, sql, [today.clone().into()])).await?;
+            self.db.execute_raw(sea_orm::Statement::from_sql_and_values(sea_orm::DbBackend::Postgres, sql, [today.clone().into()])).await?;
         }
         Ok(())
     }

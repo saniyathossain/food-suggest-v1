@@ -116,11 +116,6 @@
     transform: translateX(300%);
   }
 }
-@keyframes beam-spin {
-  to {
-    --beam-angle: 360deg;
-  }
-}
 @keyframes breathe {
   50% {
     opacity: 0.55;

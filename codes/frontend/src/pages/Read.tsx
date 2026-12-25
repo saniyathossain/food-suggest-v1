@@ -35,9 +35,9 @@ export function ArticleCard({ post, lead = false }: { post: PostCard; lead?: boo
         </p>
         <h2 className={cn('font-bold leading-tight transition-colors group-hover:text-primary', lead ? 'text-title-1' : 'text-title-3')}>{post.title}</h2>
         <p className={cn('text-muted-foreground', lead ? 'text-body' : 'line-clamp-3 text-subhead')}>{post.excerpt}</p>
-        <p className="mt-auto flex items-center gap-1.5 pt-1 text-footnote text-muted-foreground">
+        <div className="mt-auto flex items-center gap-1.5 pt-1 text-footnote text-muted-foreground">
           <BookOpen size={14} /> {num(post.reading_minutes)} {t.blog.read}
-        </p>
+        </div>
       </div>
     </a>
   );

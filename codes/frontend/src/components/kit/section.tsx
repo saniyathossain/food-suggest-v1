@@ -1,6 +1,6 @@
-// A section heading (FlavorFit): a small outlined icon box, the title, an optional lead, and room on the right for an action
+// A section heading: a small duotone icon tile (a 16 % tint of its own colour), the title, an optional lead, and room on the right for an action
 // ("See all", a filter). Accents are Pathya's food tones; one family per section.
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { AppIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
@@ -20,12 +20,12 @@ type Props = Readonly<{
   className?: string | undefined;
 }>;
 
-export function SectionTitle({ icon: Glyph, title, lead, level = 2, id, children, className }: Props) {
+export function SectionTitle({ icon: Glyph, title, lead, accent = 'aubergine', level = 2, id, children, className }: Props) {
   const Heading = level === 1 ? 'h1' : 'h2';
   return (
-    <div data-section-title className={cn('mb-7 flex flex-wrap items-end justify-between gap-4', className)}>
+    <div data-section-title className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="flex min-w-0 items-center gap-3.5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl border bg-card text-foreground shadow-[var(--sh-xs)]" aria-hidden>
+        <span className="tile size-10 rounded-lg" style={{ '--tone': accentColor(accent) } as CSSProperties} aria-hidden>
           <Glyph size={20} />
         </span>
         <div className="min-w-0">

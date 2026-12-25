@@ -1,4 +1,4 @@
-// Today as FlavorFit's dashboard: a bento of white cards on the grey page.
+// Today: a bento of white cards on the grey page.
 //   · the greeting and today's schedule (the week as date pills, today in yellow; the day's meals, past ones ticked, the next marked)
 //   · Report: four pastel tiles — water (a wave that rises per glass), the next meal (a gauge filling toward it), in season (a line of
 //     foods in season month by month, this month dotted) and the glycemic index of today's food (a gauge in its band's colour)
@@ -10,7 +10,7 @@ import { CategoryIcon, Utensils } from '@/components/icons';
 import { ArrowRight, Check, GlassWater, Leaf, Pill, Plus } from '@/components/icons/page';
 import { FirstRun } from '@/components/journey/FirstRun';
 import { Cutout } from '@/components/kit/cutout';
-import { GlowBars, GlowCard, type Glow } from '@/components/kit/glow';
+import { TintBars, TintCard, type Tint } from '@/components/kit/tintcard';
 import { Photo } from '@/components/kit/photo';
 import { FoodThumb } from '@/components/FoodRow';
 import { useNextSlot } from '@/components/NextMeal';
@@ -33,12 +33,12 @@ const minutesOf = (time: string) => {
 /** A white bento card with the reference's small outlined icon and title. */
 export function Card({ icon: Glyph, title, lead, action, className, children, id }: { icon: typeof Leaf; title: string; lead?: string | undefined; action?: React.ReactNode; className?: string | undefined; children: React.ReactNode; id?: string | undefined }) {
   return (
-    <section aria-labelledby={id} className={cn('surface grid content-start gap-5 rounded-[30px] p-5 sm:p-7', className)}>
+    <section aria-labelledby={id} className={cn('surface grid content-start gap-5 rounded-xl p-5 sm:p-7', className)}>
       <header className="flex items-center gap-2.5">
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg border bg-card text-foreground" aria-hidden>
+        <span className="grid tile size-8 shrink-0 place-items-center rounded-md [--tone:var(--violet)]" aria-hidden>
           <Glyph size={17} />
         </span>
-        <h2 id={id} className="text-callout font-bold not-italic [font-family:var(--font-sans)]">
+        <h2 id={id} className="text-callout font-bold">
           {title}
           {lead && <span className="ml-1.5 text-footnote font-medium text-muted-foreground">{lead}</span>}
         </h2>
@@ -82,7 +82,7 @@ function Schedule({ boot, meals }: { boot: Bootstrap; meals?: Slot[] | undefined
         {days.map((day) => {
           const isToday = day.toDateString() === today.toDateString();
           return (
-            <li key={day.toISOString()} aria-current={isToday ? 'date' : undefined} className={cn('grid justify-items-center gap-0.5 rounded-full py-2.5', isToday ? 'bg-cta text-cta-ink shadow-[var(--lift-sun-sm)]' : 'bg-muted text-muted-foreground')}>
+            <li key={day.toISOString()} aria-current={isToday ? 'date' : undefined} className={cn('grid justify-items-center gap-0.5 rounded-full py-2.5', isToday ? 'bg-cta text-cta-ink shadow-[var(--lift-sun)]' : 'bg-muted text-muted-foreground')}>
               <span className="text-callout font-extrabold leading-none">{digits(String(day.getDate()), lang)}</span>
               <span className="text-[11px]">{day.toLocaleDateString(locale, { weekday: 'short' })}</span>
             </li>
@@ -207,13 +207,15 @@ function GiTile({ foods }: { foods: FoodSearch[] | undefined }) {
   );
 }
 
-function NextMealCard({ boot }: { boot: Bootstrap }) {
+function NextMealCard({ boot, plan }: { boot: Bootstrap; plan?: PersonalPlan | undefined }) {
   const { t, lang } = useI18n();
   const { next } = useNextSlot(boot);
   if (!next) return null;
+  // with a plan, the line names what is on this plate; without one it says what the app does
+  const plate = plan?.plan.meals.find((meal) => meal.slug === next.slug)?.items.slice(0, 4).map((food) => food.name).join(', ');
   return (
-    <a href="/plan" onClick={onLink} className="surface group grid content-start gap-5 rounded-[30px] p-3 sm:p-4">
-      <div className="relative overflow-hidden rounded-[22px] bg-[var(--tint-butter)]">
+    <a href="/plan" onClick={onLink} className="surface group grid content-start gap-5 rounded-xl p-3 sm:p-4">
+      <div className="relative overflow-hidden rounded-lg bg-[var(--tint-butter)]">
         {next.cutout ? (
           <Cutout src={next.cutout} alt={next.name} eager ratio="4 / 3" sizes={HERO_SIZES} className="mx-auto w-[86%]" />
         ) : (
@@ -225,7 +227,7 @@ function NextMealCard({ boot }: { boot: Bootstrap }) {
       </div>
       <div className="grid gap-3 px-2 pb-2">
         <h2 className="text-[clamp(26px,2.4vw,32px)] leading-[1.05]">{next.name}</h2>
-        <p className="text-footnote text-muted-foreground">{t.home.lead}</p>
+        <p className="text-footnote text-muted-foreground">{plate || t.home.lead}</p>
         <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full border px-4 py-2 text-subhead font-semibold transition-colors group-hover:bg-muted">
           {t.dash.openRecipe} <ArrowRight size={16} />
         </span>
@@ -258,7 +260,7 @@ function EatMoreList({ boot, foods, mine }: { boot: Bootstrap; foods: FoodSearch
         ))}
         {!foods && !mine && [0, 1, 2, 3, 4].map((index) => <li key={index} className="shimmer my-1.5 h-9 rounded-xl" />)}
       </ul>
-      <a href="/foods" onClick={onLink} className="press inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-cta text-subhead font-bold text-cta-ink shadow-[var(--lift-sun-sm)] transition-colors hover:bg-cta-hover">
+      <a href="/foods" onClick={onLink} className="press inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-cta text-subhead font-bold text-cta-ink shadow-[var(--lift-sun)] transition-colors hover:bg-cta-hover">
         <Leaf size={17} /> {t.dash.seeFoods}
       </a>
     </Card>
@@ -275,9 +277,9 @@ function Groups({ boot, foods, mine }: { boot: Bootstrap; foods: FoodSearch[] | 
     .slice(0, 7);
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
-    <Card icon={Leaf} id="groups-title" title={t.dash.groups}>
+    <Card icon={Leaf} id="groups-title" title={t.dash.groups} className="grid-rows-[auto_auto_1fr] content-stretch">
       <p className="-mt-2 text-caption text-muted-foreground">{mine ? t.dash.groupsMine : t.dash.groupsLead}</p>
-      <ul className="grid h-44 grid-flow-col auto-cols-fr items-end gap-2" aria-label={t.dash.groups}>
+      <ul className="grid h-full min-h-52 pt-6 grid-flow-col auto-cols-fr items-end gap-2" aria-label={t.dash.groups}>
         {rows.map((row, index) => (
           <li key={row.slug} className="grid h-full grid-rows-[1fr_auto] justify-items-center gap-1.5" title={`${row.name}: ${num(row.value)}`}>
             <span className="relative flex h-full w-full max-w-11 items-end">
@@ -369,10 +371,10 @@ export function Promo() {
 function PlanTrio({ boot, plan }: { boot: Bootstrap; plan: PersonalPlan }) {
   const { t, num } = useI18n();
   const names = new Map(boot.categories.map((item) => [item.slug, item.name]));
-  const lists: { key: 'recommended' | 'limit' | 'avoid'; glow: Glow }[] = [
-    { key: 'recommended', glow: 'green' },
-    { key: 'limit', glow: 'amber' },
-    { key: 'avoid', glow: 'red' },
+  const lists: { key: 'recommended' | 'limit' | 'avoid'; tint: Tint }[] = [
+    { key: 'recommended', tint: 'green' },
+    { key: 'limit', tint: 'amber' },
+    { key: 'avoid', tint: 'red' },
   ];
   return (
     <section aria-label={t.dash.yourPlan} className="grid gap-5 md:grid-cols-3 xl:gap-7">
@@ -382,14 +384,14 @@ function PlanTrio({ boot, plan }: { boot: Bootstrap; plan: PersonalPlan }) {
         const counts = groups.map((group) => items.filter((item) => item.category === group).length);
         const top = groups[counts.indexOf(Math.max(0, ...counts))];
         return (
-          <a key={list.key} href="/plan" onClick={onLink} className="press block">
-            <GlowCard
-              glow={list.glow}
+          <a key={list.key} href="/plan" onClick={onLink} className="press grid">
+            <TintCard
+              tint={list.tint}
               label={t.dash.trioLabel.replace('{n}', num(items.length))}
               statement={items.length > 0 ? items.slice(0, 3).map((item) => item.name).join(', ') : t.overview.none}
               word={t.verdict[list.key]}
-              chart={items.length > 0 && <GlowBars values={counts} labels={groups.map((group) => names.get(group) ?? group)} title={t.dash.groupsMine} markLabel={names.get(top ?? '') ?? ''} />}
-              className="min-h-[22rem]"
+              chart={items.length > 0 && <TintBars values={counts} labels={groups.map((group) => names.get(group) ?? group)} title={t.dash.groupsMine} markLabel={names.get(top ?? '') ?? ''} />}
+              
             />
           </a>
         );
@@ -415,7 +417,7 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
           <Schedule boot={boot} meals={meals} />
         </div>
         <div className="grid content-start gap-4 max-md:order-1 xl:gap-5">
-          <NextMealCard boot={boot} />
+          <NextMealCard boot={boot} plan={plan ?? undefined} />
         </div>
         <div className="grid content-start gap-4 max-md:order-2 md:col-span-2 xl:col-span-1 xl:gap-5">
           <Card icon={GlassWater} id="report-title" title={t.dash.report} lead={t.dash.reportLead}>
@@ -432,7 +434,7 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.85fr)] xl:gap-5">
         <EatMoreList boot={boot} foods={foods} mine={mine} />
         <Groups boot={boot} foods={foods} mine={mine} />
-        {plan ? <YourPlan plan={plan} /> : planError ? <FinishProfile /> : <span className="shimmer block min-h-64 rounded-[28px]" />}
+        {plan ? <YourPlan plan={plan} /> : planError ? <FinishProfile /> : <span className="shimmer block min-h-64 rounded-xl" />}
       </div>
     </div>
   );

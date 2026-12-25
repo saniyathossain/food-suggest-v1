@@ -12,10 +12,10 @@ const KEYS = ['birth', 'six', 'nine', 'twelve'] as const;
 export function BabyStages({ age, onPick }: { age: number | null; onPick: (age: number | null) => void }) {
   const { t, num } = useI18n();
   return (
-    <section aria-labelledby="baby-stages" className="surface grid gap-4 rounded-[28px] p-5 sm:p-6">
+    <section aria-labelledby="baby-stages" className="surface grid gap-4 rounded-xl p-5 sm:p-6">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div className="grid gap-0.5">
-          <h2 id="baby-stages" className="text-title-3 font-bold not-italic [font-family:var(--font-sans)]">
+          <h2 id="baby-stages" className="text-title-3 font-bold">
             {t.baby.stagesTitle}
           </h2>
           <p className="max-w-[60ch] text-footnote text-muted-foreground">{t.baby.stagesLead}</p>
@@ -48,7 +48,7 @@ export function BabyStages({ age, onPick }: { age: number | null; onPick: (age: 
       </ol>
       <p className="text-caption text-muted-foreground">
         {t.baby.sources}{' '}
-        <a href="/read/starting-solid-foods" onClick={onLink} className="font-semibold text-primary hover:underline">
+        <a href="/read/starting-solid-foods" onClick={onLink} className="font-semibold text-primary transition-colors hover:text-foreground">
           {t.baby.readMore}
         </a>
       </p>

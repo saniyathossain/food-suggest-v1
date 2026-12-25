@@ -28,7 +28,7 @@ export function LinkedWith({ from }: { from: string }) {
   return (
     <section aria-labelledby="linked-title" className="surface-soft grid gap-3 rounded-2xl p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="linked-title" className="flex items-center gap-2 text-callout font-semibold not-italic [font-family:var(--font-sans)]">
+        <h2 id="linked-title" className="flex items-center gap-2 text-callout font-semibold">
           <Hash size={18} className="text-muted-foreground" /> {t.links.title}
           <span className="rounded-full bg-muted px-2 py-0.5 text-caption font-semibold tabular-nums text-muted-foreground">{num(everything)}</span>
         </h2>
@@ -50,7 +50,7 @@ export function LinkedWith({ from }: { from: string }) {
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <LinkBadge verdict={item.verdict} />
                 {href ? (
-                  <a href={href} onClick={onLink} className="min-w-0 break-words text-subhead font-semibold hover:underline">{name}</a>
+                  <a href={href} onClick={onLink} className="min-w-0 break-words text-subhead font-semibold transition-colors hover:text-foreground">{name}</a>
                 ) : (
                   <span className="min-w-0 break-words text-subhead font-semibold">{name}</span>
                 )}

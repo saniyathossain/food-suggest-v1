@@ -24,14 +24,22 @@ export function digits(value: string, lang: Lang): string {
   return lang === 'bn' ? value.replace(/\d/g, (digit) => BN_DIGITS[Number(digit)] ?? digit) : value;
 }
 
-/** "13:30" -> "1:30 pm" / "১:৩০ অপরাহ্ণ", locale-aware digits. */
+/** The part of the day a Bangla speaker names before the hour: রাত ১০:০০, never "১০:০০ অপরাহ্ণ". */
+function banglaPart(hour: number): string {
+  if (hour < 4 || hour >= 20) return 'রাত';
+  if (hour < 6) return 'ভোর';
+  if (hour < 12) return 'সকাল';
+  if (hour < 15) return 'দুপুর';
+  return hour < 18 ? 'বিকেল' : 'সন্ধ্যা';
+}
+
+/** "13:30" -> "1:30 pm" / "দুপুর ১:৩০", locale-aware digits. */
 export function clock(time: string, lang: Lang): string {
   const [hourText, minute = '00'] = time.split(':');
   const hour = Number(hourText);
-  const morning = hour < 12;
-  const suffix = lang === 'bn' ? (morning ? 'পূর্বাহ্ণ' : 'অপরাহ্ণ') : morning ? 'am' : 'pm';
   const twelve = hour % 12 === 0 ? 12 : hour % 12;
-  return digits(`${twelve}:${minute} ${suffix}`, lang);
+  if (lang === 'bn') return digits(`${banglaPart(hour)} ${twelve}:${minute}`, lang);
+  return `${twelve}:${minute} ${hour < 12 ? 'am' : 'pm'}`;
 }
 
 export function useI18n() {

@@ -1,4 +1,4 @@
-// A recipe as FlavorFit's card: a white card with the dish photo inset and rounded inside it (a video badge when there is a
+// A recipe card: a white card with the dish photo inset and rounded inside it (a video badge when there is a
 // cooking video), the title, one line, grey meta chips (kind, time, servings, ingredients), the difficulty in chef hats, and — for the
 // reader's own conditions (every condition when they have none) — a dot per condition coloured by how the dish fits, and
 // how many of them it is fine for.
@@ -21,8 +21,8 @@ export function RecipeCard({ recipe, mine = [], sizes, className }: { recipe: Ca
   const fit = mine.length > 0 ? recipe.fit.filter((entry) => mine.includes(entry.condition.slug)) : recipe.fit;
   const fine = fit.filter((entry) => entry.verdict === 'ok' || entry.verdict === 'recommended').length;
   return (
-    <a href={`/recipe/${recipe.slug}`} onClick={onLink} className={cn('surface group flex flex-col gap-3 rounded-[26px] p-2.5', className)}>
-      <div className="relative overflow-hidden rounded-[20px]">
+    <a href={`/recipe/${recipe.slug}`} onClick={onLink} className={cn('surface group flex flex-col gap-3 rounded-xl p-2.5', className)}>
+      <div className="relative overflow-hidden rounded-lg">
         <Photo src={recipe.image} alt={recipe.title} ratio="4 / 3" sizes={sizes} zoom tone="#e8a33d" />
         {recipe.has_video && (
           <span className="absolute bottom-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md" title={t.video.label}>

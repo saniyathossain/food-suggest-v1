@@ -132,11 +132,11 @@ export default function Article({ slug }: { slug: string }) {
       <article className="grid gap-10">
         <header className={cn('grid items-center gap-8', data.image && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12')}>
           <div className="grid max-w-[760px] content-center gap-5">
-            <p className="flex items-center gap-1.5 text-footnote font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-footnote font-medium text-muted-foreground">
               <BookOpen size={14} /> {num(data.reading_minutes)} {t.blog.read}
               <span aria-hidden>·</span>
-              <time dateTime={data.published_on} className="normal-case tracking-normal">{published}</time>
-            </p>
+              <time dateTime={data.published_on}>{published}</time>
+            </div>
             {data.tags.length > 0 && (
               <p className="flex flex-wrap gap-1.5">
                 {data.tags.map((tag) => (
@@ -148,7 +148,7 @@ export default function Article({ slug }: { slug: string }) {
             <p className="text-[19px] leading-[1.6] text-muted-foreground">{data.excerpt}</p>
           </div>
           {data.image && (
-            <Photo src={data.image} alt="" eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 840px" tone="#7458c4" className="rounded-[28px]" />
+            <Photo src={data.image} alt="" eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 840px" tone="#7458c4" className="rounded-xl" />
           )}
         </header>
         <div className="grid gap-10 border-t pt-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-16">

@@ -78,7 +78,7 @@ export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filte
     if (!column.sort) return column.label;
     const on = sort?.key === column.key;
     return (
-      <button type="button" onClick={() => setSort(on && sort?.dir === 'asc' ? { key: column.key, dir: 'desc' } : { key: column.key, dir: 'asc' })} className={cn('press inline-flex items-center gap-1 font-bold', on && 'text-foreground')} aria-sort={on ? (sort?.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" onClick={() => setSort(on && sort?.dir === 'asc' ? { key: column.key, dir: 'desc' } : { key: column.key, dir: 'asc' })} className={cn('press inline-flex items-center gap-1 font-bold', on && 'text-foreground')}>
         {column.label}
         <ArrowUpDown size={13} className={on ? 'text-primary' : 'text-faint-foreground'} />
       </button>
@@ -127,7 +127,7 @@ export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filte
           <thead>
             <tr>
               {shown.map((column) => (
-                <th key={column.key} scope="col" className={cn('whitespace-nowrap text-footnote text-muted-foreground', column.align === 'end' && 'text-end', column.hideBelow && HIDE[column.hideBelow])}>
+                <th key={column.key} scope="col" aria-sort={column.sort ? (sort?.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined} className={cn('whitespace-nowrap text-footnote text-muted-foreground', column.align === 'end' && 'text-end', column.hideBelow && HIDE[column.hideBelow])}>
                   {header(column)}
                 </th>
               ))}

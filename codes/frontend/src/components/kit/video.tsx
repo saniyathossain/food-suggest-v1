@@ -174,7 +174,7 @@ export function VideoPlayer({ url, title, channel, poster }: { url: string; titl
   const isPlaying = playback.state === 'playing';
   return (
     <figure className="m-0 grid gap-2.5">
-      <div ref={place} className="relative aspect-video overflow-hidden rounded-[24px] bg-muted">
+      <div ref={place} className="relative aspect-video overflow-hidden rounded-xl bg-muted">
         {playing ? (
           <button type="button" onClick={floating ? dockBack : undefined} disabled={!floating} className="absolute inset-0 grid cursor-pointer place-items-center bg-muted text-subhead font-semibold text-muted-foreground disabled:cursor-default">
             {floating && (
@@ -184,15 +184,15 @@ export function VideoPlayer({ url, title, channel, poster }: { url: string; titl
             )}
           </button>
         ) : (
-          <button type="button" onClick={begin} aria-label={`${t.video.play}: ${title}`} className="promo group absolute inset-0 grid cursor-pointer grid-rows-[1fr_auto] overflow-hidden rounded-[24px] p-5 text-left sm:p-7">
-            {poster && <Photo src={poster} alt="" ratio="1 / 1" sizes="320px" className="pointer-events-none !absolute -right-10 -top-10 w-[46%] rotate-6 rounded-[28px] opacity-90 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)] transition-transform duration-700 ease-[var(--ease-out)] group-hover:rotate-3 group-hover:scale-105" />}
+          <button type="button" onClick={begin} aria-label={`${t.video.play}: ${title}`} className="promo group absolute inset-0 grid cursor-pointer grid-rows-[1fr_auto] overflow-hidden rounded-xl p-5 text-left sm:p-7">
+            {poster && <Photo src={poster} alt="" ratio="1 / 1" sizes="320px" className="pointer-events-none !absolute inset-y-0 right-0 h-full w-[46%]" />}
             <span className="relative grid place-items-start content-center">
-              <span className="grid size-16 place-items-center rounded-full bg-cta text-cta-ink shadow-[0_14px_34px_-12px_rgb(0_0_0/0.55)] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110 sm:size-20">
+              <span className="grid size-16 place-items-center rounded-full bg-cta text-cta-ink sm:size-20">
                 <Play size={30} className="translate-x-0.5" />
               </span>
             </span>
-            <span className="relative grid max-w-[70%] gap-1">
-              <span className="flex items-center gap-1.5 text-caption font-semibold uppercase tracking-wider text-white/80">
+            <span className="relative grid max-w-[50%] gap-1">
+              <span className="flex items-center gap-1.5 text-footnote font-semibold text-white/85">
                 <Youtube size={15} /> {t.video.label}
               </span>
               <span className="text-title-2 font-extrabold leading-tight">{title}</span>

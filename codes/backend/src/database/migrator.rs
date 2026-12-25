@@ -65,6 +65,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("0060_food_pairs_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_pairs_data.sql"))),
     ("0061_recipes_more_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_more.sql"))),
     ("0062_recipes_more_photos", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_more_photos.sql"))),
+    ("0063_plain_wording", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_plain.sql"))),
 ];
 
 /// Applies pending migrations, each in its own transaction. Returns how many ran.
@@ -76,7 +77,7 @@ pub async fn run(db: &DatabaseConnection) -> Result<usize, DbErr> {
     let mut applied = 0;
     for (name, sql) in MIGRATIONS {
         let found = db
-            .query_one(Statement::from_sql_and_values(
+            .query_one_raw(Statement::from_sql_and_values(
                 DbBackend::Postgres,
                 "SELECT 1 FROM schema_migrations WHERE name = $1",
                 [(*name).to_owned().into()],
@@ -88,7 +89,7 @@ pub async fn run(db: &DatabaseConnection) -> Result<usize, DbErr> {
         let transaction = db.begin().await?;
         transaction.execute_unprepared(sql).await?;
         transaction
-            .execute(Statement::from_sql_and_values(
+            .execute_raw(Statement::from_sql_and_values(
                 DbBackend::Postgres,
                 "INSERT INTO schema_migrations (name) VALUES ($1)",
                 [(*name).to_owned().into()],
@@ -115,7 +116,7 @@ pub async fn status(db: &DatabaseConnection) -> Result<Vec<(&'static str, bool)>
     let mut rows = Vec::with_capacity(MIGRATIONS.len());
     for (name, _) in MIGRATIONS {
         let found = db
-            .query_one(Statement::from_sql_and_values(
+            .query_one_raw(Statement::from_sql_and_values(
                 DbBackend::Postgres,
                 "SELECT 1 FROM schema_migrations WHERE name = $1",
                 [(*name).to_owned().into()],

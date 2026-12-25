@@ -84,7 +84,7 @@ export function SyncForm({ admin, source, preset: starter, platforms, vaultReady
               <option value="">{copy.platformNone}</option>
               {platforms.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
             </Select>
-            {preset && <p className="text-caption text-muted-foreground">{preset.note[lang] || preset.note.en} <a href={preset.docs_url} target="_blank" rel="noreferrer noopener" className="font-semibold text-primary underline-offset-2 hover:underline">{copy.platformDocs}</a></p>}
+            {preset && <p className="text-caption text-muted-foreground">{preset.note[lang] || preset.note.en} <a href={preset.docs_url} target="_blank" rel="noreferrer noopener" className="font-semibold text-primary underline-offset-2 transition-colors hover:text-foreground">{copy.platformDocs}</a></p>}
           </Field>
           <div className="grid items-start gap-3 sm:grid-cols-2">
             <Field id={id('name')} label={copy.name}><Input id={id('name')} placeholder={copy.ph.name} value={draft.name} onChange={(event) => set('name', event.target.value)} /></Field>

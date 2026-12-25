@@ -17,7 +17,7 @@ export function DayTotals({ day }: { day: DayLog }) {
     { key: 'fat', label: t.food.fat, value: day.totals.fat_g ?? 0, color: 'var(--coral)' },
   ];
   return (
-    <section aria-label={t.planner.today} className="surface grid gap-6 rounded-[28px] p-5 sm:p-7 lg:grid-cols-[minmax(0,27rem)_1fr]">
+    <section aria-label={t.planner.today} className="surface grid gap-6 rounded-xl p-5 sm:p-7 lg:grid-cols-[minmax(0,27rem)_1fr]">
       <div className="grid content-center justify-items-start gap-3">
         <Donut
           data={macros}

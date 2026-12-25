@@ -1,4 +1,4 @@
-// A semicircle gauge (FlavorFit's weight / calories tiles): a quiet track and a thick rounded arc for one share, 0–1. A meter, so
+// A semicircle gauge : a quiet track and a thick rounded arc for one share, 0–1. A meter, so
 // it carries its value for assistive tech; the number itself is printed beside it by the caller. Pure SVG, no library.
 const R = 40;
 const LENGTH = Math.PI * R;

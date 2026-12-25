@@ -56,8 +56,8 @@ function RecipeBones() {
   return (
     <div className="grid gap-10">
       <TextBone className="h-4 w-56" />
-      <div className="surface grid gap-6 rounded-[32px] p-3 sm:p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
-        <Bone className="aspect-[4/3] w-full rounded-[24px]" />
+      <div className="surface grid gap-6 rounded-xl p-3 sm:p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
+        <Bone className="aspect-[4/3] w-full rounded-xl" />
         <div className="grid content-center gap-5 px-2 pb-3 lg:px-0 lg:py-4 lg:pr-6">
           <div className="grid gap-3">
             <TextBone className="h-11 w-4/5 rounded-xl" />
@@ -85,7 +85,7 @@ function RecipeBones() {
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-8">
-        <Bone className="aspect-video w-full rounded-[28px]" />
+        <Bone className="aspect-video w-full rounded-xl" />
         <div className="order-first grid content-start gap-3 lg:order-none lg:pt-2">
           <div className="flex items-center gap-2.5">
             <Bone className="size-9 rounded-xl" />
@@ -116,7 +116,7 @@ function ArticleBones() {
             <TextBone className="w-4/5" />
           </div>
         </div>
-        <Bone className="aspect-[4/3] w-full rounded-[28px]" />
+        <Bone className="aspect-[4/3] w-full rounded-xl" />
       </div>
       <div className="grid gap-10 border-t pt-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-16">
         <div className="grid gap-3">

@@ -1,10 +1,3 @@
-body::before {
-  background:
-    radial-gradient(70% 55% at 12% -6%, var(--fx-wash), transparent 70%),
-    radial-gradient(60% 50% at 92% 4%, var(--fx-warm), transparent 70%),
-    radial-gradient(90% 60% at 50% 48%, var(--fx-cool), transparent 72%),
-    radial-gradient(120% 70% at 50% 112%, var(--fx-bay), transparent 70%);
-}
 /* Element defaults: colour scheme from the theme attribute, macOS typography, focus, the boot splash, print and reduced motion. */
 
 @layer base {
@@ -28,7 +21,7 @@ body::before {
   /* corners are continuous, as Apple draws them, where the browser can */
   @supports (corner-shape: squircle) {
     [class*='rounded-']:not([class*='rounded-full']) {
-      corner-shape: squircle;
+      corner-shape: superellipse(1.4);
     }
   }
   /* an icon keeps its size beside text that runs out of room */
@@ -71,23 +64,16 @@ body::before {
   .text-display,
   .text-large-title,
   .text-title-1 {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 800;
-    letter-spacing: -0.015em;
-    line-height: 1.04;
-    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.16;
     text-wrap: balance;
   }
-  /* display sizes tighten further, as SF Pro Display does at 40 px and up */
+  /* page titles tighten a little further than section titles; card titles a little less */
   h1 {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.024em;
   }
-  /* h3 and smaller headings stay upright in the UI face, as in the reference's card titles */
   h3 {
-    font-family: var(--font-sans);
-    font-style: normal;
-    font-weight: 700;
     letter-spacing: -0.012em;
   }
   /* lead and body copy: a comfortable measure, figures that line up in lists and tables */
@@ -106,9 +92,7 @@ body::before {
   :where(td, dd, time, [data-figure]) {
     font-variant-numeric: tabular-nums;
   }
-  /* Bangla has no italic: upright, the Bangla face's own bold */
   html[lang='bn'] :is(h1, h2, h3, .text-display, .text-large-title, .text-title-1) {
-    font-style: normal;
     letter-spacing: 0;
     line-height: 1.25;
   }
@@ -308,35 +292,26 @@ body::before {
   }
 }
 
-/* ---- the ground (Shell Console's scene) ----------------------------------------------------------------------------------------
-   Painted once on a fixed layer and never moved, so it costs nothing while scrolling: the wash, the two side lights and, in dark,
-   faint rays fanning from the top, faded out by a mask. Hidden in print and for people who ask for less transparency. */
+/* ---- the ground ------------------------------------------------------------------------------------------------------------------
+   A still pastel mesh over the grey canvas, painted once on a fixed layer and never moved, so it costs nothing while scrolling. Gone in
+   print and for people who ask for less transparency. */
 body {
   isolation: isolate;
 }
-body::before,
-body::after {
+body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   transform: translateZ(0);
-}
-body::before {
   background:
-    radial-gradient(90% 42% at 50% -10%, var(--fx-wash), transparent 72%),
-    radial-gradient(55% 45% at -8% 100%, var(--fx-cool), transparent 70%),
-    radial-gradient(45% 40% at 108% 85%, var(--fx-warm), transparent 70%);
-}
-body::after {
-  background: repeating-conic-gradient(from 160deg at 50% -18%, var(--fx-ray) 0deg 1.6deg, transparent 1.6deg 7deg);
-  -webkit-mask-image: radial-gradient(70% 70% at 50% 0%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(70% 70% at 50% 0%, #000 0%, transparent 75%);
+    radial-gradient(62% 52% at 4% -6%, var(--mesh-lilac), transparent 72%),
+    radial-gradient(48% 46% at 102% 16%, var(--mesh-sea), transparent 72%),
+    radial-gradient(70% 42% at 58% 110%, var(--mesh-amber), transparent 72%);
 }
 @media print, (prefers-reduced-transparency: reduce) {
-  body::before,
-  body::after {
+  body::before {
     display: none;
   }
 }
@@ -371,8 +346,8 @@ body::after {
   }
 }
 
-/* ---- liquid glass tab indicator (components/kit/liquid.tsx) -------------------------------------------------------------------
-   A glass bead in the brand ink: a top sheen, a lit rim, a soft drop. Positioned by transform; the tabs above it stay readable. */
+/* ---- the tab indicator (components/kit/liquid.tsx) ------------------------------------------------------------------------------
+   One soft tint of the accent that glides to the chosen tab. Positioned by transform; the tabs above it stay readable. */
 .liquid-pill {
   position: absolute;
   top: 0;
@@ -383,33 +358,24 @@ body::after {
   border-radius: 999px;
   will-change: transform, width;
 }
-/* the bead and any selected chip: Shell Console's selected chip, raised (outset). One border; the shadow starts away from it. */
 .liquid-pill,
 .chip-on {
-  background: linear-gradient(180deg, var(--chip-on-sheen), transparent 72%), var(--chip-on-bg);
-  border: 1px solid var(--chip-on-edge);
-  box-shadow:
-    inset 0 1px 0 var(--chip-on-top),
-    0 5px 12px -5px var(--chip-on-pool);
+  background: var(--chip-on-bg);
 }
 .chip-on {
   color: var(--chip-on-ink);
 }
-/* a nav link: plain until hovered, focused or chosen; then it wears the chip (quieter for hover and focus) */
+/* a nav link: plain until hovered, focused or chosen */
 .nav-link {
-  border: 1px solid transparent;
   transition:
+    transform 200ms var(--ease-out),
     color 200ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease;
+    background-color 200ms ease;
 }
 .nav-link:hover,
-.nav-link:focus-visible,
 .nav-link[data-state='open'] {
   background: var(--chip-hover-bg);
-  border-color: var(--chip-hover-edge);
   color: var(--foreground);
-  outline: none;
 }
 .nav-link[aria-current='page'] {
   color: var(--chip-on-ink);
@@ -418,7 +384,6 @@ body::after {
 .liquid-host .nav-link[aria-current='page'],
 .liquid-host .nav-link[aria-current='page']:hover {
   background: transparent;
-  border-color: transparent;
 }
 .liquid-host {
   position: relative;
@@ -435,19 +400,9 @@ body::after {
   color: var(--chip-on-ink);
 }
 
-/* the top bar's links sit in one soft capsule (a macOS segmented track): a hairline rim, a faint inner shade, the liquid bead
-   marking the page you are on */
-.nav-track {
-  /* no box around the group: the links stand on the bar on their own */
-}
-
-/* the menu sheet's chosen row wears the selected chip too */
+/* the menu sheet's chosen row wears the same tint */
 .nav-link[aria-current='page']:not(.liquid-host .nav-link) {
-  background: linear-gradient(180deg, var(--chip-on-sheen), transparent 72%), var(--chip-on-bg);
-  border-color: var(--chip-on-edge);
-  box-shadow:
-    inset 0 1px 0 var(--chip-on-top),
-    0 5px 12px -5px var(--chip-on-pool);
+  background: var(--chip-on-bg);
 }
 
 /* a flag: soft corners and a hairline edge */
@@ -459,8 +414,8 @@ body::after {
   box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.18);
   overflow: hidden;
 }
-/* a segmented control with the chip: no grey track behind it (the track's edge plus the chip's border read as two lines). It
-   keeps 14 px of room above and below and 10 px at the ends, or its scroll box clips the chip's drop shadow. */
+/* a segmented control with the gliding tint: no grey track behind it. It keeps room above, below and at the ends, or its scroll box
+   clips the focus ring. */
 .seg[data-liquid] {
   padding: 14px 10px;
   margin-inline: -10px;
@@ -507,73 +462,34 @@ html[lang='bn'] :is(p, li, dd, label) {
   line-height: 1.72;
 }
 
-/* ---- glow card (components/kit/glow.tsx) ---------------------------------------------------------------------------------------
-   A tall frosted capsule: a deep tone, a bright glow rising from below and a soft haze at the top, one hairline rim of light. */
-.glow-card {
-  --g1: #0d3b2e;
-  --g2: #19c58a;
-  --g3: #7af0c4;
-  position: relative;
-  isolation: isolate;
+/* ---- tint card (components/kit/tintcard.tsx) -----------------------------------------------------------------------------------
+   A quiet card in one hue: a soft tint of its colour, its own deep ink, a chart drawn in that same ink. */
+.tint-card {
+  --ink-tone: color-mix(in srgb, var(--tone) 46%, var(--foreground));
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 1.5rem;
-  min-height: 25rem;
-  padding: 1.75rem 1.75rem 1.5rem;
-  overflow: hidden;
-  border-radius: 3rem;
-  color: #fff;
-  background:
-    radial-gradient(70% 45% at 50% 0%, rgb(255 255 255 / 0.18), transparent 70%),
-    radial-gradient(85% 60% at 35% 72%, var(--g3), transparent 62%),
-    radial-gradient(90% 70% at 70% 55%, var(--g2), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--g1) 70%, #2a2a33), var(--g1));
-  border: 1px solid rgb(255 255 255 / 0.22);
-  box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--g2) 60%, transparent);
+  gap: 1.25rem;
+  min-height: 19rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  color: var(--ink-tone);
+  background: color-mix(in srgb, var(--tone) 13%, var(--card));
 }
-.glow-card::after {
-  /* the frost: a faint grain so the glow reads as glass, not as a flat gradient */
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.07;
-  background-image: radial-gradient(rgb(255 255 255 / 0.9) 0.6px, transparent 0.7px);
-  background-size: 3px 3px;
-  pointer-events: none;
+@supports (corner-shape: squircle) {
+  .tint-card {
+    corner-shape: superellipse(1.4);
+  }
 }
-.glow-card[data-glow='amber'] {
-  --g1: #2b1406;
-  --g2: #e2571b;
-  --g3: #ffb347;
+.tint-card-word {
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
-.glow-card[data-glow='blue'] {
-  --g1: #0d1d3d;
-  --g2: #2f6fe4;
-  --g3: #67d3ff;
-}
-.glow-card[data-glow='red'] {
-  --g1: #33090f;
-  --g2: #d7263d;
-  --g3: #ff8a7a;
-}
-.glow-card[data-glow='violet'] {
-  --g1: #1d1240;
-  --g2: #6a48f5;
-  --g3: #c3a8ff;
-}
-.glow-word {
-  font-size: clamp(2.25rem, 3.4vw, 3rem);
-  font-weight: 300;
-  font-style: normal;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: #fff;
-}
-.glow-mark-label {
+.tint-card-mark {
   display: inline-block;
   white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: rgb(255 255 255 / 0.92);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

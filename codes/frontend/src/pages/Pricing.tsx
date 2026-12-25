@@ -2,7 +2,7 @@
 // signed-in account's tier is marked. A paid tier opens its checkout (months, gateway) right in its card; the gateways are
 // the ones the super admin switched on, so the page changes with them and never needs a deploy.
 import { lazy, Suspense, useState } from 'react';
-import { Check, Crown } from '@/components/icons/page';
+import { Check, Crown, Minus } from '@/components/icons/page';
 import { TierBones } from '@/components/kit/bones';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,7 @@ export default function Pricing() {
   const { data, error } = useResource<Tier[]>(endpoints.tiers(lang));
   const [buying, setBuying] = useState('');
   const value = (feature: Tier['features'][number]) => {
+    if (feature.feature === 'spotlight') return t.tiers.searchReach.split('|')[feature.value - 1] ?? num(feature.value);
     if (isSwitch(feature.feature)) return feature.value ? t.tiers.yes : t.tiers.no;
     return feature.value < 0 ? t.tiers.unlimited : num(feature.value);
   };
@@ -39,8 +40,8 @@ export default function Pricing() {
             const mine = me?.tier.slug === tier.slug;
             const featured = position === 1;
             return (
-              <section key={tier.slug} className={cn('grid content-start gap-5 p-6', featured ? 'promo shadow-[0_24px_48px_-24px_var(--violet)] [&_.text-muted-foreground]:text-white/80 [&_.text-faint-foreground]:text-white/55 [&_svg.text-foreground]:text-white' : 'surface rounded-[28px]', mine && !featured && '!border-foreground')}>
-                <div className="grid gap-1">
+              <section key={tier.slug} className={cn('grid content-start gap-5 p-6', featured ? 'promo [&_.text-muted-foreground]:text-white/85 [&_.text-faint-foreground]:text-white/75' : 'surface rounded-xl')}>
+                <div className="grid content-start gap-1 md:min-h-[5.25rem]">
                   <p className="flex items-center gap-2 text-title-3 font-bold">
                     {featured && <Crown size={18} className="text-cta" />} {tier.name}
                     {mine && <span className="rounded-full bg-cta px-2 py-0.5 text-caption text-cta-ink">{t.tiers.current}</span>}
@@ -48,7 +49,7 @@ export default function Pricing() {
                   <p className="text-subhead text-muted-foreground">{tier.summary}</p>
                 </div>
                 <p className="flex items-baseline gap-1">
-                  {tier.price_bdt === null ? <span className="numeral text-[36px]">{tier.is_default ? t.tiers.free : '—'}</span> : (
+                  {tier.price_bdt === null ? <span className={tier.is_default ? 'numeral text-[36px]' : 'flex h-9 items-end text-title-3 font-semibold'}>{tier.is_default ? t.tiers.free : t.tiers.notOnSale}</span> : (
                     <>
                       <span className="numeral text-[36px]">৳{num(tier.price_bdt)}</span>
                       <span className="text-subhead text-muted-foreground">/ {t.tiers.month}</span>
@@ -59,9 +60,10 @@ export default function Pricing() {
                   {tier.features.map((feature) => (
                     <li key={feature.feature} className="flex items-start justify-between gap-3 text-subhead">
                       <span className="flex items-start gap-2">
-                        <Check size={16} className={cn('mt-0.5 shrink-0', feature.value === 0 ? 'text-faint-foreground' : 'text-foreground')} /> {t.tiers.features[feature.feature]}
+                        {feature.value === 0 ? <Minus size={16} className="mt-1 shrink-0 text-faint-foreground" /> : <Check size={16} className="mt-1 shrink-0" />}
+                        {feature.feature === 'spotlight' ? t.tiers.searchCovers : t.tiers.features[feature.feature]}
                       </span>
-                      <strong className={cn('shrink-0 tabular-nums', feature.value === 0 && 'font-normal text-faint-foreground')}>{value(feature)}</strong>
+                      <strong className={cn('text-right tabular-nums', feature.value === 0 && 'font-normal text-faint-foreground')}>{value(feature)}</strong>
                     </li>
                   ))}
                 </ul>

@@ -28,7 +28,7 @@ function Action({ way, primary }: { way: Way; primary: boolean }) {
 
 export function EmptyState({ icon: Glyph, title, lead, primary, secondary }: { icon: AppIcon; title: string; lead?: string | undefined; primary?: Way | undefined; secondary?: Way | undefined }) {
   return (
-    <div role="status" className="empty-state surface-soft grid justify-items-center gap-3 rounded-[28px] px-6 py-10 text-center sm:py-14">
+    <div role="status" className="empty-state surface-soft grid justify-items-center gap-3 rounded-xl px-6 py-10 text-center sm:py-14">
       <span aria-hidden className="empty-orb grid size-16 place-items-center rounded-full text-primary">
         <Glyph size={28} />
       </span>

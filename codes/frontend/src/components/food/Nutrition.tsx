@@ -49,7 +49,7 @@ function Rows({ nutrients, t }: { nutrients: Nutrients; t: Dictionary }) {
     [t.food.iron, nutrients.iron_mg, 'mg'],
     [t.food.calcium, nutrients.calcium_mg, 'mg'],
   ];
-  // FlavorFit: the four that matter most for the conditions as pastel tiles, the minerals as quiet rows under them
+  // the four that matter most for the conditions as pastel tiles, the minerals as quiet rows under them
   const tiles = rows.slice(0, 4);
   const rest = rows.slice(4);
   return (

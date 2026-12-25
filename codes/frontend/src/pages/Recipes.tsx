@@ -1,4 +1,4 @@
-// Recipes, FlavorFit's recipe screen: a filter sidebar on the left (search, then meal type and difficulty as a tree, the chosen
+// Recipes: a filter sidebar on the left (search, then meal type and difficulty as a tree, the chosen
 // item in a yellow pill; "fits my conditions" when a profile is saved), and on the right the violet banner with the collection's
 // counts, a "Recommended" row (dishes none of your conditions avoids) and every recipe as cards. Search works in either language.
 import { useDeferredValue } from 'react';
@@ -70,7 +70,7 @@ export default function Recipes() {
   };
   return (
     <main className="page grid gap-8 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start xl:gap-10">
-      <aside className="surface grid content-start gap-5 rounded-[28px] p-4 sm:p-5 xl:sticky xl:top-24" aria-label={t.foods.filters}>
+      <aside className="surface grid content-start gap-5 rounded-xl p-4 sm:p-5 xl:sticky xl:top-24" aria-label={t.foods.filters}>
         <label className="field flex h-11 items-center gap-2 rounded-full px-4">
           <Search size={18} className="text-muted-foreground" />
           <span className="sr-only">{t.recipes.title}</span>
@@ -135,7 +135,7 @@ export default function Recipes() {
               </ul>
             </div>
           </section>
-          <section className="surface grid content-between gap-3 rounded-[28px] p-5" aria-label={t.recipes.collection}>
+          <section className="surface grid content-between gap-3 rounded-xl p-5" aria-label={t.recipes.collection}>
             <p className="flex items-center gap-2 text-subhead font-bold"><ChefHat size={17} /> {t.recipes.collection}</p>
             {!data && <div aria-busy="true" className="flex items-end gap-4"><span className="shimmer block h-12 w-14 rounded-lg" /><span className="shimmer block h-12 w-14 rounded-lg" /></div>}
             <div className={cn('flex items-end gap-4', !data && 'hidden')}>
@@ -153,7 +153,7 @@ export default function Recipes() {
         {!data && !error && <RecipeListBones />}
         {data && !filtering && recommended.length > 0 && (
           <section aria-labelledby="recommended-title" className="grid gap-3">
-            <h2 id="recommended-title" className="flex items-center gap-2.5 text-callout font-bold not-italic [font-family:var(--font-sans)]">
+            <h2 id="recommended-title" className="flex items-center gap-2.5 text-callout font-bold">
               <span className="grid size-8 place-items-center rounded-lg border bg-card"><Leaf size={17} /></span>
               {t.recipes.recommended}
             </h2>
@@ -166,7 +166,7 @@ export default function Recipes() {
         )}
         {shown && (
           <section aria-labelledby="all-title" className="grid gap-3">
-            <h2 id="all-title" className="flex items-center gap-2.5 text-callout font-bold not-italic [font-family:var(--font-sans)]">
+            <h2 id="all-title" className="flex items-center gap-2.5 text-callout font-bold">
               <span className="grid size-8 place-items-center rounded-lg border bg-card"><ChefHat size={17} /></span>
               {t.recipes.allRecipes}
               <span aria-live="polite" className="text-footnote font-medium text-muted-foreground">{t.recipes.count.replace('{n}', num(shown.length))}</span>

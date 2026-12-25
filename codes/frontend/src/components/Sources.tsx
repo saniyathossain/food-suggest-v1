@@ -17,7 +17,7 @@ export function Sources({ items }: { items: Source[] }) {
   return (
     <section aria-labelledby="sources-title" className="surface-soft rounded-xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="sources-title" className="flex items-center gap-2 text-callout font-semibold not-italic [font-family:var(--font-sans)]">
+        <h2 id="sources-title" className="flex items-center gap-2 text-callout font-semibold">
           <BookOpen size={18} className="text-muted-foreground" /> {t.sources.title}
           <span className="rounded-full bg-muted px-2 py-0.5 text-caption font-semibold text-muted-foreground tabular-nums">{num(items.length)}</span>
         </h2>
@@ -32,7 +32,7 @@ export function Sources({ items }: { items: Source[] }) {
         {list.map((source) => (
           <li key={`${source.publisher}-${source.title}`} className="min-w-0 text-footnote leading-snug">
             {source.url ? (
-              <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-start gap-1 font-semibold text-primary hover:underline">
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-start gap-1 font-semibold text-primary transition-colors hover:text-foreground">
                 <span className="truncate">{source.title}</span> <ExternalLink size={12} className="mt-0.5 shrink-0" />
               </a>
             ) : (

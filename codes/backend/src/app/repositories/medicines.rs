@@ -4,7 +4,7 @@
 use crate::app::enums::MedicineForm;
 use crate::app::exceptions::AppError;
 use crate::app::models::{medicine, medicine_generic};
-use sea_orm::sea_query::{Expr, Func};
+use sea_orm::sea_query::{Expr, ExprTrait, Func};
 use sea_orm::ActiveValue::{NotSet, Set};
 use sea_orm::{ActiveModelTrait, ColumnTrait, Condition, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect};
 use serde_json::json;

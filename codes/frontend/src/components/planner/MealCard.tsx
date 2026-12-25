@@ -25,9 +25,9 @@ export function MealCard({ meal, entries, foods, verdicts, suggestions, onAdd, o
   const [open, setOpen] = useState(false);
   const kcal = entries.reduce((sum, entry) => sum + (entry.nutrients.kcal ?? 0), 0);
   return (
-    <section aria-labelledby={`meal-${meal}`} className="surface grid content-start gap-4 rounded-[28px] p-4 sm:p-6">
+    <section aria-labelledby={`meal-${meal}`} className="surface grid content-start gap-4 rounded-xl p-4 sm:p-6">
       <header className="flex items-baseline justify-between gap-3">
-        <h2 id={`meal-${meal}`} className="text-title-3 font-bold not-italic [font-family:var(--font-sans)]">
+        <h2 id={`meal-${meal}`} className="text-title-3 font-bold">
           {t.planner.meals[meal]}
         </h2>
         <p className="numeral text-title-3">

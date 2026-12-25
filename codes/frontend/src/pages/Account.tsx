@@ -107,7 +107,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
         {full && chosen === 'new' && <UpgradeCard />}
       </section>
       {(person || chosen === 'new' || people.length === 0) && (
-        <section className="surface grid grid-cols-[minmax(0,1fr)] gap-6 rounded-[28px] p-5 sm:p-7">
+        <section className="surface grid grid-cols-[minmax(0,1fr)] gap-6 rounded-xl p-5 sm:p-7">
           {person && (
             <div className="min-w-0 max-w-full">
               <Segmented label={t.account.profiles} value={tab} onChange={(value) => setTab(value as Tab)} options={tabs} />

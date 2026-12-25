@@ -1,16 +1,13 @@
 /* The journey layer (components/journey/*): the breadcrumb's back pill, empty states, the next-step card, the first-run checklist.
    Small paint-only styles; layout is utilities in the components. */
 
-/* the back pill: a solid pane with a lit top edge and a soft drop (not blurred: it sits in the flow, not over anything) */
+/* the back pill: a flat pane with one hairline (it sits in the flow, not over anything) */
 .crumb-back {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--glass-shine) 50%, var(--card)), var(--card));
-  border: 1px solid var(--border);
-  box-shadow:
-    0 1px 2px var(--shade),
-    0 6px 16px -10px var(--shade-deep);
+  background: var(--pane);
+  border: 1px solid var(--pane-rim);
 }
 .crumb-back:hover {
-  border-color: color-mix(in srgb, var(--primary) 30%, var(--pane-rim));
+  background: var(--card);
 }
 .crumb-back .app-icon {
   transition: transform 280ms var(--ease-spring);
@@ -19,37 +16,15 @@
   transform: translateX(-3px);
 }
 
-/* an empty state's orb: a soft glass bead that floats a few pixels, still for reduced motion and while the tab is hidden */
+/* an empty state's mark: a soft tint, still */
 .empty-orb {
-  background:
-    radial-gradient(70% 70% at 30% 20%, var(--spec-top), transparent 60%),
-    color-mix(in srgb, var(--primary) 14%, var(--card));
-  box-shadow:
-    inset 0 8px 10px -8px var(--spec-top),
-    inset 0 -6px 10px -6px color-mix(in srgb, var(--primary) 35%, transparent),
-    0 10px 22px -12px color-mix(in srgb, var(--primary) 55%, transparent);
-  animation: orb-float 5s ease-in-out infinite;
-}
-@keyframes orb-float {
-  50% {
-    transform: translate3d(0, -4px, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .empty-orb {
-    animation: none;
-  }
+  background: color-mix(in srgb, var(--primary) 14%, var(--card));
 }
 
 /* the first-run card and the next-step card arrive with the page, then rest */
 .first-run,
 .next-step {
-  animation: card-rise 520ms var(--ease-liquid) both;
-}
-.first-run-step[aria-current='step'] {
-  box-shadow:
-    inset 0 8px 10px -8px var(--spec-top),
-    0 8px 18px -12px color-mix(in srgb, var(--primary) 55%, transparent);
+  animation: card-rise 320ms var(--ease-out) both;
 }
 
 /* ---- the phone tab bar, iOS style: 24 px glyphs, 10.5 px labels, the chosen tab in the tint colour with a softly filled glyph ---- */
@@ -77,10 +52,6 @@
     border-radius: 30px;
     padding: 6px 8px;
   }
-  /* the sliding bead stays subtle behind the glyph, like iOS 26's selection */
-  .tabbar .liquid-pill {
-    opacity: 0.55;
-  }
 }
 
 /* ---- artwork for a missing picture (components/kit/artwork.tsx) ---- */
@@ -100,9 +71,7 @@
   position: absolute;
   inset: auto 6% -12% auto;
   z-index: -1;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(4rem, 12cqw, 8rem);
   line-height: 1;
   color: color-mix(in srgb, var(--tone) 13%, transparent);
@@ -115,16 +84,7 @@
   aspect-ratio: 1;
   border-radius: 999px;
   color: color-mix(in srgb, var(--tone) 78%, var(--foreground));
-  background:
-    radial-gradient(75% 75% at 30% 18%, var(--spec-top), transparent 62%),
-    color-mix(in srgb, var(--tone) 16%, var(--glass-dense));
-  -webkit-backdrop-filter: blur(8px) saturate(1.6);
-  backdrop-filter: blur(8px) saturate(1.6);
-  border: 1px solid var(--glass-edge);
-  box-shadow:
-    inset 0 8px 10px -8px var(--spec-top),
-    inset 0 -8px 14px -10px color-mix(in srgb, var(--tone) 45%, transparent),
-    0 14px 28px -14px color-mix(in srgb, var(--tone) 60%, transparent);
+  background: color-mix(in srgb, var(--tone) 16%, var(--card));
 }
 .art-small {
   position: static;
@@ -133,8 +93,6 @@
 }
 .art-small .art-orb {
   width: 72%;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 .photo-frame {
   container-type: inline-size;

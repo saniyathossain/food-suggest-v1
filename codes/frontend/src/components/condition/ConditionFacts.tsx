@@ -13,7 +13,7 @@ function Part({ group, className }: { group: DetailGroup; className?: string }) 
   const Glyph = GLYPH[group.kind];
   return (
     <section aria-labelledby={`fact-${group.kind}`} className={`surface-soft grid content-start gap-2.5 rounded-xl p-4 ${className ?? ''}`} style={group.kind === 'urgent' ? { background: `color-mix(in srgb, ${TONE.urgent} 9%, var(--card))`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${TONE.urgent} 28%, transparent)` } : undefined}>
-      <h2 id={`fact-${group.kind}`} className="flex items-center gap-2 text-callout font-semibold not-italic [font-family:var(--font-sans)]">
+      <h2 id={`fact-${group.kind}`} className="flex items-center gap-2 text-callout font-semibold">
         <Glyph size={18} style={{ color: TONE[group.kind] }} /> {t.conditionDetails.kinds[group.kind]}
       </h2>
       <ul className="grid gap-1.5 text-subhead leading-snug">

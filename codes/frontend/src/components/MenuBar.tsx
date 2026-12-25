@@ -75,12 +75,12 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
   }, []);
   return (
     <header data-chrome className="gutter @container/bar sticky top-0 z-40 pt-[calc(10px+env(safe-area-inset-top))]">
-      <div className="glass flex h-[60px] min-w-0 items-center gap-2 rounded-2xl pl-3.5 pr-2">
-        <a href="/" onClick={onLink} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1 text-title-3 font-extrabold tracking-tight">
+      <div className="glass flex h-[60px] min-w-0 items-center gap-2 rounded-xl pl-3.5 pr-2">
+        <a href="/" onClick={onLink} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1 text-title-3 font-bold tracking-[-0.018em]">
           <img src="/favicon.svg" alt="" width="32" height="32" />
           <span>{t.app.name}</span>
         </a>
-        <nav ref={liquid.host} aria-label={t.nav.main} className="nav-track liquid-host ml-3 hidden min-w-0 items-center gap-1 overflow-x-clip xl:flex">
+        <nav ref={liquid.host} aria-label={t.nav.main} className="liquid-host ml-3 hidden min-w-0 items-center gap-1 overflow-x-clip xl:flex">
           <LiquidPill pill={liquid.pill} />
           {links.filter((link) => !link.menuOnly).map((link) => (
             <a key={link.href} href={link.href} onClick={onLink} className={navItem} aria-current={section === link.href ? 'page' : undefined}>
@@ -92,7 +92,7 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           </Suspense>
         </nav>
         <span className="flex-1" />
-        <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card text-subhead text-muted-foreground transition-colors hover:bg-muted hover:text-foreground @min-[1480px]/bar:px-3 @min-[1480px]/bar:pr-2">
+        <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-subhead text-muted-foreground hover:bg-accent hover:text-foreground @min-[1480px]/bar:bg-accent @min-[1480px]/bar:px-3 @min-[1480px]/bar:pr-2">
           <Search size={18} />
           <span className="hidden @min-[1480px]/bar:inline">{t.spotlight.button}</span>
           <kbd className="hidden rounded-md border bg-card px-1.5 text-caption font-semibold @min-[1480px]/bar:inline">⌘K</kbd>
@@ -110,7 +110,7 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
             </span>
           </a>
         ) : (
-          <a href={`/login?next=${encodeURIComponent(path)}`} onClick={onLink} className="press inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-cta px-4 text-subhead font-semibold text-cta-ink shadow-[var(--lift-sun-sm)] hover:bg-cta-hover">
+          <a href={`/login?next=${encodeURIComponent(path)}`} onClick={onLink} className="press inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-cta px-4 text-subhead font-semibold text-cta-ink hover:bg-cta-hover">
             {t.auth.signIn}
           </a>
         )}

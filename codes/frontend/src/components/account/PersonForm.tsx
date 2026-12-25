@@ -110,7 +110,7 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
           {boot.conditions.map((condition) => {
             const on = condition.slug in conditions;
             return (
-              <li key={condition.slug} className={cn('flex items-center gap-3 rounded-xl border p-3 transition-colors', on ? 'border-foreground bg-card' : 'bg-card')} style={tone(condition.color)}>
+              <li key={condition.slug} className={cn('flex items-center gap-3 rounded-xl border p-3 transition-colors', on ? 'border-transparent bg-primary-soft' : 'bg-card')} style={tone(condition.color)}>
                 <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(condition.slug)} className="press flex min-w-0 flex-1 items-center gap-2 text-left text-subhead font-semibold">
                   <i className="dot" /> {condition.name}
                 </button>
@@ -150,11 +150,13 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
             </div>
           ))}
         </div>
-        <div className="min-w-0 max-w-full">
-          <Segmented label={t.account.activityLabel} value={activity} onChange={(value) => setActivity(value as Activity | '')} options={[{ value: '', label: '–' }, ...ACTIVITIES.map((value) => ({ value, label: t.account.activity[value] }))]} />
+        <div className="grid min-w-0 max-w-full gap-1.5">
+          <span aria-hidden className="text-subhead font-semibold">{t.account.activityLabel}</span>
+          <Segmented label={t.account.activityLabel} value={activity} onChange={(value) => setActivity(value as Activity | '')} options={[{ value: '', label: t.account.notSet }, ...ACTIVITIES.map((value) => ({ value, label: t.account.activity[value] }))]} />
         </div>
-        <div className="min-w-0 max-w-full">
-          <Segmented label={t.account.budgetLabel} value={budget} onChange={(value) => setBudget(value as Budget | '')} options={[{ value: '', label: '–' }, ...BUDGETS.map((value) => ({ value, label: t.account.budget[value] }))]} />
+        <div className="grid min-w-0 max-w-full gap-1.5">
+          <span aria-hidden className="text-subhead font-semibold">{t.account.budgetLabel}</span>
+          <Segmented label={t.account.budgetLabel} value={budget} onChange={(value) => setBudget(value as Budget | '')} options={[{ value: '', label: t.account.notSet }, ...BUDGETS.map((value) => ({ value, label: t.account.budget[value] }))]} />
         </div>
         <div className="grid gap-2">
           <span className="text-subhead font-semibold">{t.account.allergensLabel}</span>
@@ -163,7 +165,7 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
               const on = allergens.includes(kind);
               return (
                 <li key={kind}>
-                  <button type="button" role="checkbox" aria-checked={on} onClick={() => setAllergens((now) => (on ? now.filter((item) => item !== kind) : [...now, kind]))} className={cn('press inline-flex h-9 items-center rounded-full border px-3.5 text-footnote font-semibold', on ? 'border-foreground bg-card' : 'bg-card/60 text-muted-foreground')}>
+                  <button type="button" role="checkbox" aria-checked={on} onClick={() => setAllergens((now) => (on ? now.filter((item) => item !== kind) : [...now, kind]))} className={cn('press inline-flex h-9 items-center rounded-full border px-3.5 text-footnote font-semibold', on ? 'border-transparent bg-[var(--chip-on-bg)] text-[var(--chip-on-ink)]' : 'bg-card/60 text-muted-foreground')}>
                     {t.account.allergen[kind]}
                   </button>
                 </li>

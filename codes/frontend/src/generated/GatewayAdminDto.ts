@@ -5,4 +5,4 @@ export type GatewayAdminDto = { slug: string, driver: PaymentDriver, name_en: st
 /**
  * the secret keys this driver needs, and whether each is set (values never leave the server)
  */
-secrets: { [key in string]?: boolean }, };
+secrets: { [key in string]: boolean }, };

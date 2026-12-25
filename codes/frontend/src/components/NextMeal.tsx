@@ -33,8 +33,8 @@ export function NextMeal({ boot }: { boot: Bootstrap }) {
   const share = Math.max(4, Math.min(100, ((current - start) / Math.max(1, target - start)) * 100));
   const eta = left <= 5 ? t.widget.now : left >= 60 ? `${Math.floor(left / 60)}${t.common.h} ${left % 60}${t.common.min}` : `${left} ${t.common.min}`;
   return (
-    <div role="status" className="flex items-center gap-3 rounded-full border border-border bg-card py-2 pl-2 pr-5 text-foreground shadow-md">
-      <span className="relative grid size-11 place-items-center rounded-full" style={{ background: `conic-gradient(#16a34a ${share}%, color-mix(in srgb, var(--foreground) 10%, transparent) 0)` }}>
+    <div role="status" className="flex items-center gap-3 rounded-full border bg-card py-2 pl-2 pr-6 text-foreground">
+      <span className="relative grid size-11 place-items-center rounded-full" style={{ background: `conic-gradient(var(--brand) ${share}%, color-mix(in srgb, var(--foreground) 10%, transparent) 0)` }}>
         <span className="grid size-8 place-items-center rounded-full bg-card">
           <Utensils size={17} />
         </span>
@@ -45,7 +45,7 @@ export function NextMeal({ boot }: { boot: Bootstrap }) {
         </small>
         <strong className="text-callout">{next.name}</strong>
       </span>
-      <span className="ml-1 text-subhead font-bold tabular-nums text-foreground">{digits(eta, lang)}</span>
+      <span className="ml-auto whitespace-nowrap text-subhead font-bold tabular-nums">{digits(eta, lang)}</span>
     </div>
   );
 }

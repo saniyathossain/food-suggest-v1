@@ -2,9 +2,7 @@
 @import 'lenis/dist/lenis.css';
 /* Bangla where Kohinoor is missing (Windows, Android): Bengali glyphs only. Not imported here: lib/warm.ts loads its stylesheet as a
    separate chunk when Bangla is chosen or after the first paint, so an English first load does not carry or fetch it. */
-/* FlavorFit's slanted, rounded display titles ("Got a Recipe That Rocks?"): Rubik italic, heavy, headings only (Latin, 36 KB) */
-@import '@fontsource-variable/rubik/wght-italic.css';
-/* FlavorFit's UI voice: a friendly geometric sans for all body and control text (Latin, variable, 28 KB, swap) */
+/* the one Latin face, headings and text: a friendly geometric sans (variable, 28 KB, swap) */
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
 
 /* dark: variants follow Pathya's theme attribute (lib/prefs.ts, public/theme.js): data-theme="dark" always, and "auto" while the

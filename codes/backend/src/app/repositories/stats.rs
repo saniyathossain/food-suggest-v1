@@ -31,7 +31,7 @@ impl StatsRepository {
         for (day, route, hits) in rows {
             let hits = i64::try_from(*hits).unwrap_or(i64::MAX);
             self.db
-                .execute(statement(
+                .execute_raw(statement(
                     "INSERT INTO traffic_daily (day, route, hits) VALUES ($1, $2, $3) ON CONFLICT (day, route) DO UPDATE SET hits = traffic_daily.hits + EXCLUDED.hits",
                     vec![day.clone().into(), route.clone().into(), hits.into()],
                 ))
@@ -42,8 +42,8 @@ impl StatsRepository {
 
     /// Hits per day since a day, and the busiest routes in the same span.
     pub async fn traffic(&self, since: &str) -> Result<(Vec<DayCountDto>, Vec<RouteCountDto>), AppError> {
-        let days = self.db.query_all(statement("SELECT day, sum(hits)::bigint AS hits FROM traffic_daily WHERE day >= $1 GROUP BY day ORDER BY day", vec![since.to_owned().into()])).await?;
-        let routes = self.db.query_all(statement("SELECT route, sum(hits)::bigint AS hits FROM traffic_daily WHERE day >= $1 GROUP BY route ORDER BY hits DESC, route LIMIT 12", vec![since.to_owned().into()])).await?;
+        let days = self.db.query_all_raw(statement("SELECT day, sum(hits)::bigint AS hits FROM traffic_daily WHERE day >= $1 GROUP BY day ORDER BY day", vec![since.to_owned().into()])).await?;
+        let routes = self.db.query_all_raw(statement("SELECT route, sum(hits)::bigint AS hits FROM traffic_daily WHERE day >= $1 GROUP BY route ORDER BY hits DESC, route LIMIT 12", vec![since.to_owned().into()])).await?;
         Ok((
             days.iter().map(|row| DayCountDto { day: text(row, "day"), count: number(row, "hits") }).collect(),
             routes.iter().map(|row| RouteCountDto { route: text(row, "route"), hits: number(row, "hits") }).collect(),
@@ -54,7 +54,7 @@ impl StatsRepository {
     pub async fn tier_counts(&self, today: &str) -> Result<Vec<(Option<i32>, i64, i64)>, AppError> {
         let rows = self
             .db
-            .query_all(statement(
+            .query_all_raw(statement(
                 "SELECT tier_id, count(*) FILTER (WHERE tier_expires_on IS NULL OR tier_expires_on >= $1)::bigint AS valid, count(*) FILTER (WHERE tier_expires_on < $1)::bigint AS lapsed FROM users GROUP BY tier_id",
                 vec![today.to_owned().into()],
             ))
@@ -65,7 +65,7 @@ impl StatsRepository {
     /// Row counts for the admin sidebar, in one statement.
     pub async fn section_counts(&self) -> Result<SectionCountsDto, AppError> {
         let sql = "SELECT (SELECT count(*) FROM users)::bigint AS accounts, (SELECT count(*) FROM payments WHERE status = 'review')::bigint AS payments_review, (SELECT count(*) FROM payment_gateways)::bigint AS gateways, (SELECT count(*) FROM audit_log)::bigint AS audit, (SELECT count(*) FROM media)::bigint AS media";
-        let row = self.db.query_one(statement(sql, vec![])).await?;
+        let row = self.db.query_one_raw(statement(sql, vec![])).await?;
         Ok(row.map_or(SectionCountsDto { accounts: 0, payments_review: 0, gateways: 0, audit: 0, media: 0 }, |row| SectionCountsDto {
             accounts: number(&row, "accounts"),
             payments_review: number(&row, "payments_review"),
@@ -76,13 +76,13 @@ impl StatsRepository {
     }
 
     pub async fn role_counts(&self) -> Result<Vec<(String, i64)>, AppError> {
-        let rows = self.db.query_all(statement("SELECT role, count(*)::bigint AS n FROM users GROUP BY role ORDER BY role", vec![])).await?;
+        let rows = self.db.query_all_raw(statement("SELECT role, count(*)::bigint AS n FROM users GROUP BY role ORDER BY role", vec![])).await?;
         Ok(rows.iter().map(|row| (text(row, "role"), number(row, "n"))).collect())
     }
 
     /// New accounts per day since a day.
     pub async fn signups(&self, since: &str) -> Result<Vec<DayCountDto>, AppError> {
-        let rows = self.db.query_all(statement("SELECT to_char(created_at AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD') AS day, count(*)::bigint AS n FROM users WHERE to_char(created_at AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD') >= $1 GROUP BY 1 ORDER BY 1", vec![since.to_owned().into()])).await?;
+        let rows = self.db.query_all_raw(statement("SELECT to_char(created_at AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD') AS day, count(*)::bigint AS n FROM users WHERE to_char(created_at AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD') >= $1 GROUP BY 1 ORDER BY 1", vec![since.to_owned().into()])).await?;
         Ok(rows.iter().map(|row| DayCountDto { day: text(row, "day"), count: number(row, "n") }).collect())
     }
 
@@ -90,7 +90,7 @@ impl StatsRepository {
     pub async fn revenue(&self) -> Result<Vec<MonthMoneyDto>, AppError> {
         let rows = self
             .db
-            .query_all(statement(
+            .query_all_raw(statement(
                 "SELECT to_char(created_at AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM') AS month, count(*)::bigint AS n, COALESCE(sum(amount_bdt), 0)::bigint AS taka FROM payments WHERE status = 'paid' GROUP BY 1 ORDER BY 1 DESC LIMIT 12",
                 vec![],
             ))
@@ -101,7 +101,7 @@ impl StatsRepository {
     }
 
     pub async fn accounts_on_tier(&self, tier_id: i32) -> Result<u64, AppError> {
-        let row = self.db.query_one(statement("SELECT count(*)::bigint AS n FROM users WHERE tier_id = $1", vec![tier_id.into()])).await?;
+        let row = self.db.query_one_raw(statement("SELECT count(*)::bigint AS n FROM users WHERE tier_id = $1", vec![tier_id.into()])).await?;
         Ok(row.map_or(0, |found| u64::try_from(number(&found, "n")).unwrap_or(0)))
     }
 
@@ -112,7 +112,7 @@ impl StatsRepository {
         let filter = "WHERE ($1::text IS NULL OR a.action LIKE $1) AND ($2::text IS NULL OR lower(a.subject) LIKE $2 OR lower(COALESCE(u.email, '')) LIKE $2)";
         let total = self
             .db
-            .query_one(statement(&format!("SELECT count(*)::bigint AS n FROM audit_log a LEFT JOIN users u ON u.id = a.user_id {filter}"), vec![action.clone().into(), needle.clone().into()]))
+            .query_one_raw(statement(&format!("SELECT count(*)::bigint AS n FROM audit_log a LEFT JOIN users u ON u.id = a.user_id {filter}"), vec![action.clone().into(), needle.clone().into()]))
             .await?
             .map_or(0, |row| u64::try_from(number(&row, "n")).unwrap_or(0));
         let sql = format!(
@@ -120,7 +120,7 @@ impl StatsRepository {
         );
         let limit = i64::try_from(per_page).unwrap_or(25);
         let offset = i64::try_from(page.saturating_mul(per_page)).unwrap_or(0);
-        let rows = self.db.query_all(statement(&sql, vec![action.into(), needle.into(), limit.into(), offset.into()])).await?;
+        let rows = self.db.query_all_raw(statement(&sql, vec![action.into(), needle.into(), limit.into(), offset.into()])).await?;
         let items = rows
             .iter()
             .map(|row| AuditRowDto {

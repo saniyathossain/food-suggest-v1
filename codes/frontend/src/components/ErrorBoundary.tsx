@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
         <div className="surface card-pad grid max-w-xl gap-4 rounded-2xl">
           <h1 className="text-title-1">Something went wrong · কিছু একটা সমস্যা হয়েছে</h1>
           <p className="text-callout text-muted-foreground">The page could not be shown. Your saved profile is safe. · পাতাটি দেখানো যায়নি। আপনার প্রোফাইল নিরাপদ আছে।</p>
-          <button type="button" className="press shine h-11 w-fit cursor-pointer rounded-full bg-primary px-5 text-subhead font-semibold text-primary-foreground" onClick={() => location.reload()}>
+          <button type="button" className="press h-11 w-fit cursor-pointer rounded-full bg-primary px-5 text-subhead font-semibold text-primary-foreground" onClick={() => location.reload()}>
             Reload · আবার চেষ্টা করুন
           </button>
         </div>

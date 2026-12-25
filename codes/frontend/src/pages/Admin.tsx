@@ -287,7 +287,7 @@ export default function Admin() {
         <Sidebar sections={sections} active={section?.key ?? ''} counts={counts} />
         <main className="grid min-w-0 gap-8">
         <div className="grid gap-5">
-          <Breadcrumb trail={trail} />
+          {section && <Breadcrumb trail={trail} />}
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-large-title">{condition ? condition.name[lang] || condition.name.en : section?.label ?? t.admin.title}</h1>

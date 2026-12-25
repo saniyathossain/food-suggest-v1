@@ -1,4 +1,4 @@
-// The day as a track (FlavorFit's schedule strip): 5 am to midnight, a dot at each meal's time and the gaps between them as thin
+// The day as a track : 5 am to midnight, a dot at each meal's time and the gaps between them as thin
 // segments, now as a hairline. One series, so no legend; the first and last meal are labelled, every dot names itself on hover.
 import { clock, useI18n } from '@/lib/i18n';
 import { useMinute } from '@/lib/countdown';

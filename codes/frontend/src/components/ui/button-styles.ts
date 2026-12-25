@@ -5,16 +5,14 @@ export const BUTTON_BASE =
   'press group/btn inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
 export const BUTTON_VARIANT = {
-  // the sunny call to action (FlavorFit): butter yellow, dark ink; green is kept for verdicts and links
-  default: 'shine bg-cta text-cta-ink shadow-[var(--lift-sun-sm)] hover:bg-cta-hover hover:shadow-[var(--lift-sun)]',
-  brand: 'shine bg-primary text-primary-foreground shadow-[var(--lift-sm)] hover:bg-primary/92 hover:shadow-[var(--lift)]',
+  // the sunny call to action: butter yellow, dark ink, flat; green is kept for verdicts
+  default: 'bg-cta text-cta-ink shadow-[var(--lift-sun)] hover:bg-cta-hover',
+  brand: 'bg-primary text-primary-foreground shadow-[var(--lift)] hover:bg-primary/92',
   destructive: 'bg-avoid text-white shadow-sm hover:bg-avoid/90',
-  // frosted, with its own visible fill and edge so it reads on any ground (a pink hero, a photo, dark); the look is .btn-outline in glass.css
+  // its own visible fill and edge, so it reads on any ground; the look is .btn-outline in glass.css
   outline: 'btn-outline border text-foreground',
   secondary: 'bg-muted text-foreground hover:bg-accent',
   ghost: 'text-muted-foreground hover:bg-accent hover:text-foreground',
-  // key calls to action laid on a photo or the ground: frosted glass with a lit rim (styles/glass.css)
-  glass: 'glass-cta',
   link: 'text-primary underline-offset-4 hover:underline',
 };
 

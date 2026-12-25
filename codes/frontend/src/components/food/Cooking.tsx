@@ -40,8 +40,8 @@ function Choice({ variant, active, best, slot, onChoose }: { variant: FoodVarian
       aria-checked={active}
       onClick={onChoose}
       className={cn(
-        'press relative grid content-start gap-2 rounded-xl border p-3.5 text-left transition-[border-color,background-color,box-shadow] duration-200',
-        active ? 'border-foreground bg-card shadow-[0_10px_24px_-14px_var(--shade-deep)]' : 'bg-card hover:border-primary/30 hover:bg-accent',
+        'press relative grid content-start gap-2 rounded-xl border p-3.5 text-left transition-[border-color,background-color] duration-200',
+        active ? 'border-transparent bg-primary-soft' : 'bg-card hover:border-primary/30 hover:bg-accent',
       )}
     >
       {best && (
@@ -78,7 +78,7 @@ export function CookingPicker({ variants, chosen, best, onChoose }: PickerProps)
     <div role="radiogroup" aria-label={t.food.waysToCook} className="flex flex-wrap gap-x-6 gap-y-5">
       {groups.map(({ group, items }) => (
         <div key={group} className="grid min-w-0 content-start gap-2" style={{ flex: `${Math.min(items.length, 4)} 1 ${Math.min(items.length, 3) * 10.5}rem` }}>
-          {groups.length > 1 && <p className="text-caption font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t.food.variantGroup[group]}</p>}
+          {groups.length > 1 && <p className="text-footnote font-semibold text-muted-foreground">{t.food.variantGroup[group]}</p>}
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(8.25rem,100%),12rem))] gap-2.5">
             {items.map((variant) => (
               <Choice key={variant.slug} variant={variant} active={variant.slug === chosen} best={variant.slug === best} slot={items.some((item) => item.photo)} onChoose={() => onChoose(variant.slug)} />

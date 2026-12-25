@@ -101,7 +101,7 @@ export default function Bmi() {
         <h1 className="text-large-title">{t.bmi.title}</h1>
         <p className="mt-2 max-w-[60ch] text-callout text-muted-foreground">{t.bmi.lead}</p>
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <Inputs heightCm={heightCm} weightKg={weightKg} setHeightCm={setHeightCm} setWeightKg={setWeightKg} />
         <Result heightCm={heightCm} weightKg={weightKg} />
       </div>

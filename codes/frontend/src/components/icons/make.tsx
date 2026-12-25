@@ -8,7 +8,7 @@ export type IconProps = Omit<SVGProps<SVGSVGElement>, 'ref'> & { size?: number |
 /** An icon component: what every `icon` prop and icon map in the app takes. */
 export type AppIcon = ComponentType<IconProps>;
 
-/** Pathya's stroke: FlavorFit's thin line (1.5) at 15–20 px, one weight for every glyph. */
+/** Pathya's stroke: a thin line (1.5) at 15–20 px, one weight for every glyph. */
 export const STROKE = 1.5;
 
 export function icon(data: IconSvgElement, name: string): AppIcon {

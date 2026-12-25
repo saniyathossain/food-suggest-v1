@@ -4,4 +4,4 @@ import type { PaymentDriver } from "./PaymentDriver";
 /**
  * Create (POST, driver required) or change (PATCH) a gateway. Secrets: a value sets it, "" leaves it as it is.
  */
-export type GatewayInputDto = { slug?: string, driver?: PaymentDriver, name_en?: string, name_bn?: string, instructions_en?: string, instructions_bn?: string, account?: string, sandbox?: boolean, active?: boolean, sort?: number, secrets: { [key in string]?: string }, };
+export type GatewayInputDto = { slug?: string, driver?: PaymentDriver, name_en?: string, name_bn?: string, instructions_en?: string, instructions_bn?: string, account?: string, sandbox?: boolean, active?: boolean, sort?: number, secrets: { [key in string]: string }, };
