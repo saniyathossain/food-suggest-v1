@@ -1,0 +1,78 @@
+/* What to eat during the fast: three meals side by side on one pane, parted by a hairline, and the things for now and then under them.
+   Rows of the three columns line up (subgrid), so heads, dishes and notes start at the same height. */
+.menu-meals {
+  display: grid;
+  border-radius: var(--radius);
+}
+.menu-meal {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1.25rem;
+}
+.menu-meal + .menu-meal {
+  border-top: 1px solid var(--border);
+}
+.menu-dish {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.875rem;
+  padding-block: 0.5rem;
+}
+.menu-treats {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+}
+.menu-treats > ul {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+}
+@media (min-width: 640px) {
+  .menu-meal,
+  .menu-treats {
+    padding: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .menu-meals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+  }
+  .menu-meal {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  .menu-meal + .menu-meal {
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
+  }
+  .menu-treats > ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- admin: a menu's meals, each part with its dishes in order ---- */
+.menu-edit {
+  display: grid;
+  gap: 1.5rem;
+}
+.menu-edit-part {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.menu-edit-dish {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+@media (min-width: 1024px) {
+  .menu-edit {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

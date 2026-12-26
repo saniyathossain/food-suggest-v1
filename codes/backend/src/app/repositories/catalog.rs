@@ -1,89 +1,18 @@
+use super::CatalogSnapshot;
 use crate::app::contracts::CacheStore;
 use crate::app::dtos::admin::{ConditionPatchDto, FoodCreateDto, FoodPatchDto, RuleUpsertDto};
-use crate::app::dtos::mode::DietModePatchDto;
 use crate::app::exceptions::AppError;
 use crate::app::models::{
-    audience_note, condition, condition_detail, criteria_note, food_allergen, food_pair, country, diet_mode, diet_mode_caution, diet_mode_condition, fast_season, diet_mode_slot, diet_mode_tip, food, food_subcategory, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, tier, tier_feature, food_category, food_media, food_rule, food_variant, food_variant_rule, habit, link, meal_slot, source,
+    audience_note, condition, condition_detail, criteria_note, food_allergen, food_pair, country, diet_mode, diet_mode_caution, diet_mode_condition, diet_mode_dish, diet_mode_treat, district, fast_day, fast_day_note, fast_season, hijri_month, time_method, diet_mode_slot, diet_mode_tip, food, food_subcategory, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, tier, tier_feature, food_category, food_media, food_rule, food_variant, food_variant_rule, habit, link, meal_slot, source,
     source_link, timing_rule,
 };
 use crate::app::support::cache::remember;
 use sea_orm::ActiveValue::{NotSet, Set};
 use sea_orm::{ConnectionTrait, ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, TransactionTrait};
-use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
 
-/// The whole (small) catalog in one cacheable value. Services compute every response from it,
-/// so a page view costs one cache read and zero queries.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct CatalogSnapshot {
-    pub countries: Vec<country::Model>,
-    pub conditions: Vec<condition::Model>,
-    pub categories: Vec<food_category::Model>,
-    pub foods: Vec<food::Model>,
-    pub rules: Vec<food_rule::Model>,
-    pub timing: Vec<timing_rule::Model>,
-    pub habits: Vec<habit::Model>,
-    pub meal_slots: Vec<meal_slot::Model>,
-    pub notes: Vec<audience_note::Model>,
-    #[serde(default)]
-    pub sources: Vec<source::Model>,
-    #[serde(default)]
-    pub source_links: Vec<source_link::Model>,
-    #[serde(default)]
-    pub variants: Vec<food_variant::Model>,
-    #[serde(default)]
-    pub variant_rules: Vec<food_variant_rule::Model>,
-    #[serde(default)]
-    pub food_media: Vec<food_media::Model>,
-    #[serde(default)]
-    pub modes: Vec<diet_mode::Model>,
-    #[serde(default)]
-    pub mode_slots: Vec<diet_mode_slot::Model>,
-    #[serde(default)]
-    pub mode_tips: Vec<diet_mode_tip::Model>,
-    #[serde(default)]
-    pub mode_conditions: Vec<diet_mode_condition::Model>,
-    #[serde(default)]
-    pub mode_cautions: Vec<diet_mode_caution::Model>,
-    #[serde(default)]
-    pub fast_seasons: Vec<fast_season::Model>,
-    #[serde(default)]
-    pub subcategories: Vec<food_subcategory::Model>,
-    #[serde(default)]
-    pub recipes: Vec<recipe::Model>,
-    #[serde(default)]
-    pub recipe_foods: Vec<recipe_food::Model>,
-    #[serde(default)]
-    pub posts: Vec<post::Model>,
-    #[serde(default)]
-    pub post_sources: Vec<post_source::Model>,
-    #[serde(default)]
-    pub tiers: Vec<tier::Model>,
-    #[serde(default)]
-    pub tier_features: Vec<tier_feature::Model>,
-    #[serde(default)]
-    pub generics: Vec<medicine_generic::Model>,
-    #[serde(default)]
-    pub medicine_interactions: Vec<medicine_interaction::Model>,
-    #[serde(default)]
-    pub medicine_foods: Vec<medicine_food_interaction::Model>,
-    #[serde(default)]
-    pub food_allergens: Vec<food_allergen::Model>,
-    #[serde(default)]
-    pub criteria_notes: Vec<criteria_note::Model>,
-    /// the `links` table (pairs with no table of their own); the other link sources are read from the fields above
-    #[serde(default)]
-    pub links: Vec<link::Model>,
-    /// symptoms, causes and warning signs per condition
-    #[serde(default)]
-    pub condition_details: Vec<condition_detail::Model>,
-    /// which foods go well together and which are better not eaten together
-    #[serde(default)]
-    pub food_pairs: Vec<food_pair::Model>,
-}
-
-const SNAPSHOT_KEY: &str = "catalog:snapshot:v16";
+const SNAPSHOT_KEY: &str = "catalog:snapshot:v20";
 
 pub struct CatalogRepository {
     pub(super) db: DatabaseConnection,
@@ -159,9 +88,16 @@ impl CatalogRepository {
             condition_detail::Entity::find().order_by_asc(condition_detail::Column::Sort).all(db),
             food_pair::Entity::find().order_by_asc(food_pair::Column::Id).all(db),
         )?;
-        let (mode_cautions, fast_seasons) = tokio::try_join!(
+        let (mode_cautions, mode_dishes, mode_treats, fast_seasons, districts, hijri_months, fast_days, fast_day_notes, time_methods) = tokio::try_join!(
             diet_mode_caution::Entity::find().order_by_asc(diet_mode_caution::Column::Id).all(db),
+            diet_mode_dish::Entity::find().order_by_asc(diet_mode_dish::Column::Sort).order_by_asc(diet_mode_dish::Column::Id).all(db),
+            diet_mode_treat::Entity::find().order_by_asc(diet_mode_treat::Column::Sort).all(db),
             fast_season::Entity::find().order_by_asc(fast_season::Column::FirstDay).all(db),
+            district::Entity::find().order_by_asc(district::Column::Sort).all(db),
+            hijri_month::Entity::find().order_by_asc(hijri_month::Column::FirstDay).all(db),
+            fast_day::Entity::find().order_by_asc(fast_day::Column::Sort).all(db),
+            fast_day_note::Entity::find().all(db),
+            time_method::Entity::find().all(db),
         )?;
         Ok(CatalogSnapshot {
             countries,
@@ -183,7 +119,14 @@ impl CatalogRepository {
             mode_tips,
             mode_conditions,
             mode_cautions,
+            mode_dishes,
+            mode_treats,
             fast_seasons,
+            districts,
+            hijri_months,
+            fast_days,
+            fast_day_notes,
+            time_methods,
             subcategories,
             recipes,
             recipe_foods,
@@ -366,21 +309,6 @@ impl CatalogRepository {
         active.published = Set(published);
         if let Some(day) = publish_on {
             active.publish_on = Set(day);
-        }
-        let saved = active.update(&self.db).await?;
-        self.flush().await;
-        Ok(saved.id)
-    }
-
-    /// Switch a diet mode on or off, or move it. Returns its id; the cached snapshot is dropped.
-    pub async fn update_mode(&self, slug: &str, input: &DietModePatchDto) -> Result<i32, AppError> {
-        let found = diet_mode::Entity::find().filter(diet_mode::Column::Slug.eq(slug)).one(&self.db).await?;
-        let mut active: diet_mode::ActiveModel = found.ok_or(AppError::NotFound("diet mode"))?.into();
-        if let Some(on) = input.active {
-            active.active = Set(on);
-        }
-        if let Some(sort) = input.sort {
-            active.sort = Set(sort);
         }
         let saved = active.update(&self.db).await?;
         self.flush().await;

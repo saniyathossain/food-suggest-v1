@@ -17,7 +17,7 @@ import { send } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { ImportIssue, RuleBulkResult, RuleImportResult, Verdict } from '@/lib/types';
 
-function Issues({ items }: { items: ImportIssue[] }) {
+export function Issues({ items }: { items: ImportIssue[] }) {
   const { t, num } = useI18n();
   if (items.length === 0) return null;
   return (

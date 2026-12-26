@@ -12,16 +12,18 @@ import { FirstRun } from '@/components/journey/FirstRun';
 import { DoctorFirstBrief } from '@/components/plan/DoctorFirst';
 import { TintBars, TintCard, type Tint } from '@/components/kit/tintcard';
 import { FoodThumb } from '@/components/FoodRow';
-import { useNextSlot } from '@/components/NextMeal';
+import { ownMeals, useNextSlot } from '@/components/NextMeal';
 import { endpoints, useResource } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useFasting } from '@/lib/fasting';
+import { nextMealOf } from '@/lib/fastmenu';
 import { clock, digits, useI18n } from '@/lib/i18n';
 import { useLean } from '@/lib/lean';
 import { pickForToday } from '@/lib/plan';
 import { onLink } from '@/lib/router';
 import type { Bootstrap, FoodSearch, PersonalPlan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { DayTile, MealTile, picturesOfToday, SeasonTile, WaterTile } from './tiles';
+import { DayTile, DistrictTile, MealTile, picturesOfToday, SeasonTile, WaterTile } from './tiles';
 
 const minutesOf = (time: string) => {
   const [hour = '0', minute = '0'] = time.split(':');
@@ -61,7 +63,7 @@ function Greeting() {
 
 type Slot = { slug: string; name: string; time: string };
 
-function Schedule({ boot, meals }: { boot: Bootstrap; meals?: Slot[] | undefined }) {
+function Schedule({ boot, meals, needsDistrict }: { boot: Bootstrap; meals?: Slot[] | undefined; needsDistrict: boolean }) {
   const { t, lang } = useI18n();
   const general = useNextSlot(boot);
   const current = general.current;
@@ -87,8 +89,9 @@ function Schedule({ boot, meals }: { boot: Bootstrap; meals?: Slot[] | undefined
           );
         })}
       </ol>
+      {needsDistrict && <p className="text-subhead text-muted-foreground">{t.fastTimes.pickLead}</p>}
       <ul className="grid">
-        {slots.map((slot) => {
+        {!needsDistrict && slots.map((slot) => {
           const past = minutesOf(slot.time) < current && slot !== next;
           const isNext = slot === next;
           return (
@@ -280,14 +283,22 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
   const { data: foods } = useResource<FoodSearch[]>(endpoints.foods(lang, '', ''));
   // signed in: the person's own plan drives the schedule, the lists and the plan card
   const { data: plan, error: planError } = useResource<PersonalPlan>(`/api/v1/me/plan?lang=${lang}`);
-  const ownSlots = (plan?.plan.mode?.slots ?? []).filter((slot) => slot.time !== null).map((slot) => ({ slug: slot.name, name: slot.name, time: slot.time ?? '' }));
-  const meals = plan ? (ownSlots.length > 0 ? ownSlots : plan.plan.meals.map((meal) => ({ slug: meal.slug, name: meal.name, time: meal.time }))) : undefined;
+  const own = ownMeals(boot, plan?.plan.mode?.slots ?? []).map((slot) => {
+    const dish = nextMealOf(plan?.plan.menu, slot.slug)?.dishes.find((item) => item.part !== 'drink' && (item.cutout ?? item.image) !== null);
+    return dish ? { ...slot, image: dish.image, cutout: dish.cutout } : slot;
+  });
+  // during the fast without a district there are no meal times to show, and the everyday ones would be wrong
+  const { data: fasting } = useFasting('', plan?.plan.mode?.kind === 'religious_fast' && own.length === 0);
+  const needsDistrict = typeof fasting?.today === 'number' && own.length === 0;
+  const meals = plan ? (own.length > 0 ? own : plan.plan.meals.map((meal) => ({ slug: meal.slug, name: meal.name, time: meal.time }))) : undefined;
   const mine = plan?.plan.foods.recommended;
   const pictures = picturesOfToday(foods ?? []);
   const tiles = useLean<HTMLDivElement>('.fruit-tile');
   // with a plan, the meal's tile names what is on this plate
-  const { next } = useNextSlot(boot);
-  const plate = plan?.plan.meals.find((meal) => meal.slug === next?.slug)?.items.slice(0, 4).map((food) => food.name).join(', ');
+  const { next } = useNextSlot(boot, own);
+  const menuMeal = nextMealOf(plan?.plan.menu, next?.slug);
+  const names = menuMeal ? menuMeal.dishes.filter((dish) => dish.part !== 'drink') : plan?.plan.meals.find((meal) => meal.slug === next?.slug)?.items;
+  const plate = names?.slice(0, 4).map((food) => food.name).join(', ');
   const side = plan ? <YourPlan plan={plan} /> : planError ? <FinishProfile /> : <span className="shimmer block min-h-52 rounded-xl" />;
   return (
     <div className="home grid gap-5">
@@ -295,14 +306,14 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
       <FirstRun plan={plan} noProfile={Boolean(planError)} />
       {plan && <DoctorFirstBrief key={plan.profile_id} plan={plan} />}
       <div ref={tiles} className="fruit-grid" data-for="member" role="group" aria-label={t.dash.report}>
-        <MealTile boot={boot} plate={plate} eager />
+        {needsDistrict ? <DistrictTile picture={next} /> : <MealTile boot={boot} own={own} plate={plate} eager />}
         <SeasonTile boot={boot} foods={foods} food={pictures.season} />
         <WaterTile food={pictures.water} />
         <DayTile food={pictures.day} />
       </div>
       {plan && <PlanTrio boot={boot} plan={plan} />}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Schedule boot={boot} meals={meals} />
+        <Schedule boot={boot} meals={meals} needsDistrict={needsDistrict} />
         <EatMoreList boot={boot} foods={foods} mine={mine} />
         <div className="grid gap-4 md:max-xl:col-span-2 md:max-xl:grid-cols-2">
           {side}

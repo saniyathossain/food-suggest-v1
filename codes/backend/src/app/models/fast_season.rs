@@ -15,6 +15,12 @@ pub struct Model {
     pub first_day: String,
     pub days: i16,
     pub status: SeasonStatus,
+    /// who published the sehri and iftar times
+    #[serde(default)]
+    pub source_id: Option<i32>,
+    /// ISO date the times were last loaded
+    #[serde(default)]
+    pub times_on: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

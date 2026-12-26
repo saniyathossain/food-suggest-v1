@@ -61,7 +61,7 @@ export function DietModes({ admin }: { admin: Admin }) {
           ]}
         />
       </div>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="data-table w-full min-w-[560px] text-left text-subhead">
           <thead className="text-footnote text-muted-foreground">
             <tr className="border-b">

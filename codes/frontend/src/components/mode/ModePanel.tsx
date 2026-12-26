@@ -43,7 +43,7 @@ function Timeline({ moments }: { moments: Moment[] }) {
               <div className="grid gap-0.5 pb-1">
                 <p className="flex flex-wrap items-baseline gap-x-2 text-callout font-semibold">
                   {moment.name}
-                  <span className="text-footnote font-medium text-muted-foreground">{moment.time ? clock(moment.time, lang) : moment.moment}</span>
+                  <span className="text-footnote font-medium text-muted-foreground">{[moment.moment, moment.time && clock(moment.time, lang)].filter(Boolean).join(' · ')}</span>
                 </p>
                 {moment.note && <p className="text-subhead text-muted-foreground">{moment.note}</p>}
               </div>

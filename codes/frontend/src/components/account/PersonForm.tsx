@@ -2,6 +2,7 @@
 // allergies, past surgeries and how they eat (diet modes the tier allows). Saves to the account.
 import { useState } from 'react';
 import { UpgradeCard } from '@/components/account/Upgrade';
+import { DistrictPick } from '@/components/plan/DistrictPick';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +34,7 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
   const [activity, setActivity] = useState<Activity | ''>(person?.activity ?? '');
   const [budget, setBudget] = useState<Budget | ''>(person?.budget ?? '');
   const [allergens, setAllergens] = useState<Allergen[]>(person?.allergens ?? []);
+  const [district, setDistrict] = useState(person?.district ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const modesAllowed = feature(me, 'diet_modes') !== 0;
@@ -68,6 +70,7 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
       ...(sleep.trim() === '' ? {} : { sleep_hours: Number(sleep.replace(',', '.')) }),
       ...(activity === '' ? {} : { activity }),
       ...(budget === '' ? {} : { budget }),
+      ...(district === '' ? {} : { district }),
     };
     try {
       // id 0 is a draft (from the quick builder on Today): it is created, not updated
@@ -132,6 +135,11 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
           {!modesAllowed && boot.modes.some((item) => item.slug === mode && item.needs_tier) && <UpgradeCard text={t.tiers.limitedMode} />}
         </section>
       )}
+      <div className="grid max-w-sm gap-1.5">
+        <Label htmlFor="person-district">{t.fastTimes.district}</Label>
+        <DistrictPick id="person-district" value={district} onChange={setDistrict} />
+        <p className="text-footnote text-muted-foreground">{t.fastTimes.districtHint}</p>
+      </div>
       <section className="grid gap-4">
         <div>
           <h3 className="text-headline">{t.account.aboutYou}</h3>

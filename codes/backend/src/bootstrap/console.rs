@@ -1,5 +1,7 @@
 //! `food <command>` — serve, migrate, seed [--force], fresh, about.
+use crate::app::enums::Locale;
 use crate::app::providers;
+use crate::app::services::{fast_menu_admin, CatalogIndex};
 use crate::bootstrap;
 use crate::config::AppConfig;
 use crate::database::{migrator, seeder};
@@ -21,6 +23,7 @@ pub async fn run(arguments: &[String]) -> Result<(), String> {
         "sessions:prune" => prune_sessions(config).await,
         "migrate:status" => migrate_status(&config).await,
         "cache:clear" => cache_clear(config).await,
+        "menu:check" => menu_check(config).await,
         "route:list" => {
             route_list();
             Ok(())
@@ -84,6 +87,7 @@ const COMMANDS: &[(&str, &str)] = &[
     ("user:reset-link <email>", "print a one-hour password link to hand over yourself (while no mail is set up)"),
     ("sessions:prune", "delete expired sign-in sessions"),
     ("cache:clear", "forget the catalog snapshot"),
+    ("menu:check", "check that every part of every fasting menu has a dish for every condition and allergy"),
     ("route:list", "print every HTTP route"),
     ("about", "show active drivers"),
     ("list", "this list"),
@@ -115,6 +119,23 @@ async fn cache_clear(config: AppConfig) -> Result<(), String> {
     state.catalog.flush().await;
     println!("catalog cache cleared ({} driver)", state.cache.driver());
     Ok(())
+}
+
+/// Fails when some part of a fasting menu could leave a person with nothing that suits them.
+async fn menu_check(config: AppConfig) -> Result<(), String> {
+    let state = bootstrap::container(config).await?;
+    let snapshot = state.catalog.snapshot().await.map_err(|error| error.to_string())?;
+    let index = CatalogIndex::new(&snapshot, Locale::En);
+    let gaps: Vec<_> = snapshot.modes.iter().flat_map(|mode| fast_menu_admin::gaps(&index, mode)).collect();
+    for gap in &gaps {
+        let names: Vec<&str> = gap.barred.iter().map(|item| item.name.as_str()).collect();
+        println!("{} {} {:?}: nothing but {}", gap.slot, gap.set, gap.part, names.join(", "));
+    }
+    if gaps.is_empty() {
+        println!("{} dishes, every part of every menu suits everybody", snapshot.mode_dishes.len());
+        return Ok(());
+    }
+    Err(format!("{} parts of a menu could leave somebody with nothing", gaps.len()))
 }
 
 async fn import_media(config: AppConfig) -> Result<(), String> {

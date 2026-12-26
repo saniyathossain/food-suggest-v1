@@ -1,6 +1,6 @@
 // A select whose choices live in the database: opening it loads the first page from the server, typing searches on the server (after a
 // short pause), and scrolling to the end of the list asks for the next page by cursor. So a food picker over thousands of rows never
-// holds them all. `kind` names the list (foods, conditions, medicines, tiers); `value` is a slug. The chosen label is kept, and
+// holds them all. `kind` names the list (foods, recipes, conditions, medicines, tiers); `value` is a slug. The chosen label is kept, and
 // fetched on its own when the value arrives from outside (an edit form) and is not on the loaded page.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Search } from '@/components/icons';
@@ -12,7 +12,7 @@ import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
-  kind: 'foods' | 'conditions' | 'medicines' | 'tiers';
+  kind: 'foods' | 'recipes' | 'conditions' | 'medicines' | 'tiers';
   value: string;
   onChange: (value: string, option: OptionDto | null) => void;
   token?: string | undefined;

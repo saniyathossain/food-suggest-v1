@@ -40,9 +40,9 @@ export function picturesOfToday(foods: FoodSearch[], shown?: string | undefined)
   };
 }
 
-export function MealTile({ boot, plate, eager }: { boot: Bootstrap; plate?: string | undefined; eager?: boolean | undefined }) {
+export function MealTile({ boot, own, plate, eager }: { boot: Bootstrap; own?: Bootstrap['meal_slots']; plate?: string | undefined; eager?: boolean | undefined }) {
   const { t } = useI18n();
-  const meal = useMealClock(boot);
+  const meal = useMealClock(boot, own);
   if (!meal) return null;
   return (
     <FruitTile
@@ -59,6 +59,21 @@ export function MealTile({ boot, plate, eager }: { boot: Bootstrap; plate?: stri
           {!meal.isNow && t.front.etaAfter && <small> {t.front.etaAfter}</small>}
         </span>
       }
+    />
+  );
+}
+
+/** In the meal's place while someone fasts and has not chosen a district: no sehri or iftar time can be told yet. */
+export function DistrictTile({ picture }: { picture: Bootstrap['meal_slots'][number] | undefined }) {
+  const { t } = useI18n();
+  return (
+    <FruitTile
+      name="meal"
+      fruit="mango"
+      title={t.fastTimes.title}
+      href="/plan"
+      note={t.fastTimes.pick}
+      picture={<FruitPicture cutout={picture?.cutout ?? null} photo={picture?.image ?? null} sizes={MEAL_SIZES} eager />}
     />
   );
 }

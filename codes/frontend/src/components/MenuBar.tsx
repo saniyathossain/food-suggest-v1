@@ -3,7 +3,7 @@
 // language and theme.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ListChecks, Pill } from '@/components/icons/page';
-import { Book, CalendarDays, ChevronDown, Home, KeyRound, LayoutGrid, Menu, Close, Scale, Search, UserRound, Utensils, type AppIcon } from '@/components/icons';
+import { Book, CalendarDays, ChevronDown, Home, KeyRound, LayoutGrid, Menu, Moon, Close, Scale, Search, UserRound, Utensils, type AppIcon } from '@/components/icons';
 import { LiquidPill, useLiquid } from '@/components/kit/liquid';
 import { LanguageButton, PreferenceButtons } from '@/components/Preferences';
 import { iconButtonClass } from '@/components/ui/button-styles';
@@ -34,6 +34,7 @@ export function useLinks(): NavLink[] {
     { href: '/foods', label: t.nav.foods, Glyph: Search },
     { href: '/recipes', label: t.nav.recipes, Glyph: Utensils },
     { href: '/read', label: t.nav.read, Glyph: Book },
+    { href: '/fasting', label: t.nav.fasting, Glyph: Moon, menuOnly: true },
     { href: '/medicines', label: t.nav.medicines, Glyph: Pill, menuOnly: true },
     { href: '/tools/bmi', label: t.nav.bmi, Glyph: Scale },
   ];

@@ -7,7 +7,7 @@ use crate::app::exceptions::AppError;
 use crate::app::models::{food_rule, meal_slot};
 use crate::app::repositories::CatalogSnapshot;
 use crate::app::services::catalog::media_url;
-use crate::app::services::{criteria, diet_mode, pairs, preparation, CatalogIndex, CatalogService};
+use crate::app::services::{criteria, diet_mode, fast_menu, pairs, preparation, CatalogIndex, CatalogService};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Countries whose people the WHO Asian BMI action points and the IDF South Asian waist limits apply to.
@@ -30,7 +30,7 @@ impl PlanService {
         let verdicts = Self::merged_verdicts(snapshot, &condition_ids);
         let wanted = request.criteria.as_ref();
         let allergens: Vec<Allergen> = wanted.map(|item| item.allergens.clone()).unwrap_or_default();
-        let blocked: BTreeMap<i32, Allergen> = snapshot.food_allergens.iter().filter(|row| allergens.contains(&row.allergen)).map(|row| (row.food_id, row.allergen)).collect();
+        let blocked = Self::blocked(snapshot, &allergens);
         let budget = wanted.and_then(|item| item.budget);
         let facts = diet_mode::Facts {
             condition_ids: &condition_ids,
@@ -38,6 +38,7 @@ impl PlanService {
             age_group: Some(age_group),
             generic_ids: &[],
         };
+        let mode = request.mode.as_deref().and_then(|slug| diet_mode::find(&index, slug)).or_else(|| diet_mode::find(&index, "everyday"));
         let insights = wanted.map(|item| criteria::insights(&index, &criteria::read(item, request.gender, age_group, SOUTH_ASIA.contains(&country.as_str())))).unwrap_or_default();
 
         Ok(PlanDto {
@@ -66,12 +67,8 @@ impl PlanService {
                 .filter(|note| note.condition_id.is_none_or(|id| condition_ids.contains(&id)))
                 .map(|note| index.text(&note.text))
                 .collect(),
-            mode: request
-                .mode
-                .as_deref()
-                .and_then(|slug| diet_mode::find(&index, slug))
-                .or_else(|| diet_mode::find(&index, "everyday"))
-                .map(|mode| diet_mode::detail(&index, mode, Some(&facts))),
+            mode: mode.map(|mode| diet_mode::detail(&index, mode, Some(&facts))),
+            menu: mode.and_then(|mode| fast_menu::build(&index, mode, &condition_ids, &allergens)),
             insights,
         })
     }
@@ -100,7 +97,7 @@ impl PlanService {
     }
 
     /// food id -> rules of the selected conditions, strictest first.
-    fn merged_verdicts<'snapshot>(
+    pub(crate) fn merged_verdicts<'snapshot>(
         snapshot: &'snapshot CatalogSnapshot,
         condition_ids: &[i32],
     ) -> BTreeMap<i32, Vec<&'snapshot food_rule::Model>> {
@@ -112,6 +109,11 @@ impl PlanService {
             rules.sort_by_key(|rule| std::cmp::Reverse(rule.verdict.strictness()));
         }
         grouped
+    }
+
+    /// food id -> the allergen of the person's that is in it.
+    pub(crate) fn blocked(snapshot: &CatalogSnapshot, allergens: &[Allergen]) -> BTreeMap<i32, Allergen> {
+        snapshot.food_allergens.iter().filter(|row| allergens.contains(&row.allergen)).map(|row| (row.food_id, row.allergen)).collect()
     }
 
     fn verdict_of(verdicts: &BTreeMap<i32, Vec<&food_rule::Model>>, food_id: i32) -> Verdict {

@@ -1,4 +1,4 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, health, insights, details, library, links, me, meals, modes, ops, options, pairs, plan, staff};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, plan, staff};
 use crate::app::http::middleware::require_admin;
 use crate::bootstrap::AppState;
 use crate::app::services::media::MAX_UPLOAD_BYTES;
@@ -35,8 +35,18 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/conditions/{slug}/details", put(details::put))
         .route("/modes", get(admin::modes))
         .route("/modes/{slug}", patch(admin::update_mode))
+        .route("/modes/{slug}/menu", get(fast_menu::show).post(fast_menu::add))
+        .route("/menu-dishes/{id}", patch(fast_menu::reorder).delete(fast_menu::remove))
         .route("/mode-notes", get(modes::notes))
         .route("/mode-notes/{kind}/{id}/review", post(modes::review_note))
+        .route("/fasting", get(fasting::seasons))
+        .route("/fasting/seasons/{id}", patch(fasting::update_season))
+        .route("/fasting/months", get(fasting_admin::months))
+        .route("/fasting/months/{id}", patch(fasting_admin::update_month))
+        .route("/fast-days", get(fasting_admin::fast_days))
+        .route("/fast-days/{slug}", put(fasting_admin::save_fast_day))
+        .route("/fast-days/{slug}/notes/{madhab}", put(fasting_admin::save_note))
+        .route("/fasting/times/import", post(fasting::import_times).layer(DefaultBodyLimit::max(1024 * 1024)))
         .route("/users", get(staff::users))
         .route("/users/{id}", patch(staff::update_user))
         .route("/tiers", get(staff::tiers))
@@ -81,6 +91,9 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/library/medicines/{slug}", get(library::detail))
         .route("/foods/{slug}", get(catalog::food))
         .route("/modes/{slug}", get(catalog::mode))
+        .route("/districts", get(fasting::districts))
+        .route("/fasting", get(fasting::show))
+        .route("/fasting/calendar", get(fasting_year::calendar))
         .route("/recipes", get(catalog::recipes))
         .route("/recipes/{slug}", get(catalog::recipe))
         .route("/posts", get(catalog::posts))
@@ -95,6 +108,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/auth/reset", post(auth::reset))
         .route("/me/profiles", get(me::profiles).post(me::create_profile))
         .route("/me/profiles/{id}", put(me::update_profile).delete(me::delete_profile))
+        .route("/me/profiles/{id}/fasting", get(fasting_year::choice).put(fasting_year::choose))
         .route("/me/profiles/{id}/labs", post(me::add_lab))
         .route("/me/profiles/{id}/labs/{lab}", delete(me::delete_lab))
         .route("/me/profiles/{id}/medicines", post(me::add_medicine))
@@ -137,6 +151,8 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/", "public", "home page shell, next meal image preloaded"),
     ("GET", "/media/{id}", "public", "media variant from storage"),
     ("GET", "/api/v1/modes/{slug}", "public", "diet mode: meals, tips, condition fit"),
+    ("GET", "/api/v1/districts", "public", "districts suhoor and iftar times are published for"),
+    ("GET", "/api/v1/fasting", "public", "the fast that is on or comes next: ?district= gives its days, suhoor and iftar times and what comes next (null when none is known)"),
     ("GET", "/api/v1/tiers", "public", "tiers and what each includes"),
     ("POST", "/api/v1/auth/register", "public", "create an account (signs in)"),
     ("POST", "/api/v1/auth/login", "public", "sign in (session cookie); 5 tries per 15 min for one device or address"),
@@ -144,10 +160,13 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/api/v1/auth/me", "session", "who is signed in, tier and features"),
     ("POST", "/api/v1/auth/forgot", "public", "mail a one-hour reset link (204; 503 no_mail while no mail account is set up)"),
     ("POST", "/api/v1/auth/reset", "public", "set a new password with the link"),
+    ("GET", "/api/v1/fasting/calendar", "public", "any 62 days: lunar date, fasts and times (official or calculated) by day; ?district= &from= &days= &keep= &madhab="),
     ("GET", "/api/v1/me/profiles", "session", "profiles with conditions, medicines, history"),
     ("POST", "/api/v1/me/profiles", "session", "add a profile (tier: profiles)"),
     ("PUT", "/api/v1/me/profiles/{id}", "session", "save a profile"),
     ("DELETE", "/api/v1/me/profiles/{id}", "session", "delete a profile"),
+    ("GET", "/api/v1/me/profiles/{id}/fasting", "session", "district, school of law, voluntary fasts kept, and why to see a doctor first"),
+    ("PUT", "/api/v1/me/profiles/{id}/fasting", "session", "save district, school of law and voluntary fasts"),
     ("POST", "/api/v1/me/profiles/{id}/labs", "session", "add a lab value (tier: history)"),
     ("DELETE", "/api/v1/me/profiles/{id}/labs/{lab}", "session", "delete a lab value"),
     ("POST", "/api/v1/me/profiles/{id}/medicines", "session", "add a medicine (tier: medicines)"),
@@ -206,8 +225,20 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("PATCH", "/api/v1/admin/posts/{slug}", "admin", "publish or hide an article"),
     ("GET", "/api/v1/admin/modes", "admin", "diet modes, on and off"),
     ("PATCH", "/api/v1/admin/modes/{slug}", "admin", "switch a diet mode on/off or move it"),
+    ("GET", "/api/v1/admin/modes/{slug}/menu", "editor", "the menus of a mode's own meals, and the parts that could leave somebody with nothing"),
+    ("POST", "/api/v1/admin/modes/{slug}/menu", "editor", "add a food or recipe to a part of a meal"),
+    ("PATCH", "/api/v1/admin/menu-dishes/{id}", "editor", "move a dish within its part (place 0 = the usual dish)"),
+    ("DELETE", "/api/v1/admin/menu-dishes/{id}", "editor", "take a dish out of a menu"),
     ("GET", "/api/v1/admin/mode-notes", "medical reviewer", "how each mode fits a condition, pregnancy, age or medicine; drafts first"),
     ("POST", "/api/v1/admin/mode-notes/{kind}/{id}/review", "medical reviewer", "mark a note reviewed and visible: kind condition|caution (needs a source and a named account)"),
+    ("GET", "/api/v1/admin/fasting", "editor", "fasting seasons: first day, who published the times, days without times"),
+    ("PATCH", "/api/v1/admin/fasting/seasons/{id}", "admin", "the real first day once the moon is seen: first_day, status"),
+    ("GET", "/api/v1/admin/fasting/months", "editor", "first days of the lunar months"),
+    ("PATCH", "/api/v1/admin/fasting/months/{id}", "admin", "the real first day once the moon is seen; expected neighbours and Ramadan move along"),
+    ("GET", "/api/v1/admin/fast-days", "editor", "kinds of fast with what the schools of law say"),
+    ("PUT", "/api/v1/admin/fast-days/{slug}", "admin", "create or change a kind of fast"),
+    ("PUT", "/api/v1/admin/fast-days/{slug}/notes/{madhab}", "admin", "what a school says; shown only with the scholar's name"),
+    ("POST", "/api/v1/admin/fasting/times/import", "admin", "CSV district,day,sehri_ends,fajr,iftar; all districts or nothing, checked against the sun; dry_run only checks"),
     ("GET", "/readyz", "public", "readiness: database (critical), cache, storage"),
     ("GET", "/robots.txt", "public", "crawler rules + sitemap link"),
     ("GET", "/sitemap.xml", "public", "every page, condition and food with en/bn alternates"),

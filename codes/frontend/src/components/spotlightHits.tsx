@@ -92,6 +92,7 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
     const pages: Hit[] = [
       { id: 'p-home', group: t.spotlight.pages, label: t.nav.today, icon: <Home size={19} />, run: go('/') },
       { id: 'p-plan', group: t.spotlight.pages, label: t.nav.plan, icon: <CalendarDays size={19} />, run: go('/plan') },
+      { id: 'p-fasting', group: t.spotlight.pages, label: t.fastYear.title, icon: <Moon size={19} />, run: go('/fasting') },
       { id: 'p-foods', group: t.spotlight.pages, label: t.nav.foods, icon: <Search size={19} />, run: go('/foods') },
       { id: 'p-recipes', group: t.spotlight.pages, label: t.nav.recipes, icon: <ChefHat size={19} />, run: go('/recipes') },
       { id: 'p-read', group: t.spotlight.pages, label: t.nav.read, icon: <BookOpen size={19} />, run: go('/read') },

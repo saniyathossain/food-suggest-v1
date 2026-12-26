@@ -3,6 +3,7 @@
 const SECTIONS: [RegExp, string][] = [
   [/^\/plan(\/|$)/, '/plan'],
   [/^\/planner(\/|$)/, '/planner'],
+  [/^\/fasting(\/|$)/, '/fasting'],
   [/^\/medicines(\/|$)/, '/medicines'],
   [/^\/(foods|food)(\/|$)/, '/foods'],
   [/^\/(recipes|recipe)(\/|$)/, '/recipes'],

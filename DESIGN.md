@@ -102,6 +102,11 @@ card, `.hero-shot` on the page, `lib/router.ts`).
 - `FilterBar` (`kit/filterbar.tsx`): the one filter for a list. A glass capsule with search, "Filters", sort, the count and cards or rows. What
   is chosen stands on a second line as pills that can be removed. From 1024 px it stays under the top bar while the list scrolls.
 - `Fact` (`kit/fact.tsx`): a figure with its share as a meter; `isWater` for real water. Only for real shares.
+- `DayArc`, `MoonFace` (`components/fasting/`, `fasting.css`): the sun's way from suhoor to iftar with a dot for each hour, and the moon of a lunar
+  day. The times and the date always stand beside them in words. Month marks differ in shape: dot, ring, bar, minus. Page `/fasting`, and
+  the arc in the plan's header.
+- `FastMenu`, `MenuMealColumn` (`components/plan/`, `menu.css`): three meals on one pane, parted by a hairline, their rows level with each other. A
+  dish is its picture and its name; under it what to go light on and what else would do.
 - `Swell` (`kit/swell.tsx`): the hero headline.
 - `surface` pane, `tile` icon square, `TintCard` one-hue card with a chart, `seg` segmented control, `chip`, `data-table`.
 

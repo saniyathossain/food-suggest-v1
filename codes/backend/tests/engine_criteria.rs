@@ -32,7 +32,7 @@ fn snapshot() -> CatalogSnapshot {
     let rule = |id: i32, condition_id: i32, food_id: i32, verdict: Verdict, source_id: Option<i32>| food_rule::Model { id, condition_id, food_id, verdict, reason: text("because"), source_id, reviewed_by: None, reviewed_on: Some("2026-11-15".to_owned()) };
     let condition = |id: i32, slug: &str| condition::Model { id, slug: slug.to_owned(), name: text(slug), summary: text(""), icon: "circle".to_owned(), color: "#000000".to_owned(), media_id: None, active: true, sort: id, reviewed_by: None, reviewed_on: Some("2026-11-15".to_owned()) };
     CatalogSnapshot {
-        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0 }],
+        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0, time_method: None }],
         conditions: vec![condition(1, "diabetes"), condition(2, "hypertension")],
         categories: vec![food_category::Model { id: 1, slug: "x".to_owned(), name: text("x"), sort: 0, media_id: None }],
         foods: vec![food(1, "oats", Some(2)), food(2, "salmon", Some(3)), food(3, "lentils", Some(1)), food(4, "peanuts", Some(1))],
@@ -55,7 +55,7 @@ fn snapshot() -> CatalogSnapshot {
 }
 
 fn request(criteria: Option<CriteriaDto>) -> PlanRequest {
-    PlanRequest { country: "BD".to_owned(), age: 40, gender: Gender::Female, conditions: vec!["diabetes".to_owned(), "hypertension".to_owned()], mode: None, criteria }
+    PlanRequest { country: "BD".to_owned(), age: 40, gender: Gender::Female, conditions: vec!["diabetes".to_owned(), "hypertension".to_owned()], mode: None, district: None, criteria }
 }
 
 #[test]

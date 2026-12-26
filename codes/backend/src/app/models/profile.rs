@@ -1,4 +1,4 @@
-use crate::app::enums::{Gender, Kinship, Pregnancy};
+use crate::app::enums::{Gender, Kinship, Madhab, Pregnancy};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -34,6 +34,12 @@ pub struct Model {
     /// closed list of Allergen values
     #[sea_orm(column_type = "JsonBinary")]
     pub allergens: Json,
+    /// where the person fasts; None = not chosen, so no time is shown
+    #[serde(default)]
+    pub district: Option<String>,
+    /// school of law; None = not said
+    #[serde(default)]
+    pub madhab: Option<Madhab>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

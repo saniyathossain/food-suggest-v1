@@ -40,7 +40,7 @@ paths:
   /api/v1/auth/reset:
     post: { summary: Set a new password with the link's token (ends all sessions), responses: { '204': { description: Done }, '422': { description: Expired token or bad password } } }
   /api/v1/me/profiles:
-    get: { summary: 'Profiles (self and family) with conditions, allergies, allergens (closed list), surgeries, pregnancy, height_cm, waist_cm, activity, sleep_hours, budget, medicines, lab history', security: [{ session: [] }], responses: { '200': { description: Profiles } } }
+    get: { summary: 'Profiles (self and family) with conditions, allergies, allergens (closed list), surgeries, pregnancy, height_cm, waist_cm, activity, sleep_hours, budget, district (for suhoor and iftar times), medicines, lab history', security: [{ session: [] }], responses: { '200': { description: Profiles } } }
     post: { summary: 'Add a profile (402 upgrade_required when the tier''s profile count is used)', security: [{ session: [] }], responses: { '201': { description: Saved }, '402': { description: Upgrade required } } }
   /api/v1/me/profiles/{id}:
     put: { summary: Save a profile and its conditions, security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { '200': { description: Saved } } }
@@ -203,10 +203,10 @@ paths:
   /api/v1/admin/options/{kind}:
     get:
       summary: 'Picker options from the catalogue, searched on the server and cursor-paged (editor and up)'
-      description: 'kind: foods, conditions, medicines or tiers. q matches both languages and the slug (names that start with q first); cursor is the previous page''s next_cursor; limit 1-50 (20); value=<slug> returns just that one option, to learn the label of a stored choice. Answer: { items[{ value, label, hint }], next_cursor, total }.'
+      description: 'kind: foods, recipes, conditions, medicines or tiers. q matches both languages and the slug (names that start with q first); cursor is the previous page''s next_cursor; limit 1-50 (20); value=<slug> returns just that one option, to learn the label of a stored choice. Answer: { items[{ value, label, hint }], next_cursor, total }.'
       security: [{ admin: [] }, { session: [] }]
       parameters:
-        - { name: kind, in: path, required: true, schema: { type: string, enum: [foods, conditions, medicines, tiers] } }
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [foods, recipes, conditions, medicines, tiers] } }
         - { name: q, in: query, schema: { type: string } }
         - { name: cursor, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
@@ -328,6 +328,32 @@ paths:
       parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
       requestBody: { content: { application/json: { schema: { type: object, properties: { active: { type: boolean }, sort: { type: integer } } } } } }
       responses: { '200': { description: Saved } }
+  /api/v1/admin/modes/{slug}/menu:
+    get:
+      summary: 'The menus of a mode''s own meals, dishes in order of preference, and the parts that could leave somebody with nothing (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: lang, in: query, schema: { type: string, enum: [en, bn] } }
+      responses: { '200': { description: 'MenuAdminDto: { slots[{ slug, name }], sets[int], dishes[{ id, kind, slug, name, slot, set, part, live }], gaps[{ slot, set, part, barred[] }] }. gaps is worked out for a person with every active condition and every allergy' }, '404': { description: Unknown mode } }
+    post:
+      summary: 'Add a food or a published recipe at the end of a part of a meal (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [slot, set, part, kind, slug], properties: { slot: { type: string }, set: { type: integer }, part: { $ref: '#/components/schemas/MenuPart' }, kind: { type: string, enum: [food, recipe] }, slug: { type: string } } } } } }
+      responses: { '201': { description: Added }, '404': { description: Unknown mode }, '422': { description: 'Unknown meal, menu or dish, or already in this part' } }
+  /api/v1/admin/menu-dishes/{id}:
+    patch:
+      summary: 'Move a dish within its part; place 0 = the usual dish (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [place], properties: { place: { type: integer, minimum: 0 } } } } } }
+      responses: { '204': { description: Moved }, '404': { description: Unknown dish } }
+    delete:
+      summary: 'Take a dish out of a menu (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '204': { description: Removed }, '404': { description: Unknown dish } }
   /api/v1/admin/mode-notes:
     get:
       summary: 'How each diet mode fits a condition, pregnancy, age or medicine, both languages, drafts first (medical reviewer or admin)'
@@ -341,6 +367,107 @@ paths:
         - { name: kind, in: path, required: true, schema: { type: string, enum: [condition, caution] } }
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses: { '200': { description: ReviewDto }, '403': { description: Role may not review }, '404': { description: Unknown note }, '422': { description: No source } }
+  /api/v1/districts:
+    get:
+      summary: 'Districts suhoor and iftar times are published for: { code, name, division } in one language'
+      parameters: [{ $ref: '#/components/parameters/Lang' }]
+      responses: { '200': { description: DistrictDto rows } }
+  /api/v1/fasting:
+    get:
+      summary: The fast that is on or comes next, with one district's official suhoor and iftar times
+      description: >-
+        FastingDto, or null when no season is known. `days` holds every day of the fast; a time is null when none was published for
+        that day (it is never calculated). `upcoming` holds every suhoor and iftar still ahead, the next one first, each with `at` as an
+        instant with its offset (2027-02-09T05:18:00+06:00), so a device in any time zone can count down. `today` is the number of today's
+        fast (null before the first). Without `district` there are no times. `confirmed` is false until the moon is seen.
+      parameters:
+        - { name: district, in: query, schema: { type: string, example: dhaka } }
+        - { $ref: '#/components/parameters/Lang' }
+      responses: { '200': { description: FastingDto or null }, '404': { $ref: '#/components/responses/Error' } }
+  /api/v1/fasting/calendar:
+    get:
+      summary: Fasting all year, day by day - lunar date, fasts and one district's suhoor and iftar
+      description: >-
+        FastCalendarDto. Each of `days` has its `lunar` date (`confirmed` is false while it depends on the moon; null beyond the known
+        months, and then no fast is named either), the slugs of its `fasts` (what forbids fasting stands alone, and so does Ramadan) and its
+        `times`. A time is `official` when a published table has it, otherwise it is worked out from the sun by the country's `method`, with
+        minutes of care: suhoor early, iftar late. Without `district` there are no times. `fasts` lists every kind with its reason, source and
+        next days; `note` is what the chosen school of law says, only once a scholar has read it. `next` is the next day of a fast in `keep`,
+        or of Ramadan, whose iftar is still ahead.
+      parameters:
+        - { name: district, in: query, schema: { type: string, example: dhaka } }
+        - { name: from, in: query, description: 'First day, today when absent; within three years of today', schema: { type: string, format: date } }
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 62, default: 31 } }
+        - { name: keep, in: query, description: 'Slugs of the voluntary fasts kept, with commas between', schema: { type: string, example: 'monday,thursday' } }
+        - { name: madhab, in: query, schema: { type: string, enum: [hanafi, shafii, maliki, hanbali] } }
+        - { $ref: '#/components/parameters/Lang' }
+      responses: { '200': { description: FastCalendarDto }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/me/profiles/{id}/fasting:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      summary: 'Where and what this person fasts: district, school of law, voluntary fasts kept; `doctor_first` says why to see a doctor before fasting'
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Lang' }]
+      responses: { '200': { description: FastingChoiceDto }, '404': { $ref: '#/components/responses/Error' } }
+    put:
+      summary: Save district, school of law and the voluntary fasts kept (the whole choice)
+      security: [{ session: [] }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [fasts], properties: { district: { type: string, nullable: true }, madhab: { type: string, nullable: true, enum: [hanafi, shafii, maliki, hanbali] }, fasts: { type: array, items: { type: string } } } } } } }
+      responses: { '204': { description: Saved }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/fasting/months:
+    get:
+      summary: 'First days of the lunar months, expected or confirmed (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      responses: { '200': { description: HijriMonthDto rows } }
+  /api/v1/admin/fasting/months/{id}:
+    patch:
+      summary: 'The real first day of a lunar month (admin). Expected neighbours move so that each month keeps 29 or 30 days, and Ramadan moves along; refused when a confirmed month would break, or beyond 3 days'
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [first_day, status], properties: { first_day: { type: string, format: date }, status: { type: string, enum: [expected, confirmed] } } } } } }
+      responses: { '200': { description: HijriMonthDto rows }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/fast-days:
+    get:
+      summary: 'Kinds of fast in both languages, with what each school of law says (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      responses: { '200': { description: FastDayAdminDto rows } }
+  /api/v1/admin/fast-days/{slug}:
+    put:
+      summary: 'Create a kind of fast or change one (admin). Nothing is deleted: switch it off with `active`'
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, description: FastDayInputDto, required: [kind, stance, name, reason, active, sort] } } } }
+      responses: { '204': { description: Saved }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/fast-days/{slug}/notes/{madhab}:
+    put:
+      summary: "What a school of law says about a fast (admin). It can be shown only with the name of the scholar who read it"
+      security: [{ admin: [] }, { session: [] }]
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: madhab, in: path, required: true, schema: { type: string, enum: [hanafi, shafii, maliki, hanbali] } }
+      requestBody: { content: { application/json: { schema: { type: object, description: FastNoteAdminDto, required: [madhab, note, active] } } } }
+      responses: { '204': { description: Saved }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/fasting:
+    get:
+      summary: 'Fasting seasons: first and last day, status, source, when the times were loaded, days without times (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      responses: { '200': { description: FastSeasonAdminDto rows } }
+  /api/v1/admin/fasting/seasons/{id}:
+    patch:
+      summary: 'The real first day once the moon is seen (admin): the same as correcting month 9 under /admin/fasting/months. Times are kept by date, so they follow. At most 3 days from the saved day'
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [first_day, status], properties: { first_day: { type: string, format: date }, status: { type: string, enum: [expected, confirmed] } } } } } }
+      responses: { '200': { description: FastSeasonAdminDto }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/fasting/times/import:
+    post:
+      summary: Load an official table of suhoor and iftar times for the season that is on or comes next (admin)
+      description: >-
+        CSV with the header district,day,suhoor_ends,fajr,iftar (HH:MM, 24-hour). Refused as a whole unless every district has the same days
+        without a gap, suhoor ends before Fajr and Fajr comes before iftar, and each time is within 6 minutes of the sun's. `dry_run` only checks.
+      security: [{ admin: [] }, { session: [] }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [data], properties: { data: { type: string }, dry_run: { type: boolean, default: false } } } } } }
+      responses: { '200': { description: 'FastTimesImportResultDto: { rows, districts, days, added, changed, problems, rejected[{ row, message }], saved }' }, '422': { $ref: '#/components/responses/Error' } }
   /api/v1/health:
     get:
       tags: [system]
@@ -815,6 +942,8 @@ components:
         age: { type: integer, minimum: 1, maximum: 120 }
         gender: { $ref: '#/components/schemas/Gender' }
         conditions: { type: array, maxItems: 6, items: { type: string }, example: [diabetes, insomnia] }
+        mode: { type: string, description: 'Diet mode slug; unknown or switched off = everyday' }
+        district: { type: string, description: 'District code: a fasting mode then carries the next suhoor and iftar of that district' }
         criteria: { $ref: '#/components/schemas/Criteria' }
     PlanFood:
       type: object
@@ -830,9 +959,49 @@ components:
         reasons:
           type: array
           items: { type: object, properties: { condition: { type: string }, color: { type: string }, verdict: { $ref: '#/components/schemas/Verdict' }, reason: { type: string } } }
+    MenuPart: { type: string, enum: [opener, drink, staple, protein, side, fruit] }
+    DishBrief:
+      type: object
+      properties:
+        kind: { type: string, enum: [food, recipe] }
+        slug: { type: string }
+        name: { type: string }
+    FastMenu:
+      type: object
+      description: 'What to eat at a fasting mode''s own meals, chosen for the person by the food rules: every condition and allergy counts, whatever the tier. Fast n uses sets[(n - 1) % sets.length].'
+      properties:
+        days: { type: integer, description: how many fasts there are }
+        sets:
+          type: array
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                slot: { type: string, description: 'the meal''s code: sehri (suhoor), iftar or dinner' }
+                dishes:
+                  type: array
+                  items:
+                    allOf:
+                      - { $ref: '#/components/schemas/DishBrief' }
+                      - type: object
+                        properties:
+                          part: { $ref: '#/components/schemas/MenuPart' }
+                          image: { type: [string, 'null'] }
+                          cutout: { type: [string, 'null'] }
+                          category: { type: [string, 'null'], description: null for a recipe }
+                          minutes: { type: [integer, 'null'], description: how long a recipe takes }
+                          verdict: { type: string, enum: [avoid, limit, ok, recommended], description: 'limit only when nothing else in the meal suits; avoid never' }
+                          ease: { type: array, items: { type: string }, description: 'salt or chilli in it to go light on' }
+                          swaps: { type: array, items: { $ref: '#/components/schemas/DishBrief' } }
+                left_out: { type: array, items: { type: object, description: 'the usual dish, left out for this person', properties: { name: { type: string }, verdict: { type: string }, condition: { type: [string, 'null'] }, allergen: { type: [string, 'null'] } } } }
+                pair_notes: { type: array, items: { type: object } }
+        next: { type: array, description: 'the next three meals from now', items: { type: object, properties: { slot: { type: string }, number: { type: integer } } } }
+        treats: { type: array, description: 'only now and then; left out for a person who should avoid them', items: { type: object, properties: { slug: { type: string }, name: { type: string }, image: { type: [string, 'null'] }, cutout: { type: [string, 'null'] }, category: { type: string }, note: { type: string }, swap: { $ref: '#/components/schemas/DishBrief' } } } }
     Plan:
       type: object
       properties:
+        menu: { oneOf: [{ $ref: '#/components/schemas/FastMenu' }, { type: 'null' }], description: null when the mode has no menus of its own }
         profile:
           type: object
           properties:

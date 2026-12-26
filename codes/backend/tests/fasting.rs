@@ -32,7 +32,7 @@ fn note(id: i32, condition_id: i32, stance: ModeStance, active: bool) -> diet_mo
 fn snapshot() -> CatalogSnapshot {
     let named = |id: i32, slug: &str| condition::Model { id, slug: slug.to_owned(), name: text(slug), summary: text(""), icon: String::new(), color: String::new(), media_id: None, active: true, sort: id, reviewed_by: None, reviewed_on: None };
     CatalogSnapshot {
-        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0 }],
+        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0, time_method: None }],
         conditions: vec![named(DIABETES, "diabetes"), named(GOUT, "gout"), named(MIGRAINE, "migraine")],
         categories: vec![food_category::Model { id: 1, slug: "drinks".to_owned(), name: text("Drinks"), sort: 0, media_id: None }],
         sources: vec![from_value::<source::Model>(json!({ "id": 1, "key": "who", "title": text("Guide"), "publisher": "WHO", "url": null, "year": null, "kind": "guideline" })).expect("source")],
@@ -40,7 +40,7 @@ fn snapshot() -> CatalogSnapshot {
         // diabetes is reviewed, gout is only a draft, migraine is a reviewed "take care"
         mode_conditions: vec![note(1, DIABETES, ModeStance::DoctorFirst, true), note(2, GOUT, ModeStance::Caution, false), note(3, MIGRAINE, ModeStance::Caution, true)],
         mode_cautions: vec![caution(1, CautionBasis::Pregnancy, "pregnant", false), caution(2, CautionBasis::Generic, "insulin", true), caution(3, CautionBasis::AgeGroup, "senior", true)],
-        fast_seasons: vec![fast_season::Model { id: 1, mode_id: RAMADAN, country_code: "BD".to_owned(), hijri_year: 1448, first_day: "2027-02-09".to_owned(), days: 30, status: SeasonStatus::Expected }],
+        fast_seasons: vec![fast_season::Model { id: 1, mode_id: RAMADAN, country_code: "BD".to_owned(), hijri_year: 1448, first_day: "2027-02-09".to_owned(), days: 30, status: SeasonStatus::Expected, source_id: Some(1), times_on: Some("2026-12-26".to_owned()) }],
         generics: vec![from_value::<medicine_generic::Model>(json!({ "id": 7, "slug": "insulin", "name": "Insulin", "group_name": text("Insulin"), "food_timing": "any", "how_to_take": text(""), "source_id": 1, "label_set_id": null, "label_synced": null, "label_text": null, "active": true, "media_id": null })).expect("generic")],
         tiers: vec![tier::Model { id: 1, slug: "free".to_owned(), name: text("Free"), summary: text(""), price_bdt: None, is_default: true, active: true, sort: 0 }],
         tier_features: vec![tier_feature::Model { tier_id: 1, feature: FeatureKey::DietModes, value: 0 }, tier_feature::Model { tier_id: 1, feature: FeatureKey::Conditions, value: 1 }],
@@ -56,7 +56,7 @@ fn person(mode: &str, conditions: &[i32]) -> FullProfile {
     }))
     .expect("profile");
     let conditions = conditions.iter().map(|id| from_value::<profile_condition::Model>(json!({ "profile_id": 1, "condition_id": id, "diagnosed_year": null })).expect("condition")).collect();
-    FullProfile { profile, conditions, medicines: vec![], labs: vec![] }
+    FullProfile { profile, conditions, medicines: vec![], labs: vec![], fasts: vec![] }
 }
 
 fn insulin(stopped_on: Option<&str>) -> profile_medicine::Model {

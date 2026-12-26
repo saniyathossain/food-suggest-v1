@@ -16,6 +16,10 @@ pub struct PlanRequest {
     #[serde(default)]
     #[ts(optional)]
     pub mode: Option<String>,
+    /// district code: a fasting mode then shows that district's sehri and iftar times
+    #[serde(default)]
+    #[ts(optional)]
+    pub district: Option<String>,
     /// more things the engine can weigh (body measures, habits, allergens, labs, budget); all optional
     #[serde(default)]
     #[ts(optional)]
@@ -110,6 +114,8 @@ pub struct PlanDto {
     pub sources: Vec<SourceDto>,
     /// the diet mode the plan follows, with its meals, tips and how the chosen conditions fit it
     pub mode: Option<crate::app::dtos::mode::DietModeDto>,
+    /// what to eat at the mode's own meals; None when the mode has no menus of its own
+    pub menu: Option<crate::app::dtos::fast_menu::FastMenuDto>,
     /// what the extra criteria (body measures, habits, labs) say, each cited; empty when none were given
     pub insights: Vec<InsightDto>,
 }

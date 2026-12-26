@@ -35,10 +35,7 @@ fn snapshot() -> CatalogSnapshot {
         reviewed_on: None,
     };
     CatalogSnapshot {
-        links: vec![],
-        food_pairs: vec![],
-        condition_details: vec![],
-        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0 }],
+        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0, time_method: None }],
         conditions: vec![condition(1, "diabetes"), condition(2, "insomnia")],
         categories: vec![food_category::Model { id: 1, slug: "drinks".to_owned(), name: text("Drinks"), sort: 0, media_id: None }],
         foods: vec![
@@ -50,33 +47,7 @@ fn snapshot() -> CatalogSnapshot {
             rule(2, 2, 1, Verdict::Recommended),
             rule(3, 1, 2, Verdict::Avoid),
         ],
-        timing: vec![],
-        habits: vec![],
-        meal_slots: vec![],
-        notes: vec![],
-        sources: vec![],
-        source_links: vec![],
-        variants: vec![],
-        variant_rules: vec![],
-        food_media: vec![],
-        modes: vec![],
-        mode_slots: vec![],
-        mode_tips: vec![],
-        mode_conditions: vec![],
-        mode_cautions: vec![],
-        fast_seasons: vec![],
-        subcategories: vec![],
-        recipes: vec![],
-        recipe_foods: vec![],
-        posts: vec![],
-        post_sources: vec![],
-        tiers: vec![],
-        tier_features: vec![],
-        generics: vec![],
-        medicine_interactions: vec![],
-        medicine_foods: vec![],
-        food_allergens: vec![],
-        criteria_notes: vec![],
+        ..CatalogSnapshot::default()
     }
 }
 
@@ -87,6 +58,7 @@ fn request(conditions: &[&str]) -> PlanRequest {
         gender: Gender::Female,
         conditions: conditions.iter().map(|slug| (*slug).to_owned()).collect(),
         mode: None,
+        district: None,
         criteria: None,
     }
 }
@@ -231,7 +203,7 @@ fn a_recipe_takes_the_strictest_verdict_of_its_foods() {
         publish_on: None,
         sort: 0,
     }];
-    data.recipe_foods = vec![recipe_food::Model { recipe_id: 1, food_id: 1 }, recipe_food::Model { recipe_id: 1, food_id: 2 }];
+    data.recipe_foods = vec![recipe_food::Model { recipe_id: 1, food_id: 1, seasoning: false }, recipe_food::Model { recipe_id: 1, food_id: 2, seasoning: false }];
     let index = CatalogIndex::new(&data, Locale::En);
     let fit = content::fit(&index, 1);
     // diabetes: milk is "limit", cola is "avoid" -> the dish is "avoid", because of cola

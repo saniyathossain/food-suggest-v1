@@ -37,6 +37,12 @@ fn reasons(index: &CatalogIndex<'_>, mode: &diet_mode::Model, facts: &Facts<'_>)
     from_conditions.chain(from_cautions).collect()
 }
 
+/// Why this person should see a doctor before any fast, whatever the season (the reviewed notes are the ones for Ramadan).
+pub fn doctor_first(index: &CatalogIndex<'_>, facts: &Facts<'_>) -> Vec<FastingReasonDto> {
+    let mode = index.snapshot.fast_seasons.iter().find_map(|season| index.snapshot.modes.iter().find(|mode| mode.active && mode.id == season.mode_id));
+    mode.map(|mode| reasons(index, mode, facts)).unwrap_or_default()
+}
+
 /// What the person has, for the doctor's list: their conditions, and a pregnancy or breastfeeding.
 fn health_list(index: &CatalogIndex<'_>, mode: &diet_mode::Model, facts: &Facts<'_>) -> Vec<String> {
     let conditions = facts.condition_ids.iter().filter_map(|id| index.condition(*id)).map(|item| index.text(&item.name));

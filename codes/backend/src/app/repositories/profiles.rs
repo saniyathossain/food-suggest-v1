@@ -1,9 +1,9 @@
 //! Profiles on an account (self and family) with their conditions, medicines and lab history. Loading an account's
-//! profiles is four queries in total (profiles, then conditions / medicines / labs for all of them with IN), never one per
+//! profiles is five queries in total (profiles, then conditions / medicines / labs / fasts for all of them with IN), never one per
 //! profile. Every write checks the profile belongs to the account.
-use crate::app::enums::{Activity, Allergen, Budget, FoodTiming, Gender, Kinship, LabKind, Pregnancy};
+use crate::app::enums::{Activity, Allergen, Budget, FoodTiming, Gender, Kinship, LabKind, Madhab, Pregnancy};
 use crate::app::exceptions::AppError;
-use crate::app::models::{lab_result, profile, profile_condition, profile_medicine};
+use crate::app::models::{lab_result, profile, profile_condition, profile_fast, profile_medicine};
 use sea_orm::ActiveValue::{NotSet, Set};
 use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, TransactionTrait};
 use serde_json::{json, Value};
@@ -19,6 +19,8 @@ pub struct FullProfile {
     pub conditions: Vec<profile_condition::Model>,
     pub medicines: Vec<profile_medicine::Model>,
     pub labs: Vec<lab_result::Model>,
+    /// slugs of the voluntary fasts they keep
+    pub fasts: Vec<String>,
 }
 
 /// What a profile form saves (validated by the service before it gets here).
@@ -41,6 +43,7 @@ pub struct ProfileFields {
     pub sleep_hours: Option<f32>,
     pub budget: Option<Budget>,
     pub allergens: Vec<Allergen>,
+    pub district: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -64,17 +67,18 @@ impl ProfileRepository {
         Ok(profile::Entity::find().filter(profile::Column::UserId.eq(user_id)).count(&self.db).await?)
     }
 
-    /// All of an account's profiles, fully loaded, in four queries.
+    /// All of an account's profiles, fully loaded, in five queries.
     pub async fn all(&self, user_id: i32) -> Result<Vec<FullProfile>, AppError> {
         let profiles = profile::Entity::find().filter(profile::Column::UserId.eq(user_id)).order_by_asc(profile::Column::Sort).order_by_asc(profile::Column::Id).all(&self.db).await?;
         if profiles.is_empty() {
             return Ok(Vec::new());
         }
         let ids: Vec<i32> = profiles.iter().map(|item| item.id).collect();
-        let (conditions, medicines, labs) = tokio::try_join!(
+        let (conditions, medicines, labs, fasts) = tokio::try_join!(
             profile_condition::Entity::find().filter(profile_condition::Column::ProfileId.is_in(ids.clone())).all(&self.db),
             profile_medicine::Entity::find().filter(profile_medicine::Column::ProfileId.is_in(ids.clone())).order_by_asc(profile_medicine::Column::Id).all(&self.db),
-            lab_result::Entity::find().filter(lab_result::Column::ProfileId.is_in(ids)).order_by_asc(lab_result::Column::TakenOn).all(&self.db),
+            lab_result::Entity::find().filter(lab_result::Column::ProfileId.is_in(ids.clone())).order_by_asc(lab_result::Column::TakenOn).all(&self.db),
+            profile_fast::Entity::find().filter(profile_fast::Column::ProfileId.is_in(ids)).all(&self.db),
         )?;
         Ok(profiles
             .into_iter()
@@ -82,6 +86,7 @@ impl ProfileRepository {
                 conditions: conditions.iter().filter(|row| row.profile_id == item.id).cloned().collect(),
                 medicines: medicines.iter().filter(|row| row.profile_id == item.id).cloned().collect(),
                 labs: labs.iter().filter(|row| row.profile_id == item.id).cloned().collect(),
+                fasts: fasts.iter().filter(|row| row.profile_id == item.id).map(|row| row.fast_slug.clone()).collect(),
                 profile: item,
             })
             .collect())
@@ -127,6 +132,7 @@ impl ProfileRepository {
         let mut kinds = fields.allergens.clone();
         kinds.dedup();
         model.allergens = Set(json!(kinds));
+        model.district = Set(fields.district.clone());
         let saved = model.save(&transaction).await?;
         let id = match saved.id {
             sea_orm::ActiveValue::Set(id) | sea_orm::ActiveValue::Unchanged(id) => id,
@@ -139,6 +145,23 @@ impl ProfileRepository {
         }
         transaction.commit().await?;
         Ok(id)
+    }
+
+    /// Where a person fasts, their school of law and the voluntary fasts they keep.
+    pub async fn save_fasting(&self, user_id: i32, profile_id: i32, district: Option<String>, madhab: Option<Madhab>, fasts: &[String]) -> Result<(), AppError> {
+        let transaction = self.db.begin().await?;
+        let found = profile::Entity::find_by_id(profile_id).filter(profile::Column::UserId.eq(user_id)).one(&transaction).await?.ok_or(AppError::NotFound("profile"))?;
+        let mut model: profile::ActiveModel = found.into();
+        model.district = Set(district);
+        model.madhab = Set(madhab);
+        model.update(&transaction).await?;
+        profile_fast::Entity::delete_many().filter(profile_fast::Column::ProfileId.eq(profile_id)).exec(&transaction).await?;
+        if !fasts.is_empty() {
+            let rows = fasts.iter().map(|slug| profile_fast::ActiveModel { profile_id: Set(profile_id), fast_slug: Set(slug.clone()) });
+            profile_fast::Entity::insert_many(rows).exec_without_returning(&transaction).await?;
+        }
+        transaction.commit().await?;
+        Ok(())
     }
 
     pub async fn delete(&self, user_id: i32, profile_id: i32) -> Result<(), AppError> {

@@ -8,6 +8,10 @@ export type PlanRequest = { country: string, age: number, gender: Gender, condit
  */
 mode?: string, 
 /**
+ * district code: a fasting mode then shows that district's sehri and iftar times
+ */
+district?: string, 
+/**
  * more things the engine can weigh (body measures, habits, allergens, labs, budget); all optional
  */
 criteria?: CriteriaDto, };

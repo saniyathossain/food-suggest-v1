@@ -25,6 +25,7 @@ const CATALOG_MORE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/da
 const RECIPES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes.sql"));
 const POSTS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/posts.sql"));
 const WORDING: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_siyam.sql"));
+const WORDING_SUHOOR: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_suhoor.sql"));
 const PLAIN_WORDING: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_plain.sql"));
 const ACCOUNTS_MEDICINES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/accounts_medicines.sql"));
 const RECIPES_MORE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_more.sql"));
@@ -45,6 +46,10 @@ const GROWTH_PHOTOS_3: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "
 const GROWTH_PHOTOS_4: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth4.sql"));
 const GROWTH_PHOTOS_5: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth5.sql"));
 const FASTING_NOTES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_notes.sql"));
+const FAST_TIMES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_times.sql"));
+const FASTING_YEAR: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_year.sql"));
+const RECIPES_RAMADAN: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_ramadan.sql"));
+const FAST_MENUS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_menus.sql"));
 const FOOD_PAIRS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_pairs_data.sql"));
 const GROWTH_CATALOG_2: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth2.sql"));
 const BP_LOW: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/bp_low.sql"));
@@ -232,18 +237,24 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     transaction.execute_unprepared(FOOD_PAIRS).await?;
     // needs the health and medicine seeds above: it names their conditions, generics and sources
     transaction.execute_unprepared(FASTING_NOTES).await?;
+    transaction.execute_unprepared(FAST_TIMES).await?;
+    transaction.execute_unprepared(FASTING_YEAR).await?;
     transaction.execute_unprepared(BASELINE_REVIEW).await?;
     // last: it links each recipe to catalogue foods, so every food seed above must have run
     transaction.execute_unprepared(RECIPES_MORE).await?;
+    transaction.execute_unprepared(RECIPES_RAMADAN).await?;
+    transaction.execute_unprepared(FAST_MENUS).await?;
     transaction.execute_unprepared(RECIPES_MORE_PHOTOS).await?;
     transaction.execute_unprepared(PLAIN_WORDING).await?;
+    // after every seed that writes words
+    transaction.execute_unprepared(WORDING_SUHOOR).await?;
     transaction.commit().await?;
     Ok(true)
 }
 
 async fn insert_all(db: &DatabaseTransaction, seed: &SeedFile) -> Result<(), DbErr> {
     let code = seed.country.code.clone();
-    country::ActiveModel { id: NotSet, code: Set(code.clone()), name: Set(seed.country.name.to_json()), active: Set(true), sort: Set(0) }
+    country::ActiveModel { id: NotSet, code: Set(code.clone()), name: Set(seed.country.name.to_json()), active: Set(true), sort: Set(0), time_method: NotSet }
         .insert(db)
         .await?;
 

@@ -269,6 +269,120 @@ pub enum SeasonStatus {
     Confirmed,
 }
 
+/// Does a fast come round with the week, or with the moon?
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum FastKind {
+    #[sea_orm(string_value = "weekly")]
+    Weekly,
+    #[sea_orm(string_value = "lunar")]
+    Lunar,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum FastStance {
+    #[sea_orm(string_value = "obligatory")]
+    Obligatory,
+    #[sea_orm(string_value = "sunnah")]
+    Sunnah,
+    /// no fasting on this day
+    #[sea_orm(string_value = "forbidden")]
+    Forbidden,
+}
+
+/// The four Sunni schools of law. Sehri and iftar are the same in all of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum Madhab {
+    #[sea_orm(string_value = "hanafi")]
+    Hanafi,
+    #[sea_orm(string_value = "shafii")]
+    Shafii,
+    #[sea_orm(string_value = "maliki")]
+    Maliki,
+    #[sea_orm(string_value = "hanbali")]
+    Hanbali,
+}
+
+/// The eight divisions of Bangladesh, which group its districts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum Division {
+    #[sea_orm(string_value = "barishal")]
+    Barishal,
+    #[sea_orm(string_value = "chattogram")]
+    Chattogram,
+    #[sea_orm(string_value = "dhaka")]
+    Dhaka,
+    #[sea_orm(string_value = "khulna")]
+    Khulna,
+    #[sea_orm(string_value = "mymensingh")]
+    Mymensingh,
+    #[sea_orm(string_value = "rajshahi")]
+    Rajshahi,
+    #[sea_orm(string_value = "rangpur")]
+    Rangpur,
+    #[sea_orm(string_value = "sylhet")]
+    Sylhet,
+}
+
+/// The two moments a fasting day turns on: eating ends (sehri), eating begins (iftar).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum FastMoment {
+    Sehri,
+    Iftar,
+}
+
+impl FastMoment {
+    /// The slug of the fasting mode's meal at this moment.
+    pub const fn slot(self) -> &'static str {
+        match self {
+            Self::Sehri => "sehri",
+            Self::Iftar => "iftar",
+        }
+    }
+}
+
+/// What a dish of a menu is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum DishKind {
+    Food,
+    Recipe,
+}
+
+/// The part a dish plays in a meal, in the order it is eaten.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum MenuPart {
+    #[sea_orm(string_value = "opener")]
+    Opener,
+    #[sea_orm(string_value = "drink")]
+    Drink,
+    #[sea_orm(string_value = "staple")]
+    Staple,
+    #[sea_orm(string_value = "protein")]
+    Protein,
+    #[sea_orm(string_value = "side")]
+    Side,
+    #[sea_orm(string_value = "fruit")]
+    Fruit,
+}
+
 /// Which table a mode note under review lives in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[ts(export)]

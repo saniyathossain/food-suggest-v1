@@ -9,6 +9,9 @@ pub struct Model {
     pub recipe_id: i32,
     #[sea_orm(primary_key, auto_increment = false)]
     pub food_id: i32,
+    /// a pinch that can be cut (salt, chilli)
+    #[serde(default)]
+    pub seasoning: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

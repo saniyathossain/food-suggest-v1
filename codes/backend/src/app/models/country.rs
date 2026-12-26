@@ -12,6 +12,9 @@ pub struct Model {
     pub name: Json,
     pub active: bool,
     pub sort: i32,
+    /// how sehri and iftar are worked out here on a day without an official table
+    #[serde(default)]
+    pub time_method: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

@@ -3,6 +3,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Bangladesh is UTC+6 all year.
 const DHAKA_OFFSET_SECONDS: i64 = 6 * 3600;
+pub const DHAKA_OFFSET_MINUTES: f64 = 360.0;
+pub const DHAKA_OFFSET: &str = "+06:00";
 
 /// Month (1-12) of a Unix timestamp shifted by an offset (days-from-civil, H. Hinnant's algorithm).
 pub fn month_of(unix_seconds: i64, offset_seconds: i64) -> u8 {
@@ -73,7 +75,7 @@ pub fn day_number() -> i64 {
 }
 
 /// Days since 1970-01-01 for an ISO date (None for a malformed date).
-fn days_of(iso: &str) -> Option<i64> {
+pub fn day_count(iso: &str) -> Option<i64> {
     let mut parts = iso.split('-').map(|part| part.parse::<i64>().ok());
     let (Some(Some(year)), Some(Some(month)), Some(Some(day))) = (parts.next(), parts.next(), parts.next()) else { return None };
     Some(days_from_civil(year, month, day))
@@ -81,12 +83,18 @@ fn days_of(iso: &str) -> Option<i64> {
 
 /// An ISO date plus some days (None for a malformed date).
 pub fn add_days(iso: &str, days: i64) -> Option<String> {
-    Some(civil_from_days(days_of(iso)? + days))
+    Some(civil_from_days(day_count(iso)? + days))
 }
 
 /// Whole days from one ISO date to another; negative when `to` is earlier.
 pub fn days_between(from: &str, to: &str) -> Option<i64> {
-    Some(days_of(to)? - days_of(from)?)
+    Some(day_count(to)? - day_count(from)?)
+}
+
+/// Day of the week of an ISO date, 0 = Sunday (None for a malformed date).
+pub fn weekday(iso: &str) -> Option<i16> {
+    // 1970-01-01 was a Thursday
+    i16::try_from((day_count(iso)? + 4).rem_euclid(7)).ok()
 }
 
 /// The current month in Dhaka.
@@ -108,7 +116,7 @@ pub fn current_minute() -> u16 {
 
 #[cfg(test)]
 mod tests {
-    use super::{add_days, days_between, minute_of_day, month_of, year_of};
+    use super::{add_days, days_between, minute_of_day, month_of, weekday, year_of};
 
     #[test]
     fn days_add_across_months_and_years() {
@@ -119,6 +127,7 @@ mod tests {
         assert_eq!(days_between("2026-12-26", "2027-02-09"), Some(45));
         assert_eq!(days_between("2027-02-10", "2027-02-09"), Some(-1));
         assert!(days_between("bad", "2027-02-09").is_none());
+        assert_eq!((weekday("2026-12-26"), weekday("2026-12-27"), weekday("1969-12-31")), (Some(6), Some(0), Some(3)));
     }
 
     #[test]

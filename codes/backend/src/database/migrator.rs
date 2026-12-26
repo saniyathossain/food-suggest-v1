@@ -71,6 +71,14 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("0066_growth_photos_5", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth5.sql"))),
     ("0067_fasting_notes", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0067_fasting_notes.sql"))),
     ("0068_fasting_notes_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_notes.sql"))),
+    ("0069_fast_times", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0069_fast_times.sql"))),
+    ("0070_fast_times_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_times.sql"))),
+    ("0071_fasting_year", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0071_fasting_year.sql"))),
+    ("0072_fasting_year_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_year.sql"))),
+    ("0073_fast_menus", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0073_fast_menus.sql"))),
+    ("0074_recipes_ramadan_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_ramadan.sql"))),
+    ("0075_fast_menus_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_menus.sql"))),
+    ("0076_wording_suhoor", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_suhoor.sql"))),
 ];
 
 /// Applies pending migrations, each in its own transaction. Returns how many ran.

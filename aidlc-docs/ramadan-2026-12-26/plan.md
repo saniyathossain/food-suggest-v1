@@ -1,6 +1,6 @@
 # Ramadan pack: plan (2026-12-26)
 
-Depth: feature. Status: every ★ accepted 2026-12-26. **Step 1 built** (test instance only, not committed, not on 8100); step 2 waits for permission to download the PDFs.
+Depth: feature. Status: every ★ accepted 2026-12-26. **Steps 1 and 2 built** (test instance only, not on 8100; step 2 not committed). Next: step 3.
 Each step can go live alone, so a late step never holds back an earlier one.
 
 ## Steps and latest dates
@@ -30,7 +30,17 @@ will not fast. Safety notes look at every condition and medicine, also those the
 - One card on the Plan and home pages from now until the fast begins, only for "doctor first" profiles. "Take this list along" prints conditions and medicines, no advice.
 - Replace the dead `daralliance.org` link with the IDF page.
 
-## Step 2: times
+## Step 2: times (built 2026-12-26)
+Built as below. The table comes from the 8 division PDFs of the Islamic Foundation notice: 64 districts, 30 days, 1920 rows, all within 6 minutes of the sun.
+- Differences from the text below: the season is changed at `PATCH /admin/fasting/seasons/{id}` (at most 3 days from the saved day); `districts` also
+  holds latitude and longitude for the check; `GET /fasting` returns every sehri and iftar still ahead, so a page left open needs no refetch.
+- A mode's meals get their time only from the day before the first fast, because a slot's time is read as today's. During a fast the home page counts to
+  sehri or iftar; without a district it asks for one and shows no meal time.
+- Moving the first day leaves a day without times at the end or the start; Admin names it and people see a dash.
+- Migrations 0069 (tables) and 0070 (`seeders/fast_times.sql`).
+- **Open:** a second person compares 5 districts on 3 dates with the PDFs; reuse terms of the table are not stated, so ask the Foundation before a public
+  launch; guests have no plan page, so the district is kept only for people with an account.
+
 - `districts(code, country_code, division, name jsonb, sort)`: 64 rows.
 - `fast_seasons` and `SeasonStatus`: done in step 1.
 - `fast_times(district_code, day, sehri_ends, fajr, iftar)`, key (`district_code`, `day`). Keyed by **calendar date**, not fast number, so moving the
@@ -43,6 +53,25 @@ will not fast. Safety notes look at every condition and medicine, also those the
 - UI: district is a searchable dropdown (64 options); next event and time left in the day header; month table on the Plan page, printable.
 
 ## Step 3: food
+Built 2026-12-26, with these changes to the list below:
+- The tables are `diet_mode_dishes` (meal, menu, **part**, food or recipe, order) and `diet_mode_treats`. Each part of a meal holds a few dishes in order
+  of preference; a person gets the first that suits every condition and allergy they have, also the conditions their tier leaves out of the plan.
+  Up to two others are named as swaps, and the usual dish that was left out is named with its reason.
+- `recipe_foods.seasoning` marks salt and green chilli. "Go easy" on a pinch is a tip on the dish ("go light on salt"), not a reason to drop it;
+  "avoid" and an allergy always drop it.
+- A meal is a set of dishes, not one, so the everyday `PlanService::meal` was left as it is. Both read the same merged rules (`merged_verdicts`, `blocked`).
+  The menu is `PlanDto.menu` (`services/fast_menu.rs`), not fields on `ModeSlotDto`.
+- `food menu:check` and Admin prove that every part of every menu has a dish for a person with **every** condition and **every** allergy. Fewer
+  conditions only allow more, so this covers every combination.
+- 8 recipes added, each with the photo of its main ingredient; their own photos are still to come.
+- Admin, Ways of eating: menus can be added to, reordered and thinned out. The "now and then" list changes only by migration for now.
+- Checked on an empty database too: `migrate` and `seed --force` give the same 263 dishes. Noticed there: `serve` does not seed a new database by itself,
+  because migrations already add 15 conditions and the seeder takes that for a filled one. Use `food seed --force` once on a new server, or fix it before launch.
+- People read "suhoor" / "সুহুর" everywhere (migration 0076, 2026-12-26). `sehri` stays only as the code name of the meal in the DB and API.
+  The times CSV column is `suhoor_ends`; the old name `sehri_ends` still loads.
+- The 10 menus wait for the medical reviewer (step 5). `jilapi`, `jhalmuri`, `chanachur` and watermelon have no diabetes rule in the catalogue: jilapi is
+  judged as `mishti`, the others are not used.
+
 - `mode_slot_dishes(slot_id, set_no 1..10, food_id | recipe_id, sort)`. Fast number decides the set: `(number - 1) % 10 + 1`.
 - `PlanService::meal` splits so a mode's meals and the everyday meals pass the **same** filter (allergies, avoid, go easy). `ModeSlotDto` gains `items`, image and `pair_notes`; `Plan.tsx` shows them as the usual meal cards.
 - Needs new content: only 4 snack and 6 drink recipes exist. Add about 8: chola without deep frying, doi-chira, fruit chaat, dal soup, egg and vegetable sehri, oats sehri, sugar-free lebu pani, light khichuri.

@@ -37,6 +37,7 @@ Owner's go-ahead: "হ্যাঁ, লিখুন" (write the plan). Nothing i
   reviewed note shows a neutral line: "Ask your doctor before fasting."
 - No verdict of an existing food rule changes.
 - Times come from the Islamic Foundation's table, never from our own sum, and the page names that source.
+  (Changed 2026-12-26 by `fasting-year-2026-12-26/`: a day without an official table shows a calculated time that says so. Ramadan keeps the table.)
 - District is chosen by hand. No GPS.
 
 ## Times: what was checked

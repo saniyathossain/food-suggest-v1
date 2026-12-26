@@ -52,7 +52,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
   const seed: Person | null =
     person ??
     (people.length === 0 && draft
-      ? { id: 0, name: me.name, relation: 'me', birth_year: new Date().getFullYear() - draft.age, age: draft.age, gender: draft.gender, country: draft.country, pregnancy: 'none', mode: draft.mode ?? 'everyday', height_cm: null, waist_cm: null, activity: null, sleep_hours: null, budget: null, allergens: [], allergies: [], surgeries: [], conditions: boot.conditions.filter((item) => draft.conditions.includes(item.slug)).map((item) => ({ condition: { slug: item.slug, name: item.name, icon: item.icon, color: item.color }, diagnosed_year: null })), medicines: [], labs: [] }
+      ? { id: 0, name: me.name, relation: 'me', birth_year: new Date().getFullYear() - draft.age, age: draft.age, gender: draft.gender, country: draft.country, pregnancy: 'none', mode: draft.mode ?? 'everyday', height_cm: null, waist_cm: null, activity: null, sleep_hours: null, budget: null, district: draft.district ?? null, allergens: [], allergies: [], surgeries: [], conditions: boot.conditions.filter((item) => draft.conditions.includes(item.slug)).map((item) => ({ condition: { slug: item.slug, name: item.name, icon: item.icon, color: item.color }, diagnosed_year: null })), medicines: [], labs: [], madhab: null, fasts: [] }
       : null);
   const saved = async (id: number) => {
     toast(t.account.saved);

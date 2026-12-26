@@ -5,7 +5,7 @@ use axum::extract::State;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::response::IntoResponse;
 
-const PAGES: [&str; 6] = ["/", "/plan", "/foods", "/recipes", "/read", "/tools/bmi"];
+const PAGES: [&str; 7] = ["/", "/plan", "/fasting", "/foods", "/recipes", "/read", "/tools/bmi"];
 
 pub async fn robots(State(state): State<AppState>) -> impl IntoResponse {
     let body = format!("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: {}/sitemap.xml\n", state.config.app.url);

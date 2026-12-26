@@ -11,4 +11,8 @@ export type ProfileInputDto = { name: string, relation: Kinship, birth_year?: nu
 /**
  * allergens and intolerances the engine matches foods on (a closed list)
  */
-allergens: Array<Allergen>, };
+allergens: Array<Allergen>, 
+/**
+ * district code, for sehri and iftar times; absent = not chosen
+ */
+district?: string, };

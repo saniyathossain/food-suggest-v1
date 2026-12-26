@@ -3,26 +3,39 @@ import { Utensils } from '@/components/icons';
 import { useMinute } from '@/lib/countdown';
 import { clock, digits, useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
-import type { Bootstrap } from '@/lib/types';
+import type { Bootstrap, ModeSlot } from '@/lib/types';
 
 const minutesOf = (time: string) => {
   const [hour = '0', minute = '0'] = time.split(':');
   return Number(hour) * 60 + Number(minute);
 };
 
-/** Bangladesh's meal slots, and the next one from now (wrapping to tomorrow's first). */
-export function useNextSlot(boot: Bootstrap) {
+type Slots = Bootstrap['meal_slots'];
+
+/** A mode's own meals that have a time (sehri and iftar, a 16:8 window), each with the picture of the everyday meal nearest to it. */
+export function ownMeals(boot: Bootstrap, slots: ModeSlot[]): Slots {
+  const everyday = boot.meal_slots.filter((slot) => slot.country === 'BD');
+  return slots.flatMap(({ slug, name, time }) => {
+    if (time === null) return [];
+    const distance = (slot: Slots[number]) => Math.abs(minutesOf(slot.time) - minutesOf(time));
+    const near = [...everyday].sort((left, right) => distance(left) - distance(right))[0];
+    return [{ country: 'BD', slug, name, time, image: near?.image ?? null, cutout: near?.cutout ?? null }];
+  });
+}
+
+/** The day's meals (the plan's own, or Bangladesh's meal slots), and the next one from now (wrapping to tomorrow's first). */
+export function useNextSlot(boot: Bootstrap, own?: Slots) {
   const now = new Date(useMinute());
-  const slots = boot.meal_slots.filter((slot) => slot.country === 'BD');
+  const slots = own && own.length > 0 ? own : boot.meal_slots.filter((slot) => slot.country === 'BD');
   const current = now.getHours() * 60 + now.getMinutes();
   const next = slots.find((slot) => minutesOf(slot.time) >= current) ?? slots[0];
   return { slots, next, current };
 }
 
 /** The way to the next meal: how much of the gap since the last one has passed (0 to 1), and the time left in words. */
-export function useMealClock(boot: Bootstrap) {
+export function useMealClock(boot: Bootstrap, own?: Slots) {
   const { t, lang } = useI18n();
-  const { slots, next, current } = useNextSlot(boot);
+  const { slots, next, current } = useNextSlot(boot, own);
   if (!next) return null;
   const previous = slots[slots.indexOf(next) - 1];
   const target = minutesOf(next.time) + (minutesOf(next.time) < current ? 1440 : 0);

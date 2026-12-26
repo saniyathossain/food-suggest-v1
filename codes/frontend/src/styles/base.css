@@ -190,6 +190,10 @@
   .paper-list h2 {
     font-size: 1.125rem;
   }
+  /* a whole month of times on one page */
+  .paper-list .data-table :is(td, th) {
+    padding-block: 0.25rem;
+  }
   .paper-list ul {
     list-style: disc;
     padding-left: 1.25rem;

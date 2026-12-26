@@ -1,15 +1,15 @@
 // Before a fast: this person should see a doctor first. The server decides who and why (reviewed notes, or "ask your doctor" where
 // no note is reviewed yet); this only shows it. It never says whether somebody may fast. The reader can put it away when they will
 // not fast; in the fasting mode itself it always stands. "Take this list along" prints conditions and medicines and nothing else.
-import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Printer, Stethoscope } from '@/components/icons/page';
 import { SourceLink } from '@/components/mode/SourceLink';
 import { Button } from '@/components/ui/button';
 import { digits, useI18n } from '@/lib/i18n';
+import { usePrint } from '@/lib/paper';
 import { usePersisted } from '@/lib/persisted';
 import { onLink } from '@/lib/router';
-import type { FastingNotice, PersonalPlan } from '@/lib/types';
+import type { FastingNotice, FastingReason, PersonalPlan } from '@/lib/types';
 
 /** The first fast as a day in words, and how far off it is. */
 function useWhen(notice: FastingNotice) {
@@ -27,7 +27,7 @@ function usePutAway(plan: PersonalPlan) {
   return { hidden: away && !isFasting, canHide: !isFasting, hide: () => setAway(true) };
 }
 
-function Medal() {
+export function Medal() {
   return (
     <span className="grid tile size-10 shrink-0 place-items-center rounded-xl [--tone:var(--coral)]" aria-hidden>
       <Stethoscope size={20} />
@@ -66,21 +66,27 @@ function DoctorList({ notice, name }: { notice: FastingNotice; name: string }) {
   );
 }
 
-function usePrint() {
-  const [printing, setPrinting] = useState(false);
-  useEffect(() => {
-    if (!printing) return;
-    const page = document.documentElement;
-    const done = () => setPrinting(false);
-    page.dataset.paper = 'list';
-    window.addEventListener('afterprint', done);
-    window.print();
-    return () => {
-      delete page.dataset.paper;
-      window.removeEventListener('afterprint', done);
-    };
-  }, [printing]);
-  return { printing, print: () => setPrinting(true) };
+/** Each reason with what is known about it; those without a reviewed note share one line. */
+export function Reasons({ items }: { items: FastingReason[] }) {
+  const noted = items.filter((reason) => reason.noted);
+  const unsure = items.filter((reason) => !reason.noted);
+  return (
+    <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+      {noted.map((reason) => (
+        <li key={reason.title} className="grid content-start gap-1">
+          <strong className="text-subhead">{reason.title}</strong>
+          <p className="text-subhead text-muted-foreground">{reason.reason}</p>
+          <SourceLink source={reason.source} />
+        </li>
+      ))}
+      {unsure.length > 0 && (
+        <li className="grid content-start gap-1">
+          <strong className="text-subhead">{unsure.map((reason) => reason.title).join(', ')}</strong>
+          <p className="text-subhead text-muted-foreground">{unsure[0]?.reason}</p>
+        </li>
+      )}
+    </ul>
+  );
 }
 
 /** On the plan: every reason with its source, and the list to take along. */
@@ -96,8 +102,6 @@ function Notice({ plan, notice, name }: { plan: PersonalPlan; notice: FastingNot
   const { hidden, canHide, hide } = usePutAway(plan);
   const { printing, print } = usePrint();
   if (hidden) return null;
-  const noted = notice.reasons.filter((reason) => reason.noted);
-  const unsure = notice.reasons.filter((reason) => !reason.noted);
   return (
     <section aria-labelledby="doctor-first-title" className="surface no-print grid gap-5 rounded-xl p-5 sm:p-6">
       <header className="flex items-start gap-3.5">
@@ -107,21 +111,7 @@ function Notice({ plan, notice, name }: { plan: PersonalPlan; notice: FastingNot
           <p className="max-w-[68ch] text-subhead text-muted-foreground">{when} {t.fasting.lead}</p>
         </div>
       </header>
-      <ul className="grid gap-x-8 gap-y-4 md:grid-cols-2">
-        {noted.map((reason) => (
-          <li key={reason.title} className="grid content-start gap-1">
-            <strong className="text-subhead">{reason.title}</strong>
-            <p className="text-subhead text-muted-foreground">{reason.reason}</p>
-            <SourceLink source={reason.source} />
-          </li>
-        ))}
-        {unsure.length > 0 && (
-          <li className="grid content-start gap-1">
-            <strong className="text-subhead">{unsure.map((reason) => reason.title).join(', ')}</strong>
-            <p className="text-subhead text-muted-foreground">{unsure[0]?.reason}</p>
-          </li>
-        )}
-      </ul>
+      <Reasons items={notice.reasons} />
       <div className="flex flex-wrap items-center gap-2">
         <Button icon={Printer} onClick={print}>{t.fasting.print}</Button>
         {canHide && <Button variant="ghost" onClick={hide}>{t.fasting.hide}</Button>}

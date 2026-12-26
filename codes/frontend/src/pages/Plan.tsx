@@ -10,22 +10,28 @@ import { ErrorBox } from '@/components/kit/loaderror';
 import { PageBones } from '@/components/kit/routeskeleton';
 import { PageDock } from '@/components/kit/dock';
 import { SectionTitle } from '@/components/kit/section';
+import { toast } from '@/components/kit/toast';
 import { ModePanel } from '@/components/mode/ModePanel';
 import { ModePicker } from '@/components/mode/ModePicker';
 import { Alternatives } from '@/components/plan/Alternatives';
 import { DoctorFirst } from '@/components/plan/DoctorFirst';
+import { FastMenu } from '@/components/plan/FastMenu';
+import { FastTimes } from '@/components/plan/FastTimes';
 import { DayHeader } from '@/components/plan/DayHeader';
 import { Medication } from '@/components/plan/Medication';
 import { PlanFoods, PlanMeals, ProfileBar } from '@/components/PlanParts';
 import { Fineprint } from '@/components/Sources';
 import { HabitGrid, TimingList } from '@/components/Timing';
 import { Button } from '@/components/ui/button';
-import { ApiError, send } from '@/lib/api';
+import { ApiError, clearCache, send } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useFasting } from '@/lib/fasting';
 import { markPlanSeen } from '@/lib/firstrun';
 import { useI18n } from '@/lib/i18n';
+import { readPrefs, setPrefs } from '@/lib/prefs';
+import { personInput } from '@/lib/person';
 import { navigate, onLink } from '@/lib/router';
-import type { Bootstrap, Person, PersonalPlan, Plan as PlanData } from '@/lib/types';
+import type { Bootstrap, Person, PersonInput, PersonalPlan, Plan as PlanData } from '@/lib/types';
 
 function SignInFirst() {
   const { t } = useI18n();
@@ -58,8 +64,12 @@ function Limited({ plan }: { plan: PersonalPlan }) {
   return <UpgradeCard text={`${t.tiers.limited}: ${lines.join(' ')}`} />;
 }
 
-function Body({ boot, data, plan, fullName, onMode }: { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; onMode: (slug: string) => void }) {
+type BodyProps = { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; district: string; saving: boolean; onChange: (patch: Partial<PersonInput>) => void };
+
+function Body({ boot, data, plan, fullName, district, saving, onChange }: BodyProps) {
   const { t, num } = useI18n();
+  const fasts = data.mode?.kind === 'religious_fast';
+  const { data: fasting, error: timesError } = useFasting(district, fasts);
   const hasConditions = data.profile.conditions.length > 0;
   const mode = data.mode;
   const insight = hasConditions ? [
@@ -80,15 +90,17 @@ function Body({ boot, data, plan, fullName, onMode }: { boot: Bootstrap; data: P
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12">
       <div className="grid gap-4">
-        <DayHeader name={fullName.split(' ')[0] ?? ''} data={data} insight={insight} />
+        <DayHeader name={fullName.split(' ')[0] ?? ''} data={data} insight={insight} fasting={fasting} />
         <ProfileBar boot={boot} data={data} />
       </div>
       <DoctorFirst plan={plan} name={fullName} />
       <Limited plan={plan} />
+      {fasts && <FastTimes fasting={fasting} failed={timesError !== undefined} district={district} saving={saving} onDistrict={(code) => onChange({ district: code })} />}
+      {mode && data.menu && <FastMenu key={plan.profile_id} menu={data.menu} mode={mode} fasting={fasting} />}
       {mode && (
         <section className="grid gap-5">
           <SectionTitle icon={Clock} id="plan-mode" title={t.modes.title} lead={t.modes.lead} accent="aubergine" />
-          <ModePicker modes={boot.modes} value={mode.slug} onChange={onMode} />
+          <ModePicker modes={boot.modes} value={mode.slug} onChange={(slug) => onChange({ mode: slug })} />
           <ModePanel mode={mode} everyday={everyday} />
         </section>
       )}
@@ -142,6 +154,8 @@ function Body({ boot, data, plan, fullName, onMode }: { boot: Bootstrap; data: P
       <Fineprint items={data.sources} />
       <PageDock
         parts={[
+          { id: 'plan-times', label: t.fastTimes.title },
+          { id: 'plan-menu', label: t.fastMenu.title },
           { id: 'plan-mode', label: t.modes.title },
           { id: 'plan-day', label: t.plan.day },
           { id: 'plan-foods', label: t.plan.foods },
@@ -161,6 +175,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [plan, setPlan] = useState<PersonalPlan | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const [saving, setSaving] = useState(false);
   const load = useCallback(async () => {
     setError(null);
     try {
@@ -186,21 +201,22 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
   if (auth.status === 'loading' || empty) return <PageBones shape="plan" />;
   if (auth.status === 'out') return <SignInFirst />;
   const person = people?.find((row) => row.id === (chosen ?? plan?.profile_id)) ?? people?.[0];
-  const changeMode = async (slug: string) => {
+  const change = async (patch: Partial<PersonInput>) => {
     if (!person) return;
-    const body = {
-      name: person.name,
-      relation: person.relation,
-      gender: person.gender,
-      pregnancy: person.pregnancy,
-      mode: slug,
-      allergies: person.allergies,
-      surgeries: person.surgeries,
-      conditions: person.conditions.map((row) => (row.diagnosed_year === null ? { slug: row.condition.slug } : { slug: row.condition.slug, diagnosed_year: row.diagnosed_year })),
-      ...(person.birth_year === null ? {} : { birth_year: person.birth_year }),
-    };
-    await send(`/api/v1/me/profiles/${person.id}`, 'PUT', body);
-    await load();
+    setSaving(true);
+    try {
+      await send(`/api/v1/me/profiles/${person.id}`, 'PUT', { ...personInput(person), ...patch });
+      // the meal island reads the way of eating from this device's own profile
+      const { profile } = readPrefs();
+      if (patch.mode && profile) setPrefs({ profile: { ...profile, mode: patch.mode } });
+      // Today keeps its own copy of the plan
+      clearCache();
+      await load();
+    } catch (failure) {
+      toast(failure instanceof ApiError ? failure.message : String(failure));
+    } finally {
+      setSaving(false);
+    }
   };
   return (
     <main className="page">
@@ -228,7 +244,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
       </div>
       {error && <ErrorBox message={error.message} />}
       {!plan && !error && <PageBones shape="plan" />}
-      {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} onMode={(slug) => void changeMode(slug)} />}
+      {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} district={person?.district ?? ''} saving={saving} onChange={(patch) => void change(patch)} />}
     </main>
   );
 }

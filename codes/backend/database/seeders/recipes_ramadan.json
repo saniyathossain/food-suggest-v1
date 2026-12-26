@@ -1,0 +1,956 @@
+[
+ {
+  "slug": "iftar-chola",
+  "title": {
+   "en": "Iftar Chola with Little Oil",
+   "bn": "কম তেলে ইফতারের ছোলা"
+  },
+  "summary": {
+   "en": "Boiled chickpeas turned in one teaspoon of oil with ginger, garlic and cumin. Nothing is deep fried.",
+   "bn": "সেদ্ধ ছোলা এক চা-চামচ তেলে আদা, রসুন ও জিরা দিয়ে নাড়া। কিছুই ডুবো তেলে ভাজা নয়।"
+  },
+  "kind": "snack",
+  "prep_minutes": 10,
+  "cook_minutes": 35,
+  "servings": 4,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "chola",
+    "amount": {
+     "en": "1 cup (180 g)",
+     "bn": "১ কাপ (১৮০ গ্রাম)"
+    },
+    "item": {
+     "en": "chickpeas, soaked overnight",
+     "bn": "ছোলা, সারা রাত ভেজানো"
+    }
+   },
+   {
+    "food": "onion",
+    "amount": {
+     "en": "1 small",
+     "bn": "১টি ছোট"
+    },
+    "item": {
+     "en": "onion, sliced",
+     "bn": "পেঁয়াজ, কুচি"
+    }
+   },
+   {
+    "food": "ginger-garlic",
+    "amount": {
+     "en": "1 teaspoon",
+     "bn": "১ চা-চামচ"
+    },
+    "item": {
+     "en": "ginger and garlic paste",
+     "bn": "আদা-রসুন বাটা"
+    }
+   },
+   {
+    "food": "cumin",
+    "amount": {
+     "en": "1/2 teaspoon",
+     "bn": "১/২ চা-চামচ"
+    },
+    "item": {
+     "en": "roasted cumin powder",
+     "bn": "ভাজা জিরার গুঁড়া"
+    }
+   },
+   {
+    "food": "turmeric",
+    "amount": {
+     "en": "1/4 teaspoon",
+     "bn": "১/৪ চা-চামচ"
+    },
+    "item": {
+     "en": "turmeric powder",
+     "bn": "হলুদ গুঁড়া"
+    }
+   },
+   {
+    "food": "mustard-oil",
+    "amount": {
+     "en": "1 teaspoon",
+     "bn": "১ চা-চামচ"
+    },
+    "item": {
+     "en": "mustard oil",
+     "bn": "সরিষার তেল"
+    }
+   },
+   {
+    "food": "green-chili",
+    "amount": {
+     "en": "1 (leave out if it burns)",
+     "bn": "১টি (জ্বালা করলে বাদ)"
+    },
+    "item": {
+     "en": "green chilli, slit",
+     "bn": "কাঁচা মরিচ, চেরা"
+    }
+   },
+   {
+    "food": "cucumber",
+    "amount": {
+     "en": "1/2",
+     "bn": "১/২টি"
+    },
+    "item": {
+     "en": "cucumber, diced",
+     "bn": "শসা, ছোট টুকরা"
+    }
+   },
+   {
+    "food": "coriander",
+    "amount": {
+     "en": "1 tablespoon",
+     "bn": "১ টেবিল-চামচ"
+    },
+    "item": {
+     "en": "coriander leaves, chopped",
+     "bn": "ধনেপাতা, কুচি"
+    }
+   },
+   {
+    "food": "iodized-salt",
+    "amount": {
+     "en": "a small pinch",
+     "bn": "এক চিমটি"
+    },
+    "item": {
+     "en": "salt",
+     "bn": "লবণ"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Drain the soaked chickpeas and boil them in fresh water for 25 to 30 minutes until soft.",
+    "bn": "ভেজানো ছোলার পানি ফেলে নতুন পানিতে ২৫-৩০ মিনিট সেদ্ধ করুন, নরম হওয়া পর্যন্ত।"
+   },
+   {
+    "en": "Warm the oil, soften the onion for 3 minutes, then add the ginger, garlic and turmeric with a splash of water.",
+    "bn": "তেল গরম করে পেঁয়াজ ৩ মিনিট নরম করুন, তারপর আদা-রসুন, হলুদ আর একটু পানি দিন।"
+   },
+   {
+    "en": "Add the chickpeas, cumin, chilli and salt, and stir for 5 minutes.",
+    "bn": "ছোলা, জিরা, কাঁচা মরিচ ও লবণ দিয়ে ৫ মিনিট নাড়ুন।"
+   },
+   {
+    "en": "Take it off the heat and mix in the cucumber and coriander.",
+    "bn": "চুলা থেকে নামিয়ে শসা ও ধনেপাতা মেশান।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "Boil a big pot once and keep portions in the fridge for three days.",
+    "bn": "একবারে বেশি সেদ্ধ করে ভাগ করে ফ্রিজে তিন দিন রাখা যায়।"
+   }
+  ]
+ },
+ {
+  "slug": "doi-chira",
+  "title": {
+   "en": "Doi Chira without Sugar",
+   "bn": "চিনি ছাড়া দই-চিড়া"
+  },
+  "summary": {
+   "en": "Soaked flattened rice with sour yogurt and ripe banana. Ready in ten minutes, with no cooking.",
+   "bn": "ভেজানো চিড়া, টক দই আর পাকা কলা। দশ মিনিটে তৈরি, রান্না লাগে না।"
+  },
+  "kind": "breakfast",
+  "prep_minutes": 10,
+  "cook_minutes": 0,
+  "servings": 2,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "chira-muri",
+    "amount": {
+     "en": "1 cup (60 g)",
+     "bn": "১ কাপ (৬০ গ্রাম)"
+    },
+    "item": {
+     "en": "chira, rinsed",
+     "bn": "চিড়া, ধোয়া"
+    }
+   },
+   {
+    "food": "doi",
+    "amount": {
+     "en": "1 cup (240 g)",
+     "bn": "১ কাপ (২৪০ গ্রাম)"
+    },
+    "item": {
+     "en": "plain sour yogurt",
+     "bn": "টক দই"
+    }
+   },
+   {
+    "food": "banana",
+    "amount": {
+     "en": "1",
+     "bn": "১টি"
+    },
+    "item": {
+     "en": "ripe banana, sliced",
+     "bn": "পাকা কলা, টুকরা"
+    }
+   },
+   {
+    "food": "cinnamon",
+    "amount": {
+     "en": "a pinch",
+     "bn": "এক চিমটি"
+    },
+    "item": {
+     "en": "cinnamon powder",
+     "bn": "দারুচিনি গুঁড়া"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Rinse the chira and leave it in a little water for 5 minutes, then drain.",
+    "bn": "চিড়া ধুয়ে অল্প পানিতে ৫ মিনিট ভিজিয়ে পানি ঝরিয়ে নিন।"
+   },
+   {
+    "en": "Whisk the yogurt until smooth and stir in the chira.",
+    "bn": "দই ভালো করে ফেটিয়ে চিড়া মেশান।"
+   },
+   {
+    "en": "Top with banana and cinnamon and eat at once.",
+    "bn": "ওপরে কলা ও দারুচিনি দিয়ে সাথে সাথে খান।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "The banana makes it sweet enough, so no sugar or gur is needed.",
+    "bn": "কলাতেই মিষ্টি হয়ে যায়, তাই চিনি বা গুড় লাগে না।"
+   },
+   {
+    "en": "Add an egg or a handful of nuts on the side; it keeps hunger away longer.",
+    "bn": "সাথে একটি ডিম বা এক মুঠ বাদাম রাখুন; ক্ষুধা দেরিতে লাগে।"
+   }
+  ]
+ },
+ {
+  "slug": "fruit-chaat",
+  "title": {
+   "en": "Fruit Chaat without Salt",
+   "bn": "লবণ ছাড়া ফলের চাট"
+  },
+  "summary": {
+   "en": "Guava, papaya and apple with cumin and a squeeze of lime. No sugar, no bit lobon.",
+   "bn": "পেয়ারা, পেঁপে ও আপেল, সাথে জিরা আর কাগজি লেবুর রস। চিনি বা বিট লবণ নেই।"
+  },
+  "kind": "snack",
+  "prep_minutes": 10,
+  "cook_minutes": 0,
+  "servings": 3,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "guava",
+    "amount": {
+     "en": "1",
+     "bn": "১টি"
+    },
+    "item": {
+     "en": "guava, cubed",
+     "bn": "পেয়ারা, টুকরা"
+    }
+   },
+   {
+    "food": "papaya",
+    "amount": {
+     "en": "1 cup (140 g)",
+     "bn": "১ কাপ (১৪০ গ্রাম)"
+    },
+    "item": {
+     "en": "ripe papaya, cubed",
+     "bn": "পাকা পেঁপে, টুকরা"
+    }
+   },
+   {
+    "food": "apple",
+    "amount": {
+     "en": "1",
+     "bn": "১টি"
+    },
+    "item": {
+     "en": "apple, cubed",
+     "bn": "আপেল, টুকরা"
+    }
+   },
+   {
+    "food": "cumin",
+    "amount": {
+     "en": "1/4 teaspoon",
+     "bn": "১/৪ চা-চামচ"
+    },
+    "item": {
+     "en": "roasted cumin powder",
+     "bn": "ভাজা জিরার গুঁড়া"
+    }
+   },
+   {
+    "food": "black-pepper",
+    "amount": {
+     "en": "a pinch",
+     "bn": "এক চিমটি"
+    },
+    "item": {
+     "en": "black pepper",
+     "bn": "গোলমরিচ"
+    }
+   },
+   {
+    "food": "kagoji-lebu",
+    "amount": {
+     "en": "1 teaspoon",
+     "bn": "১ চা-চামচ"
+    },
+    "item": {
+     "en": "lime juice",
+     "bn": "কাগজি লেবুর রস"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Cut the fruit just before iftar so it stays fresh.",
+    "bn": "ইফতারের ঠিক আগে ফল কাটুন, তাতে টাটকা থাকে।"
+   },
+   {
+    "en": "Mix the lime juice, cumin and pepper, and toss the fruit in it.",
+    "bn": "লেবুর রস, জিরা ও গোলমরিচ মিশিয়ে ফলে মাখান।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "Use whatever fruit is in season; keep it whole pieces, not juice.",
+    "bn": "মৌসুমের যেকোনো ফল দিন; রস নয়, টুকরা করে খান।"
+   }
+  ]
+ },
+ {
+  "slug": "masoor-dal-soup",
+  "title": {
+   "en": "Thin Masoor Dal Soup",
+   "bn": "পাতলা মসুর ডালের স্যুপ"
+  },
+  "summary": {
+   "en": "A light, warm dal soup with carrot for the start of iftar.",
+   "bn": "ইফতারের শুরুতে গাজর দিয়ে হালকা গরম ডালের স্যুপ।"
+  },
+  "kind": "main",
+  "prep_minutes": 10,
+  "cook_minutes": 25,
+  "servings": 4,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "masoor-dal",
+    "amount": {
+     "en": "1/2 cup (100 g)",
+     "bn": "১/২ কাপ (১০০ গ্রাম)"
+    },
+    "item": {
+     "en": "masoor dal, washed",
+     "bn": "মসুর ডাল, ধোয়া"
+    }
+   },
+   {
+    "food": "carrot",
+    "amount": {
+     "en": "1",
+     "bn": "১টি"
+    },
+    "item": {
+     "en": "carrot, diced",
+     "bn": "গাজর, ছোট টুকরা"
+    }
+   },
+   {
+    "food": "onion",
+    "amount": {
+     "en": "1 small",
+     "bn": "১টি ছোট"
+    },
+    "item": {
+     "en": "onion, sliced",
+     "bn": "পেঁয়াজ, কুচি"
+    }
+   },
+   {
+    "food": "ginger-garlic",
+    "amount": {
+     "en": "1 teaspoon",
+     "bn": "১ চা-চামচ"
+    },
+    "item": {
+     "en": "ginger and garlic paste",
+     "bn": "আদা-রসুন বাটা"
+    }
+   },
+   {
+    "food": "turmeric",
+    "amount": {
+     "en": "1/4 teaspoon",
+     "bn": "১/৪ চা-চামচ"
+    },
+    "item": {
+     "en": "turmeric powder",
+     "bn": "হলুদ গুঁড়া"
+    }
+   },
+   {
+    "food": "cumin",
+    "amount": {
+     "en": "1/2 teaspoon",
+     "bn": "১/২ চা-চামচ"
+    },
+    "item": {
+     "en": "cumin seeds",
+     "bn": "জিরা"
+    }
+   },
+   {
+    "food": "mustard-oil",
+    "amount": {
+     "en": "1 teaspoon",
+     "bn": "১ চা-চামচ"
+    },
+    "item": {
+     "en": "mustard oil",
+     "bn": "সরিষার তেল"
+    }
+   },
+   {
+    "food": null,
+    "amount": {
+     "en": "5 cups (1.2 litres)",
+     "bn": "৫ কাপ (১.২ লিটার)"
+    },
+    "item": {
+     "en": "water",
+     "bn": "পানি"
+    }
+   },
+   {
+    "food": "coriander",
+    "amount": {
+     "en": "1 tablespoon",
+     "bn": "১ টেবিল-চামচ"
+    },
+    "item": {
+     "en": "coriander leaves, chopped",
+     "bn": "ধনেপাতা, কুচি"
+    }
+   },
+   {
+    "food": "iodized-salt",
+    "amount": {
+     "en": "a small pinch",
+     "bn": "এক চিমটি"
+    },
+    "item": {
+     "en": "salt",
+     "bn": "লবণ"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Boil the dal, carrot, onion, ginger, garlic and turmeric in the water for 20 minutes.",
+    "bn": "ডাল, গাজর, পেঁয়াজ, আদা-রসুন ও হলুদ পানিতে ২০ মিনিট সেদ্ধ করুন।"
+   },
+   {
+    "en": "Mash it with a ghutni, or blend it for a smooth soup.",
+    "bn": "ঘুটনি দিয়ে ঘুঁটে নিন, বা মসৃণ চাইলে ব্লেন্ড করুন।"
+   },
+   {
+    "en": "Warm the oil, let the cumin crackle, pour it over the soup and add the salt and coriander.",
+    "bn": "তেল গরম করে জিরা ফোড়ন দিয়ে স্যুপে ঢালুন, লবণ ও ধনেপাতা দিন।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "Make it thinner than your usual dal; it is easier on an empty stomach.",
+    "bn": "রোজকার ডালের চেয়ে পাতলা রাখুন; খালি পেটে আরাম লাগে।"
+   }
+  ]
+ },
+ {
+  "slug": "egg-lau-torkari",
+  "title": {
+   "en": "Egg and Lau Torkari",
+   "bn": "ডিম-লাউয়ের তরকারি"
+  },
+  "summary": {
+   "en": "Boiled eggs in a mild bottle gourd curry. It has protein and plenty of water for sehri, and no tomato.",
+   "bn": "হালকা লাউয়ের ঝোলে সেদ্ধ ডিম। সেহরির জন্য প্রোটিন আর পানি দুটোই আছে, টমেটো নেই।"
+  },
+  "kind": "main",
+  "prep_minutes": 10,
+  "cook_minutes": 25,
+  "servings": 4,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "egg",
+    "amount": {
+     "en": "4",
+     "bn": "৪টি"
+    },
+    "item": {
+     "en": "eggs, boiled and peeled",
+     "bn": "ডিম, সেদ্ধ ও খোসা ছাড়ানো"
+    }
+   },
+   {
+    "food": "lau",
+    "amount": {
+     "en": "3 cups (350 g)",
+     "bn": "৩ কাপ (৩৫০ গ্রাম)"
+    },
+    "item": {
+     "en": "bottle gourd, cubed",
+     "bn": "লাউ, টুকরা"
+    }
+   },
+   {
+    "food": "onion",
+    "amount": {
+     "en": "1 small",
+     "bn": "১টি ছোট"
+    },
+    "item": {
+     "en": "onion, sliced",
+     "bn": "পেঁয়াজ, কুচি"
+    }
+   },
+   {
+    "food": "ginger-garlic",
+    "amount": {
+     "en": "1 teaspoon",
+     "bn": "১ চা-চামচ"
+    },
+    "item": {
+     "en": "ginger and garlic paste",
+     "bn": "আদা-রসুন বাটা"
+    }
+   },
+   {
+    "food": "turmeric",
+    "amount": {
+     "en": "1/4 teaspoon",
+     "bn": "১/৪ চা-চামচ"
+    },
+    "item": {
+     "en": "turmeric powder",
+     "bn": "হলুদ গুঁড়া"
+    }
+   },
+   {
+    "food": "cumin",
+    "amount": {
+     "en": "1/2 teaspoon",
+     "bn": "১/২ চা-চামচ"
+    },
+    "item": {
+     "en": "cumin powder",
+     "bn": "জিরা গুঁড়া"
+    }
+   },
+   {
+    "food": "mustard-oil",
+    "amount": {
+     "en": "2 teaspoons",
+     "bn": "২ চা-চামচ"
+    },
+    "item": {
+     "en": "mustard oil",
+     "bn": "সরিষার তেল"
+    }
+   },
+   {
+    "food": "green-chili",
+    "amount": {
+     "en": "1 (leave out if it burns)",
+     "bn": "১টি (জ্বালা করলে বাদ)"
+    },
+    "item": {
+     "en": "green chilli, slit",
+     "bn": "কাঁচা মরিচ, চেরা"
+    }
+   },
+   {
+    "food": "coriander",
+    "amount": {
+     "en": "1 tablespoon",
+     "bn": "১ টেবিল-চামচ"
+    },
+    "item": {
+     "en": "coriander leaves, chopped",
+     "bn": "ধনেপাতা, কুচি"
+    }
+   },
+   {
+    "food": "iodized-salt",
+    "amount": {
+     "en": "a small pinch",
+     "bn": "এক চিমটি"
+    },
+    "item": {
+     "en": "salt",
+     "bn": "লবণ"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Soften the onion in the oil, then add the ginger, garlic, turmeric and cumin with a splash of water.",
+    "bn": "তেলে পেঁয়াজ নরম করে আদা-রসুন, হলুদ, জিরা ও একটু পানি দিন।"
+   },
+   {
+    "en": "Add the lau and salt, cover, and cook for 12 minutes in its own water.",
+    "bn": "লাউ ও লবণ দিয়ে ঢেকে ১২ মিনিট নিজের পানিতেই রান্না করুন।"
+   },
+   {
+    "en": "Add one cup of water, the eggs and the chilli, and simmer for 5 minutes.",
+    "bn": "এক কাপ পানি, ডিম ও কাঁচা মরিচ দিয়ে ৫ মিনিট জ্বাল দিন।"
+   },
+   {
+    "en": "Finish with coriander.",
+    "bn": "ধনেপাতা দিয়ে নামান।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "Cook it at dinner time and warm it again for sehri.",
+    "bn": "রাতের রান্নার সময়ই করে রাখুন, সেহরিতে গরম করে নিন।"
+   }
+  ]
+ },
+ {
+  "slug": "oats-doi-sehri",
+  "title": {
+   "en": "Overnight Oats with Doi",
+   "bn": "দই দিয়ে রাতে ভেজানো ওটস"
+  },
+  "summary": {
+   "en": "Oats left in sour yogurt overnight, with apple and nuts. Nothing to cook at sehri.",
+   "bn": "টক দইয়ে রাতভর ভেজানো ওটস, সাথে আপেল ও বাদাম। সেহরিতে কিছু রাঁধতে হয় না।"
+  },
+  "kind": "breakfast",
+  "prep_minutes": 10,
+  "cook_minutes": 0,
+  "servings": 2,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "oats",
+    "amount": {
+     "en": "1 cup (80 g)",
+     "bn": "১ কাপ (৮০ গ্রাম)"
+    },
+    "item": {
+     "en": "rolled oats",
+     "bn": "ওটস"
+    }
+   },
+   {
+    "food": "doi",
+    "amount": {
+     "en": "1 cup (240 g)",
+     "bn": "১ কাপ (২৪০ গ্রাম)"
+    },
+    "item": {
+     "en": "plain sour yogurt",
+     "bn": "টক দই"
+    }
+   },
+   {
+    "food": null,
+    "amount": {
+     "en": "1/2 cup (120 ml)",
+     "bn": "১/২ কাপ (১২০ মিলি)"
+    },
+    "item": {
+     "en": "water",
+     "bn": "পানি"
+    }
+   },
+   {
+    "food": "apple",
+    "amount": {
+     "en": "1",
+     "bn": "১টি"
+    },
+    "item": {
+     "en": "apple, grated",
+     "bn": "আপেল, কুরানো"
+    }
+   },
+   {
+    "food": "nuts",
+    "amount": {
+     "en": "2 tablespoons",
+     "bn": "২ টেবিল-চামচ"
+    },
+    "item": {
+     "en": "almonds or walnuts, chopped",
+     "bn": "কাঠবাদাম বা আখরোট, কুচি"
+    }
+   },
+   {
+    "food": "cinnamon",
+    "amount": {
+     "en": "a pinch",
+     "bn": "এক চিমটি"
+    },
+    "item": {
+     "en": "cinnamon powder",
+     "bn": "দারুচিনি গুঁড়া"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Mix the oats, yogurt and water in a bowl or jar and cover it.",
+    "bn": "বাটি বা বয়ামে ওটস, দই ও পানি মিশিয়ে ঢেকে দিন।"
+   },
+   {
+    "en": "Leave it in the fridge overnight, or for at least 3 hours.",
+    "bn": "ফ্রিজে সারা রাত রাখুন, অন্তত ৩ ঘণ্টা।"
+   },
+   {
+    "en": "At sehri, stir in the apple and top with nuts and cinnamon.",
+    "bn": "সেহরিতে আপেল মিশিয়ে ওপরে বাদাম ও দারুচিনি দিন।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "Too thick in the morning? Add a splash of water.",
+    "bn": "বেশি ঘন লাগলে একটু পানি মেশান।"
+   }
+  ]
+ },
+ {
+  "slug": "lebu-pani-no-sugar",
+  "title": {
+   "en": "Lebu Pani without Sugar",
+   "bn": "চিনি ছাড়া লেবু পানি"
+  },
+  "summary": {
+   "en": "Cool water with lemon. A plain swap for sweet sherbet at iftar.",
+   "bn": "ঠান্ডা পানিতে লেবু। ইফতারে মিষ্টি শরবতের সহজ বদল।"
+  },
+  "kind": "drink",
+  "prep_minutes": 3,
+  "cook_minutes": 0,
+  "servings": 2,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "water",
+    "amount": {
+     "en": "2 glasses (500 ml)",
+     "bn": "২ গ্লাস (৫০০ মিলি)"
+    },
+    "item": {
+     "en": "cool water",
+     "bn": "ঠান্ডা পানি"
+    }
+   },
+   {
+    "food": "lemon",
+    "amount": {
+     "en": "1/2",
+     "bn": "১/২টি"
+    },
+    "item": {
+     "en": "lemon, juiced",
+     "bn": "লেবুর রস"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Squeeze the lemon into the water and stir.",
+    "bn": "পানিতে লেবু চিপে নেড়ে নিন।"
+   },
+   {
+    "en": "Drink it as it is, with no sugar, salt or syrup.",
+    "bn": "এভাবেই খান; চিনি, লবণ বা সিরাপ নয়।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "A few mint leaves or cucumber slices add flavour without sugar.",
+    "bn": "কয়েকটি পুদিনাপাতা বা শসার টুকরা দিলে চিনি ছাড়াই স্বাদ বাড়ে।"
+   },
+   {
+    "en": "If lemon burns your stomach, plain water is the better choice.",
+    "bn": "লেবুতে বুক জ্বললে সাধারণ পানিই ভালো।"
+   }
+  ]
+ },
+ {
+  "slug": "red-rice-khichuri",
+  "title": {
+   "en": "Soft Red Rice Khichuri",
+   "bn": "লাল চালের পাতলা খিচুড়ি"
+  },
+  "summary": {
+   "en": "Red rice and moong dal cooked soft with lau and carrot, in two teaspoons of oil.",
+   "bn": "লাল চাল ও মুগ ডাল, সাথে লাউ আর গাজর; তেল মাত্র দুই চা-চামচ।"
+  },
+  "kind": "main",
+  "prep_minutes": 15,
+  "cook_minutes": 40,
+  "servings": 4,
+  "difficulty": "easy",
+  "ingredients": [
+   {
+    "food": "red-rice",
+    "amount": {
+     "en": "3/4 cup (140 g)",
+     "bn": "৩/৪ কাপ (১৪০ গ্রাম)"
+    },
+    "item": {
+     "en": "red rice, soaked 30 minutes",
+     "bn": "লাল চাল, ৩০ মিনিট ভেজানো"
+    }
+   },
+   {
+    "food": "moong-dal",
+    "amount": {
+     "en": "1/2 cup (100 g)",
+     "bn": "১/২ কাপ (১০০ গ্রাম)"
+    },
+    "item": {
+     "en": "moong dal, washed",
+     "bn": "মুগ ডাল, ধোয়া"
+    }
+   },
+   {
+    "food": "lau",
+    "amount": {
+     "en": "1 cup (120 g)",
+     "bn": "১ কাপ (১২০ গ্রাম)"
+    },
+    "item": {
+     "en": "bottle gourd, cubed",
+     "bn": "লাউ, টুকরা"
+    }
+   },
+   {
+    "food": "carrot",
+    "amount": {
+     "en": "1",
+     "bn": "১টি"
+    },
+    "item": {
+     "en": "carrot, diced",
+     "bn": "গাজর, ছোট টুকরা"
+    }
+   },
+   {
+    "food": "onion",
+    "amount": {
+     "en": "1 small",
+     "bn": "১টি ছোট"
+    },
+    "item": {
+     "en": "onion, sliced",
+     "bn": "পেঁয়াজ, কুচি"
+    }
+   },
+   {
+    "food": "ginger-garlic",
+    "amount": {
+     "en": "1 teaspoon",
+     "bn": "১ চা-চামচ"
+    },
+    "item": {
+     "en": "ginger and garlic paste",
+     "bn": "আদা-রসুন বাটা"
+    }
+   },
+   {
+    "food": "turmeric",
+    "amount": {
+     "en": "1/4 teaspoon",
+     "bn": "১/৪ চা-চামচ"
+    },
+    "item": {
+     "en": "turmeric powder",
+     "bn": "হলুদ গুঁড়া"
+    }
+   },
+   {
+    "food": "mustard-oil",
+    "amount": {
+     "en": "2 teaspoons",
+     "bn": "২ চা-চামচ"
+    },
+    "item": {
+     "en": "mustard oil",
+     "bn": "সরিষার তেল"
+    }
+   },
+   {
+    "food": null,
+    "amount": {
+     "en": "6 cups (1.4 litres)",
+     "bn": "৬ কাপ (১.৪ লিটার)"
+    },
+    "item": {
+     "en": "water",
+     "bn": "পানি"
+    }
+   },
+   {
+    "food": "iodized-salt",
+    "amount": {
+     "en": "a small pinch",
+     "bn": "এক চিমটি"
+    },
+    "item": {
+     "en": "salt",
+     "bn": "লবণ"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "en": "Warm the oil and soften the onion, then stir in the ginger, garlic and turmeric.",
+    "bn": "তেল গরম করে পেঁয়াজ নরম করুন, তারপর আদা-রসুন ও হলুদ দিন।"
+   },
+   {
+    "en": "Add the rice and dal and stir for 2 minutes.",
+    "bn": "চাল ও ডাল দিয়ে ২ মিনিট নাড়ুন।"
+   },
+   {
+    "en": "Pour in the water, cover, and cook on low heat for 25 minutes.",
+    "bn": "পানি দিয়ে ঢেকে কম আঁচে ২৫ মিনিট রাঁধুন।"
+   },
+   {
+    "en": "Add the lau, carrot and salt and cook 10 minutes more, until everything is soft.",
+    "bn": "লাউ, গাজর ও লবণ দিয়ে আরও ১০ মিনিট রাঁধুন, সব নরম হওয়া পর্যন্ত।"
+   }
+  ],
+  "tips": [
+   {
+    "en": "Keep it loose; it thickens as it stands.",
+    "bn": "একটু পাতলা রাখুন; রেখে দিলে ঘন হয়ে যায়।"
+   }
+  ]
+ }
+]

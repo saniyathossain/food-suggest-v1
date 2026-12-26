@@ -1,7 +1,7 @@
 //! Accounts, tiers, profiles, history and medicines over HTTP.
 use crate::app::dtos::catalog::{ConditionTagDto, SourceDto};
 use crate::app::dtos::plan::{MealItemDto, PlanDto};
-use crate::app::enums::{Activity, Allergen, Budget, FeatureKey, FoodTiming, Gender, Kinship, LabKind, MedicineForm, Pregnancy, Role, Severity};
+use crate::app::enums::{Activity, Allergen, Budget, FeatureKey, FoodTiming, Gender, Kinship, LabKind, Madhab, MedicineForm, Pregnancy, Role, Severity};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -115,6 +115,10 @@ pub struct ProfileInputDto {
     /// allergens and intolerances the engine matches foods on (a closed list)
     #[serde(default)]
     pub allergens: Vec<Allergen>,
+    /// district code, for sehri and iftar times; absent = not chosen
+    #[serde(default)]
+    #[ts(optional)]
+    pub district: Option<String>,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -186,6 +190,11 @@ pub struct PersonDto {
     pub sleep_hours: Option<f32>,
     pub budget: Option<Budget>,
     pub allergens: Vec<Allergen>,
+    /// district code; None = not chosen
+    pub district: Option<String>,
+    pub madhab: Option<Madhab>,
+    /// slugs of the voluntary fasts they keep
+    pub fasts: Vec<String>,
     pub medicines: Vec<ProfileMedicineDto>,
     /// empty unless the tier includes history
     pub labs: Vec<LabDto>,

@@ -6,7 +6,7 @@ export function SourceLink({ source }: { source: Source | null }) {
   if (!source) return null;
   if (!source.url) return <span className="text-caption text-muted-foreground">{source.publisher}</span>;
   return (
-    <a href={source.url} target="_blank" rel="noopener noreferrer" className="w-fit text-caption font-semibold text-primary">
+    <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-block w-fit text-caption font-semibold text-primary">
       {source.publisher} <ExternalLink size={11} className="ml-0.5 inline align-[-0.05em]" />
     </a>
   );

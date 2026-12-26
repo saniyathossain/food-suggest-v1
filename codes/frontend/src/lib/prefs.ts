@@ -1,15 +1,15 @@
 // Per-viewer preferences (language, theme, saved profile) in localStorage, shared via an external store.
 import { useSyncExternalStore } from 'react';
-import type { Lang, Profile, ThemeMode } from './types';
+import type { FastingChoiceInput, Lang, Profile, ThemeMode } from './types';
 
-export interface Prefs { lang: Lang; theme: ThemeMode; profile: Profile | null; water: { day: string; glasses: number } }
+export interface Prefs { lang: Lang; theme: ThemeMode; profile: Profile | null; water: { day: string; glasses: number }; fasting: FastingChoiceInput }
 
 const KEY = 'pathya.prefs';
 const listeners = new Set<() => void>();
 
 function load(): Prefs {
   // a first visit speaks the device's language (public/theme.js set it before first paint)
-  const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { day: '', glasses: 0 } };
+  const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { day: '', glasses: 0 }, fasting: { district: null, madhab: null, fasts: [] } };
   try {
     const raw = localStorage.getItem(KEY);
     return raw ? { ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) } : fallback;

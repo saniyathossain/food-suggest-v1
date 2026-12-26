@@ -19,6 +19,7 @@ import { StatusIsland } from '@/components/island/StatusIsland';
 const MealIsland = lazy(() => import('@/components/island/MealIsland').then((module) => ({ default: module.MealIsland })));
 const Condition = lazy(() => import('@/pages/Condition'));
 const Plan = lazy(() => import('@/pages/Plan'));
+const Fasting = lazy(() => import('@/pages/Fasting'));
 const Foods = lazy(() => import('@/pages/Foods'));
 const Planner = lazy(() => import('@/pages/Planner'));
 const Medicines = lazy(() => import('@/pages/Medicines'));
@@ -45,6 +46,7 @@ const chunks = [
   () => import('@/lib/switching'),
   () => import('@/pages/Condition'),
   () => import('@/pages/Plan'),
+  () => import('@/pages/Fasting'),
   () => import('@/pages/Medicines'),
   () => import('@/pages/Planner'),
   () => import('@/pages/Foods'),
@@ -104,6 +106,7 @@ function Screen({ boot, path }: { boot: Bootstrap; path: string }) {
   if (path === '/read') return <Read />;
   if (path === '/tools/bmi') return <Bmi />;
   if (path === '/plan') return <Plan boot={boot} />;
+  if (path === '/fasting') return <Fasting />;
   if (path === '/planner') return <Signed next={path}><Planner /></Signed>;
   if (path === '/foods') return <Foods boot={boot} />;
   if (path === '/admin' || path.startsWith('/admin/')) return <Admin />;

@@ -33,6 +33,7 @@ fn choices(snapshot: &CatalogSnapshot, kind: &str, locale: Locale) -> Result<Vec
             })
             .collect(),
         "conditions" => snapshot.conditions.iter().filter(|item| item.active).map(|item| Choice { value: item.slug.clone(), label: pick(&item.name, locale), hint: None, words: format!("{} {}", both(&item.name), item.slug.to_lowercase()) }).collect(),
+        "recipes" => snapshot.recipes.iter().filter(|item| item.published).map(|item| Choice { value: item.slug.clone(), label: pick(&item.title, locale), hint: None, words: format!("{} {}", both(&item.title), item.slug.to_lowercase()) }).collect(),
         "tiers" => snapshot.tiers.iter().filter(|item| item.active).map(|item| Choice { value: item.slug.clone(), label: pick(&item.name, locale), hint: None, words: format!("{} {}", both(&item.name), item.slug.to_lowercase()) }).collect(),
         "medicines" => snapshot
             .generics

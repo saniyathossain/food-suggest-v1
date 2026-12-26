@@ -18,6 +18,8 @@ import { Links } from '@/components/admin/Links';
 import { MediaUsage } from '@/components/admin/MediaUsage';
 import { RulesIO } from '@/components/admin/RulesIO';
 import { TiersEditor } from '@/components/admin/TiersEditor';
+import { FastMenus } from '@/components/admin/FastMenus';
+import { FastSeasons } from '@/components/admin/FastSeasons';
 import { DietModes } from '@/components/admin/DietModes';
 import { Gateways } from '@/components/admin/Gateways';
 import { Payments } from '@/components/admin/Payments';
@@ -335,7 +337,13 @@ export default function Admin() {
         {section?.key === 'payments' && <Payments admin={admin} />}
         {section?.key === 'gateways' && <Gateways admin={admin} />}
         {section?.key === 'medicines' && <Medicines admin={admin} />}
-        {section?.key === 'modes' && <DietModes admin={admin} />}
+        {section?.key === 'modes' && (
+          <>
+            <DietModes admin={admin} />
+            <FastMenus admin={admin} />
+            <FastSeasons admin={admin} />
+          </>
+        )}
         {section?.key === 'recipes' && <ContentTable admin={admin} kind="recipes" />}
         {section?.key === 'posts' && <ContentTable admin={admin} kind="posts" />}
         {sectionKey && !section && <p className="surface-soft rounded-xl p-6 text-callout">{t.admin.notFound}</p>}

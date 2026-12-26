@@ -6,6 +6,7 @@ use crate::app::dtos::admin::SavedDto;
 use crate::app::dtos::LocaleQuery;
 use crate::app::enums::{FeatureKey, Locale, Pregnancy};
 use crate::app::exceptions::AppError;
+use crate::app::http::controllers::fasting::follow_season;
 use crate::app::http::middleware::Viewer;
 use crate::app::models::user;
 use crate::app::repositories::{FullProfile, MedicineFields, ProfileFields};
@@ -74,6 +75,10 @@ fn fields(index: &CatalogIndex<'_>, input: &ProfileInputDto) -> Result<ProfileFi
     if input.sleep_hours.is_some_and(|hours| !(0.0..=24.0).contains(&hours)) {
         return Err(AppError::field("sleep_hours", "enter the hours slept (0 to 24)"));
     }
+    let district = input.district.clone().filter(|code| !code.trim().is_empty());
+    if district.as_ref().is_some_and(|code| !index.snapshot.districts.iter().any(|item| &item.code == code)) {
+        return Err(AppError::field("district", "unknown district"));
+    }
     Ok(ProfileFields {
         name: name.to_owned(),
         relation: input.relation,
@@ -91,6 +96,7 @@ fn fields(index: &CatalogIndex<'_>, input: &ProfileInputDto) -> Result<ProfileFi
         sleep_hours: input.sleep_hours,
         budget: input.budget,
         allergens: input.allergens.clone(),
+        district,
     })
 }
 
@@ -211,7 +217,9 @@ pub async fn plan(State(state): State<AppState>, Viewer(viewer): Viewer, Query(q
     let locale = Locale::parse(query.lang.as_deref().or(Some(viewer.locale.as_str())), state.config.app.locale);
     let index = CatalogIndex::new(&snapshot, locale);
     let rights = Entitlements::of(&index, billing::effective_tier(&viewer));
-    Ok(Json(personal::plan(&snapshot, locale, person, &brands, &rights)?))
+    let mut found = personal::plan(&snapshot, locale, person, &brands, &rights)?;
+    follow_season(&state, &index, person.profile.district.as_deref(), &mut found.plan).await?;
+    Ok(Json(found))
 }
 
 /// Public: the tiers and what each includes (pricing page).

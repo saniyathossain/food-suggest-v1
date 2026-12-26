@@ -1,0 +1,289 @@
+/* The fasting calendar (pages/Fasting.tsx): the day with the sun's way between sehri and iftar, and the month with its marks. */
+
+.fast-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+@media (min-width: 1024px) {
+  .fast-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 1.25rem;
+  }
+}
+
+/* ---- the day ---- */
+.fast-day {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.25rem;
+  transition: background 320ms var(--ease-out);
+}
+.fast-day-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.fast-day-head h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.fast-day-maybe {
+  display: block;
+  color: color-mix(in oklab, var(--foreground) 70%, var(--muted-foreground));
+  font-size: 0.875rem;
+}
+.moon-face {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+.moon-dark {
+  fill: light-dark(oklch(0.42 0.03 75), oklch(0.27 0.012 75));
+}
+.moon-lit {
+  fill: light-dark(oklch(0.985 0.015 90), oklch(0.93 0.03 90));
+}
+.fast-day-when {
+  display: grid;
+  gap: 0.125rem;
+  font-size: 0.9375rem;
+}
+.fast-day-when strong {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.fast-day-foot {
+  display: grid;
+  gap: 0.75rem;
+}
+.fast-day-about {
+  max-width: 62ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ---- the sun's way ---- */
+.day-arc {
+  position: relative;
+  width: 100%;
+}
+.day-arc svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.day-arc path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.day-arc-ground {
+  stroke-width: 1;
+  opacity: 0.28;
+}
+.day-arc-way {
+  stroke-width: 1.5;
+  opacity: 0.3;
+}
+.day-arc-passed {
+  stroke-width: 2.5;
+}
+.day-arc-hour {
+  fill: color-mix(in oklab, var(--foreground) 38%, var(--fruit, var(--card)));
+}
+.day-arc-hour[data-passed] {
+  fill: var(--foreground);
+}
+.day-arc-sun {
+  fill: var(--brand);
+  stroke: light-dark(#ffffff, oklch(0.24 0.01 75));
+  stroke-width: 3;
+}
+.day-arc-length {
+  position: absolute;
+  inset: 27% 20% auto;
+  display: grid;
+  gap: 0.125rem;
+  text-align: center;
+  font-size: 0.8125rem;
+}
+.day-arc-length strong {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.day-arc dl {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.day-arc dl > div:last-child {
+  text-align: end;
+}
+.day-arc dt {
+  font-size: 0.875rem;
+}
+.day-arc dd {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.day-arc dd.day-arc-fajr {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* ---- the month ---- */
+.fast-month {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+}
+/* the weeks share the height of the day beside them */
+.fast-grid {
+  display: grid;
+  grid-template-rows: auto repeat(6, 1fr);
+  gap: 0.25rem;
+  transition: opacity 160ms var(--ease-out);
+}
+.fast-grid[aria-busy='true'] {
+  opacity: 0.55;
+}
+.fast-grid > [role='row'] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.fast-grid [role='columnheader'] {
+  padding-block: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.fast-cell {
+  display: grid;
+  grid-template-rows: auto auto 0.875rem;
+  justify-items: center;
+  align-content: center;
+  min-height: 4rem;
+  padding-block: 0.375rem 0.25rem;
+  border-radius: var(--round-md);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 150ms var(--ease-out),
+    scale 100ms ease-out;
+}
+.fast-cell b {
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+.fast-cell small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.fast-cell[data-outside] :is(b, small) {
+  color: var(--faint-foreground);
+  font-weight: 400;
+}
+.fast-cell:hover {
+  background: var(--accent);
+}
+.fast-cell:active {
+  scale: 0.96;
+}
+.fast-cell[data-mark='must'] {
+  background: color-mix(in oklab, var(--aubergine) 16%, transparent);
+}
+.fast-cell[data-mark='kept'] {
+  background: color-mix(in oklab, var(--tone-sun) 26%, transparent);
+}
+.fast-cell[aria-current='date'] {
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.fast-cell[aria-selected='true'] {
+  background: var(--main-key);
+  color: var(--main-key-ink);
+}
+.fast-cell[aria-selected='true'] :is(b, small) {
+  color: inherit;
+}
+.fast-cell:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* a filled dot is kept, a ring is open, a bar is Ramadan, a minus is a day without fasting */
+.fast-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  color: inherit;
+}
+.fast-cell .fast-mark {
+  align-self: center;
+}
+.fast-mark[data-mark='kept'] {
+  background: currentColor;
+}
+.fast-mark[data-mark='open'] {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.fast-mark[data-mark='must'] {
+  width: 1rem;
+  height: 0.25rem;
+  background: currentColor;
+}
+.fast-mark[data-mark='closed'] {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.fast-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  font-size: 0.875rem;
+}
+.fast-legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ---- the kinds of fast ---- */
+.fast-list {
+  display: grid;
+  padding-inline: 1.25rem;
+  border-radius: var(--radius);
+}
+.fast-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 1.25rem;
+  align-items: start;
+  padding-block: 1.125rem;
+}
+.fast-list > li + li {
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 640px) {
+  .fast-day,
+  .fast-month {
+    padding: 1.5rem;
+  }
+  .fast-list {
+    padding-inline: 1.5rem;
+  }
+}

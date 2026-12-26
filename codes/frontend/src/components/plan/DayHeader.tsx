@@ -6,8 +6,9 @@ import { Ban, CircleAlert, ThumbsUp } from '@/components/icons/page';
 import { DayTrack, Plate } from '@/components/charts';
 import { Fact } from '@/components/kit/fact';
 import { CountUp } from '@/components/kit/countup';
+import { NextFast } from '@/components/plan/NextFast';
 import { digits, useI18n } from '@/lib/i18n';
-import type { Plan } from '@/lib/types';
+import type { Fasting, Plan } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 function week(today: Date): Date[] {
@@ -20,7 +21,7 @@ function week(today: Date): Date[] {
   });
 }
 
-export function DayHeader({ name, data, insight }: { name: string; data: Plan; insight?: string | undefined }) {
+export function DayHeader({ name, data, insight, fasting }: { name: string; data: Plan; insight?: string | undefined; fasting?: Fasting | null | undefined }) {
   const { t, lang, num } = useI18n();
   const today = new Date();
   const locale = lang === 'bn' ? 'bn-BD' : 'en-GB';
@@ -61,13 +62,15 @@ export function DayHeader({ name, data, insight }: { name: string; data: Plan; i
       </div>
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <div className="pastel col-span-3 grid gap-3 p-4 sm:p-5" style={{ ['--tile' as string]: 'var(--tint-sky)' }}>
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-subhead font-semibold">{t.dayHeader.meals}</p>
-            <div className="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">
-              <CountUp value={meals} />
+          {fasting ? <NextFast fasting={fasting} /> : (
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-subhead font-semibold">{t.dayHeader.meals}</p>
+              <div className="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">
+                <CountUp value={meals} />
+              </div>
             </div>
-          </div>
-          <DayTrack meals={track} label={t.dayHeader.track} />
+          )}
+          {(!data.mode || data.mode.kind !== 'religious_fast' || ownSlots.length > 0) && <DayTrack meals={track} label={t.dayHeader.track} />}
         </div>
         {lists.map((item) => (
           <Fact key={item.label} icon={item.icon} color={item.color} label={item.label} figure={<CountUp value={item.value} />} note={t.dayHeader.foods} share={item.value / total} />

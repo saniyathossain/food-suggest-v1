@@ -2,13 +2,14 @@
 //! shaped by the tier (conditions counted, suggestions cut from the "eat more" list only, never from avoid / go easy),
 //! with meal alternatives and medicine checks when the tier has them.
 use crate::app::dtos::account::{LabDto, LimitedDto, MealOptionsDto, PersonalPlanDto, ProfileConditionDto, PersonDto, ProfileMedicineDto};
+use crate::app::dtos::mode::FastingReasonDto;
 use crate::app::dtos::plan::{CriteriaDto, LabReadingDto, MealItemDto, PlanRequest};
 use crate::app::enums::{AgeGroup, Allergen, FeatureKey, Locale, Verdict};
 use crate::app::exceptions::AppError;
 use crate::app::models::{medicine, medicine_generic, profile_medicine};
 use crate::app::repositories::{CatalogSnapshot, FullProfile};
 use crate::app::services::entitlements::Entitlements;
-use crate::app::services::{diet_mode, fasting, medication, CatalogIndex, PlanService};
+use crate::app::services::{diet_mode, fast_menu, fasting, medication, CatalogIndex, PlanService};
 use crate::app::support::clock::{current_year, today};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
@@ -71,6 +72,19 @@ fn medicine_name(row: &profile_medicine::Model, brand: Option<&medicine::Model>,
     brand.map(|found| found.brand.clone()).filter(own).or_else(|| Some(row.custom_name.clone()).filter(own)).or_else(|| generic.map(|found| found.name.clone())).unwrap_or_default()
 }
 
+fn condition_ids(person: &FullProfile) -> Vec<i32> {
+    person.conditions.iter().map(|row| row.condition_id).collect()
+}
+
+fn facts_of<'person>(person: &FullProfile, condition_ids: &'person [i32], generic_ids: &'person [i32]) -> diet_mode::Facts<'person> {
+    diet_mode::Facts { condition_ids, pregnancy: person.profile.pregnancy, age_group: age_of(person.profile.birth_year).map(AgeGroup::from_age), generic_ids }
+}
+
+/// Why this person should see a doctor before a voluntary fast (empty = no reason known).
+pub fn doctor_first(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model]) -> Vec<FastingReasonDto> {
+    fasting::doctor_first(index, &facts_of(person, &condition_ids(person), &current_generics(person, brands)))
+}
+
 /// The names of the medicines a person takes now (stopped ones left out).
 fn taking_names(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model]) -> Vec<String> {
     person
@@ -127,6 +141,9 @@ pub fn profile_dto(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[med
         sleep_hours: item.sleep_hours,
         budget: item.budget,
         allergens: allergens_of(&item.allergens),
+        district: item.district.clone(),
+        madhab: item.madhab,
+        fasts: person.fasts.clone(),
         conditions: person
             .conditions
             .iter()
@@ -182,6 +199,7 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
         gender: person.profile.gender,
         conditions: slugs,
         mode: Some(mode),
+        district: person.profile.district.clone(),
         criteria: Some(criteria_of(person)),
     };
     let mut plan = PlanService::build(snapshot, &request, locale)?;
@@ -194,24 +212,21 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
     let wanted = rights.count(FeatureKey::MealAlternatives).unwrap_or(MAX_ALTERNATIVES).min(MAX_ALTERNATIVES);
     let alternatives = plan.meals.iter().map(|meal| MealOptionsDto { slot: meal.slug.clone(), options: alternatives(&index, &meal.items, wanted) }).collect();
     let taking = current_generics(person, brands);
+    // safety is never cut by the tier: every condition and medicine counts here, also those the plan itself leaves out
+    let every_condition = condition_ids(person);
+    let facts = facts_of(person, &every_condition, &taking);
+    let chosen = plan.mode.as_ref().and_then(|mode| diet_mode::find(&index, &mode.brief.slug));
+    plan.mode = chosen.map(|mode| diet_mode::detail(&index, mode, Some(&facts)));
+    plan.menu = chosen.and_then(|mode| fast_menu::build(&index, mode, &every_condition, &allergens_of(&person.profile.allergens)));
     let medication = if rights.allows(FeatureKey::Medicines) {
         let mut plan_foods: HashSet<String> = plan.meals.iter().flat_map(|meal| meal.items.iter().map(|item| item.slug.clone())).collect();
         plan_foods.extend([&plan.foods.avoid, &plan.foods.limit, &plan.foods.recommended].into_iter().flatten().map(|food| food.slug.clone()));
+        plan_foods.extend(plan.menu.iter().flat_map(|menu| fast_menu::food_slugs(&index, menu)));
         Some(medication::report(&index, &taking, &plan_foods))
     } else {
         limited.medicines = !person.medicines.is_empty();
         None
     };
-    // safety notes are never cut by the tier: every condition and medicine counts here, also those the plan itself leaves out
-    let every_condition: Vec<i32> = person.conditions.iter().map(|row| row.condition_id).collect();
-    let facts = diet_mode::Facts {
-        condition_ids: &every_condition,
-        pregnancy: person.profile.pregnancy,
-        age_group: age_of(person.profile.birth_year).map(AgeGroup::from_age),
-        generic_ids: &taking,
-    };
-    let chosen = plan.mode.as_ref().and_then(|mode| diet_mode::find(&index, &mode.brief.slug));
-    plan.mode = chosen.map(|mode| diet_mode::detail(&index, mode, Some(&facts)));
     let fasting = fasting::notice(&index, &person.profile.country, &facts, taking_names(&index, person, brands), &today());
     Ok(PersonalPlanDto { profile_id: person.profile.id, plan, alternatives, medication, limited, fasting })
 }
