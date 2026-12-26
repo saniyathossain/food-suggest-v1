@@ -52,10 +52,17 @@ function StepDots({ step, onPick }: { step: Step; onPick: (step: Step) => void }
   );
 }
 
+/** A visitor who comes from a condition's page (`/?for=diabetes#builder`) finds it already chosen. */
+function withAsked(boot: Bootstrap, profile: Profile): Profile {
+  const asked = new URLSearchParams(location.search).get('for');
+  if (!asked || profile.conditions.includes(asked) || !boot.conditions.some((condition) => condition.slug === asked)) return profile;
+  return { ...profile, conditions: [...profile.conditions, asked] };
+}
+
 export function ProfileForm({ boot, onDone, className, live = false }: { boot: Bootstrap; onDone?: () => void; className?: string | undefined; live?: boolean }) {
   const { t } = useI18n();
   const saved = usePrefs().profile;
-  const [draft, setDraft] = useState<Profile>(saved ?? blank);
+  const [draft, setDraft] = useState<Profile>(() => withAsked(boot, saved ?? blank));
   const [step, setStep] = useState<Step>('who');
   const at = STEPS.indexOf(step);
   // signed out: step 3 shows the plan at a glance here (no account needed); the full plan is behind a free account

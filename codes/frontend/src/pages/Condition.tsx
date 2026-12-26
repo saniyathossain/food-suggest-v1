@@ -1,5 +1,6 @@
-// One condition: a big cover (its photo, its tile and name over it), sticky segmented tabs (foods · when to eat · habits) that stay
-// under the top bar while the page scrolls, verdict lanes as colour-coded columns (swipeable on a phone), then sources.
+// One condition: the opening band (a food it is advised to eat, the name and what it is on clear glass), sticky segmented tabs (foods ·
+// when to eat · habits) that stay under the top bar while the page scrolls, verdict lanes as colour-coded columns (one at a time on a phone),
+// then sources.
 import { useState } from 'react';
 import { Icon, Utensils } from '@/components/icons';
 import { Clock, HeartHandshake } from '@/components/icons/page';
@@ -9,38 +10,42 @@ import { ConditionFacts } from '@/components/condition/ConditionFacts';
 import { LinkedWith } from '@/components/links/LinkedWith';
 import { FoodRow } from '@/components/FoodRow';
 import { Insight } from '@/components/Insight';
-import { Lane, Lanes } from '@/components/Lanes';
+import { Lanes } from '@/components/Lanes';
 import { ConditionBones } from '@/components/kit/routeskeleton';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageDock } from '@/components/kit/dock';
-import { Photo } from '@/components/kit/photo';
+import { Band, fruitOf } from '@/components/kit/band';
 import { FadeIn, MotionRoot } from '@/components/motion';
 import { Fineprint } from '@/components/Sources';
 import { HabitGrid, TimingList } from '@/components/Timing';
 import { Segmented } from '@/components/ui/segmented';
-import { VERDICTS, verdictColor } from '@/components/Verdict';
+import { VerdictCounts, VERDICTS, verdictColor } from '@/components/Verdict';
 import { endpoints, useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { ConditionDetail } from '@/lib/types';
-import { tone } from '@/lib/utils';
+import { QUIET } from '@/lib/utils';
+import NotFound from '@/pages/NotFound';
 
 type Tab = 'foods' | 'timing' | 'habits';
 
 function Cover({ data }: { data: ConditionDetail }) {
+  const picture = data.pick ? { src: data.pick.cutout, transparent: true } : data.image ? { src: data.image, transparent: false } : null;
   return (
-    <header className="hero-shot relative isolate overflow-hidden rounded-2xl" style={tone(data.color)}>
-      <Photo src={data.image} tone={data.color} eager ratio="21 / 9" sizes="(max-width: 1440px) 100vw, 1380px" className="min-h-[300px]" />
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_15%,rgb(8_14_10/0.62)_58%,rgb(8_14_10/0.86))]" />
-      <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-4 p-5 text-white sm:p-8">
-        <span className="tile size-16 rounded-xl sm:size-20">
-          <Icon name={data.icon} size={36} />
+    <Band
+      fruit={fruitOf(data.pick?.category)}
+      title={data.name}
+      picture={picture}
+      alt={data.pick?.name ?? ''}
+      category={data.pick?.category}
+      before={
+        <span aria-hidden className="tile size-12 rounded-md" style={QUIET}>
+          <Icon name={data.icon} size={26} />
         </span>
-        <div className="min-w-0 flex-1 basis-[280px]">
-          <h1 className="text-large-title [text-shadow:0_2px_18px_rgb(0_0_0/0.35)]">{data.name}</h1>
-          <p className="mt-2 max-w-[65ch] text-callout text-white/90">{data.summary}</p>
-        </div>
-      </div>
-    </header>
+      }
+    >
+      <p className="max-w-[58ch] text-callout">{data.summary}</p>
+      <VerdictCounts words verdicts={VERDICTS.flatMap((verdict) => data.foods[verdict].map(() => verdict))} />
+    </Band>
   );
 }
 
@@ -77,18 +82,22 @@ function Body({ data }: { data: ConditionDetail }) {
                   .replace('{3}', num(data.foods.recommended.length))
                   .replace('{4}', data.foods.recommended.slice(0, 3).map((food) => food.name).join(', '))}
               </Insight>
-            <Lanes>
-              {VERDICTS.map((verdict) => (
-                <Lane key={verdict} verdict={verdict} count={data.foods[verdict].length}>
-                  {data.foods[verdict].length === 0 && <li className="py-3 text-subhead text-muted-foreground">—</li>}
-                  {data.foods[verdict].map((food) => (
-                    <FoodRow key={food.slug} slug={food.slug} name={food.name} image={food.image} cutout={food.cutout} category={food.category}>
-                      <small className="text-footnote text-muted-foreground">{food.reason}</small>
-                    </FoodRow>
-                  ))}
-                </Lane>
-              ))}
-            </Lanes>
+              <Lanes
+                lanes={VERDICTS.map((verdict) => ({
+                  verdict,
+                  count: data.foods[verdict].length,
+                  body: (
+                    <>
+                      {data.foods[verdict].length === 0 && <li className="py-3 text-subhead text-muted-foreground">—</li>}
+                      {data.foods[verdict].map((food) => (
+                        <FoodRow key={food.slug} slug={food.slug} name={food.name} image={food.image} cutout={food.cutout} category={food.category}>
+                          <small className="text-footnote text-muted-foreground">{food.reason}</small>
+                        </FoodRow>
+                      ))}
+                    </>
+                  ),
+                }))}
+              />
             </div>
           )}
           {tab === 'timing' && <TimingList items={data.timing} />}
@@ -96,7 +105,7 @@ function Body({ data }: { data: ConditionDetail }) {
         </FadeIn>
       </div>
       <LinkedWith from={`condition:${data.slug}`} />
-      <PlanNext kind="condition" />
+      <PlanNext kind="condition" condition={data.slug} />
       <Fineprint items={data.sources} />
       <PageDock
         parts={[
@@ -113,10 +122,11 @@ function Body({ data }: { data: ConditionDetail }) {
 export default function Condition({ slug }: { slug: string }) {
   const { t, lang } = useI18n();
   const { data, error } = useResource<ConditionDetail>(endpoints.condition(slug, lang));
+  if (error?.status === 404) return <NotFound />;
   return (
     <MotionRoot>
       <main className="page">
-        <Crumbs trail={[{ href: '/', label: t.nav.conditions }]} here={data?.name} />
+        <Crumbs trail={[{ href: '/#conditions-title', label: t.nav.conditions }]} here={data?.name} />
         {error && <ErrorBox />}
         {!data && !error && <ConditionBones />}
         {data && <Body data={data} />}

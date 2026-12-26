@@ -168,7 +168,9 @@
   background: var(--key) border-box;
   border-radius: 999px;
   color: var(--foreground);
-  transition: border-color 150ms;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
   text-overflow: ellipsis;
   &:is(textarea) {
     border-radius: var(--round-lg);
@@ -179,7 +181,9 @@
   &:is(input, textarea, select):focus,
   &:focus-within {
     outline: none;
-    border-color: var(--edge-on);
+    border-color: var(--ring);
+    /* with the border it reads as one line of two pixels */
+    box-shadow: 0 0 0 1px var(--ring);
   }
   &[aria-invalid='true'] {
     border-color: var(--destructive);
@@ -456,15 +460,20 @@
   .roll > span {
     transition: transform 0.5s var(--ease-spring);
   }
+  /* the copy is unseen until it rolls in, and again once it has rolled away */
   .roll > .roll-b {
-    visibility: visible;
     transform: translateY(120%);
+    transition:
+      transform 0.5s var(--ease-spring),
+      visibility 0s 0.5s;
   }
   .group\/btn:is(:hover, :focus-visible) .roll > .roll-a {
     transform: translateY(-120%);
   }
   .group\/btn:is(:hover, :focus-visible) .roll > .roll-b {
+    visibility: visible;
     transform: translateY(0);
+    transition-delay: 0s;
   }
 }
 

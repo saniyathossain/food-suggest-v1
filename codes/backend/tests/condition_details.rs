@@ -1,6 +1,6 @@
 //! A condition's details (what it is, symptoms, causes, when to see a doctor, get help now) as the API groups them.
-use food_api::app::enums::{DetailKind, Locale};
-use food_api::app::models::{condition, condition_detail};
+use food_api::app::enums::{DetailKind, FoodOrigin, Locale, Verdict};
+use food_api::app::models::{condition, condition_detail, food, food_category, food_rule};
 use food_api::app::repositories::CatalogSnapshot;
 use food_api::app::services::CatalogService;
 use serde_json::json;
@@ -48,4 +48,28 @@ fn another_conditions_lines_never_leak_and_none_means_empty() {
     let mut empty = snapshot();
     empty.condition_details.clear();
     assert!(CatalogService::condition(&empty, "gout", Locale::En).unwrap().details.is_empty());
+}
+
+/// Foods 1 (grains) and 2 (vegetables) have a cut-out, 3 (vegetables) has none; `verdict` is what the first condition says about all three.
+fn with_foods(verdict: Verdict) -> CatalogSnapshot {
+    let food = |id: i32, category_id: i32, cutout: Option<i32>| food::Model { id, slug: format!("food-{id}"), category_id, name: json!({ "en": format!("Food {id}") }), country_code: None, active: true, media_id: None, cutout_media_id: cutout, gi: None, gi_source_id: None, subcategory_id: None, origin: FoodOrigin::Local, season: None, cost_band: None, age_from_months: None };
+    let rule = |id: i32, food_id: i32| food_rule::Model { id, condition_id: 1, food_id, verdict, reason: json!({ "en": "r" }), source_id: None, reviewed_by: None, reviewed_on: None };
+    let category = |id: i32, slug: &str| food_category::Model { id, slug: slug.to_owned(), name: json!({ "en": slug }), sort: id, media_id: None };
+    CatalogSnapshot {
+        categories: vec![category(1, "grains"), category(2, "vegetables")],
+        foods: vec![food(1, 1, Some(11)), food(2, 2, Some(12)), food(3, 2, None)],
+        rules: vec![rule(1, 1), rule(2, 2), rule(3, 3)],
+        ..snapshot()
+    }
+}
+
+#[test]
+fn the_page_opens_with_a_fresh_food_it_advises_that_has_a_cutout() {
+    let pick = CatalogService::condition(&with_foods(Verdict::Recommended), "gout", Locale::En).unwrap().pick.unwrap();
+    assert_eq!((pick.slug.as_str(), pick.cutout.as_str(), pick.category.as_str()), ("food-2", "/media/12", "vegetables"));
+}
+
+#[test]
+fn a_food_to_avoid_never_opens_the_page() {
+    assert!(CatalogService::condition(&with_foods(Verdict::Avoid), "gout", Locale::En).unwrap().pick.is_none());
 }

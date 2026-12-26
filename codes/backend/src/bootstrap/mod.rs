@@ -39,6 +39,8 @@ pub struct AppState {
     pub mailer: Arc<dyn crate::app::contracts::Mailer>,
     /// sign-in tries of the last 15 minutes (memory; resets on restart)
     pub throttle: Arc<crate::app::support::throttle::Throttle>,
+    /// the built app's files, read once at start
+    pub bundle: Arc<crate::app::support::bundle::Bundle>,
 }
 
 pub async fn container(config: AppConfig) -> Result<AppState, String> {
@@ -59,7 +61,8 @@ pub async fn container(config: AppConfig) -> Result<AppState, String> {
     let sync = Arc::new(crate::app::services::sync::SyncService::new(sync_repo.clone(), medicines.clone(), catalog.clone(), config.auth.app_key, config.app.sync_allow_private));
     let mailer = providers::mail::make(&config.mail).map_err(|error| format!("mail: {error}"))?;
     let throttle = Arc::new(crate::app::support::throttle::Throttle::default());
-    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, sync_repo, sync, billing, mailer, throttle })
+    let bundle = Arc::new(crate::app::support::bundle::Bundle::read(&config.app.web_root));
+    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, sync_repo, sync, billing, mailer, throttle, bundle })
 }
 
 /// Write the counted hits to the database every five minutes (the admin dashboard also flushes before it reads).
@@ -80,11 +83,10 @@ pub fn app(state: AppState) -> Router {
     Router::new()
         .nest("/api/v1", routes::api::router(&state))
         .route("/media/{id}", axum::routing::get(crate::app::http::controllers::media::show))
-        .route("/", axum::routing::get(crate::app::http::controllers::page::home))
         .route("/readyz", axum::routing::get(crate::app::http::controllers::health::ready))
         .route("/robots.txt", axum::routing::get(crate::app::http::controllers::seo::robots))
         .route("/sitemap.xml", axum::routing::get(crate::app::http::controllers::seo::sitemap))
-        .merge(routes::web::router(&state.config.app.web_root))
+        .merge(routes::web::router(&state))
         .with_state(state)
         .layer(axum::middleware::from_fn(crate::app::http::middleware::sanitize_json))
         .layer(axum::middleware::from_fn(request_log))

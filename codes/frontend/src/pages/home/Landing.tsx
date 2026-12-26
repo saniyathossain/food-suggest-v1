@@ -1,9 +1,11 @@
 // Today for a visitor who is not signed in: the public front page. The first screen (one headline, today's food), the tiles in the colours of
 // fruit, how Pathya works in three steps, the plan builder to try without an account, recipes with videos, then the shared reading below
-// (conditions, swaps, tip) and a band that invites them to keep it all with a free account.
+// (conditions, swaps, tip) and a band that invites them to keep it all with a free account. What lies
+// below the first screens arrives when the reader moves (components/kit/later).
 import { lazy, Suspense } from 'react';
 import { ArrowRight } from '@/components/icons/page';
 import { Sparkles } from '@/components/icons';
+import { Later } from '@/components/kit/later';
 import { PageDock } from '@/components/kit/dock';
 import { Hero } from './Hero';
 import { buttonClass } from '@/components/ui/button-styles';
@@ -67,18 +69,26 @@ export function Landing({ boot }: { boot: Bootstrap }) {
         </Suspense>
       </div>
       <How />
-      <Suspense fallback={<span className="shimmer block h-[380px] rounded-xl" />}>
-        <Builder boot={boot} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <RecipeShelf />
-      </Suspense>
-      <Suspense fallback={null}>
-        <HomeMore boot={boot} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <LandingMore />
-      </Suspense>
+      <Later place="h-[820px] md:h-[550px] lg:h-[380px]">
+        <Suspense fallback={<span className="shimmer block h-[820px] rounded-xl md:h-[550px] lg:h-[380px]" />}>
+          <Builder boot={boot} />
+        </Suspense>
+      </Later>
+      <Later place="h-[500px] md:h-[435px] lg:h-[410px]">
+        <Suspense fallback={<span className="block h-[500px] md:h-[435px] lg:h-[410px]" />}>
+          <RecipeShelf />
+        </Suspense>
+      </Later>
+      <Later place="h-[1240px] md:h-[950px] lg:h-[730px]">
+        <Suspense fallback={<span className="block h-[1240px] md:h-[950px] lg:h-[730px]" />}>
+          <HomeMore boot={boot} />
+        </Suspense>
+      </Later>
+      <Later place="h-[2070px] md:h-[1640px] lg:h-[1210px]">
+        <Suspense fallback={<span className="block h-[2070px] md:h-[1640px] lg:h-[1210px]" />}>
+          <LandingMore />
+        </Suspense>
+      </Later>
       <Invite />
       <PageDock
         parts={[

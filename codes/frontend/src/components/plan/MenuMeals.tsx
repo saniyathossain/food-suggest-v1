@@ -43,14 +43,19 @@ function DishRow({ dish }: Readonly<{ dish: Dish }>) {
   );
 }
 
-function LeftOutLine({ items }: Readonly<{ items: LeftOut[] }>) {
+export function LeftOutLine({ items }: Readonly<{ items: LeftOut[] }>) {
   const { t } = useI18n();
   if (items.length === 0) return null;
   const reason = (item: LeftOut) => (item.allergen ? t.fastMenu.allergy.replace('{name}', t.account.allergen[item.allergen]) : (item.condition ?? ''));
-  const words = (item: LeftOut) => t.fastMenu.because.replace('{name}', item.name).replace('{verdict}', t.verdict[item.verdict]).replace('{reason}', reason(item));
+  // foods left out for the same reason share it
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    const why = t.fastMenu.because.replace('{verdict}', t.verdict[item.verdict]).replace('{reason}', reason(item));
+    groups.set(why, [...(groups.get(why) ?? []), item.name]);
+  }
   return (
     <p className="text-footnote text-muted-foreground">
-      <b className="font-semibold text-foreground">{t.fastMenu.leftOut}:</b> {items.map(words).join(', ')}
+      <b className="font-semibold text-foreground">{t.fastMenu.leftOut}:</b> {[...groups].map(([why, names]) => why.replace('{name}', names.join(', '))).join('; ')}
     </p>
   );
 }

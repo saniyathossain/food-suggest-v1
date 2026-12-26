@@ -1,5 +1,5 @@
-// One food: its head (photo, group, season, imported, verdict chips), nutrition per 100 g by type, the verdict for every condition
-// with the reason, the meals that suggest it, better swaps from the same group, and the sources behind the verdicts.
+// One food: its head (picture, group, season, how it sits with the conditions), the verdict for every condition with the reason, nutrition
+// per 100 g by type, the meals that suggest it, better swaps from the same group, and the sources behind the verdicts.
 import { useState } from 'react';
 import { Icon, MealIcon, Utensils, VerdictIcon } from '@/components/icons';
 import { Clock, Repeat, Stethoscope } from '@/components/icons/page';
@@ -23,7 +23,8 @@ import { clock, useI18n, useT } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import { onLink } from '@/lib/router';
 import type { FoodDetail } from '@/lib/types';
-import { tone } from '@/lib/utils';
+import NotFound from '@/pages/NotFound';
+import { QUIET, tone } from '@/lib/utils';
 
 function ByCondition({ data }: { data: FoodDetail }) {
   const { t } = useI18n();
@@ -40,7 +41,7 @@ function ByCondition({ data }: { data: FoodDetail }) {
               </span>
               <span className="grid min-w-0 gap-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="tile size-6 rounded-full" style={tone(entry.condition.color)}>
+                  <span className="tile size-6 rounded-full" style={QUIET}>
                     <Icon name={entry.condition.icon} size={13} />
                   </span>
                   <strong className="text-headline">{entry.condition.name}</strong>
@@ -113,17 +114,18 @@ export default function Food({ slug }: { slug: string }) {
   // the way of cooking in view, shared by the nutrition panel and the hero's pictures ('' = the food's default)
   const [chosen, setChosen] = useState('');
   const variant = chosen || data?.variants.find((item) => item.is_default)?.slug || data?.variants[0]?.slug || '';
+  if (error?.status === 404) return <NotFound />;
   return (
     <MotionRoot>
       <main className="page">
         <Crumbs trail={[{ href: '/foods', label: t.nav.foods }]} here={data?.name} />
-        {error && <ErrorBox {...(error.status === 404 ? { message: t.food.missing } : {})} />}
+        {error && <ErrorBox />}
         {!data && !error && <FoodBones />}
         {data && (
           <div className="grid gap-12">
             <FoodHero data={data} variant={variant} />
-            <Nutrition key={data.slug} variants={data.variants} bestWay={data.best_way} glycemic={data.glycemic} chosen={variant} setChosen={setChosen} />
             <ByCondition data={data} />
+            <Nutrition key={data.slug} variants={data.variants} bestWay={data.best_way} glycemic={data.glycemic} chosen={variant} setChosen={setChosen} />
             <Pairs pairs={data.pairs} />
             <Meals data={data} />
             <SwapList data={data} />
@@ -142,8 +144,8 @@ export default function Food({ slug }: { slug: string }) {
             <Fineprint items={data.sources} />
             <PageDock
               parts={[
-                { id: 'nutrition-title', label: t.dock.nutrition },
                 { id: 'food-conditions', label: t.nav.conditions },
+                { id: 'nutrition-title', label: t.dock.nutrition },
                 { id: 'food-swaps', label: t.dock.swaps },
                 { id: 'food-recipes', label: t.nav.recipes },
                 { id: 'sources-title', label: t.dock.sources },

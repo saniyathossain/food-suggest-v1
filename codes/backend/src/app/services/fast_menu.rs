@@ -76,6 +76,14 @@ pub fn dish<'snapshot>(index: &CatalogIndex<'snapshot>, food_id: Option<i32>, re
 }
 
 impl Dish<'_> {
+    pub fn image(&self) -> Option<String> {
+        media_url(self.image)
+    }
+
+    pub fn minutes(&self) -> i16 {
+        self.minutes.unwrap_or(0)
+    }
+
     pub fn brief(&self, index: &CatalogIndex<'_>) -> DishBriefDto {
         DishBriefDto { kind: self.kind, slug: self.slug.to_owned(), name: index.text(self.name) }
     }

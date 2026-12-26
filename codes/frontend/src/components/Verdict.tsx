@@ -3,7 +3,8 @@ import { Badge } from '@/components/ui/badge';
 import { useI18n } from '@/lib/i18n';
 import type { Verdict } from '@/lib/types';
 
-export const VERDICTS: Verdict[] = ['avoid', 'limit', 'ok', 'recommended'];
+/** The order they are listed in everywhere: what to eat comes before what to leave. */
+export const VERDICTS: Verdict[] = ['recommended', 'ok', 'limit', 'avoid'];
 
 export const verdictColor: Record<Verdict, string> = {
   avoid: 'var(--avoid)',
@@ -36,16 +37,16 @@ export function VerdictMeter({ counts, className }: { counts: Record<Verdict, nu
   );
 }
 
-/** How many conditions have each verdict on a food, as small figures with a coloured dot (the words are in each one's title). */
-export function VerdictCounts({ verdicts }: { verdicts: Verdict[] }) {
+/** How many conditions have each verdict on a food: a coloured dot, the figure, and with `words` the verdict itself (else it is the title). */
+export function VerdictCounts({ verdicts, words = false }: { verdicts: Verdict[]; words?: boolean }) {
   const { t, num } = useI18n();
   const shown = VERDICTS.map((verdict) => ({ verdict, count: verdicts.filter((item) => item === verdict).length })).filter((item) => item.count > 0);
   return (
-    <span className="flex items-center justify-end gap-2.5">
+    <span className={words ? 'flex flex-wrap items-center gap-x-3 gap-y-0.5' : 'flex items-center justify-end gap-2.5'}>
       {shown.map(({ verdict, count }) => (
         <span key={verdict} title={`${t.verdict[verdict]}: ${num(count)}`} className="inline-flex items-center gap-1.5 text-footnote font-medium tabular-nums">
           <i className="dot" style={{ background: verdictColor[verdict] }} />
-          <span className="sr-only">{t.verdict[verdict]} </span>
+          <span className={words ? undefined : 'sr-only'}>{t.verdict[verdict]} </span>
           {num(count)}
         </span>
       ))}

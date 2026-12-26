@@ -14,7 +14,6 @@ export function NextStep({ icon: Glyph, title, lead, href, label }: { icon: AppI
         <Glyph size={26} />
       </span>
       <div className="min-w-0 flex-1 basis-60">
-        <p className="eyebrow">{t.journey.next}</p>
         <h2 className="text-title-3 font-bold">{title}</h2>
         <p className="mt-0.5 text-subhead text-muted-foreground">{lead}</p>
       </div>
@@ -25,11 +24,12 @@ export function NextStep({ icon: Glyph, title, lead, href, label }: { icon: AppI
   );
 }
 
-/** The usual ending of a content page: a member goes to their plan, a visitor starts one. */
-export function PlanNext({ kind }: { kind: 'condition' | 'food' | 'recipe' | 'article' }) {
+/** The usual ending of a content page: a member goes to their plan, a visitor to the builder on the front page, which needs no account; `condition` is already
+    chosen there (components/ProfileForm). */
+export function PlanNext({ kind, condition }: { kind: 'condition' | 'food' | 'recipe' | 'article'; condition?: string | undefined }) {
   const { t } = useI18n();
   const auth = useAuth();
   const copy = t.journey.plan[kind];
   const member = auth.status === 'in';
-  return <NextStep icon={CalendarDays} title={copy.title} lead={copy.lead} href={member ? '/plan' : '/register'} label={member ? copy.member : copy.guest} />;
+  return <NextStep icon={CalendarDays} title={copy.title} lead={copy.lead} href={member ? '/plan' : `/${condition ? `?for=${condition}` : ''}#builder`} label={member ? copy.member : copy.guest} />;
 }

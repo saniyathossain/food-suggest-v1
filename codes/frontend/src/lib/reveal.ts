@@ -1,12 +1,13 @@
 // Skeleton to content, for every page at once: when a commit removes a skeleton (a .shimmer bone or an aria-busy block), what
 // React put in its place eases in (fade, 6 px rise, a little blur; siblings 30 ms apart) instead of snapping. Content that comes
 // from the cache never had a skeleton, so it shows at once. One MutationObserver; its callback runs before the next paint, so the
-// new content is never seen at full strength first. Off under reduced motion.
+// new content is never seen at full strength first, and it starts faint, not unseen: words can be read from their first frame. A page's
+// opening band is left out: it is the largest paint, and a fade would delay it. Off under reduced motion.
 import { reducedMotion } from '@/lib/utils';
 
 const BONE = '.shimmer, [aria-busy="true"]';
 const FRAMES: Keyframe[] = [
-  { opacity: 0, transform: 'translateY(6px)', filter: 'blur(4px)' },
+  { opacity: 0.35, transform: 'translateY(6px)', filter: 'blur(3px)' },
   { opacity: 1, transform: 'none', filter: 'blur(0)' },
 ];
 const MOST = 16;
@@ -25,7 +26,7 @@ function reveal(records: MutationRecord[]): void {
   for (const record of records) {
     if (!emptied.has(record.target)) continue;
     for (const node of record.addedNodes) {
-      if (node instanceof HTMLElement && node.isConnected && !isBone(node)) fresh.push(node);
+      if (node instanceof HTMLElement && node.isConnected && !isBone(node) && !node.querySelector('.band')) fresh.push(node);
     }
   }
   fresh.slice(0, MOST).forEach((node, index) => {

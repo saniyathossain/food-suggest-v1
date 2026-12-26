@@ -30,7 +30,7 @@ export function Swaps({ foods }: { foods: FoodSearch[] }) {
         </a>
         <ArrowRight size={22} className="mx-auto rotate-90 text-river md:rotate-0" />
         <ul className="grid gap-3 sm:grid-cols-2">
-          {!data && [0, 1].map((index) => <li key={index}><RowBone /></li>)}
+          {!data && [0, 1, 2, 3].map((index) => <li key={index}><RowBone /></li>)}
           {data?.swaps.slice(0, 4).map((swap) => (
             <li key={swap.slug}>
               <a href={`/food/${swap.slug}`} onClick={onLink} className="surface group flex items-center gap-3 rounded-lg p-2.5">

@@ -1,12 +1,13 @@
 // More things the search (⌘K) can find: habits and medicine generics (from one small public index, fetched when the search opens and
 // filtered here, so it stays fast and works offline once loaded), and, for staff only, the admin pages.
+import type { Dictionary } from '@/lang/en';
 import { useEffect, useState } from 'react';
 import { Icon, KeyRound } from '@/components/icons';
 import { Pill } from '@/components/icons/page';
 import type { Hit } from '@/components/spotlightHits';
 import { endpoints, getJson } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useI18n } from '@/lib/i18n';
+import { loadAdminWords, useI18n } from '@/lib/i18n';
 import { navigate } from '@/lib/router';
 import type { Habit, Role } from '@/lib/types';
 
@@ -37,11 +38,40 @@ function useSearchIndex(open: boolean): SearchIndex {
   return index;
 }
 
+const adminLabels = (t: Dictionary): Record<(typeof ADMIN_PAGES)[number], string> => ({
+  conditions: t.nav.conditions,
+  coverage: t.admin.ops.sections.coverage,
+  rulesio: t.admin.ops.sections.rulesio,
+  foods: t.admin.newFood,
+  accounts: t.admin.users,
+  tiers: t.admin.tiersTitle,
+  payments: t.admin.paymentsTitle,
+  gateways: t.admin.gatewaysTitle,
+  medicines: t.admin.medicinesTitle,
+  modes: t.admin.modes,
+  recipes: t.recipes.title,
+  posts: t.blog.title,
+  calendar: t.admin.ops.sections.calendar,
+  media: t.admin.ops.sections.media,
+  insights: t.admin.ops.sections.insights,
+  audit: t.admin.ops.sections.audit,
+});
+
+/** Whether the reader may open admin pages. */
+export function useIsStaff(): boolean {
+  const { me } = useAuth();
+  return me !== null && me !== undefined && STAFF.includes(me.role);
+}
+
 /** Habit, medicine and admin-page hits for a typed term (none for an empty term), and how far this tier's search reaches. */
 export function useMoreHits(open: boolean, term: string, normal: (text: string) => string): { hits: Hit[]; level: number } {
-  const { t } = useI18n();
-  const { me } = useAuth();
+  const { t, lang } = useI18n();
   const index = useSearchIndex(open);
+  const isStaff = useIsStaff();
+  const [hasWords, setHasWords] = useState(false);
+  useEffect(() => {
+    if (open && isStaff) void loadAdminWords(lang).then(() => setHasWords(true)).catch(() => undefined);
+  }, [open, isStaff, lang]);
   const level = index.level < 0 ? 3 : index.level;
   if (!term) return { hits: [], level };
   const has = (...parts: (string | undefined)[]) => normal(parts.join(' ')).includes(term);
@@ -53,27 +83,9 @@ export function useMoreHits(open: boolean, term: string, normal: (text: string) 
   const medicines: Hit[] = index.medicines
     .filter((item) => has(item.name, item.group))
     .slice(0, 4)
-    .map((item) => ({ id: `m-${item.slug}`, group: t.spotlight.medicines, label: item.name, hint: item.group, icon: <Pill size={18} />, run: go('/account') }));
-  const labels: Record<(typeof ADMIN_PAGES)[number], string> = {
-    conditions: t.nav.conditions,
-    coverage: t.admin.ops.sections.coverage,
-    rulesio: t.admin.ops.sections.rulesio,
-    foods: t.admin.newFood,
-    accounts: t.admin.users,
-    tiers: t.admin.tiersTitle,
-    payments: t.admin.paymentsTitle,
-    gateways: t.admin.gatewaysTitle,
-    medicines: t.admin.medicinesTitle,
-    modes: t.admin.modes,
-    recipes: t.recipes.title,
-    posts: t.blog.title,
-    calendar: t.admin.ops.sections.calendar,
-    media: t.admin.ops.sections.media,
-    insights: t.admin.ops.sections.insights,
-    audit: t.admin.ops.sections.audit,
-  };
-  const staff = me !== null && me !== undefined && STAFF.includes(me.role);
-  const admin: Hit[] = staff
+    .map((item) => ({ id: `m-${item.slug}`, group: t.spotlight.medicines, label: item.name, hint: item.group, icon: <Pill size={18} />, run: go(`/medicines/${item.slug}`) }));
+  const labels = hasWords ? adminLabels(t) : undefined;
+  const admin: Hit[] = labels
     ? ADMIN_PAGES.filter((page) => has(labels[page], page)).slice(0, 4).map((page) => ({ id: `ad-${page}`, group: t.spotlight.admin, label: labels[page], icon: <KeyRound size={18} />, run: go(`/admin/${page}`) }))
     : [];
   return { hits: [...habits, ...medicines, ...admin], level };

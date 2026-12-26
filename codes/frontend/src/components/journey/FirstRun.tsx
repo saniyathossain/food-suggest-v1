@@ -16,7 +16,9 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
   const { t, num } = useI18n();
   const [hidden, setHidden] = useState(checklistHidden);
   const known = plan !== undefined || noProfile;
-  if (!known || hidden) return null;
+  if (hidden) return null;
+  // its place is held while the plan is asked for, unless this device knows the steps are behind the reader
+  if (!known) return planSeen() ? null : <span aria-hidden className="shimmer block h-[421px] rounded-xl sm:h-[194px] xl:h-[90px]" />;
   const hasProfile = plan !== undefined;
   const hasConditions = (plan?.plan.profile.conditions.length ?? 0) > 0;
   const steps: Step[] = [
@@ -35,12 +37,9 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
   return (
     <section aria-labelledby="first-run-title" className="first-run surface grid gap-4 rounded-xl p-5 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:items-center xl:gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid gap-1">
-          <p className="eyebrow">{t.journey.gettingStarted}</p>
-          <h2 id="first-run-title" className="text-title-3 font-bold">
-            {t.journey.firstTitle}
-          </h2>
-        </div>
+        <h2 id="first-run-title" className="text-title-3 font-bold">
+          {t.journey.firstTitle}
+        </h2>
         <p className="rounded-full bg-primary-soft px-3 py-1 text-footnote font-bold text-primary tabular-nums">
           {t.journey.progress.replace('{done}', num(finished)).replace('{total}', num(steps.length))}
         </p>

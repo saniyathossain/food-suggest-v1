@@ -55,6 +55,9 @@ html .tile:not(.rounded-full) {
 .stage-rows {
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
+  /* the counts come with the list: their line is held for them */
+  min-height: 1.6em;
   gap: 0.25rem 1.5rem;
   color: var(--muted-foreground);
   font-size: var(--text-subhead);
@@ -144,6 +147,9 @@ html .tile:not(.rounded-full) {
 @media (max-width: 1023px) {
   .stage > :not(.stage-plate, h1) {
     max-width: min(100%, 56%);
+  }
+  .stage-rows {
+    min-height: calc(3.2em + 0.25rem);
   }
   .stage-plate {
     top: auto;
@@ -343,16 +349,15 @@ main [id] {
   scroll-margin-top: 6rem;
 }
 
-/* ---- sections come in as the page is scrolled: driven by the scroll, on the compositor ---- */
+/* ---- sections come in as the page is scrolled: driven by the scroll, on the compositor; they move but never fade, so words at
+   the edge of the screen keep their contrast ---- */
 @keyframes rise-in {
   from {
-    opacity: 0;
     translate: 0 36px;
   }
 }
 @keyframes rail-in {
   from {
-    opacity: 0.35;
     scale: 0.92;
   }
 }

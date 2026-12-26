@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -56,9 +57,30 @@ function iconsOnDemand(): Plugin {
   };
 }
 
+// Packs every script and style once, as tightly as the formats go, beside the file itself: the server sends the packed copy as it is
+// (codes/backend/src/routes/web.rs) instead of packing it lightly on every request.
+function packedOnce(): Plugin {
+  let folder = '';
+  return {
+    name: 'packed-once',
+    apply: 'build',
+    configResolved(config) {
+      folder = path.resolve(config.root, config.build.outDir, config.build.assetsDir);
+    },
+    closeBundle() {
+      for (const name of readdirSync(folder).filter((file) => /\.(js|css|svg)$/.test(file))) {
+        const file = path.join(folder, name);
+        const bytes = readFileSync(file);
+        writeFileSync(`${file}.br`, brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length } }));
+        writeFileSync(`${file}.gz`, gzipSync(bytes, { level: 9 }));
+      }
+    },
+  };
+}
+
 // Dev: /api, /media and /readyz are proxied to the Rust API (API_PROXY). Prod: the API serves dist/ itself.
 export default defineConfig({
-  plugins: [iconsOnDemand(), react(), tailwindcss()],
+  plugins: [iconsOnDemand(), react(), tailwindcss(), packedOnce()],
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, 'src') },
     dedupe: ['react', 'react-dom'],
@@ -100,6 +122,8 @@ export default defineConfig({
     assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
     target: 'es2022',
     cssMinify: true,
+    // the server reads which files a page needs and names them in its head (codes/backend/src/app/support/bundle.rs)
+    manifest: true,
     // The page's own <script> and its static imports are preloaded from index.html as usual. A lazy chunk's dependency list is not
     // written into the first bundle (Vite's __vitePreload map grows with every icon and page: ~2 KB gzip here); App.tsx fetches every
     // lazy chunk once the browser is idle instead, so navigation never waits on a waterfall.

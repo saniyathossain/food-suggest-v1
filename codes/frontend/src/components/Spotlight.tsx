@@ -48,6 +48,11 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
   const list = useRef<HTMLDivElement>(null);
   const hits = useHits(boot, query, true);
   useInert(true);
+  // the key that opened the search gets the focus back when it closes
+  const [opener] = useState(() => document.activeElement);
+  useEffect(() => () => void window.setTimeout(() => {
+    if (opener instanceof HTMLElement && opener.isConnected && document.activeElement === document.body) opener.focus({ preventScroll: true });
+  }), [opener]);
   useEffect(() => {
     setActive(0);
   }, [query]);

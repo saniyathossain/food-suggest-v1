@@ -11,5 +11,8 @@ export function cn(...inputs: ClassValue[]): string {
 /** Whether the reader asked for less motion (read when it is needed, so a change is honoured). */
 export const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Conditions carry no colour of their own: green, amber and red say what the advice is, and only that. */
+export const QUIET = { '--tone': 'var(--muted-foreground)' } as React.CSSProperties;
+
 /** A tone for an inline style: `style={tone('#16a34a')}` sets --tone for the tile / dot / tone-soft utilities. */
 export const tone = (color: string): React.CSSProperties => ({ '--tone': color }) as React.CSSProperties;

@@ -8,16 +8,26 @@ import type { Lang } from '@/lib/types';
 
 // English ships in the first bundle; Bangla is its own chunk, fetched before the first render when it is the saved language
 // (main.tsx) and before the switch when the reader picks it (lib/switching). Until it is here, English stands in.
-const dictionaries: Partial<Record<Lang, Dictionary>> = { en };
+// The admin pages' words are chunks of their own in both languages: until `loadAdminWords` has run, `t.admin` is not there, and only the admin
+// pages and a staff member's search read it.
+const plain = (words: Omit<Dictionary, 'admin'>): Dictionary => words as Dictionary;
+const dictionaries: Partial<Record<Lang, Dictionary>> = { en: plain(en) };
+let isStaffHere = false;
 
-export function loadLanguage(lang: Lang): Promise<void> {
-  if (dictionaries[lang]) return Promise.resolve();
-  return import('@/lang/bn').then((module) => {
-    dictionaries.bn = module.bn;
-  });
+const adminWordsOf = (lang: Lang) => (lang === 'bn' ? import('@/lang/bn.admin') : import('@/lang/en.admin'));
+
+export async function loadLanguage(lang: Lang): Promise<void> {
+  const known = dictionaries[lang] ?? plain((await import('@/lang/bn')).bn);
+  dictionaries[lang] = isStaffHere && !known.admin ? { ...known, admin: (await adminWordsOf(lang)).adminWords } : known;
 }
 
-const dictionary = (lang: Lang): Dictionary => dictionaries[lang] ?? en;
+/** Brings the admin pages' words, and with them those of any language chosen later. */
+export function loadAdminWords(lang: Lang): Promise<void> {
+  isStaffHere = true;
+  return loadLanguage(lang);
+}
+
+const dictionary = (lang: Lang): Dictionary => dictionaries[lang] ?? plain(en);
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
 export function digits(value: string, lang: Lang): string {

@@ -15,6 +15,7 @@ import { useResource } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
+import NotFound from '@/pages/NotFound';
 import type { Severity } from '@/generated/Severity';
 import type { MedicineDetail, Source } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -55,7 +56,8 @@ export default function Medicine({ slug }: { slug: string }) {
   const { t, lang } = useI18n();
   const auth = useAuth();
   const { data, error } = useResource<MedicineDetail>(`/api/v1/library/medicines/${encodeURIComponent(slug)}?lang=${lang}`);
-  if (error) return <main className="page"><ErrorBox message={error.status === 404 ? t.library.missing : error.message} /></main>;
+  if (error?.status === 404) return <NotFound />;
+  if (error) return <main className="page"><ErrorBox message={error.message} /></main>;
   if (!data) return <PageBones shape="plan" />;
   const { generic } = data;
   return (

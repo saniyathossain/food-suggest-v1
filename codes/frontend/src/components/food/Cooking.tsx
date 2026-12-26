@@ -10,7 +10,7 @@ import { Photo } from '@/components/kit/photo';
 import { VerdictBadge } from '@/components/Verdict';
 import { useI18n } from '@/lib/i18n';
 import type { CookingFat, FoodVariant } from '@/lib/types';
-import { cn, tone } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 const FAT_TONE: Record<CookingFat, string> = { none: 'var(--leaf)', little: 'var(--river)', added: 'var(--saffron)', deep: 'var(--coral)' };
 const FAT_ICON: Record<CookingFat, ReactNode> = { none: <Leaf size={14} />, little: <Droplet size={14} />, added: <Droplet size={14} />, deep: <Fire size={14} /> };
@@ -119,15 +119,15 @@ export function CookingNotes({ variant, plain }: { variant: FoodVariant; plain: 
           <h3 className="text-headline">{t.food.stricter}</h3>
           <ul className="grid gap-2.5 md:grid-cols-2">
             {variant.verdicts.map((entry) => (
-              <li key={entry.condition.slug} className="grid gap-2 rounded-xl border bg-card p-4" style={tone(entry.condition.color)}>
+              <li key={entry.condition.slug} className="grid gap-2 rounded-xl border bg-card p-4">
                 <p className="flex flex-wrap items-center gap-2 text-subhead font-semibold">
-                  <i className="dot" /> {entry.condition.name} <VerdictBadge verdict={entry.verdict} />
+                  {entry.condition.name} <VerdictBadge verdict={entry.verdict} />
                 </p>
                 <p className="text-subhead text-muted-foreground">{entry.reason}</p>
                 {entry.source && (
                   <p className="text-footnote text-muted-foreground">
                     {entry.source.url ? (
-                      <a href={entry.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary">
+                      <a href={entry.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-1 font-semibold text-primary">
                         {entry.source.publisher}: {entry.source.title} <ExternalLink size={12} />
                       </a>
                     ) : (

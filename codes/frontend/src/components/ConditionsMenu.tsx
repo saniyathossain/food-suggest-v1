@@ -7,7 +7,7 @@ import { endpoints, prefetch } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { navigate, usePath } from '@/lib/router';
 import type { Bootstrap } from '@/lib/types';
-import { tone } from '@/lib/utils';
+import { QUIET } from '@/lib/utils';
 
 export default function ConditionsMenu({ boot }: { boot: Bootstrap | undefined }) {
   const { t, lang } = useI18n();
@@ -26,7 +26,7 @@ export default function ConditionsMenu({ boot }: { boot: Bootstrap | undefined }
             onFocus={() => prefetch(endpoints.condition(condition.slug, lang))}
             onSelect={() => navigate(`/condition/${condition.slug}`)}
           >
-            <span className="tile size-8 rounded-md" style={tone(condition.color)}>
+            <span className="tile size-8 rounded-md" style={QUIET}>
               <Icon name={condition.icon} size={17} />
             </span>
             {condition.name}

@@ -111,7 +111,7 @@ export function RemoteSelect({ kind, value, onChange, token, id, placeholder, em
   const label = chosen?.label ?? (value === '' ? emptyLabel : undefined);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger id={id} disabled={disabled} aria-label={rest['aria-label']} aria-haspopup="listbox" className={cn('field press flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 text-start text-subhead', className)}>
+      <PopoverTrigger id={id} disabled={disabled} aria-label={rest['aria-label'] && `${rest['aria-label']}: ${label ?? placeholder ?? ''}`} aria-haspopup="listbox" className={cn('field press flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 text-start text-subhead', className)}>
         <span className={cn('min-w-0 flex-1 truncate', !label && 'text-faint-foreground')}>{label ?? placeholder ?? '—'}</span>
         <ChevronDown size={16} className={cn('shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-180')} />
       </PopoverTrigger>

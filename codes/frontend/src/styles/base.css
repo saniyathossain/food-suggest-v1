@@ -120,10 +120,27 @@
   }
   /* one ring, drawn on the element's own edge (no gap, so it never reads as a second border) */
   :focus-visible {
-    outline: 1.5px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 1px;
   }
   :where(.field):focus-visible {
+    outline: none;
+  }
+  /* the first stop of the Tab key, over the bar (App.tsx) */
+  .skip-link {
+    position: fixed;
+    z-index: 70;
+    top: 0.75rem;
+    left: 50%;
+    padding: 0.625rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
+    translate: -50% -200%;
+  }
+  .skip-link:focus-visible {
+    translate: -50% 0;
+  }
+  main:focus {
     outline: none;
   }
   #root {

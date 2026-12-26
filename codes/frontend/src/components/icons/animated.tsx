@@ -1,5 +1,5 @@
 // Icons that move (AnimateIcons, MIT, @animateicons/react: the Hugeicons-style set, each glyph with its own small motion). The still
-// glyph draws at once; the moving one is loaded when the browser is idle (its own chunk, it brings its own motion runtime, so it never
+// glyph draws at once; the moving one is loaded when the first screen is up (lib/settled; its own chunk, it brings its own motion runtime, so it never
 // weighs on the first paint) and takes its place. It plays when the control it sits in (a link, a button, a tab, a menu item) is
 // pointed at or focused, never on its own, and not at all under reduced motion. Same props as every other icon (components/icons).
 // Ported from Shell Console.
@@ -7,6 +7,7 @@
 import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type RefAttributes } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import type { AppIcon, IconProps } from '@/components/icons/make';
+import { whenSettled } from '@/lib/settled';
 
 /** What a moving icon answers through its ref. */
 type Handle = { startAnimation: () => void; stopAnimation: () => void };
@@ -21,16 +22,13 @@ const loaded = new Map<string, MovingIcon>();
 const loading = new Map<string, Promise<MovingIcon>>();
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Whenever the browser has a moment: the next idle callback, else a short wait. */
-const whenIdle = (run: () => void) => (window.requestIdleCallback ? window.requestIdleCallback(run) : window.setTimeout(run, 200));
-
 /** The moving icon once it has arrived (each is asked for once, whatever number of places draw it). */
 function useMoving(name: string, load: () => Promise<MovingIcon>): MovingIcon | null {
   const [moving, setMoving] = useState<MovingIcon | null>(() => loaded.get(name) ?? null);
   useEffect(() => {
     if (moving || reduced()) return;
     let live = true;
-    whenIdle(() => {
+    const stop = whenSettled(() => {
       const once =
         loading.get(name) ??
         load().then((icon) => {
@@ -42,6 +40,7 @@ function useMoving(name: string, load: () => Promise<MovingIcon>): MovingIcon | 
     });
     return () => {
       live = false;
+      stop();
     };
   }, [moving, name, load]);
   return moving;

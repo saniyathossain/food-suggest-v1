@@ -37,11 +37,12 @@ pub fn find<'snapshot>(index: &CatalogIndex<'snapshot>, slug: &str) -> Option<&'
     index.snapshot.modes.iter().find(|mode| mode.active && mode.slug == slug)
 }
 
-fn applies(index: &CatalogIndex<'_>, caution: &diet_mode_caution::Model, facts: &Facts<'_>) -> bool {
-    match caution.basis {
-        CautionBasis::Pregnancy => caution.key == facts.pregnancy.to_value(),
-        CautionBasis::AgeGroup => facts.age_group.is_some_and(|group| caution.key == group.to_value()),
-        CautionBasis::Generic => index.snapshot.generics.iter().any(|item| item.slug == caution.key && facts.generic_ids.contains(&item.id)),
+/// Is this true of the person: pregnant, of an age, on a medicine?
+pub fn matches(index: &CatalogIndex<'_>, basis: CautionBasis, key: &str, facts: &Facts<'_>) -> bool {
+    match basis {
+        CautionBasis::Pregnancy => key == facts.pregnancy.to_value(),
+        CautionBasis::AgeGroup => facts.age_group.is_some_and(|group| key == group.to_value()),
+        CautionBasis::Generic => index.snapshot.generics.iter().any(|item| item.slug == key && facts.generic_ids.contains(&item.id)),
     }
 }
 
@@ -77,7 +78,7 @@ pub fn cautions(index: &CatalogIndex<'_>, mode: &diet_mode::Model, person: Optio
         .snapshot
         .mode_cautions
         .iter()
-        .filter(|row| row.mode_id == mode.id && person.is_none_or(|facts| applies(index, row, facts)))
+        .filter(|row| row.mode_id == mode.id && person.is_none_or(|facts| matches(index, row.basis, &row.key, facts)))
         .filter_map(|row| caution_note(index, mode, row))
         .collect()
 }

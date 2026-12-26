@@ -27,6 +27,7 @@ pub mod personal;
 mod plan;
 pub mod preparation;
 pub mod review;
+pub mod shell;
 pub mod signin;
 pub mod staff;
 pub mod sync;

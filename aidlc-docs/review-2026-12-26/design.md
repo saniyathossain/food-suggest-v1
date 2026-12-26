@@ -140,4 +140,27 @@ Not checked: Safari, Firefox and a real phone.
 | D5 | On phones the filter is a sheet at the bottom, never taller than the screen | 375, 390 and 768 px, both languages, light and dark |
 | D6 | First visit follows the phone's language; the switch is in the top bar when there is room and first in the More menu | bn, bn-BD, en-US, fr-FR; the choice is kept after a reload |
 
+### Second round, 2026-12-26 (port 8110, not committed)
+
+| ID | Now |
+|---|---|
+| D7 | A condition has no colour of its own: its sign is quiet grey, green, amber and red mean advice only |
+| D8 | Food and recipe cards print the advice in words beside the dot and the count |
+| D9, D16 | On a phone one lane at a time, under a switch with each one's name and count; "eat more" is first everywhere |
+| D10 | A visitor goes from a condition, food, recipe or article to the builder on the home page (`/?for=diabetes#builder`), the condition chosen |
+| D14 | The form checks before it sends, in the reader's language, and moves to the field; a wrong password and a used email have their own words |
+| D19 | The note after a glass of water has an undo key |
+| D20 | Unknown addresses answer 404, with a page that has the search and three foods; so do deleted foods, recipes, articles, conditions and medicines, and unknown `/api` addresses (JSON) |
+| D21 | The "Conditions" crumb leads to the conditions on the home page |
+| D22, D32 | Condition, food, recipe and article open with a `Band`: the food behind clear glass, at most 70 letters to a line |
+| D25, D26, D27 | Cards press; the search gives the focus back; fields have a 2 px line in the focus colour |
+| D28 | The filter line and the counts hold their place while a list loads |
+| D31 | Source links, crumbs and food names are at least 24 px high |
+
+Found on the way and fixed: every page had the same title and description (each has its own now, from the server, in the page's language); `?lang=bn`
+links from the sitemap were ignored; links to `#a-part` went to the top; the search offered "Admin" to visitors and opened the account page for a
+medicine; article topics stayed English in Bangla.
+
+Still open: D11, D12, D13, D15, D17, D18, D23, D24, D29 (see `../design-motion-perf-2026-12-03/lighthouse.md`), D30 and D33 to D43.
+
 For a health reviewer: chanachur still has no diabetes verdict in the food rules.

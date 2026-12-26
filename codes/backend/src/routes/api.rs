@@ -1,4 +1,5 @@
 use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, places, plan, staff, time_methods};
+use crate::app::exceptions::AppError;
 use crate::app::http::middleware::require_admin;
 use crate::bootstrap::AppState;
 use crate::app::services::media::MAX_UPLOAD_BYTES;
@@ -6,6 +7,11 @@ use axum::extract::DefaultBodyLimit;
 use axum::middleware::from_fn_with_state;
 use axum::routing::{delete, get, patch, post, put};
 use axum::Router;
+
+/// An address the API does not have: JSON like every other answer, never the app's page.
+async fn unknown() -> AppError {
+    AppError::NotFound("address")
+}
 
 /// `/api/v1/...` — public reads are cacheable; `/admin` needs the bearer token.
 pub fn router(state: &AppState) -> Router<AppState> {
@@ -135,6 +141,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/me/payments", get(billing::my_payments))
         .route("/me/payments/{id}/reference", post(billing::submit_reference))
         .nest("/admin", admin)
+        .fallback(unknown)
 }
 
 /// Every route, for `food route:list` (method, path, guard, description). Keep in step with `router` above.

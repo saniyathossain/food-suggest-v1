@@ -14,7 +14,7 @@ import { onLink } from '@/lib/router';
 import type { FoodSearch } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-type Props = { food: FoodSearch; category?: string | undefined; sizes: string; ratio?: string | undefined; className?: string | undefined; children?: ReactNode };
+type Props = { food: FoodSearch; category?: string | undefined; sizes: string; ratio?: string | undefined; /** one of the first pictures of its page */ eager?: boolean; className?: string | undefined; children?: ReactNode };
 
 /** Badges laid over a photo: frosted pills that stay readable on any picture, each with a coloured dot for what it says. */
 export function FoodBadges({ inSeason, imported, gi = null, age = null }: { inSeason: boolean; imported: boolean; gi?: number | null | undefined; age?: number | null | undefined }) {
@@ -64,21 +64,21 @@ export function FoodLine({ food, category }: { food: FoodSearch; category?: stri
   );
 }
 
-export function FoodCard({ food, category, sizes, ratio = '4 / 3', className, children }: Props) {
+export function FoodCard({ food, category, sizes, ratio = '4 / 3', eager = false, className, children }: Props) {
   const { lang } = useI18n();
   const warm = () => prefetch(endpoints.food(food.slug, lang));
   return (
-    <a href={`/food/${food.slug}`} onClick={onLink} onPointerEnter={warm} onFocus={warm} className={cn('surface group flex flex-col gap-1 rounded-xl p-2.5', className)}>
+    <a href={`/food/${food.slug}`} onClick={onLink} onPointerEnter={warm} onFocus={warm} className={cn('surface press group flex flex-col gap-1 rounded-xl p-2.5', className)}>
       <div className="relative overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)]">
         {/* the picture itself, no backdrop: a transparent dish sits on the card and lifts under the pointer; a photo fills the top */}
         <div data-shot className="relative grid" style={{ aspectRatio: ratio }}>
           {food.cutout ? (
             <span className="absolute inset-x-[9%] bottom-[4%] top-[12%]">
-              <Cutout src={food.cutout} alt={food.name} category={food.category} ratio="auto" sizes={sizes} zoom className="size-full" />
+              <Cutout src={food.cutout} alt={food.name} category={food.category} ratio="auto" sizes={sizes} zoom eager={eager} className="size-full" />
             </span>
           ) : food.image ? (
             <span className="absolute inset-0">
-              <Photo src={food.image} alt={food.name} category={food.category} ratio="auto" sizes={sizes} zoom className="size-full" />
+              <Photo src={food.image} alt={food.name} category={food.category} ratio="auto" sizes={sizes} zoom eager={eager} className="size-full" />
             </span>
           ) : (
             <Artwork category={food.category} name={food.name} />

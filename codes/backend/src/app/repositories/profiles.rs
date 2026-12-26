@@ -9,7 +9,7 @@ use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, En
 use serde_json::{json, Value};
 
 pub struct ProfileRepository {
-    db: DatabaseConnection,
+    pub(super) db: DatabaseConnection,
 }
 
 /// A profile with everything hanging off it.
@@ -112,7 +112,7 @@ impl ProfileRepository {
         self.all(user_id).await?.into_iter().find(|item| item.profile.id == profile_id).ok_or(AppError::NotFound("profile"))
     }
 
-    async fn owned(&self, user_id: i32, profile_id: i32) -> Result<profile::Model, AppError> {
+    pub(super) async fn owned(&self, user_id: i32, profile_id: i32) -> Result<profile::Model, AppError> {
         profile::Entity::find_by_id(profile_id).filter(profile::Column::UserId.eq(user_id)).one(&self.db).await?.ok_or(AppError::NotFound("profile"))
     }
 

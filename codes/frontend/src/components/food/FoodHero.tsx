@@ -1,62 +1,82 @@
-// A food's head: its pictures (components/food/Gallery: the cut-out first, a strip when there are more, following the chosen
-// way of cooking), group, name, the season pill (months in the reader's language, with "In season now"
-// when it is), the imported badge, and a chip per condition with its verdict.
+// A food's head: the band in its group's colour with the food in it (its other pictures in the corner, following the chosen way of
+// cooking), and on the plate its group, name, season, the age it suits from, and how it sits with the conditions: the reader's own by
+// name when they have some, otherwise how many have each verdict. Every condition is listed with its reason further down.
 import { CalendarDays, CategoryIcon } from '@/components/icons';
-import { Gallery } from '@/components/food/Gallery';
-import { Badge } from '@/components/ui/badge';
-import { VerdictBadge } from '@/components/Verdict';
+import { PictureStrip, usePictures } from '@/components/food/Gallery';
+import { Band, fruitOf } from '@/components/kit/band';
+import { VerdictBadge, VerdictCounts } from '@/components/Verdict';
 import { useI18n } from '@/lib/i18n';
+import { usePrefs } from '@/lib/prefs';
 import { onLink } from '@/lib/router';
 import { seasonText, yearRound } from '@/lib/season';
 import type { FoodDetail } from '@/lib/types';
-import { tone } from '@/lib/utils';
 
-function SeasonPill({ data }: { data: FoodDetail }) {
+function Season({ data }: { data: FoodDetail }) {
   const { t } = useI18n();
   if (data.season.length === 0) return null;
   const months = yearRound(data.season) ? t.food.yearRound : seasonText(data.season, t.season.months);
   return (
-    <span className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--mango)_16%,var(--card))] py-1.5 pl-3 pr-1.5 text-subhead font-semibold">
-      <CalendarDays size={17} className="text-mango" />
-      <span>
+    <span className="band-fact">
+      <CalendarDays size={16} className="shrink-0" />
+      <span className="min-w-0">
         {t.food.season}: {months}
+        {data.in_season && <b className="font-semibold text-recommended-ink"> · {t.food.inSeason}</b>}
       </span>
-      {data.in_season && <Badge variant="season">{t.food.inSeason}</Badge>}
     </span>
+  );
+}
+
+function Advice({ data }: { data: FoodDetail }) {
+  const { t } = useI18n();
+  const mine = usePrefs().profile?.conditions ?? [];
+  if (data.verdicts.length === 0) return <p className="text-subhead">{t.foods.neutral}</p>;
+  const own = data.verdicts.filter((entry) => mine.includes(entry.condition.slug));
+  if (own.length === 0) {
+    return (
+      <a href="#food-conditions" onClick={onLink} className="press w-fit rounded-md py-1">
+        <VerdictCounts words verdicts={data.verdicts.map((entry) => entry.verdict)} />
+      </a>
+    );
+  }
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {own.map((entry) => (
+        <li key={entry.condition.slug} className="max-w-full">
+          <a href={`/condition/${entry.condition.slug}`} onClick={onLink} className="band-fact press pr-1.5">
+            <span className="min-w-0 truncate">{entry.condition.name}</span> <VerdictBadge verdict={entry.verdict} />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function FoodHero({ data, variant }: { data: FoodDetail; variant: string }) {
   const { t, num } = useI18n();
+  const { ordered, current, show } = usePictures(data.photos, variant);
+  const group = data.category.slug;
   return (
-    <header className="grid gap-6 md:grid-cols-[minmax(0,420px)_1fr] md:items-center md:gap-10">
-      <Gallery photos={data.photos} name={data.name} category={data.category.slug} variant={variant} />
-      <div className="grid content-center gap-4">
-        <p className="flex flex-wrap items-center gap-2 text-subhead font-semibold text-muted-foreground">
-          <CategoryIcon slug={data.category.slug} size={18} /> {data.category.name}
-          {data.subcategory && <span className="text-faint-foreground">· {data.subcategory.name}</span>}
-          {data.origin === 'imported' && <Badge variant="idle">{t.food.imported}</Badge>}
-        </p>
-        <h1 className="text-display">{data.name}</h1>
-        <div className="flex flex-wrap gap-2">
-          <SeasonPill data={data} />
-          {data.age_from_months !== null && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--tone-rose)_14%,var(--card))] px-3.5 py-1.5 text-subhead font-semibold">
-              {data.age_from_months === 0 ? t.baby.fromBirth : t.baby.fromMonths.replace('{n}', num(data.age_from_months))}
-            </span>
-          )}
-        </div>
-        <ul className="flex flex-wrap gap-2">
-          {data.verdicts.length === 0 && <li className="text-subhead text-muted-foreground">{t.foods.neutral}</li>}
-          {data.verdicts.map((entry) => (
-            <li key={entry.condition.slug}>
-              <a href={`/condition/${entry.condition.slug}`} onClick={onLink} className="chip press" style={tone(entry.condition.color)}>
-                <i className="dot ml-1" /> {entry.condition.name} <VerdictBadge verdict={entry.verdict} />
-              </a>
-            </li>
-          ))}
-        </ul>
+    <Band
+      fruit={fruitOf(group)}
+      title={data.name}
+      category={group}
+      picture={current && { src: current.url, transparent: current.transparent }}
+      before={
+        <>
+          <CategoryIcon slug={group} size={18} /> {data.category.name}
+          {data.subcategory && <span>· {data.subcategory.name}</span>}
+          {data.origin === 'imported' && <span>· {t.food.imported}</span>}
+        </>
+      }
+      corner={ordered.length > 1 && <PictureStrip photos={ordered} current={current?.url ?? ''} name={data.name} category={group} onShow={show} />}
+    >
+      <div className="flex flex-wrap gap-2 empty:hidden">
+        <Season data={data} />
+        {data.age_from_months !== null && (
+          <span className="band-fact">{data.age_from_months === 0 ? t.baby.fromBirth : t.baby.fromMonths.replace('{n}', num(data.age_from_months))}</span>
+        )}
       </div>
-    </header>
+      <Advice data={data} />
+    </Band>
   );
 }

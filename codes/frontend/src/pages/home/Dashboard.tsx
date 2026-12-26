@@ -10,6 +10,7 @@ import { CategoryIcon, Utensils } from '@/components/icons';
 import { ArrowRight, Check, Leaf, Pill } from '@/components/icons/page';
 import { FirstRun } from '@/components/journey/FirstRun';
 import { DoctorFirstBrief } from '@/components/plan/DoctorFirst';
+import { Kept } from '@/components/kit/kept';
 import { TintBars, TintCard, type Tint } from '@/components/kit/tintcard';
 import { FoodThumb } from '@/components/FoodRow';
 import { ownMeals, useNextSlot } from '@/components/NextMeal';
@@ -283,6 +284,7 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
   const { data: foods } = useResource<FoodSearch[]>(endpoints.foods(lang, '', ''));
   // signed in: the person's own plan drives the schedule, the lists and the plan card
   const { data: plan, error: planError } = useResource<PersonalPlan>(`/api/v1/me/plan?lang=${lang}`);
+  const known = plan !== undefined || Boolean(planError);
   const own = ownMeals(boot, plan?.plan.mode?.slots ?? []).map((slot) => {
     const dish = nextMealOf(plan?.plan.menu, slot.slug)?.dishes.find((item) => item.part !== 'drink' && (item.cutout ?? item.image) !== null);
     return dish ? { ...slot, image: dish.image, cutout: dish.cutout } : slot;
@@ -305,14 +307,14 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
     <div className="home grid gap-5">
       <Greeting />
       <FirstRun plan={plan} noProfile={Boolean(planError)} />
-      {plan && <DoctorFirstBrief key={plan.profile_id} plan={plan} />}
+      <Kept name="doctor" ready={known}>{plan && <DoctorFirstBrief key={plan.profile_id} plan={plan} />}</Kept>
       <div ref={tiles} className="fruit-grid" data-for="member" role="group" aria-label={t.dash.report}>
         {needsPlace ? <PlaceTile picture={next} /> : <MealTile boot={boot} own={own} plate={plate} eager />}
         <SeasonTile boot={boot} foods={foods} food={pictures.season} />
         <WaterTile food={pictures.water} fasting={noFast ? null : fasting} />
         <DayTile food={pictures.day} />
       </div>
-      {plan && <PlanTrio boot={boot} plan={plan} />}
+      <Kept name="trio" ready={known}>{plan && <PlanTrio boot={boot} plan={plan} />}</Kept>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Schedule boot={boot} meals={meals} needsPlace={needsPlace} />
         <EatMoreList boot={boot} foods={foods} mine={mine} />

@@ -10,7 +10,8 @@ import type { RecipeCard as Card } from '@/lib/types';
 
 export default function RecipeShelf() {
   const { t, lang } = useI18n();
-  const { data } = useResource<Card[]>(endpoints.recipes(lang));
+  const { data, error } = useResource<Card[]>(endpoints.recipes(lang));
+  if (!data && !error) return <span aria-hidden className="block h-[500px] md:h-[435px] lg:h-[410px]" />;
   if (!data || data.length === 0) return null;
   return (
     <section aria-labelledby="shelf-title">

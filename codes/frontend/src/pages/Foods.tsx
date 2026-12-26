@@ -15,7 +15,6 @@ import { PlateOfFoods, Stage } from '@/components/kit/stage';
 import { RevealMore, useReveal } from '@/components/kit/reveal';
 import { useI18n, useT } from '@/lib/i18n';
 import type { Bootstrap, FoodSearch } from '@/lib/types';
-import { tone } from '@/lib/utils';
 import { usePrefs } from '@/lib/prefs';
 import { usePersisted } from '@/lib/persisted';
 import { FOOD_SORTS, foodOrder } from '@/lib/sorts';
@@ -33,6 +32,8 @@ function useDebounced(value: string, delay: number): string {
 
 // the reader's own conditions by name when they have some; otherwise how all conditions divide, as one bar with its counts
 const SHOWN = 3;
+/** The cards whose pictures are asked for at once: the largest paint is among them. */
+const FIRST = 2;
 
 function Verdicts({ food, boot, mine }: { food: FoodSearch; boot: Bootstrap; mine: string[] }) {
   const { t } = useI18n();
@@ -43,8 +44,8 @@ function Verdicts({ food, boot, mine }: { food: FoodSearch; boot: Bootstrap; min
     return (
       <ul className="mt-2 grid gap-1">
         {own.map((entry) => (
-          <li key={entry.condition} title={entry.reason} className="flex items-center justify-between gap-2 text-footnote" style={tone(names.get(entry.condition)?.color ?? 'var(--leaf)')}>
-            <span className="flex min-w-0 items-center gap-1.5 truncate"><i className="dot" /> {names.get(entry.condition)?.name ?? entry.condition}</span>
+          <li key={entry.condition} title={entry.reason} className="flex items-center justify-between gap-2 text-footnote">
+            <span className="min-w-0 truncate">{names.get(entry.condition)?.name ?? entry.condition}</span>
             <VerdictBadge verdict={entry.verdict} />
           </li>
         ))}
@@ -53,9 +54,9 @@ function Verdicts({ food, boot, mine }: { food: FoodSearch; boot: Bootstrap; min
   }
   const verdicts = food.verdicts.map((entry) => entry.verdict);
   return (
-    <div className="mt-2.5 flex items-center gap-3">
-      <VerdictMeter counts={countVerdicts(verdicts)} className="flex-1" />
-      <VerdictCounts verdicts={verdicts} />
+    <div className="mt-2.5 grid gap-2">
+      <VerdictMeter counts={countVerdicts(verdicts)} />
+      <VerdictCounts words verdicts={verdicts} />
     </div>
   );
 }
@@ -172,8 +173,8 @@ export default function Foods({ boot }: { boot: Bootstrap }) {
         )}
         {shown && view === 'grid' && (
           <div className="stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 2xl:gap-8">
-            {reveal.visible?.map((food) => (
-              <FoodCard key={food.slug} food={food} category={names.get(food.category)} ratio="16 / 9" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 340px">
+            {reveal.visible?.map((food, index) => (
+              <FoodCard key={food.slug} food={food} eager={index < FIRST} category={names.get(food.category)} ratio="16 / 9" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 340px">
                 <Verdicts food={food} boot={boot} mine={mine} />
               </FoodCard>
             ))}

@@ -1,25 +1,32 @@
 // Toasts for actions ("Saved", "Copied", "Water logged"): one small store, one layer near the top of the screen, each toast leaves on
-// its own after a few seconds. role="status" so screen readers hear it without moving focus. CSS only (first-paint safe).
+// its own after a few seconds; one that can be undone carries a key and stays longer. role="status" so screen readers hear it without moving focus. CSS only (first-paint safe).
 import { useSyncExternalStore } from 'react';
 import { Check, CircleAlert } from '@/components/icons/page';
 import { cn } from '@/lib/utils';
 
-type Toast = { id: number; text: string; tone: 'ok' | 'bad' };
+type Undo = { label: string; run: () => void };
+type Toast = { id: number; text: string; tone: 'ok' | 'bad'; undo?: Undo | undefined };
+
+const STAY_MS = 2600;
+const STAY_WITH_KEY_MS = 6000;
 
 let toasts: Toast[] = [];
 let counter = 0;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
-export function toast(text: string, tone: Toast['tone'] = 'ok'): void {
+const drop = (id: number) => {
+  toasts = toasts.filter((item) => item.id !== id);
+  notify();
+};
+
+export function toast(text: string, tone: Toast['tone'] = 'ok', undo?: Undo): void {
   counter += 1;
   const id = counter;
-  toasts = [...toasts.slice(-2), { id, text, tone }];
+  // one key to undo at a time: a second glass replaces the first one's note
+  toasts = [...toasts.filter((item) => !undo || !item.undo).slice(-2), { id, text, tone, undo }];
   notify();
-  window.setTimeout(() => {
-    toasts = toasts.filter((item) => item.id !== id);
-    notify();
-  }, 2600);
+  window.setTimeout(() => drop(id), undo ? STAY_WITH_KEY_MS : STAY_MS);
 }
 
 const subscribe = (listener: () => void) => {
@@ -39,6 +46,18 @@ export function ToastLayer() {
             {item.tone === 'ok' ? <Check size={14} strokeWidth={2.4} /> : <CircleAlert size={14} />}
           </span>
           {item.text}
+          {item.undo && (
+            <button
+              type="button"
+              className="press pointer-events-auto -my-1 -mr-3 h-8 cursor-pointer rounded-full bg-muted px-3 text-footnote font-semibold text-primary"
+              onClick={() => {
+                item.undo?.run();
+                drop(item.id);
+              }}
+            >
+              {item.undo.label}
+            </button>
+          )}
         </p>
       ))}
     </div>

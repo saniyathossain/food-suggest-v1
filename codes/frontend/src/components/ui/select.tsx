@@ -97,7 +97,8 @@ export function Select({ value, onChange, children, id, className, disabled, sea
       <PopoverTrigger
         id={id}
         disabled={disabled}
-        aria-label={rest['aria-label']}
+        // the name of a button hides its words: say what is chosen too
+        aria-label={rest['aria-label'] && current ? `${rest['aria-label']}: ${current.text}` : rest['aria-label']}
         aria-haspopup="listbox"
         className={trigger ? cn(trigger.className, className) : cn('field press flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-4 text-start text-subhead disabled:cursor-not-allowed disabled:opacity-50', className)}
       >

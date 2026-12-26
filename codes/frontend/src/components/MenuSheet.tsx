@@ -12,7 +12,7 @@ import { onLink, usePath } from '@/lib/router';
 import { leave } from '@/lib/signout';
 import { sectionOf } from '@/lib/section';
 import type { Bootstrap } from '@/lib/types';
-import { tone } from '@/lib/utils';
+import { QUIET } from '@/lib/utils';
 
 const row = 'press flex min-h-12 items-center gap-3 rounded-lg px-3 text-callout font-semibold transition-colors nav-link';
 
@@ -64,7 +64,7 @@ export function MenuSheet({ boot, links, onClose }: { boot: Bootstrap | undefine
       <div className="grid gap-1 sm:grid-cols-2">
         {boot?.conditions.map((condition) => (
           <a key={condition.slug} href={`/condition/${condition.slug}`} onClick={onLink} className={row} aria-current={path === `/condition/${condition.slug}` ? 'page' : undefined}>
-            <span className="tile size-9 rounded-md" style={tone(condition.color)}>
+            <span className="tile size-9 rounded-md" style={QUIET}>
               <Icon name={condition.icon} size={18} />
             </span>
             {condition.name}

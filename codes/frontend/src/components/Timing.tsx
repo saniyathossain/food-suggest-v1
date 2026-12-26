@@ -23,8 +23,8 @@ export function TimingList({ items, showCondition = false }: { items: Timing[]; 
               <h3 className="mt-0.5 text-headline">{item.title}</h3>
               <p className="mt-1 text-subhead text-muted-foreground">{item.detail}</p>
               {showCondition && item.condition && (
-                <span className="mt-2 inline-flex items-center gap-1.5 text-footnote font-semibold" style={tone(item.condition.color)}>
-                  <i className="dot" /> {item.condition.name}
+                <span className="mt-2 inline-block text-footnote font-semibold">
+                  {item.condition.name}
                 </span>
               )}
             </div>
@@ -80,8 +80,8 @@ export function HabitGrid({ items }: { items: Habit[] }) {
                   <h3 className="text-headline">{habit.title}</h3>
                   <p className="mt-1 text-subhead text-muted-foreground">{habit.detail}</p>
                   {habit.condition && (
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-footnote font-semibold" style={tone(habit.condition.color)}>
-                      <i className="dot" /> {habit.condition.name}
+                    <span className="mt-2 inline-block text-footnote font-semibold">
+                      {habit.condition.name}
                     </span>
                   )}
                 </div>

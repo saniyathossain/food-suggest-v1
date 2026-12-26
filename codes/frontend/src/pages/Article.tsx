@@ -1,19 +1,20 @@
-// One article on the page's full width, lined up with the bar: a hero (title + excerpt beside the cover; alone when the post
-// has no cover), then the body in a reading measure ("## " subheadings, "- " bullets grouped into lists) with its sources and
+// One article on the page's full width, lined up with the bar: the opening band (its photo, with the title
+// and excerpt on clear glass), then the body in a reading measure ("## " subheadings, "- " bullets grouped into lists) with its sources and
 // the disclaimer in a sticky side column, and more to read.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, ExternalLink } from '@/components/icons/page';
 import { Crumbs } from '@/components/journey/Crumbs';
 import { PlanNext } from '@/components/journey/NextStep';
 import { ErrorBox } from '@/components/kit/loaderror';
-import { Photo } from '@/components/kit/photo';
+import { Band } from '@/components/kit/band';
 import { PageBones } from '@/components/kit/routeskeleton';
 import { Disclaimer } from '@/components/Sources';
 import { endpoints, useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
+import { topicName } from '@/lib/tags';
 import type { Post, PostCard } from '@/lib/types';
-import { ArticleCard } from '@/pages/Read';
+import NotFound from '@/pages/NotFound';
+import { ArticleCard } from '@/components/ArticleCard';
 
 const headingId = (index: number) => `h-${index}`;
 
@@ -118,6 +119,7 @@ export default function Article({ slug }: { slug: string }) {
   const { t, lang, num } = useI18n();
   const { data, error } = useResource<Post>(endpoints.post(slug, lang));
   const { data: all } = useResource<PostCard[]>(endpoints.posts(lang));
+  if (error?.status === 404) return <NotFound />;
   if (error) return <main className="page"><ErrorBox message={error.message} /></main>;
   if (!data) return <PageBones shape="article" />;
   const more = (all ?? []).filter((post) => post.slug !== data.slug).slice(0, 3);
@@ -126,32 +128,33 @@ export default function Article({ slug }: { slug: string }) {
   const headings = headingsOf(lines);
   const published = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${data.published_on}T00:00:00`));
   return (
-    <main className="page grid gap-14">
+    <main className="page grid gap-6">
       <ReadingProgress />
       <Crumbs trail={[{ href: '/read', label: t.nav.read }]} here={data.title} />
       <article className="grid gap-10">
-        <header className={cn('grid items-center gap-8', data.image && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12')}>
-          <div className="grid max-w-[760px] content-center gap-5">
-            <div className="flex items-center gap-1.5 text-footnote font-medium text-muted-foreground">
-              <BookOpen size={14} /> {num(data.reading_minutes)} {t.blog.read}
+        <Band
+          fruit="melon"
+          title={data.title}
+          alt=""
+          picture={data.image ? { src: data.image, transparent: false } : null}
+          before={
+            <>
+              <BookOpen size={15} /> {num(data.reading_minutes)} {t.blog.read}
               <span aria-hidden>·</span>
               <time dateTime={data.published_on}>{published}</time>
+            </>
+          }
+        >
+          <p className="text-callout">{data.excerpt}</p>
+          {data.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {data.tags.map((tag) => (
+                <span key={tag} className="band-fact">{topicName(tag, t)}</span>
+              ))}
             </div>
-            {data.tags.length > 0 && (
-              <p className="flex flex-wrap gap-1.5">
-                {data.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-muted px-2.5 py-0.5 text-caption font-semibold capitalize text-muted-foreground">{tag.replace(/-/g, ' ')}</span>
-                ))}
-              </p>
-            )}
-            <h1 className="text-[clamp(32px,4.2vw,56px)] font-bold leading-[1.06] tracking-[-0.03em]">{data.title}</h1>
-            <p className="text-[19px] leading-[1.6] text-muted-foreground">{data.excerpt}</p>
-          </div>
-          {data.image && (
-            <Photo src={data.image} alt="" eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 840px" tone="#7458c4" className="rounded-xl" />
           )}
-        </header>
-        <div className="grid gap-10 border-t pt-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-16">
+        </Band>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-16">
           <Body lines={lines} />
           <aside className="grid content-start gap-6 lg:sticky lg:top-28 lg:self-start">
             {headings.length >= 3 && <Contents items={headings} title={t.blog.toc} />}
@@ -162,7 +165,7 @@ export default function Article({ slug }: { slug: string }) {
                   {data.sources.map((source) => (
                     <li key={source.title} className="text-subhead">
                       {source.url ? (
-                        <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1.5 font-semibold text-primary">
+                        <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1.5 py-0.5 font-semibold text-primary">
                           {source.publisher}: {source.title} <ExternalLink size={13} className="mt-1 shrink-0" />
                         </a>
                       ) : (
@@ -180,7 +183,7 @@ export default function Article({ slug }: { slug: string }) {
         </div>
       </article>
       {more.length > 0 && (
-        <section className="grid gap-4">
+        <section className="mt-8 grid gap-4">
           <h2 className="text-title-2 font-bold">{t.blog.more}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((post) => (

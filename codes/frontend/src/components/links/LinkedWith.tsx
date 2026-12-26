@@ -50,9 +50,9 @@ export function LinkedWith({ from }: { from: string }) {
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <LinkBadge verdict={item.verdict} />
                 {href ? (
-                  <a href={href} onClick={onLink} className="min-w-0 break-words text-subhead font-semibold transition-colors hover:text-foreground">{name}</a>
+                  <a href={href} onClick={onLink} className="min-w-0 break-words py-0.5 text-subhead font-semibold transition-colors hover:text-foreground">{name}</a>
                 ) : (
-                  <span className="min-w-0 break-words text-subhead font-semibold">{name}</span>
+                  <span className="min-w-0 break-words py-0.5 text-subhead font-semibold">{name}</span>
                 )}
                 {kind === '' && <span className="text-caption text-muted-foreground">{t.links.kinds[item.other.kind]}</span>}
               </p>

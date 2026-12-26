@@ -1,6 +1,7 @@
 // Sign in, create an account, forgot password, reset password: one calm card each. Field errors come from the API, under
 // their field. After signing in you return to the page that sent you here (or your plan / the welcome steps).
 import { useState, type FormEvent, type ReactNode } from 'react';
+import type { Dictionary } from '@/lang/en';
 import { KeyRound } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,30 @@ import { nextPath, signIn, signUp } from '@/lib/auth';
 import { readPrefs } from '@/lib/prefs';
 import { useI18n } from '@/lib/i18n';
 import { navigate, onLink } from '@/lib/router';
+
+const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LEAST_PASSWORD = 8;
+
+type Answers = { name: string; email: string; password: string };
+
+/** What is missing, said before anything is sent. */
+function wrongWith(mode: AuthMode, { name, email, password }: Answers, t: Dictionary): Record<string, string> {
+  const wrong: Record<string, string> = {};
+  if (mode === 'register' && !name.trim()) wrong.name = t.auth.nameNeeded;
+  if (mode !== 'reset' && !LOOKS_LIKE_EMAIL.test(email.trim())) wrong.email = t.auth.emailNeeded;
+  if (mode === 'login' && !password) wrong.password = t.auth.passwordNeeded;
+  if ((mode === 'register' || mode === 'reset') && password.length < LEAST_PASSWORD) wrong.password = t.auth.passwordShort;
+  return wrong;
+}
+
+/** The server's refusal in the reader's language: a field it names after the first check can only mean one thing on each page. */
+function refusalOf(mode: AuthMode, error: unknown, t: Dictionary): Record<string, string> {
+  if (!(error instanceof ApiError)) return { email: t.auth.failed };
+  if (error.status === 429) return { email: t.auth.tooMany };
+  if (error.status === 503 && mode === 'forgot') return { email: t.auth.forgotOff };
+  if (error.fields.email) return { email: mode === 'login' ? t.auth.wrong : mode === 'register' ? t.auth.taken : t.auth.emailNeeded };
+  return Object.keys(error.fields).length > 0 ? error.fields : { email: t.auth.failed };
+}
 
 export type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
@@ -46,8 +71,14 @@ export default function Auth({ mode, canMail = true }: { mode: AuthMode; canMail
   };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const wrong = wrongWith(mode, { name, email, password }, t);
+    setErrors(wrong);
+    const [first] = Object.keys(wrong);
+    if (first) {
+      document.getElementById(first)?.focus();
+      return;
+    }
     setBusy(true);
-    setErrors({});
     try {
       if (mode === 'login') {
         await signIn(email, password);
@@ -82,10 +113,7 @@ export default function Auth({ mode, canMail = true }: { mode: AuthMode; canMail
         setDone(true);
       }
     } catch (error) {
-      if (error instanceof ApiError && error.status === 429) setErrors({ email: t.auth.tooMany });
-      else if (error instanceof ApiError && error.status === 503 && mode === 'forgot') setErrors({ email: t.auth.forgotOff });
-      else if (error instanceof ApiError && Object.keys(error.fields).length > 0) setErrors(error.fields);
-      else setErrors({ email: error instanceof Error ? error.message : String(error) });
+      setErrors(refusalOf(mode, error, t));
     } finally {
       setBusy(false);
     }
@@ -132,12 +160,12 @@ export default function Auth({ mode, canMail = true }: { mode: AuthMode; canMail
         <div className="grid gap-1.5 text-subhead text-muted-foreground">
           {mode === 'login' && (
             <>
-              <a href="/forgot" onClick={onLink} className="w-fit font-semibold text-primary">
+              <a href="/forgot" onClick={onLink} className="w-fit py-1 font-semibold text-primary">
                 {t.auth.forgot}
               </a>
               <p>
                 {t.auth.noAccount}{' '}
-                <a href={`/register${location.search}`} onClick={onLink} className="font-semibold text-primary">
+                <a href={`/register${location.search}`} onClick={onLink} className="inline-block py-1 font-semibold text-primary">
                   {t.auth.signUp}
                 </a>
               </p>
@@ -146,7 +174,7 @@ export default function Auth({ mode, canMail = true }: { mode: AuthMode; canMail
           {mode !== 'login' && (
             <p>
               {t.auth.haveAccount}{' '}
-              <a href="/login" onClick={onLink} className="font-semibold text-primary">
+              <a href="/login" onClick={onLink} className="inline-block py-1 font-semibold text-primary">
                 {t.auth.signIn}
               </a>
             </p>

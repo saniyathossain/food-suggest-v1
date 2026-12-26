@@ -29,7 +29,7 @@ export function PlacePick({ id, value, onChange, disabled }: Props) {
       <RemoteSelect id={id} kind="places" aria-label={t.places.label} value={value} onChange={onChange} emptyLabel={t.fastTimes.notChosen} disabled={disabled} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {canLocate() && <Button variant="ghost" size="sm" className="-ml-4" icon={MapPin} state={isLooking ? 'busy' : 'idle'} disabled={disabled} onClick={() => void look()}>{t.places.nearest}</Button>}
-        <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" className="text-caption text-muted-foreground">{t.places.credit}</a>
+        <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" className="inline-block w-fit py-1 text-caption text-muted-foreground">{t.places.credit}</a>
       </div>
       {failure && <p role="alert" className="text-footnote">{t.places[failure]}</p>}
     </div>

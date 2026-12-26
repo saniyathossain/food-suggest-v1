@@ -65,7 +65,8 @@ export function FilterBar<Sort extends string>({ label, query, onQuery, placehol
   const { t } = useI18n();
   const [opened, setOpened] = useState<string | null>(null);
   const { bar, stuck } = useStuck();
-  const offered = fields.filter((field) => field.options.length > 0);
+  // while the list is on its way its choices are not known yet: the key holds its place, so the line does not grow when they arrive
+  const offered = busy ? fields : fields.filter((field) => field.options.length > 0);
   const asked = offered.filter((field) => field.picked.length > 0);
   return (
     <div ref={bar} className="filter-bar no-print" data-stuck={stuck ? '' : undefined}>

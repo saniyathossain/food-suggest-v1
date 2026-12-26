@@ -55,3 +55,34 @@ A picture that fails to load never shows the browser's broken-image icon. `Photo
 - Image variants are stored at 32/160/480/960/1600 px; a 640 px step would trim the phone hero. Needs media regeneration, so left open.
 - The first stylesheet is render-blocking; it cannot be inlined because the CSP has `style-src 'self'`.
 - Numbers vary by about 5 points between runs on a laptop; the browser pane open at the same time skews them, so the batch ran with it closed.
+
+# Second pass, 2026-12-26 (glass heads, faster first screen)
+
+Private instance, port 8110, first visit (nothing cached), Lighthouse's own slow phone and its desktop. One run per page, one after another
+on a quiet machine; runs differ by a few points.
+
+| Page (phone) | Before: score, LCP | After: score, LCP |
+|---|---|---|
+| `/` | 86, 2.8 s (blocked 390 ms) | 99, 2.2 s (0 ms) |
+| `/foods` | 91, 3.6 s | 94, 3.2 s |
+| `/condition/diabetes` | 86, 4.2 s | 97, 2.6 s |
+| `/food/white-rice` | 89, 3.8 s | 97, 2.6 s |
+| `/read` | 83, 4.8 s | 91, 3.5 s |
+| `/recipes` | the run gave no score | 91, 3.5 s |
+
+After, on desktop: 100 on all six (LCP 0.5 to 0.7 s); desktop was not measured before this pass. Accessibility, best practices and SEO are 100
+and CLS is 0 on every run after. First download: 138.5 to 130.8 KB (brotli).
+
+| Cause | Fix |
+|---|---|
+| About 80 KB of code that no first screen needs (moving icons, status island, conditions menu, question and note layers) came at the first idle moment, ahead of the page's own words | `lib/settled.ts`: it waits for `load` plus 1.5 s, or the reader's first move |
+| The page's code and picture were found late | `services/shell.rs` and `support/bundle.rs` name the page's module and picture in the HTML; `public/theme.js` asks for its data at once |
+| The first cards of `/foods` and `/recipes` loaded their pictures lazily | `eager` on the first two |
+| New content began unseen, so it counted as painted late | `lib/reveal.ts` starts faint (0.35), not at 0 |
+| The home page jumped while scrolling (0.54 to 1.07 in the sweep, which scrolls; Lighthouse does not) | the lower parts hold their place while their data loads; now 0.04 or less |
+| A member's home page jumped when the plan arrived (0.07 to 0.43) | `FirstRun` holds its place, `kit/kept.tsx` remembers how tall the plan's parts stood; now 0.001 from the second visit with a plan |
+
+Tried and dropped: grouping small files into larger ones (several forms). It made pages heavier (the condition page 32 to 63–75 KB).
+
+Still open: the first visit after a plan is made still moves once (0.07 to 0.19), since no height is remembered yet. `/read` and `/recipes`
+stay at 91 on the slow phone: their words are drawn by the script, so the next step would be drawing them on the server.

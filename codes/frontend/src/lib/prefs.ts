@@ -24,12 +24,26 @@ function withWaterEnd(saved: Prefs): Prefs {
   return { ...saved, water: { until: until ?? (day === new Date().toDateString() ? new Date().setHours(24, 0, 0, 0) : 0), glasses } };
 }
 
+/** A link can ask for its language (`?lang=bn`, as the sitemap lists them); it wins until the reader switches. */
+function askedLang(): Lang | undefined {
+  const asked = new URLSearchParams(location.search).get('lang');
+  return asked === 'bn' || asked === 'en' ? asked : undefined;
+}
+
+function forgetAskedLang(): void {
+  const address = new URL(location.href);
+  if (!address.searchParams.has('lang')) return;
+  address.searchParams.delete('lang');
+  history.replaceState(history.state, '', address);
+}
+
 function load(): Prefs {
   // a first visit speaks the device's language (public/theme.js set it before first paint)
   const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { until: 0, glasses: 0 }, fasting: NO_FASTING };
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? withWaterEnd(withPlace({ ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) })) : fallback;
+    const saved = raw ? withWaterEnd(withPlace({ ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) })) : fallback;
+    return { ...saved, lang: askedLang() ?? saved.lang };
   } catch {
     return fallback;
   }
@@ -44,6 +58,7 @@ function apply(prefs: Prefs): void {
 }
 
 export function setPrefs(patch: Partial<Prefs>): void {
+  if (patch.lang) forgetAskedLang();
   current = { ...current, ...patch };
   apply(current);
   try {

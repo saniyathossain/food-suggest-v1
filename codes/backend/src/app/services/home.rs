@@ -1,21 +1,25 @@
-//! The home page's first paint: what it opens with, and its largest image. A visitor sees today's food, a member the next meal; the
-//! browser would only learn either URL after the app and its data load, so the server names it in the page head as a preload.
-//! The srcset and sizes must match the page exactly (frontend: pages/home/{Hero,Dashboard}.tsx, components/kit/{cutout,photo}.tsx).
-use crate::app::dtos::catalog::{FrontDto, FrontPickDto};
+//! A page's first paint: what it opens with, and its largest image. On the home page a visitor sees today's food and a member the next
+//! meal; a condition opens with a food it is advised to eat. The browser would only learn the picture's URL after the app and its data load,
+//! so the server names it in the page head as a preload (services/shell.rs). The srcset and sizes must match the page exactly
+//! (frontend: pages/home/{Hero,Dashboard}.tsx, components/kit/{band,cutout,photo}.tsx).
+use crate::app::dtos::catalog::{ConditionPickDto, FrontDto, FrontPickDto};
 use crate::app::enums::Verdict;
-use crate::app::models::food;
+use crate::app::models::{condition, food};
 use crate::app::repositories::CatalogSnapshot;
 use crate::app::services::catalog::season_of;
 use crate::app::services::CatalogIndex;
 use crate::app::support::clock::{current_month, day_number};
 
 const COUNTRY: &str = "BD";
-const CUTOUT_WIDTHS: [u32; 4] = [160, 480, 960, 1600];
+const WIDTHS: [u32; 4] = [160, 480, 960, 1600];
 /// on a phone the hero is drawn about 300 px wide: "270px" makes a 1.75x screen pick the 480 file, not the 960 one
 const CUTOUT_SIZES: &str = "(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px";
 const PICK_SIZES: &str = "(max-width: 640px) 400px, 530px";
-const PHOTO_WIDTHS: [u32; 4] = [160, 480, 960, 1600];
-const PHOTO_SIZES: &str = "(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px";
+/// the opening band of a condition, a food, a recipe and an article (components/kit/band.tsx)
+pub const BAND_CUTOUT_SIZES: &str = "(max-width: 767px) 270px, 560px";
+pub const BAND_PHOTO_SIZES: &str = "(max-width: 767px) 270px, 1380px";
+/// the groups whose foods stand best alone in a condition's band
+const FRESH: [&str; 2] = ["fruits", "vegetables"];
 
 fn minutes(time: &str) -> Option<u16> {
     let (hours, minutes) = time.split_once(':')?;
@@ -60,27 +64,42 @@ pub fn front(index: &CatalogIndex) -> FrontDto {
     }
 }
 
-fn preload_link(id: i32, widths: &[u32], sizes: &str) -> String {
-    let srcset = widths.iter().map(|width| format!("/media/{id}?w={width} {width}w")).collect::<Vec<_>>().join(", ");
-    format!(r#"<link rel="preload" as="image" href="/media/{id}?w=960" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high" />"#)
+/// The food a condition's page opens with: one it is advised to eat, with a cut-out, fresh ones first; the same one every time, and a
+/// different one for most conditions.
+pub fn condition_pick(index: &CatalogIndex<'_>, condition: &condition::Model) -> Option<ConditionPickDto> {
+    let advised: Vec<&food::Model> = index
+        .snapshot
+        .rules
+        .iter()
+        .filter(|rule| rule.condition_id == condition.id && rule.verdict == Verdict::Recommended)
+        .filter_map(|rule| index.food(rule.food_id))
+        .filter(|food| food.cutout_media_id.is_some())
+        .collect();
+    let fresh: Vec<&food::Model> = advised.iter().copied().filter(|food| FRESH.contains(&index.category_slug(food.category_id).as_str())).collect();
+    let worthy = if fresh.is_empty() { advised } else { fresh };
+    let turn = usize::try_from(condition.id).ok()?.checked_rem(worthy.len())?;
+    let food = *worthy.get(turn)?;
+    Some(ConditionPickDto { slug: food.slug.clone(), name: index.text(&food.name), cutout: index.food_cutout(food)?, category: index.category_slug(food.category_id) })
+}
+
+/// `<link rel="preload">` for a library picture (`/media/{id}`) drawn at `sizes`.
+pub fn preload_link(url: &str, sizes: &str) -> String {
+    let srcset = WIDTHS.iter().map(|width| format!("{url}?w={width} {width}w")).collect::<Vec<_>>().join(", ");
+    format!(r#"<link rel="preload" as="image" href="{url}?w=960" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high" />"#)
 }
 
 /// `<link rel="preload">` for a visitor's first picture, or None when no food is worthy this month.
 pub fn pick_preload(snapshot: &CatalogSnapshot) -> Option<String> {
     let id = pick_of_day(snapshot, current_month(), day_number())?.cutout_media_id?;
-    Some(preload_link(id, &CUTOUT_WIDTHS, PICK_SIZES))
+    Some(preload_link(&format!("/media/{id}"), PICK_SIZES))
 }
 
 /// `<link rel="preload">` for the next meal's picture at `now` (minute of the day), or None without slots or pictures.
 pub fn hero_preload(snapshot: &CatalogSnapshot, now: u16) -> Option<String> {
     let slots: Vec<_> = snapshot.meal_slots.iter().filter(|slot| slot.country_code == COUNTRY).collect();
     let next = slots.iter().find(|slot| minutes(&slot.time_hint).is_some_and(|start| start >= now)).or_else(|| slots.first())?;
-    let (id, widths, sizes): (i32, &[u32], &str) = match (next.cutout_media_id, next.media_id) {
-        (Some(id), _) => (id, &CUTOUT_WIDTHS, CUTOUT_SIZES),
-        (None, Some(id)) => (id, &PHOTO_WIDTHS, PHOTO_SIZES),
-        (None, None) => return None,
-    };
-    Some(preload_link(id, widths, sizes))
+    let id = next.cutout_media_id.or(next.media_id)?;
+    Some(preload_link(&format!("/media/{id}"), CUTOUT_SIZES))
 }
 
 #[cfg(test)]

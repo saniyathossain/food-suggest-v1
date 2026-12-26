@@ -114,7 +114,7 @@ function SourceLine({ variant }: { variant: FoodVariant }) {
     <p className="flex flex-wrap items-center gap-1.5 border-t pt-4 text-footnote text-muted-foreground">
       {t.food.source}:
       {variant.source_url ? (
-        <a href={variant.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary">
+        <a href={variant.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-1 font-semibold text-primary">
           {variant.source} <ExternalLink size={13} />
         </a>
       ) : (

@@ -3,7 +3,7 @@
 import { ArrowRight, BookOpen, Check, ShieldKey } from '@/components/icons/page';
 import { Carousel } from '@/components/kit/carousel';
 import { SectionTitle } from '@/components/kit/section';
-import { ArticleCard } from '@/pages/Read';
+import { ArticleCard } from '@/components/ArticleCard';
 import { endpoints, useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
@@ -14,7 +14,9 @@ const SOURCES = ['NHS', 'WHO', 'NIH · MedlinePlus', 'Harvard T.H. Chan', 'Briti
 
 function Articles() {
   const { t, lang } = useI18n();
-  const { data } = useResource<PostCard[]>(endpoints.posts(lang));
+  const { data, error } = useResource<PostCard[]>(endpoints.posts(lang));
+  // its place is held while the list is on its way, so what stands below does not jump
+  if (!data && !error) return <span aria-hidden className="block h-[560px] md:h-[520px]" />;
   if (!data || data.length === 0) return null;
   return (
     <section aria-labelledby="articles-title">

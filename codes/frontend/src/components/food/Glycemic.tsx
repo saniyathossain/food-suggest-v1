@@ -130,7 +130,7 @@ export function GlycemicPanel({ glycemic, className }: { glycemic: Glycemic; cla
         {glycemic.source && (
           <p className="text-footnote text-muted-foreground">
             {glycemic.source.url ? (
-              <a href={glycemic.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary">
+              <a href={glycemic.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-1 font-semibold text-primary">
                 {glycemic.source.publisher} <ExternalLink size={12} />
               </a>
             ) : (

@@ -9,14 +9,18 @@ import { MenuBar } from '@/components/MenuBar';
 import { TabBar } from '@/components/TabBar';
 import { OutageScreen } from '@/components/Outage';
 import { endpoints, useResource } from '@/lib/api';
-import { useI18n } from '@/lib/i18n';
+import { loadAdminWords, useI18n } from '@/lib/i18n';
+import { readPrefs } from '@/lib/prefs';
 import { useAuth } from '@/lib/auth';
-import { match, navigate, usePath } from '@/lib/router';
+import { goToPart, match, navigate, usePath } from '@/lib/router';
+import { useSettled } from '@/lib/settled';
+import { useRouteTitle } from '@/lib/title';
 import type { Bootstrap } from '@/lib/types';
 import Home from '@/pages/Home';
 import { StatusIsland } from '@/components/island/StatusIsland';
 
 const MealIsland = lazy(() => import('@/components/island/MealIsland').then((module) => ({ default: module.MealIsland })));
+const NotFound = lazy(() => import('@/pages/NotFound'));
 const Condition = lazy(() => import('@/pages/Condition'));
 const Plan = lazy(() => import('@/pages/Plan'));
 const Fasting = lazy(() => import('@/pages/Fasting'));
@@ -24,7 +28,7 @@ const Foods = lazy(() => import('@/pages/Foods'));
 const Planner = lazy(() => import('@/pages/Planner'));
 const Medicines = lazy(() => import('@/pages/Medicines'));
 const Medicine = lazy(() => import('@/pages/Medicine'));
-const Admin = lazy(() => import('@/pages/Admin'));
+const Admin = lazy(() => Promise.all([import('@/pages/Admin'), loadAdminWords(readPrefs().lang)]).then(([page]) => page));
 const Bmi = lazy(() => import('@/pages/Bmi'));
 const Food = lazy(() => import('@/pages/Food'));
 const Recipes = lazy(() => import('@/pages/Recipes'));
@@ -44,6 +48,7 @@ const chunks = [
   () => import('@/pages/home/More'),
   () => import('@/components/MenuSheet'),
   () => import('@/lib/switching'),
+  () => import('@/pages/NotFound'),
   () => import('@/pages/Condition'),
   () => import('@/pages/Plan'),
   () => import('@/pages/Fasting'),
@@ -110,7 +115,8 @@ function Screen({ boot, path }: { boot: Bootstrap; path: string }) {
   if (path === '/planner') return <Signed next={path}><Planner /></Signed>;
   if (path === '/foods') return <Foods boot={boot} />;
   if (path === '/admin' || path.startsWith('/admin/')) return <Admin />;
-  return <Home boot={boot} />;
+  if (path === '/') return <Home boot={boot} />;
+  return <NotFound />;
 }
 
 function useSpotlightKeys(): [boolean, (open: boolean) => void] {
@@ -138,22 +144,43 @@ function useSpotlightKeys(): [boolean, (open: boolean) => void] {
   return [open, setOpen];
 }
 
+/** The first stop of the Tab key: over the bar, straight to the page. */
+function SkipLink() {
+  const { t } = useI18n();
+  const skip = () => {
+    const main = document.querySelector('main');
+    main?.setAttribute('tabindex', '-1');
+    main?.focus();
+  };
+  return (
+    <button type="button" onClick={skip} className="skip-link main-key">
+      {t.missing.skip}
+    </button>
+  );
+}
+
 export default function App() {
   const { lang } = useI18n();
   const path = usePath();
   const { data: boot, error } = useResource<Bootstrap>(endpoints.bootstrap(lang));
   const [spotlight, setSpotlight] = useSpotlightKeys();
+  const settled = useSettled();
+  useRouteTitle(path);
   useEffect(whenIdle, []);
+  useEffect(() => goToPart(location.hash.slice(1)), []);
   const bones = <RouteBones home={path === '/'} />;
   return (
     <StatusIsland>
+      <SkipLink />
       <MenuBar boot={boot} />
       <TabBar />
       <OutageScreen />
-      <Suspense fallback={null}>
-        <ConfirmHost />
-        <ToastLayer />
-      </Suspense>
+      {settled && (
+        <Suspense fallback={null}>
+          <ConfirmHost />
+          <ToastLayer />
+        </Suspense>
+      )}
       {spotlight && (
         <Suspense fallback={null}>
           <Spotlight boot={boot} onClose={() => setSpotlight(false)} />
@@ -170,7 +197,7 @@ export default function App() {
           <Screen boot={boot} path={path} />
         </Suspense>
       )}
-      {boot && (
+      {boot && settled && (
         <Suspense fallback={null}>
           <MealIsland boot={boot} />
         </Suspense>

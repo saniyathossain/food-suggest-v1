@@ -1,10 +1,13 @@
+use crate::app::http::controllers::page;
+use crate::bootstrap::AppState;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::HeaderValue;
 use axum::response::Response;
+use axum::routing::get;
 use axum::Router;
 use std::path::Path;
 use tower::ServiceBuilder;
-use tower_http::services::{ServeDir, ServeFile};
+use tower_http::services::ServeDir;
 use tower_http::set_header::SetResponseHeaderLayer;
 
 const PAGE_CACHE: &str = "no-cache";
@@ -18,14 +21,16 @@ async fn cache_policy(mut response: Response) -> Response {
     response
 }
 
-/// The built React app: hashed assets cached forever, everything else falls back to index.html (SPA).
-pub fn router<State: Clone + Send + Sync + 'static>(web_root: &str) -> Router<State> {
-    let root = Path::new(web_root);
+/// The built React app: hashed assets cached forever and sent as the build packed them (`.br`, `.gz` beside each file); any address that is
+/// not a file gets the shell (controllers/page.rs).
+pub fn router(state: &AppState) -> Router<AppState> {
+    let root = Path::new(&state.config.app.web_root);
     let assets = ServiceBuilder::new()
         .layer(SetResponseHeaderLayer::overriding(CACHE_CONTROL, HeaderValue::from_static("public, max-age=31536000, immutable")))
-        .service(ServeDir::new(root.join("assets")));
+        .service(ServeDir::new(root.join("assets")).precompressed_br().precompressed_gzip());
+    let shell = get(page::show).with_state(state.clone());
     let pages: Router = Router::new()
-        .fallback_service(ServeDir::new(root).fallback(ServeFile::new(root.join("index.html"))))
+        .fallback_service(ServeDir::new(root).append_index_html_on_directories(false).fallback(shell))
         .layer(axum::middleware::map_response(cache_policy));
     Router::new().nest_service("/assets", assets).fallback_service(pages)
 }

@@ -8,6 +8,7 @@ import { loadLanguage } from '@/lib/i18n';
 import { readPrefs } from '@/lib/prefs';
 import { installReveal } from '@/lib/reveal';
 import { banglaFontReady, warmOtherLanguage } from '@/lib/warm';
+import { watchFirstScreen } from '@/lib/settled';
 import { watchForNewBuild } from '@/lib/stale';
 import '@/index.css';
 
@@ -25,6 +26,7 @@ for (const name of ['alert', 'confirm', 'prompt'] as const) {
 }
 
 markDeviceStrain();
+watchFirstScreen();
 installChrome();
 const root = document.getElementById('root');
 // a Bangla reader's dictionary arrives before the first render (never an English flash); English needs no wait

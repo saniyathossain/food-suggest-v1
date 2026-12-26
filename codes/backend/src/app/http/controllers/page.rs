@@ -1,28 +1,82 @@
-//! The SPA shell for the home page, with its largest image preloaded (services/home.rs): the next meal for someone signed in, today's
-//! food for a visitor. Other paths get the plain shell.
+//! The app's shell for every address: the built index.html with what the server already knows about the page (services/shell.rs) written
+//! into its head: the title and description, the page's code and its largest picture. An address that is no page answers 404, and the app
+//! draws its not-found page there.
+use crate::app::dtos::LocaleQuery;
+use crate::app::enums::Locale;
 use crate::app::http::middleware::session::cookie_token;
-use crate::app::services::home::{hero_preload, pick_preload};
+use crate::app::services::shell::{escaped, page_at, Reader, Shell};
 use crate::app::support::clock::current_minute;
 use crate::bootstrap::AppState;
-use axum::extract::State;
+use axum::extract::{Query, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::request::Parts;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use std::path::Path;
 
-pub async fn home(State(state): State<AppState>, parts: Parts) -> Response {
+const TITLE: (&str, &str) = ("<title>", "</title>");
+const DESCRIPTION: (&str, &str) = ("<meta name=\"description\" content=\"", "\"");
+
+/// `html` with what stands between two marks replaced; unchanged when a mark is missing.
+fn put_between(html: &str, (open, close): (&str, &str), text: &str) -> String {
+    let Some(start) = html.find(open).map(|at| at + open.len()) else { return html.to_owned() };
+    let Some(end) = html[start..].find(close).map(|at| at + start) else { return html.to_owned() };
+    format!("{}{}{}", &html[..start], escaped(text), &html[end..])
+}
+
+fn dressed(html: &str, shell: &Shell, files: &[&str], locale: Locale) -> String {
+    let mut page = html.to_owned();
+    if let Some(title) = &shell.title {
+        page = put_between(&page, TITLE, title);
+    }
+    if let Some(description) = &shell.description {
+        page = put_between(&page, DESCRIPTION, description);
+    }
+    let code = files.iter().map(|file| format!(r#"<link rel="modulepreload" crossorigin href="/{file}" />"#));
+    let head: String = shell.picture.iter().cloned().chain(code).map(|line| format!("  {line}\n  ")).collect();
+    page = page.replacen("</head>", &format!("{head}</head>"), 1);
+    if locale == Locale::Bn {
+        page = page.replacen("<html lang=\"en\"", "<html lang=\"bn\"", 1);
+    }
+    page
+}
+
+pub async fn show(State(state): State<AppState>, Query(query): Query<LocaleQuery>, parts: Parts) -> Response {
     let path = Path::new(&state.config.app.web_root).join("index.html");
-    let Ok(shell) = tokio::fs::read_to_string(&path).await else {
+    let Ok(html) = tokio::fs::read_to_string(&path).await else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    // a catalog hiccup only loses the preload, never the page
-    let is_member = cookie_token(&parts).is_some();
-    let snapshot = state.catalog.snapshot().await.ok();
-    let preload = snapshot.and_then(|snapshot| if is_member { hero_preload(&snapshot, current_minute()) } else { pick_preload(&snapshot) });
-    let body = match preload {
-        Some(link) => shell.replacen("</head>", &format!("  {link}\n  </head>"), 1),
-        None => shell,
+    let locale = query.locale(Locale::En);
+    let reader = Reader { locale, is_member: cookie_token(&parts).is_some(), minute: current_minute() };
+    // a catalog hiccup only loses what the head would say, never the page
+    let (status, shell) = match state.catalog.snapshot().await {
+        Err(_) => (StatusCode::OK, Shell::default()),
+        Ok(snapshot) => page_at(&snapshot, parts.uri.path(), reader).map_or((StatusCode::NOT_FOUND, Shell::default()), |shell| (StatusCode::OK, shell)),
     };
-    ([(CONTENT_TYPE, "text/html; charset=utf-8"), (CACHE_CONTROL, "no-cache")], body).into_response()
+    let body = dressed(&html, &shell, &state.bundle.files_of(shell.module), locale);
+    (status, [(CONTENT_TYPE, "text/html; charset=utf-8"), (CACHE_CONTROL, "no-cache")], body).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::dressed;
+    use crate::app::enums::Locale;
+    use crate::app::services::shell::Shell;
+
+    const HTML: &str = "<html lang=\"en\"><head><meta name=\"description\" content=\"old\" /><title>Old</title></head><body></body></html>";
+
+    #[test]
+    fn the_head_says_what_the_page_is() {
+        let shell = Shell { title: Some("Rice <b>".to_owned()), description: Some("A \"grain\"".to_owned()), picture: Some("<link rel=\"preload\" />".to_owned()), module: "" };
+        let page = dressed(HTML, &shell, &["assets/Food-1.js"], Locale::Bn);
+        assert!(page.starts_with("<html lang=\"bn\">"));
+        assert!(page.contains("<title>Rice &lt;b&gt;</title>") && page.contains("content=\"A &quot;grain&quot;\""));
+        assert!(page.contains("<link rel=\"preload\" />") && page.contains("rel=\"modulepreload\" crossorigin href=\"/assets/Food-1.js\""));
+        assert!(page.ends_with("</head><body></body></html>"));
+    }
+
+    #[test]
+    fn a_page_the_server_knows_nothing_about_stays_as_built() {
+        assert_eq!(dressed(HTML, &Shell::default(), &[], Locale::En), HTML);
+    }
 }

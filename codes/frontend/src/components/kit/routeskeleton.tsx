@@ -1,6 +1,7 @@
 // The skeleton of each page, shaped like it (Shell Console's RouteSkeleton): the Suspense fallback while a page's code arrives, and
 // what a page shows while its first data (or the data in a new language) is on the way.
 import { cn } from '@/lib/utils';
+import { BandBones } from '@/components/kit/band';
 import { Bone, CardBone, FoodGridBones, LaneBones, RowBone, ShelfBones, TextBone, TitleBone } from '@/components/kit/bones';
 
 export type PageShape = 'home' | 'condition' | 'plan' | 'foods' | 'food' | 'recipe' | 'article' | 'bmi' | 'admin';
@@ -27,20 +28,11 @@ function HomeBones() {
   );
 }
 
-/** pages/Condition.tsx under its back link: the 21:9 photo header (name over it), the three tabs, the verdict lanes. */
+/** pages/Condition.tsx under its back link: the opening band, the three tabs, the verdict lanes. */
 export function ConditionBones() {
   return (
     <div aria-busy="true" className="grid gap-8">
-      <div className="relative">
-        <Bone className="aspect-[21/9] min-h-[300px] w-full rounded-2xl" />
-        <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-5 sm:p-8">
-          <span className="size-16 shrink-0 rounded-xl bg-card/70 sm:size-20" />
-          <div className="grid flex-1 gap-2.5">
-            <span className="block h-9 w-48 max-w-full rounded-full bg-card/70" />
-            <span className="block h-3.5 w-96 max-w-full rounded-full bg-card/50" />
-          </div>
-        </div>
-      </div>
+      <BandBones />
       <div className="flex gap-2">
         <Bone className="h-10 w-24 rounded-full" />
         <Bone className="h-10 w-32 rounded-full" />
@@ -51,39 +43,12 @@ export function ConditionBones() {
   );
 }
 
-/** pages/Recipe.tsx: the breadcrumb, the photo-and-facts header card, the video beside its note. */
+/** pages/Recipe.tsx: the breadcrumb, the opening band, the video beside its note. */
 function RecipeBones() {
   return (
     <div className="grid gap-10">
       <TextBone className="h-4 w-56" />
-      <div className="surface grid gap-6 rounded-xl p-3 sm:p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
-        <Bone className="aspect-[4/3] w-full rounded-xl" />
-        <div className="grid content-center gap-5 px-2 pb-3 lg:px-0 lg:py-4 lg:pr-6">
-          <div className="grid gap-3">
-            <TextBone className="h-11 w-4/5 rounded-xl" />
-            <TextBone className="h-11 w-1/2 rounded-xl" />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {['w-20', 'w-24', 'w-24', 'w-16'].map((width, index) => (
-              <Bone key={index} className={cn('h-7 rounded-full', width)} />
-            ))}
-          </div>
-          <div className="grid gap-2">
-            <TextBone className="h-3.5" />
-            <TextBone className="h-3.5 w-3/4" />
-          </div>
-          <div className="flex gap-5">
-            <TextBone className="h-4 w-20" />
-            <TextBone className="h-4 w-20" />
-            <TextBone className="h-4 w-24" />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Bone key={index} className="h-6 w-28 rounded-full" />
-            ))}
-          </div>
-        </div>
-      </div>
+      <BandBones />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-8">
         <Bone className="aspect-video w-full rounded-xl" />
         <div className="order-first grid content-start gap-3 lg:order-none lg:pt-2">
@@ -99,26 +64,13 @@ function RecipeBones() {
   );
 }
 
-/** pages/Article.tsx: the hero (words beside the cover), then the reading column beside its sources. */
+/** pages/Article.tsx: the opening band, then the reading column beside its sources. */
 function ArticleBones() {
   return (
     <div className="grid gap-10">
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
-        <div className="grid max-w-[760px] gap-5">
-          <TextBone className="h-4 w-28" />
-          <TextBone className="h-3 w-24" />
-          <div className="grid gap-3">
-            <TextBone className="h-12 w-11/12 rounded-xl" />
-            <TextBone className="h-12 w-3/5 rounded-xl" />
-          </div>
-          <div className="grid gap-2.5">
-            <TextBone />
-            <TextBone className="w-4/5" />
-          </div>
-        </div>
-        <Bone className="aspect-[4/3] w-full rounded-xl" />
-      </div>
-      <div className="grid gap-10 border-t pt-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-16">
+      <TextBone className="h-4 w-56" />
+      <BandBones />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-16">
         <div className="grid gap-3">
           {['w-full', 'w-full', 'w-11/12', 'w-2/3'].map((width, index) => (
             <TextBone key={index} className={cn('h-4', width)} />
@@ -142,17 +94,7 @@ function ArticleBones() {
 export function FoodBones() {
   return (
     <div className="grid gap-8">
-      <div className="grid gap-6 md:grid-cols-[minmax(0,420px)_1fr]">
-        <Bone className="aspect-square w-full rounded-2xl" />
-        <div className="grid content-center gap-4">
-          <TextBone className="h-4 w-32" />
-          <TextBone className="h-10 w-2/3" />
-          <div className="flex gap-2">
-            <Bone className="h-8 w-28 rounded-full" />
-            <Bone className="h-8 w-28 rounded-full" />
-          </div>
-        </div>
-      </div>
+      <BandBones />
       <div className="surface grid gap-4 rounded-xl p-6">
         <TitleBone />
         <Bone className="h-40 w-full" />

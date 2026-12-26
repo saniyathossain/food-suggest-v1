@@ -7,7 +7,7 @@ import { Cutout } from '@/components/kit/cutout';
 import { Photo } from '@/components/kit/photo';
 import { FoodRow } from '@/components/FoodRow';
 import { PairNotes } from '@/components/food/PairNotes';
-import { Lane, Lanes } from '@/components/Lanes';
+import { Lanes } from '@/components/Lanes';
 import { verdictColor } from '@/components/Verdict';
 import { clock, useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
@@ -28,8 +28,8 @@ export function ProfileBar({ boot, data }: { boot: Bootstrap; data: Plan }) {
       </span>
       <span className={pill}>{t.gender[data.profile.gender]}</span>
       {data.profile.conditions.map((condition) => (
-        <a key={condition.slug} href={`/condition/${condition.slug}`} onClick={onLink} className={`${pill} press hover:border-primary/40`} style={tone(condition.color)}>
-          <i className="dot" /> {condition.name}
+        <a key={condition.slug} href={`/condition/${condition.slug}`} onClick={onLink} className={`${pill} press hover:border-primary/40`}>
+          {condition.name}
         </a>
       ))}
       {data.profile.conditions.length === 0 && <span className="text-subhead text-muted-foreground">{t.plan.noConditions}</span>}
@@ -61,7 +61,7 @@ export function PlanMeals({ data }: { data: Plan }) {
             <ul className="flex flex-wrap gap-1.5">
               {meal.items.map((item) => (
                 <li key={item.slug}>
-                  <a href={`/food/${item.slug}`} onClick={onLink} title={t.verdict[item.verdict]} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-footnote font-semibold hover:bg-accent" style={tone(verdictColor[item.verdict])}>
+                  <a href={`/food/${item.slug}`} onClick={onLink} title={t.verdict[item.verdict]} className="inline-flex items-center gap-1.5 min-h-8 rounded-full bg-muted px-2.5 py-1 text-footnote font-semibold hover:bg-accent" style={tone(verdictColor[item.verdict])}>
                     <i className="dot" /> {item.name}
                   </a>
                 </li>
@@ -75,17 +75,20 @@ export function PlanMeals({ data }: { data: Plan }) {
   );
 }
 
-const PLAN_LANES: Verdict[] = ['avoid', 'limit', 'recommended'];
+const PLAN_LANES: Verdict[] = ['recommended', 'limit', 'avoid'];
 
 export function PlanFoods({ data }: { data: Plan }) {
   const { t } = useI18n();
   const lists: Record<string, Plan['foods']['avoid']> = { avoid: data.foods.avoid, limit: data.foods.limit, recommended: data.foods.recommended };
   return (
-    <Lanes columns={3}>
-      {PLAN_LANES.map((verdict) => {
+    <Lanes
+      lanes={PLAN_LANES.map((verdict) => {
         const items = lists[verdict] ?? [];
-        return (
-          <Lane key={verdict} verdict={verdict} count={items.length}>
+        return {
+          verdict,
+          count: items.length,
+          body: (
+            <>
             {items.length === 0 && <li className="py-3 text-subhead text-muted-foreground">{verdict === 'recommended' ? '—' : t.plan.empty}</li>}
             {items.map((food) => (
               <FoodRow key={food.slug} slug={food.slug} name={food.name} image={food.image} cutout={food.cutout} category={food.category}>
@@ -100,18 +103,16 @@ export function PlanFoods({ data }: { data: Plan }) {
                   </span>
                 )}
                 {food.reasons.map((reason, index) => (
-                  <span key={index} className="flex items-start gap-1.5 text-footnote text-muted-foreground" style={tone(reason.color)}>
-                    <i className="dot mt-1.5" />
-                    <span>
-                      <b className="font-semibold text-foreground">{reason.condition}:</b> {reason.reason}
-                    </span>
+                  <span key={index} className="text-footnote text-muted-foreground">
+                    <b className="font-semibold text-foreground">{reason.condition}:</b> {reason.reason}
                   </span>
                 ))}
               </FoodRow>
             ))}
-          </Lane>
-        );
+            </>
+          ),
+        };
       })}
-    </Lanes>
+    />
   );
 }

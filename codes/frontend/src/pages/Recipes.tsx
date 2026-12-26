@@ -26,6 +26,8 @@ const SIZES = '(max-width: 640px) 78vw, (max-width: 1280px) 45vw, 320px';
 
 const TIMES = [15, 30, 60];
 const QUICK = 30;
+/** The cards whose pictures are asked for at once: the largest paint is among them. */
+const FIRST = 2;
 
 export default function Recipes() {
   const { t, lang, num } = useI18n();
@@ -122,8 +124,8 @@ export default function Recipes() {
               {t.recipes.recommended}
             </h2>
             <Carousel label={t.recipes.recommended} previous={t.common.previous} next={t.common.next}>
-              {recommended.map((recipe) => (
-                <RecipeCard key={recipe.slug} recipe={recipe} mine={mine} sizes={SIZES} className="w-[min(78vw,290px)]" />
+              {recommended.map((recipe, index) => (
+                <RecipeCard key={recipe.slug} recipe={recipe} eager={index < FIRST} mine={mine} sizes={SIZES} className="w-[min(78vw,290px)]" />
               ))}
             </Carousel>
           </section>

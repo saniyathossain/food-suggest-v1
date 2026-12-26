@@ -5,6 +5,7 @@
 import { ArrowLeft, ChevronRight } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
 import { goBack, onLink } from '@/lib/router';
+import { useTitle } from '@/lib/title';
 
 export interface Crumb {
   href: string;
@@ -13,6 +14,7 @@ export interface Crumb {
 
 export function Crumbs({ trail, here }: { trail: Crumb[]; here?: string | undefined }) {
   const { t } = useI18n();
+  useTitle(here);
   const all = trail[0]?.href === '/' ? trail : [{ href: '/', label: t.nav.today }, ...trail];
   const parent = all[all.length - 1] ?? { href: '/', label: t.nav.today };
   const back = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -34,7 +36,7 @@ export function Crumbs({ trail, here }: { trail: Crumb[]; here?: string | undefi
       <ol className="crumb-track hidden min-w-0 items-center gap-0.5 text-footnote text-muted-foreground md:flex">
         {all.map((crumb) => (
           <li key={crumb.href} className="flex shrink-0 items-center gap-1">
-            <a href={crumb.href} onClick={onLink} className="rounded-full px-2.5 py-1 transition-colors hover:text-foreground">
+            <a href={crumb.href} onClick={onLink} className="rounded-full px-2.5 py-1.5 transition-colors hover:text-foreground">
               {crumb.label}
             </a>
             <ChevronRight size={13} aria-hidden />

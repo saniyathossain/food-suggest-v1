@@ -13,6 +13,7 @@ import { useI18n } from '@/lib/i18n';
 import { onLink, usePath } from '@/lib/router';
 import { sectionOf } from '@/lib/section';
 import type { Bootstrap } from '@/lib/types';
+import { useSettled } from '@/lib/settled';
 import { cn } from '@/lib/utils';
 
 const AccountMenu = lazy(() => import('@/components/AccountMenu'));
@@ -65,6 +66,7 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
   const path = usePath();
   const links = useLinks();
   const [open, setOpen] = useState(false);
+  const settled = useSettled();
   const auth = useAuth();
   const section = sectionOf(path);
   const liquid = useLiquid<HTMLElement>(section);
@@ -91,9 +93,13 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
               <link.Glyph size={17} className="@max-[1359px]/bar:hidden" /> {link.label}
             </a>
           ))}
-          <Suspense fallback={<ConditionsTrigger />}>
-            <ConditionsMenu boot={boot} />
-          </Suspense>
+          {settled ? (
+            <Suspense fallback={<ConditionsTrigger />}>
+              <ConditionsMenu boot={boot} />
+            </Suspense>
+          ) : (
+            <ConditionsTrigger />
+          )}
         </nav>
         <span className="flex-1" />
         <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="key press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1360px]/bar:min-w-44 @min-[1360px]/bar:justify-start @min-[1360px]/bar:px-3.5 @min-[1360px]/bar:pr-2">

@@ -6,7 +6,7 @@ import { Counter } from '@/components/kit/counter';
 import { Segmented } from '@/components/ui/segmented';
 import { useI18n } from '@/lib/i18n';
 import type { Bootstrap, Gender, Profile } from '@/lib/types';
-import { tone } from '@/lib/utils';
+import { QUIET } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 type StepProps = { boot: Bootstrap; draft: Profile; onChange: (next: Profile) => void };
@@ -50,7 +50,7 @@ export function ConditionChoices({ boot, draft, onChange }: StepProps) {
     <Field icon={Stethoscope} label={t.profile.conditions}>
       <div className="flex flex-wrap gap-2">
         {boot.conditions.map((condition) => (
-          <button key={condition.slug} type="button" className="chip press cursor-pointer" aria-pressed={draft.conditions.includes(condition.slug)} onClick={() => toggle(condition.slug)} style={{ ...tone(condition.color), '--chip-fg': condition.color } as React.CSSProperties}>
+          <button key={condition.slug} type="button" className="chip press cursor-pointer" aria-pressed={draft.conditions.includes(condition.slug)} onClick={() => toggle(condition.slug)} style={QUIET}>
             <span className="tile size-7 rounded-full">
               <Icon name={condition.icon} size={15} />
             </span>

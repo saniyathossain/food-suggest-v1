@@ -154,7 +154,8 @@
 }
 .search-lens:focus-within,
 .menu-find:focus-within {
-  border-color: var(--edge-on);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 .search-lens:focus-within > svg,
 .menu-find:focus-within > svg {

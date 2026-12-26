@@ -2,13 +2,13 @@
 // and the last five things opened. Kept apart from the panel so each stays small.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CalendarDays, CategoryIcon, Home, Icon, KeyRound, LayoutGrid, Moon, Scale, Search, Sun } from '@/components/icons';
-import { BookOpen, ChefHat, Languages, Lock } from '@/components/icons/page';
+import { BookOpen, ListChecks, Pill, ChefHat, Languages, Lock } from '@/components/icons/page';
 import { endpoints, getJson } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import { navigate } from '@/lib/router';
 import { switchLang, switchTheme } from '@/lib/switching';
-import { useMoreHits } from '@/components/spotlightIndex';
+import { useIsStaff, useMoreHits } from '@/components/spotlightIndex';
 import type { Bootstrap, FoodSearch, PostCard, RecipeCard } from '@/lib/types';
 
 export interface Hit {
@@ -16,6 +16,8 @@ export interface Hit {
   group: string;
   label: string;
   hint?: string | undefined;
+  /** other names people search it by, in either language; not shown */
+  words?: string | undefined;
   icon: ReactNode;
   tone?: string | undefined;
   run: () => void;
@@ -84,6 +86,7 @@ function useContentLists(open: boolean): { posts: PostCard[]; recipes: RecipeCar
 export function useHits(boot: Bootstrap | undefined, query: string, open: boolean): Hit[] {
   const { t, lang } = useI18n();
   const { theme } = usePrefs();
+  const isStaff = useIsStaff();
   const foods = useFoodHits(query, open);
   const content = useContentLists(open);
   const { hits: more, level } = useMoreHits(open, normal(query.trim()), normal);
@@ -97,14 +100,15 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
       { id: 'p-recipes', group: t.spotlight.pages, label: t.nav.recipes, icon: <ChefHat size={19} />, run: go('/recipes') },
       { id: 'p-read', group: t.spotlight.pages, label: t.nav.read, icon: <BookOpen size={19} />, run: go('/read') },
       { id: 'p-bmi', group: t.spotlight.pages, label: t.bmi.title, icon: <Scale size={19} />, run: go('/tools/bmi') },
-      { id: 'p-admin', group: t.spotlight.pages, label: t.nav.admin, icon: <KeyRound size={19} />, run: go('/admin') },
+      { id: 'p-medicines', group: t.spotlight.pages, label: t.nav.medicines, icon: <Pill size={19} />, run: go('/medicines') },
+      { id: 'p-meals', group: t.spotlight.pages, label: t.nav.meals, icon: <ListChecks size={19} />, run: go('/planner') },
+      ...(isStaff ? [{ id: 'p-admin', group: t.spotlight.pages, label: t.nav.admin, icon: <KeyRound size={19} />, run: go('/admin') }] : []),
     ];
     const conditions: Hit[] = (boot?.conditions ?? []).map((condition) => ({
       id: `c-${condition.slug}`,
       group: t.nav.conditions,
       label: condition.name,
       hint: condition.summary,
-      tone: condition.color,
       icon: <Icon name={condition.icon} size={18} />,
       run: go(`/condition/${condition.slug}`),
     }));
@@ -140,7 +144,7 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
       icon: <ChefHat size={18} />,
       run: go(`/recipe/${recipe.slug}`),
     }));
-    const local = [...pages, ...conditions, ...actions].filter((hit) => !term || normal(hit.label).includes(term) || normal(hit.hint ?? '').includes(term));
+    const local = [...pages, ...conditions, ...actions].filter((hit) => !term || normal(hit.label).includes(term) || normal(`${hit.hint ?? ''} ${hit.words ?? ''}`).includes(term));
     // a tier that does not reach everything says so, once, at the end: what it searches and where to go for more
     const locked: Hit[] = level >= 3 ? [] : [{ id: 'locked', group: t.tiers.upgrade, label: t.spotlight.locked, hint: t.spotlight.lockedHint.replace('{what}', level < 2 ? t.spotlight.lockedFoods : t.spotlight.lockedMore), icon: <Lock size={18} />, run: go('/account') }];
     if (term) return [...local, ...foodHits, ...more, ...recipeHits, ...articleHits, ...locked];
@@ -149,5 +153,5 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
       .filter((hit): hit is Hit => hit !== undefined)
       .map((hit) => ({ ...hit, id: `r-${hit.id}`, group: t.spotlight.recent }));
     return [...recent, ...local];
-  }, [boot, foods, content, more, level, query, t, lang, theme]);
+  }, [boot, foods, content, more, level, query, t, lang, theme, isStaff]);
 }

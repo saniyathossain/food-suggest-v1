@@ -9,14 +9,14 @@ import { onLink } from '@/lib/router';
 import type { RecipeCard as Card } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-export function RecipeCard({ recipe, mine = [], sizes, className }: { recipe: Card; mine?: string[]; sizes: string; className?: string | undefined }) {
+export function RecipeCard({ recipe, mine = [], sizes, eager = false, className }: { recipe: Card; mine?: string[]; sizes: string; /** one of the first pictures of its page */ eager?: boolean; className?: string | undefined }) {
   const { t, lang, num } = useI18n();
   const fit = mine.length > 0 ? recipe.fit.filter((entry) => mine.includes(entry.condition.slug)) : recipe.fit;
   const warm = () => prefetch(endpoints.recipe(recipe.slug, lang));
   return (
-    <a href={`/recipe/${recipe.slug}`} onClick={onLink} onPointerEnter={warm} onFocus={warm} title={recipe.summary} className={cn('shot-card group', className)}>
+    <a href={`/recipe/${recipe.slug}`} onClick={onLink} onPointerEnter={warm} onFocus={warm} title={recipe.summary} className={cn('shot-card press group', className)}>
       <span data-shot className="shot-picture">
-        <Photo src={recipe.image} alt="" ratio="auto" sizes={sizes} zoom melt tone="#e8a33d" className="size-full" />
+        <Photo src={recipe.image} alt="" ratio="auto" sizes={sizes} zoom melt eager={eager} tone="#e8a33d" className="size-full" />
       </span>
       {recipe.has_video && (
         <span className="shot-mark" title={t.video.label}>
@@ -30,8 +30,8 @@ export function RecipeCard({ recipe, mine = [], sizes, className }: { recipe: Ca
           <span className="inline-flex items-center gap-1"><Clock size={14} /> {num(recipe.minutes)} {t.recipes.minutes}</span>
           <span className="inline-flex items-center gap-1"><People size={14} /> {num(recipe.servings)}</span>
           <span>{t.recipes.difficulty[recipe.difficulty]}</span>
-          {fit.length > 0 && <span className="ml-auto text-foreground"><VerdictCounts verdicts={fit.map((entry) => entry.verdict)} /></span>}
         </span>
+        {fit.length > 0 && <span className="text-foreground"><VerdictCounts words verdicts={fit.map((entry) => entry.verdict)} /></span>}
       </span>
     </a>
   );

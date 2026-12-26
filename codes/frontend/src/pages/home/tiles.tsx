@@ -4,6 +4,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Plus } from '@/components/icons/page';
 import { FruitPicture, FruitTile } from '@/components/kit/fruittile';
+import { toast } from '@/components/kit/toast';
 import { useMealClock } from '@/components/NextMeal';
 import { GOAL, useGlasses } from '@/lib/glasses';
 import { useI18n } from '@/lib/i18n';
@@ -39,10 +40,12 @@ export function picturesOfToday(foods: FoodSearch[], shown?: string | undefined)
   };
 }
 
-export function MealTile({ boot, own, plate, eager }: { boot: Bootstrap; own?: Bootstrap['meal_slots']; plate?: string | undefined; eager?: boolean | undefined }) {
+/** `dish`: what stands in the tile in place of the meal's own picture. */
+export function MealTile({ boot, own, plate, dish, eager }: { boot: Bootstrap; own?: Bootstrap['meal_slots']; plate?: string | undefined; dish?: { image: string | null; cutout?: string | null } | undefined; eager?: boolean | undefined }) {
   const { t } = useI18n();
   const meal = useMealClock(boot, own);
   if (!meal) return null;
+  const shown = dish && (dish.cutout ?? dish.image) ? dish : meal.next;
   return (
     <FruitTile
       name="meal"
@@ -50,7 +53,7 @@ export function MealTile({ boot, own, plate, eager }: { boot: Bootstrap; own?: B
       title={meal.next.name}
       href="/plan"
       note={plate ? `${meal.time}: ${plate}` : t.front.nextMeal.replace('{time}', meal.time)}
-      picture={<FruitPicture cutout={meal.next.cutout} photo={meal.next.image} sizes={MEAL_SIZES} eager={eager} />}
+      picture={<FruitPicture cutout={shown.cutout} photo={shown.image} sizes={MEAL_SIZES} eager={eager} />}
       aside={
         <span className="numeral">
           {!meal.isNow && t.front.etaBefore && <small>{t.front.etaBefore} </small>}
@@ -107,6 +110,7 @@ export function WaterTile({ food, fasting }: { food: FoodSearch | undefined; fas
   const pour = () => {
     setPoured(true);
     keep(count + 1);
+    toast(t.front.glassAdded.replace('{n}', num(count + 1)).replace('{goal}', num(GOAL)), 'ok', { label: t.front.takeBack, run: () => keep(count) });
   };
   return (
     <FruitTile

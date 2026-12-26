@@ -1,6 +1,7 @@
 // 40-line history router: no dependency, works with the API's SPA fallback. It also tells the page transition (styles/glass.css)
 // which way the reader is going: <html data-nav> is "deeper" (list → detail), "shallower" (detail → list, back) or "peer" (tab to tab).
 import { useSyncExternalStore } from 'react';
+import { showRest } from '@/lib/later';
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
@@ -63,8 +64,30 @@ function transition(to: string, change: () => void, shot: HTMLElement | null = n
 // back and forward: the browser puts the scroll back where it was (history.scrollRestoration 'auto'); a new page starts at the top
 window.addEventListener('popstate', () => transition(location.pathname, notify));
 
+const PART_WAIT_MS = 3000;
+const PART_LOOK_MS = 60;
+
+/** Scrolls to the part an address names after `#`, as soon as it is on the page (the lower parts of a long page arrive on demand). */
+export function goToPart(id: string): void {
+  if (!id) return;
+  showRest();
+  const limit = performance.now() + PART_WAIT_MS;
+  const look = () => {
+    const part = document.getElementById(id);
+    if (part) (part.closest('section') ?? part).scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+    else if (performance.now() < limit) window.setTimeout(look, PART_LOOK_MS);
+  };
+  look();
+}
+
 export function navigate(to: string, shot: HTMLElement | null = null): void {
-  if (to === location.pathname + location.search) return;
+  const [address = '', part = ''] = to.split('#');
+  if (part && (address === '' || address === location.pathname + location.search)) {
+    history.replaceState(history.state, '', `#${part}`);
+    goToPart(part);
+    return;
+  }
+  if (address === location.pathname + location.search) return;
   inApp = true;
   // where the reader stood goes with the entry they leave: a long list puts them back there (components/kit/reveal.tsx)
   history.replaceState({ ...(history.state as object | null), top: window.scrollY }, '');
@@ -73,6 +96,7 @@ export function navigate(to: string, shot: HTMLElement | null = null): void {
     notify();
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     window.dispatchEvent(new Event('pathya:navigate'));
+    goToPart(part);
   }, shot);
 }
 

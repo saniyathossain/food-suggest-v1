@@ -114,6 +114,7 @@ impl CatalogService {
         Ok(ConditionDetailDto {
             tag: index.tag(model),
             image: media_url(model.media_id),
+            pick: home::condition_pick(&index, model),
             summary: index.text(&model.summary),
             foods,
             timing: Self::timing_for(&index, &[model.id], None),

@@ -173,12 +173,24 @@ pub struct SearchMedicineDto {
     pub group: String,
 }
 
+/// The food a condition's page opens with: one it is advised to eat, standing in the colour of its group.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct ConditionPickDto {
+    pub slug: String,
+    pub name: String,
+    pub cutout: String,
+    pub category: String,
+}
+
 #[derive(Debug, Serialize, TS)]
 #[ts(export)]
 pub struct ConditionDetailDto {
     #[serde(flatten)]
     pub tag: ConditionTagDto,
     pub image: Option<String>,
+    /// None when no advised food has a cut-out: the page opens with `image` then
+    pub pick: Option<ConditionPickDto>,
     pub summary: String,
     pub foods: FoodBoardDto,
     pub timing: Vec<TimingDto>,

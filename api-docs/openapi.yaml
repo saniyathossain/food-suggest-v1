@@ -7,7 +7,8 @@ info:
     Public reads are computed from one cached catalog snapshot (zero queries per page view) and answer in one
     language chosen by `lang`. Admin routes need `Authorization: Bearer <ADMIN_TOKEN>` (replaced by RBAC in the
     platform unit). Roles: super_admin, admin, editor, medical_reviewer (reviews, never publishes or edits), user.
-    Errors are `{"error", "code"}` plus `fields` on 422; every response carries `x-request-id`.
+    Errors are `{"error", "code"}` plus `fields` on 422; every response carries `x-request-id`. An address under /api that does not
+    exist answers 404 in the same shape.
     Guidance is general information, not medical advice.
 
     Lists: every list that can grow is cursor-paged (`limit`, `cursor` from the last page's `next_cursor`, `total`) or, for
@@ -948,12 +949,20 @@ components:
         title: { type: string }
         detail: { type: string }
         condition: { oneOf: [{ $ref: '#/components/schemas/ConditionTag' }, { type: 'null' }] }
+    ConditionPick:
+      type: object
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        cutout: { type: string }
+        category: { type: string }
     ConditionDetail:
       allOf:
         - $ref: '#/components/schemas/ConditionTag'
         - type: object
           properties:
             image: { type: [string, 'null'] }
+            pick: { oneOf: [{ $ref: '#/components/schemas/ConditionPick' }, { type: 'null' }], description: 'a food it is advised to eat that has a transparent picture, to stand in the head of the page; the same one every time' }
             summary: { type: string }
             foods:
               type: object

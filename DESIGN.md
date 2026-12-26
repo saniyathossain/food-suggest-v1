@@ -23,12 +23,15 @@ motion, the filter bar. It must not be a copy of them. These are Pathya's own:
 Tried and turned down by the owner on 2026-12-25: a green banana-leaf world with leaf-shaped signs and rice-grain meters. On 2026-12-26 the sky and peach haze
 with steam gave way to this world, chosen by the owner from three samples. Do not bring either back.
 
-Full, flat fruit colours were tried on the same day and turned down as too loud. The new layout is on the home page (visitors and members). The other pages have the new colours and keep their earlier layout.
+Full, flat fruit colours were tried on the same day and turned down as too loud. The new layout is on the home page (visitors and members). The pages about one thing
+(a condition, a food, a recipe, an article) open with a `Band` of the same glass. The other pages have the new colours and keep their earlier layout.
 
 ## Rules
 
 - **A fruit colour is never a verdict.** Tiles say what a thing is about. Avoid, go easy and eat more keep their own colours, always beside the
   word, and never on a fruit tile.
+- **A condition has no colour of its own.** Its sign is quiet grey (`QUIET` in `lib/utils.ts`). Green, amber and red mean advice and nothing else.
+- **Good news first.** Wherever the four verdicts are listed: eat more, fine, go easy, avoid (`VERDICTS` in `components/Verdict.tsx`).
 - **Food never covers words.** Words lie on the plate, over the food, and keep 4.5:1 with the darkest and the brightest food behind them.
 - **One edge per thing.** A pane is flat, with no shadow. `flow.css` flattens a pane inside a pane; never draw a box in a box.
 - **Glass needs something behind it.** The plate of a tile lies over the food, the search capsule over the fruit, the bars over the page; those
@@ -79,13 +82,21 @@ scrolled in and leans a little away from the pointer (`lib/lean.ts`); the water 
 strained device: solid panes.
 
 Scrolling is the browser's own: no script takes the wheel, so the page stops when the hand does. Sections rise in with
-`animation-timeline: view()` (opacity and translate, no script). The picture on a pressed card travels to the page it opens (`data-shot` on the
+`animation-timeline: view()` (translate only: a word at the edge of the screen keeps its contrast; no script). The picture on a pressed card travels to the page it opens (`data-shot` on the
 card, `.hero-shot` on the page, `lib/router.ts`).
 
 ## Parts
 
 - `FruitTile` (`kit/fruittile.tsx`, `fruit.css`): the tile: food, plate, title that is the link, one line, and a figure or key at the plate's
   right. The home grids are in `pages/home/tiles.tsx`; every figure on them is counted by the server.
+- `Band` (`kit/band.tsx`, `band.css`): the head of a page about one thing: a pane of fruit colour with the food in it, or a photo that fills it, and
+  the name and first facts on a plate of clear glass whose rim bends the food. On a phone the food stands above the plate. Its picture is the
+  page's largest paint: the server preloads it, so `CUTOUT_SIZES` and `PHOTO_SIZES` must equal `BAND_*_SIZES` in `services/home.rs`, and it never fades in.
+- `Lanes` (`components/Lanes.tsx`): the four verdicts side by side; on a phone one at a time, under a switch with each one's name and count.
+- `Later` (`kit/later.tsx`): holds the place of what lies below the first screens until the reader comes near or first moves.
+- `Kept` (`kit/kept.tsx`): holds the place of a part whose answer is on the way, as tall as it stood on this device last time.
+- `useSettled` (`lib/settled.ts`): what is not part of the first screen (moving icons, status island, menu, question and note layers) waits
+  until the page has loaded and a second and a half has passed, or until the reader's first move.
 - `juice` (utility, with `data-fruit`): a pane of tinted glass. What lies on it (`surface`) turns to clear glass by itself.
 - `PageHead` (`kit/pagehead.tsx`): coloured sign, headline, one line, actions. The other main pages open with it.
 - `Stage` (`kit/stage.tsx`): the opening pane of foods, recipes and articles: a headline in two inks, one figure with its meter, up to three

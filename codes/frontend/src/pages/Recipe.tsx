@@ -1,9 +1,9 @@
-// One recipe: a white sheet with the dish photo inset on the left and the title, meta chips (kind,
-// time, servings, difficulty in chef hats), summary and condition fit on the right; the cooking video (our photo as poster,
+// One recipe: the dish fills the opening band, its name, summary and facts (kind, time, servings, difficulty) on clear glass over it; how it
+// fits each condition; the cooking video (our photo as poster,
 // YouTube only when pressed, then a floating mini player when you scroll on); ingredients as tiles you tick off while
 // cooking; the method as numbered step cards; tips on a mint card. Nothing here is invented: every value is the recipe's.
 import { useState } from 'react';
-import { Photo } from '@/components/kit/photo';
+import { Band } from '@/components/kit/band';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageBones } from '@/components/kit/routeskeleton';
 import { VideoPlayer } from '@/components/kit/video';
@@ -18,26 +18,9 @@ import { Crumbs } from '@/components/journey/Crumbs';
 import { PlanNext } from '@/components/journey/NextStep';
 import { onLink } from '@/lib/router';
 import type { Recipe as RecipeData } from '@/lib/types';
-import { cn, tone } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import NotFound from '@/pages/NotFound';
 
-const HATS = { easy: 1, medium: 2, hard: 3 } as const;
-const HAT_TILE = { easy: 'var(--tint-mint)', medium: 'var(--tint-butter)', hard: 'var(--tint-blush)' } as const;
-
-export const metaChip = 'inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-footnote font-semibold text-foreground/80';
-
-export function Difficulty({ level }: { level: RecipeData['difficulty'] }) {
-  const { t } = useI18n();
-  return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-footnote font-semibold text-[var(--tint-ink)]" style={{ background: HAT_TILE[level] }}>
-      <span className="flex -space-x-1" aria-hidden>
-        {Array.from({ length: HATS[level] }, (_, index) => (
-          <ChefHat key={index} size={14} />
-        ))}
-      </span>
-      {t.recipes.difficulty[level]}
-    </span>
-  );
-}
 
 function Fit({ data }: { data: RecipeData }) {
   const { t } = useI18n();
@@ -47,11 +30,11 @@ function Fit({ data }: { data: RecipeData }) {
   const ordered = [...data.fit].sort((left, right) => Number(mine.includes(right.condition.slug)) - Number(mine.includes(left.condition.slug)));
   return (
     <div className="grid gap-2">
-      <p className="text-footnote font-semibold text-muted-foreground">{t.recipes.fit}</p>
+      <h2 className="text-headline">{t.recipes.fit}</h2>
       <ul className="flex flex-wrap gap-1.5">
         {ordered.map((entry) => (
-          <li key={entry.condition.slug} className={cn('inline-flex items-center gap-2 rounded-full border py-1 pl-2.5 pr-1 text-footnote font-semibold', mine.includes(entry.condition.slug) ? 'border-transparent bg-primary-soft' : 'bg-card')} style={tone(entry.condition.color)} title={entry.verdict !== 'recommended' && entry.verdict !== 'ok' ? `${t.recipes.because} ${entry.because}` : undefined}>
-            <i className="dot" /> {entry.condition.name} <VerdictBadge verdict={entry.verdict} />
+          <li key={entry.condition.slug} className={cn('inline-flex items-center gap-2 rounded-full border py-1 pl-3 pr-1 text-footnote font-semibold', mine.includes(entry.condition.slug) ? 'border-transparent bg-primary-soft' : 'bg-card')} title={entry.verdict !== 'recommended' && entry.verdict !== 'ok' ? `${t.recipes.because} ${entry.because}` : undefined}>
+            {entry.condition.name} <VerdictBadge verdict={entry.verdict} />
           </li>
         ))}
       </ul>
@@ -79,7 +62,7 @@ function Ingredients({ data }: { data: RecipeData }) {
           const ticked = done.includes(index);
           return (
             <li key={`${item.item}${index}`} className="grid grid-rows-[1fr_auto] content-start">
-              <button type="button" role="checkbox" aria-checked={ticked} onClick={() => flip(index)} className={cn('press grid w-full cursor-pointer content-between gap-3 rounded-lg border p-3.5 text-left transition-colors', ticked ? 'border-transparent bg-[var(--tint-mint)] text-[var(--tint-ink)]' : 'bg-card hover:border-foreground/25')}>
+              <button type="button" role="checkbox" aria-checked={ticked} onClick={() => flip(index)} className={cn('press grid w-full cursor-pointer content-start gap-3 rounded-lg border p-3.5 text-left transition-colors', ticked ? 'border-transparent bg-[var(--tint-mint)] text-[var(--tint-ink)]' : 'bg-card hover:border-foreground/25')}>
                 <span className={cn('grid size-6 place-items-center rounded-full border-2 transition-colors', ticked ? 'border-foreground bg-ink text-ink-foreground' : 'border-border')}>
                   {ticked && <Check size={13} strokeWidth={2.4} />}
                 </span>
@@ -127,30 +110,29 @@ function Steps({ data }: { data: RecipeData }) {
 export default function Recipe({ slug }: { slug: string }) {
   const { t, lang, num } = useI18n();
   const { data, error } = useResource<RecipeData>(endpoints.recipe(slug, lang));
+  if (error?.status === 404) return <NotFound />;
   if (error) return <main className="page"><ErrorBox message={error.message} /></main>;
   if (!data) return <PageBones shape="recipe" />;
   return (
     <main className="page grid grid-cols-[minmax(0,1fr)] gap-10">
       <Crumbs trail={[{ href: '/recipes', label: t.nav.recipes }]} here={data.title} />
-      <header className="surface grid gap-6 rounded-xl p-3 sm:p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
-        <Photo src={data.image} alt={data.title} eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 620px" tone="#e8a33d" className="hero-shot rounded-xl" />
-        <div className="grid content-center gap-5 px-2 pb-3 lg:px-0 lg:py-4 lg:pr-6">
-          <h1 className="text-display">{data.title}</h1>
-          <div className="flex flex-wrap gap-1.5">
-            <span className={metaChip}><Utensils size={15} /> {t.recipes.kinds[data.kind]}</span>
-            <span className={metaChip}><Clock size={15} /> {num(data.minutes)} {t.recipes.minutes}</span>
-            <span className={metaChip}><People size={15} /> {t.recipes.serves} {num(data.servings)}</span>
-            <Difficulty level={data.difficulty} />
-          </div>
-          <p className="max-w-[56ch] text-body text-muted-foreground">{data.summary}</p>
-          <dl className="flex flex-wrap gap-x-5 gap-y-1 text-subhead">
-            <div className="flex items-baseline gap-1.5"><dd className="font-extrabold tabular-nums">{num(data.prep_minutes)} {t.recipes.minutes}</dd><dt className="text-muted-foreground">{t.recipes.prep}</dt></div>
-            <div className="flex items-baseline gap-1.5"><dd className="font-extrabold tabular-nums">{num(data.cook_minutes)} {t.recipes.minutes}</dd><dt className="text-muted-foreground">{t.recipes.cook}</dt></div>
-            <div className="flex items-baseline gap-1.5"><dd className="font-extrabold tabular-nums">{num(data.ingredients.length)}</dd><dt className="text-muted-foreground">{t.recipes.ingredients}</dt></div>
-          </dl>
-          <Fit data={data} />
+      <Band
+        fruit="mango"
+        title={data.title}
+        picture={data.image ? { src: data.image, transparent: false } : null}
+      >
+        <p className="max-w-[56ch] text-callout">{data.summary}</p>
+        <div className="flex flex-wrap gap-1.5">
+          <span className="band-fact"><Utensils size={15} /> {t.recipes.kinds[data.kind]}</span>
+          <span className="band-fact"><Clock size={15} /> {num(data.minutes)} {t.recipes.minutes}</span>
+          <span className="band-fact"><People size={15} /> {t.recipes.serves} {num(data.servings)}</span>
+          <span className="band-fact"><ChefHat size={15} /> {t.recipes.difficulty[data.difficulty]}</span>
         </div>
-      </header>
+        <p className="text-subhead">
+          {t.recipes.prep} {num(data.prep_minutes)} {t.recipes.minutes} · {t.recipes.cook} {num(data.cook_minutes)} {t.recipes.minutes}
+        </p>
+      </Band>
+      <Fit data={data} />
       {data.video_url && (
         <section aria-labelledby="video-title" className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
           <VideoPlayer url={data.video_url} title={data.title} channel={data.video_channel} poster={data.image} />

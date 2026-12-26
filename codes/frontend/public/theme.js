@@ -9,11 +9,22 @@
   var first = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
   var root = document.documentElement;
   if (saved.theme) root.dataset.theme = saved.theme;
-  root.lang = saved.lang || (/^bn\b/i.test(first) ? 'bn' : 'en');
-  var link = document.createElement('link');
-  link.rel = 'preload';
-  link.as = 'fetch';
-  link.crossOrigin = 'anonymous';
-  link.href = '/api/v1/bootstrap?lang=' + root.lang;
-  document.head.appendChild(link);
+  // a link can ask for its language (?lang=bn, as the sitemap lists them)
+  var asked = (/[?&]lang=(bn|en)\b/.exec(location.search) || [])[1];
+  root.lang = asked || saved.lang || (/^bn\b/i.test(first) ? 'bn' : 'en');
+  function ask(address) {
+    var link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'fetch';
+    link.crossOrigin = 'anonymous';
+    link.href = address;
+    document.head.appendChild(link);
+  }
+  ask('/api/v1/bootstrap?lang=' + root.lang);
+  // and for what the page itself will ask first (the same addresses as `endpoints` in lib/api.ts)
+  var lists = { '/foods': 'foods?lang=LANG&q=', '/recipes': 'recipes?lang=LANG', '/read': 'posts?lang=LANG' };
+  var kinds = { condition: 'conditions', food: 'foods', recipe: 'recipes', read: 'posts' };
+  var one = /^\/(condition|food|recipe|read)\/([a-z0-9-]+)\/?$/.exec(location.pathname);
+  var own = one ? kinds[one[1]] + '/' + one[2] + '?lang=LANG' : lists[location.pathname];
+  if (own) ask('/api/v1/' + own.replace('LANG', root.lang));
 })();
