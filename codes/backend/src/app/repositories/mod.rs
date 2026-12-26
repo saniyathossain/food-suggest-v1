@@ -6,6 +6,7 @@ mod details;
 mod links;
 mod meals;
 mod medicines;
+mod modes;
 mod profiles;
 mod shares;
 mod stats;

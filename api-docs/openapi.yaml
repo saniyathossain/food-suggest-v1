@@ -94,7 +94,7 @@ paths:
   /api/v1/me/profiles/{id}/meals/{entry}:
     delete: { summary: 'Remove a logged food (tier: meal_log)', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: entry, in: path, required: true, schema: { type: integer } }], responses: { '204': { description: Removed }, '404': { description: Not found } } }
   /api/v1/me/plan:
-    get: { summary: 'Personal plan for a profile: tier limits (conditions counted; only the eat-more list is cut, never avoid / go easy), meal alternatives, medicine–medicine and medicine–food checks with sources', security: [{ session: [] }], parameters: [{ name: profile, in: query, schema: { type: integer } }, { name: lang, in: query, schema: { type: string } }], responses: { '200': { description: Personal plan } } }
+    get: { summary: 'Personal plan for a profile: tier limits (conditions counted; only the eat-more list is cut, never avoid / go easy), meal alternatives, medicine–medicine and medicine–food checks with sources; `fasting` (FastingNotice) when a fast is near and this person should see a doctor first. Safety notes are never cut by the tier', security: [{ session: [] }], parameters: [{ name: profile, in: query, schema: { type: integer } }, { name: lang, in: query, schema: { type: string } }], responses: { '200': { description: Personal plan } } }
   /api/v1/me/profiles/{id}/report/weekly:
     get:
       summary: 'Seven days of the meal log in one page (tier: weekly_report)'
@@ -328,6 +328,19 @@ paths:
       parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
       requestBody: { content: { application/json: { schema: { type: object, properties: { active: { type: boolean }, sort: { type: integer } } } } } }
       responses: { '200': { description: Saved } }
+  /api/v1/admin/mode-notes:
+    get:
+      summary: 'How each diet mode fits a condition, pregnancy, age or medicine, both languages, drafts first (medical reviewer or admin)'
+      security: [{ admin: [] }, { session: [] }]
+      responses: { '200': { description: 'ModeNoteAdminDto rows: { kind, id, mode, title_en, title_bn, stance, reason_en, reason_bn, source, active, reviewed_on }' }, '403': { description: Role may not review } }
+  /api/v1/admin/mode-notes/{kind}/{id}/review:
+    post:
+      summary: 'Mark a note reviewed, which also shows it to people (medical reviewer or admin; needs a named account, never the shared token)'
+      security: [{ admin: [] }, { session: [] }]
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [condition, caution] } }
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses: { '200': { description: ReviewDto }, '403': { description: Role may not review }, '404': { description: Unknown note }, '422': { description: No source } }
   /api/v1/health:
     get:
       tags: [system]
@@ -632,9 +645,24 @@ components:
         name: { type: string }
         summary: { type: string }
         window: { type: [string, 'null'] }
+        needs_tier: { type: boolean, description: 'true = needs the diet_modes tier feature; a religious fast is open to everyone' }
         slots: { type: array, items: { type: object, properties: { slug: { type: string }, name: { type: string }, time: { type: [string, 'null'] }, moment: { type: string }, note: { type: string } } } }
         tips: { type: array, items: { type: object, properties: { kind: { type: string, enum: [do, dont, safety, order] }, text: { type: string }, source: { type: [object, 'null'] } } } }
-        conditions: { type: array, items: { type: object, properties: { condition: { type: object }, stance: { type: string, enum: [suits, caution, doctor_first] }, reason: { type: string }, source: { type: [object, 'null'] } } } }
+        conditions: { type: array, items: { type: object, properties: { condition: { type: object }, stance: { type: string, enum: [suits, caution, doctor_first] }, reason: { type: string }, source: { type: [object, 'null'] }, noted: { type: boolean, description: 'false = no reviewed note yet, reason is the neutral line' } } } }
+        cautions: { type: array, description: 'Pregnancy, age and medicines; inside a plan only those that apply', items: { type: object, properties: { basis: { type: string, enum: [pregnancy, age_group, generic] }, key: { type: string }, title: { type: string }, stance: { type: string, enum: [suits, caution, doctor_first] }, reason: { type: string }, source: { type: [object, 'null'] }, noted: { type: boolean } } } }
+    FastingNotice:
+      type: [object, 'null']
+      description: 'In a personal plan, from 60 days before a fast until it begins, only for a person who should see a doctor first. Never says whether they may fast.'
+      properties:
+        mode: { type: string }
+        name: { type: string }
+        hijri_year: { type: integer }
+        first_day: { type: string, format: date }
+        confirmed: { type: boolean, description: 'false = the day still depends on the moon' }
+        days_left: { type: integer }
+        reasons: { type: array, items: { type: object, properties: { title: { type: string }, reason: { type: string }, source: { type: [object, 'null'] }, noted: { type: boolean } } } }
+        conditions: { type: array, items: { type: string } }
+        medicines: { type: array, items: { type: string } }
     Glycemic:
       type: object
       description: From a published GI table; load = GI x (carbohydrate - fibre) / 100 per 100 g

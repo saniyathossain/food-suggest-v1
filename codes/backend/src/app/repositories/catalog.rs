@@ -3,7 +3,7 @@ use crate::app::dtos::admin::{ConditionPatchDto, FoodCreateDto, FoodPatchDto, Ru
 use crate::app::dtos::mode::DietModePatchDto;
 use crate::app::exceptions::AppError;
 use crate::app::models::{
-    audience_note, condition, condition_detail, criteria_note, food_allergen, food_pair, country, diet_mode, diet_mode_condition, diet_mode_slot, diet_mode_tip, food, food_subcategory, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, tier, tier_feature, food_category, food_media, food_rule, food_variant, food_variant_rule, habit, link, meal_slot, source,
+    audience_note, condition, condition_detail, criteria_note, food_allergen, food_pair, country, diet_mode, diet_mode_caution, diet_mode_condition, fast_season, diet_mode_slot, diet_mode_tip, food, food_subcategory, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, tier, tier_feature, food_category, food_media, food_rule, food_variant, food_variant_rule, habit, link, meal_slot, source,
     source_link, timing_rule,
 };
 use crate::app::support::cache::remember;
@@ -45,6 +45,10 @@ pub struct CatalogSnapshot {
     #[serde(default)]
     pub mode_conditions: Vec<diet_mode_condition::Model>,
     #[serde(default)]
+    pub mode_cautions: Vec<diet_mode_caution::Model>,
+    #[serde(default)]
+    pub fast_seasons: Vec<fast_season::Model>,
+    #[serde(default)]
     pub subcategories: Vec<food_subcategory::Model>,
     #[serde(default)]
     pub recipes: Vec<recipe::Model>,
@@ -79,7 +83,7 @@ pub struct CatalogSnapshot {
     pub food_pairs: Vec<food_pair::Model>,
 }
 
-const SNAPSHOT_KEY: &str = "catalog:snapshot:v15";
+const SNAPSHOT_KEY: &str = "catalog:snapshot:v16";
 
 pub struct CatalogRepository {
     pub(super) db: DatabaseConnection,
@@ -155,6 +159,10 @@ impl CatalogRepository {
             condition_detail::Entity::find().order_by_asc(condition_detail::Column::Sort).all(db),
             food_pair::Entity::find().order_by_asc(food_pair::Column::Id).all(db),
         )?;
+        let (mode_cautions, fast_seasons) = tokio::try_join!(
+            diet_mode_caution::Entity::find().order_by_asc(diet_mode_caution::Column::Id).all(db),
+            fast_season::Entity::find().order_by_asc(fast_season::Column::FirstDay).all(db),
+        )?;
         Ok(CatalogSnapshot {
             countries,
             conditions,
@@ -174,6 +182,8 @@ impl CatalogRepository {
             mode_slots,
             mode_tips,
             mode_conditions,
+            mode_cautions,
+            fast_seasons,
             subcategories,
             recipes,
             recipe_foods,

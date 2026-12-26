@@ -17,6 +17,10 @@ pub struct Model {
     /// the eating window in words, e.g. "From Maghrib to Fajr"
     #[sea_orm(column_type = "JsonBinary")]
     pub window_text: Option<Json>,
+    /// said for a condition or caution that has no visible note; None = the mode stays silent then
+    #[sea_orm(column_type = "JsonBinary")]
+    #[serde(default)]
+    pub unsure_note: Option<Json>,
     pub active: bool,
     pub sort: i32,
 }

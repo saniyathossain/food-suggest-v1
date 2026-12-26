@@ -129,7 +129,7 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
           <div className="min-w-0 max-w-full">
             <Segmented label={t.modes.title} value={mode} onChange={setMode} options={boot.modes.map((item) => ({ value: item.slug, label: item.name }))} />
           </div>
-          {!modesAllowed && mode !== 'everyday' && <UpgradeCard text={t.tiers.limitedMode} />}
+          {!modesAllowed && boot.modes.some((item) => item.slug === mode && item.needs_tier) && <UpgradeCard text={t.tiers.limitedMode} />}
         </section>
       )}
       <section className="grid gap-4">

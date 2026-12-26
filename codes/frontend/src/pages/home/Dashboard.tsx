@@ -9,6 +9,7 @@ import { Plate } from '@/components/charts/Plate';
 import { CategoryIcon, Utensils } from '@/components/icons';
 import { ArrowRight, Check, Leaf, Pill } from '@/components/icons/page';
 import { FirstRun } from '@/components/journey/FirstRun';
+import { DoctorFirstBrief } from '@/components/plan/DoctorFirst';
 import { TintBars, TintCard, type Tint } from '@/components/kit/tintcard';
 import { FoodThumb } from '@/components/FoodRow';
 import { useNextSlot } from '@/components/NextMeal';
@@ -292,6 +293,7 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
     <div className="home grid gap-5">
       <Greeting />
       <FirstRun plan={plan} noProfile={Boolean(planError)} />
+      {plan && <DoctorFirstBrief key={plan.profile_id} plan={plan} />}
       <div ref={tiles} className="fruit-grid" data-for="member" role="group" aria-label={t.dash.report}>
         <MealTile boot={boot} plate={plate} eager />
         <SeasonTile boot={boot} foods={foods} food={pictures.season} />

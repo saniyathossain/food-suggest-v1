@@ -1,4 +1,4 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, health, insights, details, library, links, me, meals, ops, options, pairs, plan, staff};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, health, insights, details, library, links, me, meals, modes, ops, options, pairs, plan, staff};
 use crate::app::http::middleware::require_admin;
 use crate::bootstrap::AppState;
 use crate::app::services::media::MAX_UPLOAD_BYTES;
@@ -35,6 +35,8 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/conditions/{slug}/details", put(details::put))
         .route("/modes", get(admin::modes))
         .route("/modes/{slug}", patch(admin::update_mode))
+        .route("/mode-notes", get(modes::notes))
+        .route("/mode-notes/{kind}/{id}/review", post(modes::review_note))
         .route("/users", get(staff::users))
         .route("/users/{id}", patch(staff::update_user))
         .route("/tiers", get(staff::tiers))
@@ -204,6 +206,8 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("PATCH", "/api/v1/admin/posts/{slug}", "admin", "publish or hide an article"),
     ("GET", "/api/v1/admin/modes", "admin", "diet modes, on and off"),
     ("PATCH", "/api/v1/admin/modes/{slug}", "admin", "switch a diet mode on/off or move it"),
+    ("GET", "/api/v1/admin/mode-notes", "medical reviewer", "how each mode fits a condition, pregnancy, age or medicine; drafts first"),
+    ("POST", "/api/v1/admin/mode-notes/{kind}/{id}/review", "medical reviewer", "mark a note reviewed and visible: kind condition|caution (needs a source and a named account)"),
     ("GET", "/readyz", "public", "readiness: database (critical), cache, storage"),
     ("GET", "/robots.txt", "public", "crawler rules + sitemap link"),
     ("GET", "/sitemap.xml", "public", "every page, condition and food with en/bn alternates"),

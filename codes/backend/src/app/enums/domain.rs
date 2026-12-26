@@ -206,6 +206,13 @@ pub enum DietModeKind {
     TimeRestricted,
 }
 
+impl DietModeKind {
+    /// Does the mode need the `diet_modes` tier feature? A religious fast is open to everyone: its notes are about safety.
+    pub const fn needs_tier(self) -> bool {
+        matches!(self, Self::TimeRestricted)
+    }
+}
+
 /// A diet mode tip: something to do, to avoid, a safety line, or the order to eat a meal in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -234,6 +241,41 @@ pub enum ModeStance {
     Caution,
     #[sea_orm(string_value = "doctor_first")]
     DoctorFirst,
+}
+
+/// What a diet mode caution hangs on: pregnancy or breastfeeding, the age group, or a medicine (its generic).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum CautionBasis {
+    #[sea_orm(string_value = "pregnancy")]
+    Pregnancy,
+    #[sea_orm(string_value = "age_group")]
+    AgeGroup,
+    #[sea_orm(string_value = "generic")]
+    Generic,
+}
+
+/// Is the first day of a fast only expected, or has the moon been seen?
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum SeasonStatus {
+    #[sea_orm(string_value = "expected")]
+    Expected,
+    #[sea_orm(string_value = "confirmed")]
+    Confirmed,
+}
+
+/// Which table a mode note under review lives in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum ModeNoteKind {
+    Condition,
+    Caution,
 }
 
 /// Glycemic index band (glucose = 100): low 55 or less, medium 56-69, high 70 or more.

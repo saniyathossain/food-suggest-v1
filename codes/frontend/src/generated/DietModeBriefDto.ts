@@ -5,4 +5,8 @@ export type DietModeBriefDto = { slug: string, kind: DietModeKind, name: string,
 /**
  * the eating window in words ("From Maghrib to Fajr"); None for everyday eating
  */
-window: string | null, };
+window: string | null, 
+/**
+ * needs the `diet_modes` tier feature; false = open to every account
+ */
+needs_tier: boolean, };

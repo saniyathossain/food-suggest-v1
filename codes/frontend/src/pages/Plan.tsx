@@ -13,6 +13,7 @@ import { SectionTitle } from '@/components/kit/section';
 import { ModePanel } from '@/components/mode/ModePanel';
 import { ModePicker } from '@/components/mode/ModePicker';
 import { Alternatives } from '@/components/plan/Alternatives';
+import { DoctorFirst } from '@/components/plan/DoctorFirst';
 import { DayHeader } from '@/components/plan/DayHeader';
 import { Medication } from '@/components/plan/Medication';
 import { PlanFoods, PlanMeals, ProfileBar } from '@/components/PlanParts';
@@ -57,7 +58,7 @@ function Limited({ plan }: { plan: PersonalPlan }) {
   return <UpgradeCard text={`${t.tiers.limited}: ${lines.join(' ')}`} />;
 }
 
-function Body({ boot, data, plan, name, onMode }: { boot: Bootstrap; data: PlanData; plan: PersonalPlan; name: string; onMode: (slug: string) => void }) {
+function Body({ boot, data, plan, fullName, onMode }: { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; onMode: (slug: string) => void }) {
   const { t, num } = useI18n();
   const hasConditions = data.profile.conditions.length > 0;
   const mode = data.mode;
@@ -79,9 +80,10 @@ function Body({ boot, data, plan, name, onMode }: { boot: Bootstrap; data: PlanD
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12">
       <div className="grid gap-4">
-        <DayHeader name={name} data={data} insight={insight} />
+        <DayHeader name={fullName.split(' ')[0] ?? ''} data={data} insight={insight} />
         <ProfileBar boot={boot} data={data} />
       </div>
+      <DoctorFirst plan={plan} name={fullName} />
       <Limited plan={plan} />
       {mode && (
         <section className="grid gap-5">
@@ -226,7 +228,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
       </div>
       {error && <ErrorBox message={error.message} />}
       {!plan && !error && <PageBones shape="plan" />}
-      {plan && <Body boot={boot} data={plan.plan} plan={plan} name={(person?.name ?? auth.me?.name ?? "").split(" ")[0] ?? ""} onMode={(slug) => void changeMode(slug)} />}
+      {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} onMode={(slug) => void changeMode(slug)} />}
     </main>
   );
 }

@@ -3,13 +3,13 @@
 //! with meal alternatives and medicine checks when the tier has them.
 use crate::app::dtos::account::{LabDto, LimitedDto, MealOptionsDto, PersonalPlanDto, ProfileConditionDto, PersonDto, ProfileMedicineDto};
 use crate::app::dtos::plan::{CriteriaDto, LabReadingDto, MealItemDto, PlanRequest};
-use crate::app::enums::{Allergen, FeatureKey, Locale, Verdict};
+use crate::app::enums::{AgeGroup, Allergen, FeatureKey, Locale, Verdict};
 use crate::app::exceptions::AppError;
-use crate::app::models::medicine;
+use crate::app::models::{medicine, medicine_generic, profile_medicine};
 use crate::app::repositories::{CatalogSnapshot, FullProfile};
 use crate::app::services::entitlements::Entitlements;
-use crate::app::services::{medication, CatalogIndex, PlanService};
-use crate::app::support::clock::current_year;
+use crate::app::services::{diet_mode, fasting, medication, CatalogIndex, PlanService};
+use crate::app::support::clock::{current_year, today};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 
@@ -56,16 +56,43 @@ pub fn criteria_of(person: &FullProfile) -> CriteriaDto {
     }
 }
 
+type Known<'data> = (Option<&'data medicine::Model>, Option<&'data medicine_generic::Model>);
+
+/// The brand and the generic behind a saved medicine, when the catalogue knows them.
+fn known_as<'data>(index: &CatalogIndex<'data>, row: &profile_medicine::Model, brands: &'data [medicine::Model]) -> Known<'data> {
+    let brand = row.medicine_id.and_then(|id| brands.iter().find(|found| found.id == id));
+    let generic_id = brand.map(|found| found.generic_id).or(row.generic_id);
+    (brand, generic_id.and_then(|id| index.snapshot.generics.iter().find(|found| found.id == id)))
+}
+
+/// What the person calls it: the brand, else the name they typed, else the generic.
+fn medicine_name(row: &profile_medicine::Model, brand: Option<&medicine::Model>, generic: Option<&medicine_generic::Model>) -> String {
+    let own = |text: &String| !text.is_empty();
+    brand.map(|found| found.brand.clone()).filter(own).or_else(|| Some(row.custom_name.clone()).filter(own)).or_else(|| generic.map(|found| found.name.clone())).unwrap_or_default()
+}
+
+/// The names of the medicines a person takes now (stopped ones left out).
+fn taking_names(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model]) -> Vec<String> {
+    person
+        .medicines
+        .iter()
+        .filter(|row| row.stopped_on.is_none())
+        .map(|row| {
+            let (brand, generic) = known_as(index, row, brands);
+            medicine_name(row, brand, generic)
+        })
+        .filter(|name| !name.is_empty())
+        .collect()
+}
+
 pub fn profile_dto(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model], history: bool) -> PersonDto {
     let item = &person.profile;
     let medicines = person
         .medicines
         .iter()
         .map(|row| {
-            let brand = row.medicine_id.and_then(|id| brands.iter().find(|found| found.id == id));
-            let generic_id = brand.map(|found| found.generic_id).or(row.generic_id);
-            let generic = generic_id.and_then(|id| index.snapshot.generics.iter().find(|found| found.id == id));
-            let name = brand.map(|found| found.brand.clone()).filter(|text| !text.is_empty()).or_else(|| Some(row.custom_name.clone()).filter(|text| !text.is_empty())).or_else(|| generic.map(|found| found.name.clone())).unwrap_or_default();
+            let (brand, generic) = known_as(index, row, brands);
+            let name = medicine_name(row, brand, generic);
             ProfileMedicineDto {
                 id: row.id,
                 name,
@@ -144,7 +171,8 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
         }
     }
     let mut mode = person.profile.mode.clone();
-    if mode != EVERYDAY && !rights.allows(FeatureKey::DietModes) {
+    let needs_tier = diet_mode::find(&index, &mode).is_some_and(|found| found.kind.needs_tier());
+    if needs_tier && !rights.allows(FeatureKey::DietModes) {
         mode = EVERYDAY.to_owned();
         limited.mode = true;
     }
@@ -174,5 +202,16 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
         limited.medicines = !person.medicines.is_empty();
         None
     };
-    Ok(PersonalPlanDto { profile_id: person.profile.id, plan, alternatives, medication, limited })
+    // safety notes are never cut by the tier: every condition and medicine counts here, also those the plan itself leaves out
+    let every_condition: Vec<i32> = person.conditions.iter().map(|row| row.condition_id).collect();
+    let facts = diet_mode::Facts {
+        condition_ids: &every_condition,
+        pregnancy: person.profile.pregnancy,
+        age_group: age_of(person.profile.birth_year).map(AgeGroup::from_age),
+        generic_ids: &taking,
+    };
+    let chosen = plan.mode.as_ref().and_then(|mode| diet_mode::find(&index, &mode.brief.slug));
+    plan.mode = chosen.map(|mode| diet_mode::detail(&index, mode, Some(&facts)));
+    let fasting = fasting::notice(&index, &person.profile.country, &facts, taking_names(&index, person, brands), &today());
+    Ok(PersonalPlanDto { profile_id: person.profile.id, plan, alternatives, medication, limited, fasting })
 }

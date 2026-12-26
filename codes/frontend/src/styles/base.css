@@ -170,6 +170,32 @@
   animation-timing-function: var(--ease-out);
 }
 
+/* the list for the doctor (components/plan/DoctorFirst.tsx): only on paper, and then alone */
+.paper-list {
+  display: none;
+}
+@media print {
+  html[data-paper='list'] body > :not(.paper-list) {
+    display: none !important;
+  }
+  html[data-paper='list'] .paper-list {
+    display: grid;
+    gap: 1.25rem;
+    padding: 2rem;
+    color: #000;
+  }
+  .paper-list h1 {
+    font-size: 1.5rem;
+  }
+  .paper-list h2 {
+    font-size: 1.125rem;
+  }
+  .paper-list ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+}
+
 @media print {
   .no-print,
   header[data-chrome] {

@@ -12,6 +12,7 @@ import { Medicines } from '@/components/admin/Medicines';
 import { AuditTrail } from '@/components/admin/AuditTrail';
 import { ContentCalendar } from '@/components/admin/ContentCalendar';
 import { Coverage } from '@/components/admin/Coverage';
+import { ModeNotes } from '@/components/admin/ModeNotes';
 import { Insights } from '@/components/admin/Insights';
 import { Links } from '@/components/admin/Links';
 import { MediaUsage } from '@/components/admin/MediaUsage';
@@ -310,7 +311,12 @@ export default function Admin() {
             <RuleTable admin={admin} condition={condition} />
           </>
         )}
-        {section?.key === 'coverage' && <Coverage admin={admin} />}
+        {section?.key === 'coverage' && (
+          <>
+            <Coverage admin={admin} />
+            <ModeNotes admin={admin} />
+          </>
+        )}
         {section?.key === 'rulesio' && <RulesIO admin={admin} />}
         {section?.key === 'links' && <Links admin={admin} />}
         {section?.key === 'calendar' && <ContentCalendar admin={admin} />}

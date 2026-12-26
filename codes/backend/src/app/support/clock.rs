@@ -72,11 +72,21 @@ pub fn day_number() -> i64 {
     (i64::try_from(now).unwrap_or_default() + DHAKA_OFFSET_SECONDS).div_euclid(86_400)
 }
 
-/// An ISO date plus some days (None for a malformed date).
-pub fn add_days(iso: &str, days: i64) -> Option<String> {
+/// Days since 1970-01-01 for an ISO date (None for a malformed date).
+fn days_of(iso: &str) -> Option<i64> {
     let mut parts = iso.split('-').map(|part| part.parse::<i64>().ok());
     let (Some(Some(year)), Some(Some(month)), Some(Some(day))) = (parts.next(), parts.next(), parts.next()) else { return None };
-    Some(civil_from_days(days_from_civil(year, month, day) + days))
+    Some(days_from_civil(year, month, day))
+}
+
+/// An ISO date plus some days (None for a malformed date).
+pub fn add_days(iso: &str, days: i64) -> Option<String> {
+    Some(civil_from_days(days_of(iso)? + days))
+}
+
+/// Whole days from one ISO date to another; negative when `to` is earlier.
+pub fn days_between(from: &str, to: &str) -> Option<i64> {
+    Some(days_of(to)? - days_of(from)?)
 }
 
 /// The current month in Dhaka.
@@ -98,7 +108,7 @@ pub fn current_minute() -> u16 {
 
 #[cfg(test)]
 mod tests {
-    use super::{add_days, minute_of_day, month_of, year_of};
+    use super::{add_days, days_between, minute_of_day, month_of, year_of};
 
     #[test]
     fn days_add_across_months_and_years() {
@@ -106,6 +116,9 @@ mod tests {
         assert_eq!(add_days("2026-12-20", 30).as_deref(), Some("2027-01-19"));
         assert_eq!(add_days("2028-02-28", 1).as_deref(), Some("2028-02-29"));
         assert!(add_days("bad", 1).is_none());
+        assert_eq!(days_between("2026-12-26", "2027-02-09"), Some(45));
+        assert_eq!(days_between("2027-02-10", "2027-02-09"), Some(-1));
+        assert!(days_between("bad", "2027-02-09").is_none());
     }
 
     #[test]

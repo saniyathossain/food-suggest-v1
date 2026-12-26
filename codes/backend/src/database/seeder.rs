@@ -44,6 +44,7 @@ const GROWTH_PHOTOS_2: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "
 const GROWTH_PHOTOS_3: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth3.sql"));
 const GROWTH_PHOTOS_4: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth4.sql"));
 const GROWTH_PHOTOS_5: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth5.sql"));
+const FASTING_NOTES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_notes.sql"));
 const FOOD_PAIRS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_pairs_data.sql"));
 const GROWTH_CATALOG_2: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth2.sql"));
 const BP_LOW: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/bp_low.sql"));
@@ -229,6 +230,8 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     transaction.execute_unprepared(GROWTH_PHOTOS_4).await?;
     transaction.execute_unprepared(GROWTH_PHOTOS_5).await?;
     transaction.execute_unprepared(FOOD_PAIRS).await?;
+    // needs the health and medicine seeds above: it names their conditions, generics and sources
+    transaction.execute_unprepared(FASTING_NOTES).await?;
     transaction.execute_unprepared(BASELINE_REVIEW).await?;
     // last: it links each recipe to catalogue foods, so every food seed above must have run
     transaction.execute_unprepared(RECIPES_MORE).await?;

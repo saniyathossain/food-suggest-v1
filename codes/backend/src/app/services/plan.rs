@@ -2,7 +2,7 @@ use crate::app::dtos::catalog::TimingDto;
 use crate::app::dtos::plan::{
     MealDto, MealItemDto, PlanDto, PlanFoodDto, PlanFoodsDto, PlanRequest, PlanTimingDto, ProfileDto, ReasonDto, WhyDto,
 };
-use crate::app::enums::{Allergen, AgeGroup, Budget, Locale, TimingKind, Verdict, WhyBasis};
+use crate::app::enums::{Allergen, AgeGroup, Budget, Locale, Pregnancy, TimingKind, Verdict, WhyBasis};
 use crate::app::exceptions::AppError;
 use crate::app::models::{food_rule, meal_slot};
 use crate::app::repositories::CatalogSnapshot;
@@ -32,6 +32,12 @@ impl PlanService {
         let allergens: Vec<Allergen> = wanted.map(|item| item.allergens.clone()).unwrap_or_default();
         let blocked: BTreeMap<i32, Allergen> = snapshot.food_allergens.iter().filter(|row| allergens.contains(&row.allergen)).map(|row| (row.food_id, row.allergen)).collect();
         let budget = wanted.and_then(|item| item.budget);
+        let facts = diet_mode::Facts {
+            condition_ids: &condition_ids,
+            pregnancy: wanted.and_then(|item| item.pregnancy).unwrap_or(Pregnancy::None),
+            age_group: Some(age_group),
+            generic_ids: &[],
+        };
         let insights = wanted.map(|item| criteria::insights(&index, &criteria::read(item, request.gender, age_group, SOUTH_ASIA.contains(&country.as_str())))).unwrap_or_default();
 
         Ok(PlanDto {
@@ -65,7 +71,7 @@ impl PlanService {
                 .as_deref()
                 .and_then(|slug| diet_mode::find(&index, slug))
                 .or_else(|| diet_mode::find(&index, "everyday"))
-                .map(|mode| diet_mode::detail(&index, mode, Some(&condition_ids))),
+                .map(|mode| diet_mode::detail(&index, mode, Some(&facts))),
             insights,
         })
     }

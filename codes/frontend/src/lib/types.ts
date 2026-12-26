@@ -21,6 +21,8 @@ export type { ContentAdminDto as ContentAdmin } from '../generated/ContentAdminD
 export type { DietModeBriefDto as DietModeBrief } from '../generated/DietModeBriefDto';
 export type { DietModeDto as DietMode } from '../generated/DietModeDto';
 export type { DietModeAdminDto as DietModeAdmin } from '../generated/DietModeAdminDto';
+export type { FastingNoticeDto as FastingNotice } from '../generated/FastingNoticeDto';
+export type { ModeNoteAdminDto as ModeNoteAdmin } from '../generated/ModeNoteAdminDto';
 export type { ModeStance } from '../generated/ModeStance';
 export type { ModeTipKind } from '../generated/ModeTipKind';
 export type { CookingMethod } from '../generated/CookingMethod';

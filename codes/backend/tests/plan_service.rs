@@ -63,6 +63,8 @@ fn snapshot() -> CatalogSnapshot {
         mode_slots: vec![],
         mode_tips: vec![],
         mode_conditions: vec![],
+        mode_cautions: vec![],
+        fast_seasons: vec![],
         subcategories: vec![],
         recipes: vec![],
         recipe_foods: vec![],

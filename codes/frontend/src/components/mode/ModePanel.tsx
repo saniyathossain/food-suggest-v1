@@ -1,10 +1,12 @@
 // The plan's way of eating: the day as a timeline (the mode's own meals, or the everyday ones) with the gap between meals, which
-// food to eat first, do / go easy / safety tips with their sources, and how each chosen condition fits the mode.
+// food to eat first, do / go easy / safety tips with their sources, and how the mode fits the person.
 import { CategoryIcon, MealIcon, TriangleAlert } from '@/components/icons';
-import { Check, ExternalLink } from '@/components/icons/page';
+import { Check } from '@/components/icons/page';
+import { FitList } from '@/components/mode/FitList';
+import { SourceLink } from '@/components/mode/SourceLink';
 import { clock, digits, useI18n } from '@/lib/i18n';
-import type { DietMode, ModeStance, Source } from '@/lib/types';
-import { cn, tone } from '@/lib/utils';
+import type { DietMode, Source } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 type Moment = { slug: string; name: string; time: string | null; moment: string; note: string };
 
@@ -12,18 +14,6 @@ const minutesOf = (time: string) => {
   const [hour = '0', minute = '0'] = time.split(':');
   return Number(hour) * 60 + Number(minute);
 };
-
-const STANCE_TONE: Record<ModeStance, string> = { suits: 'var(--leaf)', caution: 'var(--saffron)', doctor_first: 'var(--coral)' };
-
-function SourceLink({ source }: { source: Source | null }) {
-  if (!source) return null;
-  if (!source.url) return <span className="text-caption text-muted-foreground">{source.publisher}</span>;
-  return (
-    <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-caption font-semibold text-primary">
-      {source.publisher} <ExternalLink size={11} />
-    </a>
-  );
-}
 
 function Gap({ minutes }: { minutes: number }) {
   const { t, lang } = useI18n();
@@ -132,25 +122,7 @@ export function ModePanel({ mode, everyday }: { mode: DietMode; everyday: Moment
           </div>
         ))}
       </div>
-      {mode.conditions.length > 0 && (
-        <div className="grid gap-3">
-          <h3 className="text-headline">{t.modes.fit}</h3>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {mode.conditions.map((entry) => (
-              <li key={entry.condition.slug} className="grid gap-2 rounded-2xl border bg-card p-4" style={tone(entry.condition.color)}>
-                <p className="flex flex-wrap items-center gap-2 text-subhead font-semibold">
-                  <i className="dot" /> {entry.condition.name}
-                  <span className="rounded-full px-2 py-0.5 text-caption font-semibold text-[color-mix(in_srgb,var(--stance)_62%,var(--foreground))] [background:color-mix(in_srgb,var(--stance)_16%,transparent)]" style={{ '--stance': STANCE_TONE[entry.stance] } as React.CSSProperties}>
-                    {t.modes.stance[entry.stance]}
-                  </span>
-                </p>
-                <p className="text-subhead text-muted-foreground">{entry.reason}</p>
-                <SourceLink source={entry.source} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <FitList mode={mode} />
     </div>
   );
 }

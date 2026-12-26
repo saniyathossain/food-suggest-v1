@@ -3,4 +3,8 @@ import type { ConditionTagDto } from "./ConditionTagDto";
 import type { ModeStance } from "./ModeStance";
 import type { SourceDto } from "./SourceDto";
 
-export type ModeConditionDto = { condition: ConditionTagDto, stance: ModeStance, reason: string, source: SourceDto | null, };
+export type ModeConditionDto = { condition: ConditionTagDto, stance: ModeStance, reason: string, source: SourceDto | null, 
+/**
+ * false = no reviewed note yet: `reason` is the mode's neutral line ("ask your doctor before fasting")
+ */
+noted: boolean, };

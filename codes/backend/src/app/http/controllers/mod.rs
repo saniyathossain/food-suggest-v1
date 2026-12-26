@@ -13,6 +13,7 @@ pub mod options;
 pub mod pairs;
 pub mod meals;
 pub mod media;
+pub mod modes;
 pub mod page;
 pub mod plan;
 pub mod family;

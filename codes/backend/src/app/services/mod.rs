@@ -5,6 +5,7 @@ pub mod content;
 pub mod criteria;
 pub mod diet_mode;
 pub mod entitlements;
+pub mod fasting;
 pub mod home;
 pub mod library;
 pub mod links;

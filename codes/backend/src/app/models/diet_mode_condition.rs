@@ -14,6 +14,10 @@ pub struct Model {
     #[sea_orm(column_type = "JsonBinary")]
     pub reason: Json,
     pub source_id: Option<i32>,
+    /// hidden until a medical reviewer marks it (notes from before the review step are live)
+    pub active: bool,
+    pub reviewed_by: Option<i32>,
+    pub reviewed_on: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

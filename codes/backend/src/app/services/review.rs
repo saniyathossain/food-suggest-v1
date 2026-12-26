@@ -1,7 +1,10 @@
 //! The review workflow: a rule is cited by its own source or by its condition's sources; a condition ships only when a
 //! person reviewed it and no rule of it changed since. Pure functions over the catalog snapshot.
+use crate::app::dtos::mode::ModeNoteAdminDto;
+use crate::app::enums::ModeNoteKind;
 use crate::app::models::{condition, food_rule};
 use crate::app::repositories::CatalogSnapshot;
+use crate::app::services::CatalogIndex;
 
 /// Why a condition may not ship (or be marked reviewed) yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,4 +65,27 @@ pub fn can_ship(snapshot: &CatalogSnapshot, item: &condition::Model) -> Result<(
         0 => Ok(()),
         count => Err(Blocker::Unreviewed(count)),
     }
+}
+
+fn both(value: &serde_json::Value) -> (String, String) {
+    let text = |key: &str| value.get(key).and_then(serde_json::Value::as_str).unwrap_or_default().to_owned();
+    (text("en"), text("bn"))
+}
+
+/// Every diet mode note in both languages, those waiting for review first.
+pub fn mode_notes(index: &CatalogIndex<'_>) -> Vec<ModeNoteAdminDto> {
+    let snapshot = index.snapshot;
+    let mode_of = |id: i32| snapshot.modes.iter().find(|mode| mode.id == id).map(|mode| mode.slug.clone()).unwrap_or_default();
+    let from_conditions = snapshot.mode_conditions.iter().filter_map(|row| {
+        let condition = snapshot.conditions.iter().find(|item| item.id == row.condition_id)?;
+        let ((title_en, title_bn), (reason_en, reason_bn)) = (both(&condition.name), both(&row.reason));
+        Some(ModeNoteAdminDto { kind: ModeNoteKind::Condition, id: row.id, mode: mode_of(row.mode_id), title_en, title_bn, stance: row.stance, reason_en, reason_bn, source: index.source(row.source_id), active: row.active, reviewed_on: row.reviewed_on.clone() })
+    });
+    let from_cautions = snapshot.mode_cautions.iter().map(|row| {
+        let ((title_en, title_bn), (reason_en, reason_bn)) = (both(&row.title), both(&row.reason));
+        ModeNoteAdminDto { kind: ModeNoteKind::Caution, id: row.id, mode: mode_of(row.mode_id), title_en, title_bn, stance: row.stance, reason_en, reason_bn, source: index.source(row.source_id), active: row.active, reviewed_on: row.reviewed_on.clone() }
+    });
+    let mut notes: Vec<ModeNoteAdminDto> = from_conditions.chain(from_cautions).collect();
+    notes.sort_by_key(|note| (note.active, note.reviewed_on.is_some()));
+    notes
 }

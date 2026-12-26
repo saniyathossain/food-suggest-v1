@@ -1,6 +1,6 @@
 //! Diet modes over HTTP: a brief for pickers (bootstrap), the full mode for the plan and the mode page.
 use crate::app::dtos::catalog::{ConditionTagDto, SourceDto};
-use crate::app::enums::{DietModeKind, ModeStance, ModeTipKind};
+use crate::app::enums::{CautionBasis, DietModeKind, ModeNoteKind, ModeStance, ModeTipKind};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -13,6 +13,8 @@ pub struct DietModeBriefDto {
     pub summary: String,
     /// the eating window in words ("From Maghrib to Fajr"); None for everyday eating
     pub window: Option<String>,
+    /// needs the `diet_modes` tier feature; false = open to every account
+    pub needs_tier: bool,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -41,6 +43,22 @@ pub struct ModeConditionDto {
     pub stance: ModeStance,
     pub reason: String,
     pub source: Option<SourceDto>,
+    /// false = no reviewed note yet: `reason` is the mode's neutral line ("ask your doctor before fasting")
+    pub noted: bool,
+}
+
+/// A caution that hangs on the person and not on a condition: pregnancy, age, a medicine.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct ModeCautionDto {
+    pub basis: CautionBasis,
+    pub key: String,
+    pub title: String,
+    pub stance: ModeStance,
+    pub reason: String,
+    pub source: Option<SourceDto>,
+    /// as in `ModeConditionDto`
+    pub noted: bool,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -54,6 +72,54 @@ pub struct DietModeDto {
     pub tips: Vec<ModeTipDto>,
     /// how each condition fits this mode (only the plan's conditions inside a plan)
     pub conditions: Vec<ModeConditionDto>,
+    /// cautions about the person (inside a plan: only those that apply)
+    pub cautions: Vec<ModeCautionDto>,
+}
+
+/// One reason to see a doctor before the fast.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct FastingReasonDto {
+    pub title: String,
+    pub reason: String,
+    pub source: Option<SourceDto>,
+    pub noted: bool,
+}
+
+/// A fast is near and this person should see a doctor first. Never says whether they may fast.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct FastingNoticeDto {
+    /// the mode's slug, name and the Hijri year of the season
+    pub mode: String,
+    pub name: String,
+    pub hijri_year: i16,
+    /// ISO date of the first fast
+    pub first_day: String,
+    /// false = the day still depends on the moon
+    pub confirmed: bool,
+    pub days_left: i32,
+    pub reasons: Vec<FastingReasonDto>,
+    /// what to take along to the doctor
+    pub conditions: Vec<String>,
+    pub medicines: Vec<String>,
+}
+
+/// Admin: a mode note waiting for (or past) medical review, both languages.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct ModeNoteAdminDto {
+    pub kind: ModeNoteKind,
+    pub id: i32,
+    pub mode: String,
+    pub title_en: String,
+    pub title_bn: String,
+    pub stance: ModeStance,
+    pub reason_en: String,
+    pub reason_bn: String,
+    pub source: Option<SourceDto>,
+    pub active: bool,
+    pub reviewed_on: Option<String>,
 }
 
 /// Admin: switch a mode on or off, or move it.

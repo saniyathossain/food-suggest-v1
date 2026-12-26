@@ -319,6 +319,8 @@ pub struct PersonalPlanDto {
     pub alternatives: Vec<MealOptionsDto>,
     pub medication: Option<MedicationReportDto>,
     pub limited: LimitedDto,
+    /// a fast is near and this person should see a doctor first; None = nothing to say
+    pub fasting: Option<crate::app::dtos::mode::FastingNoticeDto>,
 }
 
 // ---- admin ----------------------------------------------------------------------------------------------------------
