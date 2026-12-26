@@ -19,4 +19,8 @@ mode: boolean,
 /**
  * medicines are not in the tier: no conflict checks
  */
-medicines: boolean, };
+medicines: boolean, 
+/**
+ * the treat day is on but not in the tier
+ */
+treat_day: boolean, };

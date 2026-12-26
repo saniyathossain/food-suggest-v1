@@ -52,6 +52,7 @@ const FASTING_WORLD: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/d
 const PLACES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/places.sql"));
 const RECIPES_RAMADAN: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_ramadan.sql"));
 const FAST_MENUS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_menus.sql"));
+const TREAT_DAY: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/treat_day.sql"));
 const FOOD_PAIRS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_pairs_data.sql"));
 const GROWTH_CATALOG_2: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth2.sql"));
 const BP_LOW: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/bp_low.sql"));
@@ -248,6 +249,7 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     transaction.execute_unprepared(RECIPES_MORE).await?;
     transaction.execute_unprepared(RECIPES_RAMADAN).await?;
     transaction.execute_unprepared(FAST_MENUS).await?;
+    transaction.execute_unprepared(TREAT_DAY).await?;
     transaction.execute_unprepared(RECIPES_MORE_PHOTOS).await?;
     transaction.execute_unprepared(PLAIN_WORDING).await?;
     // after every seed that writes words

@@ -18,6 +18,7 @@ import { Links } from '@/components/admin/Links';
 import { MediaUsage } from '@/components/admin/MediaUsage';
 import { RulesIO } from '@/components/admin/RulesIO';
 import { TiersEditor } from '@/components/admin/TiersEditor';
+import { TreatDishes } from '@/components/admin/TreatDishes';
 import { FastMenus } from '@/components/admin/FastMenus';
 import { FastSeasons } from '@/components/admin/FastSeasons';
 import { TimeMethods } from '@/components/admin/TimeMethods';
@@ -342,6 +343,7 @@ export default function Admin() {
           <>
             <DietModes admin={admin} />
             <FastMenus admin={admin} />
+            <TreatDishes admin={admin} />
             <FastSeasons admin={admin} />
             <TimeMethods admin={admin} />
           </>

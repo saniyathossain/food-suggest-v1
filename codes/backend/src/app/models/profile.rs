@@ -1,4 +1,4 @@
-use crate::app::enums::{Gender, Kinship, Madhab, NightRule, Pregnancy};
+use crate::app::enums::{Gender, Kinship, Madhab, NightRule, Pregnancy, TreatMeal};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -46,6 +46,22 @@ pub struct Model {
     /// None = the middle of the night
     #[serde(default)]
     pub night_rule: Option<NightRule>,
+    /// the weekday of the treat day, 0 = Sunday; None = off
+    #[serde(default)]
+    pub treat_weekday: Option<i16>,
+    #[serde(default)]
+    pub treat_meal: TreatMeal,
+    /// the favourite they picked; None = the first one that suits them
+    #[serde(default)]
+    pub treat_food_id: Option<i32>,
+    /// they said they have asked their doctor
+    #[serde(default)]
+    pub treat_asked: bool,
+    /// one treat day moved: the date it would have been, and the date it is
+    #[serde(default)]
+    pub treat_moved_from: Option<String>,
+    #[serde(default)]
+    pub treat_moved_to: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

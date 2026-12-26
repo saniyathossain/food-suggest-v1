@@ -19,6 +19,7 @@ pub mod ops;
 pub mod plan;
 pub mod share;
 pub mod sync;
+pub mod treat_day;
 
 use crate::app::enums::Locale;
 use serde::Deserialize;

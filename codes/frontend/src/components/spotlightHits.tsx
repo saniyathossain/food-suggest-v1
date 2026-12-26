@@ -2,7 +2,7 @@
 // and the last five things opened. Kept apart from the panel so each stays small.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CalendarDays, CategoryIcon, Home, Icon, KeyRound, LayoutGrid, Moon, Scale, Search, Sun } from '@/components/icons';
-import { BookOpen, ListChecks, Pill, ChefHat, Languages, Lock } from '@/components/icons/page';
+import { BookOpen, Cake, ListChecks, Pill, ChefHat, Languages, Lock } from '@/components/icons/page';
 import { endpoints, getJson } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
@@ -95,6 +95,7 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
     const pages: Hit[] = [
       { id: 'p-home', group: t.spotlight.pages, label: t.nav.today, icon: <Home size={19} />, run: go('/') },
       { id: 'p-plan', group: t.spotlight.pages, label: t.nav.plan, icon: <CalendarDays size={19} />, run: go('/plan') },
+      { id: 'p-treat', group: t.spotlight.pages, label: t.treat.title, hint: t.treat.lead, words: t.treat.search, icon: <Cake size={19} />, run: go('/plan#plan-treat') },
       { id: 'p-fasting', group: t.spotlight.pages, label: t.fastYear.title, icon: <Moon size={19} />, run: go('/fasting') },
       { id: 'p-foods', group: t.spotlight.pages, label: t.nav.foods, icon: <Search size={19} />, run: go('/foods') },
       { id: 'p-recipes', group: t.spotlight.pages, label: t.nav.recipes, icon: <ChefHat size={19} />, run: go('/recipes') },

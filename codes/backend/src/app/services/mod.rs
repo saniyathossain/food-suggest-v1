@@ -31,6 +31,8 @@ pub mod shell;
 pub mod signin;
 pub mod staff;
 pub mod sync;
+pub mod treat_admin;
+pub mod treat_day;
 
 pub use catalog::CatalogService;
 pub use index::CatalogIndex;

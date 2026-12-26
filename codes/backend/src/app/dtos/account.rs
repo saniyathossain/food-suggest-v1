@@ -321,6 +321,8 @@ pub struct LimitedDto {
     pub mode: bool,
     /// medicines are not in the tier: no conflict checks
     pub medicines: bool,
+    /// the treat day is on but not in the tier
+    pub treat_day: bool,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -333,6 +335,8 @@ pub struct PersonalPlanDto {
     pub limited: LimitedDto,
     /// a fast is near and this person should see a doctor first; None = nothing to say
     pub fasting: Option<crate::app::dtos::mode::FastingNoticeDto>,
+    /// one meal a week for a favourite; None under 18 or when the tier has no treat day
+    pub treat: Option<crate::app::dtos::treat_day::TreatDayDto>,
     /// what this person's fasting times are asked for by, as in `PersonDto`
     pub place: Option<String>,
     pub time_method: Option<String>,

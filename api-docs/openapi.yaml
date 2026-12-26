@@ -343,6 +343,28 @@ paths:
       parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [slot, set, part, kind, slug], properties: { slot: { type: string }, set: { type: integer }, part: { $ref: '#/components/schemas/MenuPart' }, kind: { type: string, enum: [food, recipe] }, slug: { type: string } } } } } }
       responses: { '201': { description: Added }, '404': { description: Unknown mode }, '422': { description: 'Unknown meal, menu or dish, or already in this part' } }
+  /api/v1/admin/treats:
+    get:
+      summary: 'The favourites of the treat day in order, the conditions without a rule for each, and who would find no lighter dish (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Lang' }]
+      responses: { '200': { description: TreatAdminDto } }
+    post:
+      summary: 'Add a favourite at the end of the list (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [food, is_main, allergens, swap], properties: { food: { type: string }, judged_as: { type: string, nullable: true, description: A food whose rules count here too }, is_main: { type: boolean }, allergens: { type: array, items: { type: string } }, beside: { type: string, nullable: true, description: Recipe slug }, swap: { type: string, description: Recipe slug } } } } } }
+      responses: { '201': { description: Added }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/treats/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    patch:
+      summary: 'Switch a favourite on or off, or give it a new place, from 0 (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { active: { type: boolean }, place: { type: integer, minimum: 0 } } } } } }
+      responses: { '204': { description: Saved }, '404': { description: Unknown dish } }
+    delete:
+      summary: 'Take a favourite off the list (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      responses: { '204': { description: Removed }, '404': { description: Unknown dish } }
   /api/v1/admin/menu-dishes/{id}:
     patch:
       summary: 'Move a dish within its part; place 0 = the usual dish (editor)'
@@ -424,6 +446,25 @@ paths:
         - { name: madhab, in: query, schema: { type: string, enum: [hanafi, shafii, maliki, hanbali] } }
         - { $ref: '#/components/parameters/Lang' }
       responses: { '200': { description: FastCalendarDto }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/me/profiles/{id}/treat-day:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    put:
+      summary: 'The treat day, one meal a week for a favourite: weekday, meal and dish (the whole choice)'
+      description: >-
+        `weekday` 0 (Sunday) to 6, null turns it off. For adults with a birth year only. Where the plan's `treat.ask_first` has a reason, `asked` must be
+        true. GET /me/plan carries the result as `treat` (TreatDayDto; null under 18 or when the tier has no treat day): the `next` day and the dates it can
+        move to, `plates` (favourites that every condition has a rule for, none "avoid", no allergen of theirs; the first one leads), `lighter` recipes,
+        `left_out` with the reason, and `unchecked` favourites with the conditions nobody has judged them for. It rests during Ramadan (`rests_until`).
+      security: [{ session: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [weekday, meal], properties: { weekday: { type: integer, minimum: 0, maximum: 6, nullable: true }, meal: { type: string, enum: [lunch, evening, dinner] }, dish: { type: string, nullable: true, example: kacchi-biryani }, asked: { type: boolean, default: false } } } } } }
+      responses: { '204': { description: Saved }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/me/profiles/{id}/treat-day/move:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    post:
+      summary: Move the next treat day to one of `treat.next.days` (at most three days away); its own date puts it back. The week after is as usual
+      security: [{ session: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [day], properties: { day: { type: string, format: date } } } } } }
+      responses: { '204': { description: Moved }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
   /api/v1/me/profiles/{id}/fasting:
     parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
     get:

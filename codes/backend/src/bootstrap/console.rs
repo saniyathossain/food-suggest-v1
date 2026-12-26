@@ -1,7 +1,7 @@
 //! `food <command>` — serve, migrate, seed [--force], fresh, about.
 use crate::app::enums::Locale;
 use crate::app::providers;
-use crate::app::services::{fast_menu_admin, CatalogIndex};
+use crate::app::services::{fast_menu_admin, treat_admin, CatalogIndex};
 use crate::bootstrap;
 use crate::config::AppConfig;
 use crate::database::{migrator, seeder};
@@ -87,7 +87,7 @@ const COMMANDS: &[(&str, &str)] = &[
     ("user:reset-link <email>", "print a one-hour password link to hand over yourself (while no mail is set up)"),
     ("sessions:prune", "delete expired sign-in sessions"),
     ("cache:clear", "forget the catalog snapshot"),
-    ("menu:check", "check that every part of every fasting menu has a dish for every condition and allergy"),
+    ("menu:check", "check that every part of every fasting menu, and the treat day, has a dish for every condition and allergy"),
     ("route:list", "print every HTTP route"),
     ("about", "show active drivers"),
     ("list", "this list"),
@@ -130,6 +130,13 @@ async fn menu_check(config: AppConfig) -> Result<(), String> {
     for gap in &gaps {
         let names: Vec<&str> = gap.barred.iter().map(|item| item.name.as_str()).collect();
         println!("{} {} {:?}: nothing but {}", gap.slot, gap.set, gap.part, names.join(", "));
+    }
+    let treats = treat_admin::gaps(&index);
+    for gap in &treats {
+        println!("treat day: no lighter dish for {gap}");
+    }
+    if !treats.is_empty() {
+        return Err(format!("{} groups of people have no lighter dish on their treat day", treats.len()));
     }
     if gaps.is_empty() {
         println!("{} dishes, every part of every menu suits everybody", snapshot.mode_dishes.len());

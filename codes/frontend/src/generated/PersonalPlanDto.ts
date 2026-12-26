@@ -5,12 +5,17 @@ import type { MealOptionsDto } from "./MealOptionsDto";
 import type { MedicationReportDto } from "./MedicationReportDto";
 import type { NightRule } from "./NightRule";
 import type { PlanDto } from "./PlanDto";
+import type { TreatDayDto } from "./TreatDayDto";
 
 export type PersonalPlanDto = { profile_id: number, plan: PlanDto, alternatives: Array<MealOptionsDto>, medication: MedicationReportDto | null, limited: LimitedDto, 
 /**
  * a fast is near and this person should see a doctor first; None = nothing to say
  */
 fasting: FastingNoticeDto | null, 
+/**
+ * one meal a week for a favourite; None under 18 or when the tier has no treat day
+ */
+treat: TreatDayDto | null, 
 /**
  * what this person's fasting times are asked for by, as in `PersonDto`
  */

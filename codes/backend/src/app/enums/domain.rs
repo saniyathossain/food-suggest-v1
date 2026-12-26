@@ -368,6 +368,21 @@ impl FastMoment {
     }
 }
 
+/// The meal of the treat day. The values are the slugs of the everyday meals.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum TreatMeal {
+    #[default]
+    #[sea_orm(string_value = "lunch")]
+    Lunch,
+    #[sea_orm(string_value = "evening")]
+    Evening,
+    #[sea_orm(string_value = "dinner")]
+    Dinner,
+}
+
 /// What a dish of a menu is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -550,10 +565,13 @@ pub enum FeatureKey {
     /// how far the search (⌘K) reaches: 1 pages, foods, conditions and recipes; 2 adds habits and articles; 3 (or unlimited) adds medicines
     #[sea_orm(string_value = "spotlight")]
     Spotlight,
+    /// one meal a week for a favourite
+    #[sea_orm(string_value = "treat_day")]
+    TreatDay,
 }
 
 impl FeatureKey {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Profiles,
         Self::Conditions,
         Self::Suggestions,
@@ -568,6 +586,7 @@ impl FeatureKey {
         Self::FamilySharing,
         Self::DataExport,
         Self::Spotlight,
+        Self::TreatDay,
     ];
 
     /// switches are 0 / 1; counts may be -1 (unlimited)

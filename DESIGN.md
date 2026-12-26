@@ -92,6 +92,7 @@ card, `.hero-shot` on the page, `lib/router.ts`).
 - `Band` (`kit/band.tsx`, `band.css`): the head of a page about one thing: a pane of fruit colour with the food in it, or a photo that fills it, and
   the name and first facts on a plate of clear glass whose rim bends the food. On a phone the food stands above the plate. Its picture is the
   page's largest paint: the server preloads it, so `CUTOUT_SIZES` and `PHOTO_SIZES` must equal `BAND_*_SIZES` in `services/home.rs`, and it never fades in.
+  With `level={2}` it stands inside a page (the treat day on the plan): a second-level heading, and the picture waits until it is near.
 - `Lanes` (`components/Lanes.tsx`): the four verdicts side by side; on a phone one at a time, under a switch with each one's name and count.
 - `Later` (`kit/later.tsx`): holds the place of what lies below the first screens until the reader comes near or first moves.
 - `Kept` (`kit/kept.tsx`): holds the place of a part whose answer is on the way, as tall as it stood on this device last time.

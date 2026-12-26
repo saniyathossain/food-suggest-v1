@@ -7,7 +7,7 @@
 import { Gauge } from '@/components/charts/Gauge';
 import { Plate } from '@/components/charts/Plate';
 import { CategoryIcon, Utensils } from '@/components/icons';
-import { ArrowRight, Check, Leaf, Pill } from '@/components/icons/page';
+import { ArrowRight, Cake, Check, Leaf, Pill } from '@/components/icons/page';
 import { FirstRun } from '@/components/journey/FirstRun';
 import { DoctorFirstBrief } from '@/components/plan/DoctorFirst';
 import { Kept } from '@/components/kit/kept';
@@ -22,6 +22,7 @@ import { clock, digits, useI18n } from '@/lib/i18n';
 import { useLean } from '@/lib/lean';
 import { pickForToday } from '@/lib/plan';
 import { onLink } from '@/lib/router';
+import { plateOf, useTreatLine } from '@/lib/treat';
 import type { Bootstrap, FoodSearch, PersonalPlan } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { DayTile, MealTile, picturesOfToday, PlaceTile, SeasonTile, WaterTile } from './tiles';
@@ -64,7 +65,7 @@ function Greeting() {
 
 type Slot = { slug: string; name: string; time: string };
 
-function Schedule({ boot, meals, needsPlace }: { boot: Bootstrap; meals?: Slot[] | undefined; needsPlace: boolean }) {
+function Schedule({ boot, meals, needsPlace, treat }: { boot: Bootstrap; meals?: Slot[] | undefined; needsPlace: boolean; treat: string | null }) {
   const { t, lang } = useI18n();
   const general = useNextSlot(boot);
   const current = general.current;
@@ -109,6 +110,11 @@ function Schedule({ boot, meals, needsPlace }: { boot: Bootstrap; meals?: Slot[]
           );
         })}
       </ul>
+      {treat && (
+        <a href="/plan#plan-treat" onClick={onLink} className="flex items-center gap-2.5 text-subhead transition-colors hover:text-primary">
+          <Cake size={17} className="shrink-0" /> <span className="min-w-0 tabular-nums">{treat}</span>
+        </a>
+      )}
     </Card>
   );
 }
@@ -302,6 +308,9 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
   const menuMeal = nextMealOf(plan?.plan.menu, next?.slug);
   const names = menuMeal ? menuMeal.dishes.filter((dish) => dish.part !== 'drink') : plan?.plan.meals.find((meal) => meal.slug === next?.slug)?.items;
   const plate = names?.slice(0, 4).map((food) => food.name).join(', ');
+  const treat = useTreatLine(boot, plan?.treat);
+  // on the day itself, its meal has the treat on the plate
+  const special = plan?.treat?.next?.is_today && own.length === 0 && next?.slug === plan.treat.meal ? plateOf(plan.treat) : undefined;
   const side = plan ? <YourPlan plan={plan} /> : planError ? <FinishProfile /> : <span className="shimmer block min-h-52 rounded-xl" />;
   return (
     <div className="home grid gap-5">
@@ -309,14 +318,14 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
       <FirstRun plan={plan} noProfile={Boolean(planError)} />
       <Kept name="doctor" ready={known}>{plan && <DoctorFirstBrief key={plan.profile_id} plan={plan} />}</Kept>
       <div ref={tiles} className="fruit-grid" data-for="member" role="group" aria-label={t.dash.report}>
-        {needsPlace ? <PlaceTile picture={next} /> : <MealTile boot={boot} own={own} plate={plate} eager />}
+        {needsPlace ? <PlaceTile picture={next} /> : <MealTile boot={boot} own={own} plate={special?.name ?? plate} dish={special} eager />}
         <SeasonTile boot={boot} foods={foods} food={pictures.season} />
         <WaterTile food={pictures.water} fasting={noFast ? null : fasting} />
         <DayTile food={pictures.day} />
       </div>
       <Kept name="trio" ready={known}>{plan && <PlanTrio boot={boot} plan={plan} />}</Kept>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Schedule boot={boot} meals={meals} needsPlace={needsPlace} />
+        <Schedule boot={boot} meals={meals} needsPlace={needsPlace} treat={treat} />
         <EatMoreList boot={boot} foods={foods} mine={mine} />
         <div className="grid gap-4 md:max-xl:col-span-2 md:max-xl:grid-cols-2">
           {side}

@@ -18,6 +18,7 @@ import { DoctorFirst } from '@/components/plan/DoctorFirst';
 import { FastMenu } from '@/components/plan/FastMenu';
 import { FastTimes } from '@/components/plan/FastTimes';
 import { DayHeader } from '@/components/plan/DayHeader';
+import { TreatDay } from '@/components/plan/TreatDay';
 import { Medication } from '@/components/plan/Medication';
 import { PlanFoods, PlanMeals, ProfileBar } from '@/components/PlanParts';
 import { Fineprint } from '@/components/Sources';
@@ -58,15 +59,16 @@ function Limited({ plan }: { plan: PersonalPlan }) {
     plan.limited.conditions.length > 0 && t.tiers.limitedConditions.replace('{list}', plan.limited.conditions.join(', ')),
     plan.limited.suggestions > 0 && t.tiers.limitedSuggestions.replace('{n}', num(plan.limited.suggestions)),
     plan.limited.mode && t.tiers.limitedMode,
+    plan.limited.treat_day && t.tiers.limitedTreat,
     plan.limited.medicines && t.tiers.limitedMedicines,
   ].filter(Boolean) as string[];
   if (lines.length === 0) return null;
   return <UpgradeCard text={`${t.tiers.limited}: ${lines.join(' ')}`} />;
 }
 
-type BodyProps = { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; ask: PlaceRules; saving: boolean; onChange: (patch: Partial<PersonInput>) => void };
+type BodyProps = { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; ask: PlaceRules; saving: boolean; onReload: () => Promise<void>; onChange: (patch: Partial<PersonInput>) => void };
 
-function Body({ boot, data, plan, fullName, ask, saving, onChange }: BodyProps) {
+function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: BodyProps) {
   const { t, num } = useI18n();
   const fasts = data.mode?.kind === 'religious_fast';
   const { data: fasting, error: timesError } = useFasting(ask, fasts);
@@ -118,6 +120,7 @@ function Body({ boot, data, plan, fullName, ask, saving, onChange }: BodyProps) 
           )}
         </section>
       )}
+      {plan.treat && <TreatDay key={`treat-${plan.profile_id}`} boot={boot} treat={plan.treat} person={plan.profile_id} onSaved={onReload} />}
       {hasConditions && (
         <section>
           <SectionTitle icon={ListChecks} id="plan-foods" title={t.plan.foods} accent="leaf" />
@@ -158,6 +161,7 @@ function Body({ boot, data, plan, fullName, ask, saving, onChange }: BodyProps) 
           { id: 'plan-menu', label: t.fastMenu.title },
           { id: 'plan-mode', label: t.modes.title },
           { id: 'plan-day', label: t.plan.day },
+          { id: 'plan-treat', label: t.treat.title },
           { id: 'plan-foods', label: t.plan.foods },
           { id: 'plan-checks', label: t.meds.checks },
           { id: 'plan-when', label: t.plan.when },
@@ -244,7 +248,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
       </div>
       {error && <ErrorBox message={error.message} />}
       {!plan && !error && <PageBones shape="plan" />}
-      {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} ask={{ place: person?.place ?? '', method: person?.time_method ?? null, night: person?.night ?? null }} saving={saving} onChange={(patch) => void change(patch)} />}
+      {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} ask={{ place: person?.place ?? '', method: person?.time_method ?? null, night: person?.night ?? null }} saving={saving} onReload={load} onChange={(patch) => void change(patch)} />}
     </main>
   );
 }

@@ -126,7 +126,12 @@ impl ProfileRepository {
         let mut model = match profile_id {
             Some(id) => {
                 let found = profile::Entity::find_by_id(id).filter(profile::Column::UserId.eq(user_id)).one(&transaction).await?.ok_or(AppError::NotFound("profile"))?;
-                let model: profile::ActiveModel = found.into();
+                let is_same = found.pregnancy == fields.pregnancy;
+                let mut model: profile::ActiveModel = found.into();
+                // what they asked their doctor was about the earlier state
+                if !is_same {
+                    model.treat_asked = Set(false);
+                }
                 model
             }
             None => profile::ActiveModel { id: NotSet, user_id: Set(user_id), sort: Set(0), ..Default::default() },
@@ -205,7 +210,10 @@ impl ProfileRepository {
     }
 
     pub async fn add_medicine(&self, user_id: i32, profile_id: i32, fields: &MedicineFields) -> Result<i32, AppError> {
-        self.owned(user_id, profile_id).await?;
+        let mut person: profile::ActiveModel = self.owned(user_id, profile_id).await?.into();
+        // a new medicine may be one to ask a doctor about before a treat day
+        person.treat_asked = Set(false);
+        person.update(&self.db).await?;
         let saved = profile_medicine::ActiveModel {
             id: NotSet,
             profile_id: Set(profile_id),

@@ -57,4 +57,6 @@ pub mod tier;
 pub mod tier_feature;
 pub mod time_method;
 pub mod timing_rule;
+pub mod treat_ask_first;
+pub mod treat_dish;
 pub mod user;

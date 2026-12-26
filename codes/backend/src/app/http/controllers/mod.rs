@@ -27,3 +27,4 @@ pub mod seo;
 pub mod staff;
 pub mod sync;
 pub mod time_methods;
+pub mod treat_day;

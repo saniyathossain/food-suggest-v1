@@ -4,13 +4,15 @@
 use crate::app::dtos::account::{LabDto, LimitedDto, MealOptionsDto, PersonalPlanDto, ProfileConditionDto, PersonDto, ProfileMedicineDto};
 use crate::app::dtos::mode::FastingReasonDto;
 use crate::app::dtos::plan::{CriteriaDto, LabReadingDto, MealItemDto, PlanRequest};
+use crate::app::dtos::treat_day::{TreatDayInputDto, TreatNextDto};
 use crate::app::enums::{AgeGroup, Allergen, FeatureKey, Locale, Verdict};
 use crate::app::exceptions::AppError;
 use crate::app::models::{medicine, medicine_generic, place, profile_medicine};
 use crate::app::repositories::{CatalogSnapshot, FullProfile};
 use crate::app::services::entitlements::Entitlements;
-use crate::app::services::fast_place::Wish;
-use crate::app::services::{diet_mode, fast_menu, fasting, medication, CatalogIndex, PlanService};
+use crate::app::services::fast_place::{FastPlace, Wish};
+use crate::app::services::fast_times::{self, Now, Season};
+use crate::app::services::{diet_mode, fast_menu, fasting, medication, treat_day, CatalogIndex, PlanService};
 use crate::app::support::clock::{current_year, today};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
@@ -186,6 +188,24 @@ pub fn wish(person: &FullProfile) -> Wish {
     Wish { method: person.profile.time_method.clone(), night: person.profile.night_rule }
 }
 
+/// Today where the person is, and the fast that is on or comes next there.
+fn calendar<'snapshot>(index: &CatalogIndex<'snapshot>, person: &FullProfile, place: Option<&'snapshot place::Model>) -> (String, Option<Season<'snapshot>>) {
+    let today = Now::of(place.and_then(|row| FastPlace::new(index, row, &wish(person))).as_ref()).today;
+    let country = place.map_or(person.profile.country.as_str(), |item| item.country_code.as_str());
+    let season = fast_times::current(index, country, &today);
+    (today, season)
+}
+
+pub fn next_treat_day(index: &CatalogIndex<'_>, person: &FullProfile, place: Option<&place::Model>) -> Option<TreatNextDto> {
+    let (today, season) = calendar(index, person, place);
+    treat_day::next_of(&person.profile, season.as_ref(), &today)
+}
+
+/// May this person turn the treat day on like this, and was there something to ask a doctor?
+pub fn check_treat_day(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model], input: &TreatDayInputDto) -> Result<bool, AppError> {
+    treat_day::check(index, person.profile.birth_year, &facts_of(person, &condition_ids(person), &current_generics(person, brands)), input)
+}
+
 pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, brands: &[medicine::Model], rights: &Entitlements<'_>, place: Option<&place::Model>) -> Result<PersonalPlanDto, AppError> {
     let index = CatalogIndex::new(snapshot, locale);
     let mut limited = LimitedDto::default();
@@ -228,10 +248,14 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
     let chosen = plan.mode.as_ref().and_then(|mode| diet_mode::find(&index, &mode.brief.slug));
     plan.mode = chosen.map(|mode| diet_mode::detail(&index, mode, Some(&facts)));
     plan.menu = chosen.and_then(|mode| fast_menu::build(&index, mode, &every_condition, &allergens_of(&person.profile.allergens)));
+    let (day, season) = calendar(&index, person, place);
+    let treat = Some(FeatureKey::TreatDay).filter(|key| rights.allows(*key)).and_then(|_| treat_day::view(&index, &person.profile, &facts, season.as_ref(), &day));
+    limited.treat_day = person.profile.treat_weekday.is_some() && !rights.allows(FeatureKey::TreatDay);
     let medication = if rights.allows(FeatureKey::Medicines) {
         let mut plan_foods: HashSet<String> = plan.meals.iter().flat_map(|meal| meal.items.iter().map(|item| item.slug.clone())).collect();
         plan_foods.extend([&plan.foods.avoid, &plan.foods.limit, &plan.foods.recommended].into_iter().flatten().map(|food| food.slug.clone()));
         plan_foods.extend(plan.menu.iter().flat_map(|menu| fast_menu::food_slugs(&index, menu)));
+        plan_foods.extend(treat.iter().flat_map(|treat| treat_day::food_slugs(&index, treat)));
         Some(medication::report(&index, &taking, &plan_foods))
     } else {
         limited.medicines = !person.medicines.is_empty();
@@ -246,6 +270,7 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
         medication,
         limited,
         fasting,
+        treat,
         place: person.profile.place.clone(),
         time_method: person.profile.time_method.clone(),
         night: person.profile.night_rule,

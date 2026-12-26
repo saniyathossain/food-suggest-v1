@@ -31,6 +31,12 @@ export type { CountryTimesDto as CountryTimes } from '../generated/CountryTimesD
 export type { DishBriefDto as DishBrief } from '../generated/DishBriefDto';
 export type { DishDto as Dish } from '../generated/DishDto';
 export type { DishKind } from '../generated/DishKind';
+export type { TreatDayDto as TreatDay } from '../generated/TreatDayDto';
+export type { TreatDayInputDto as TreatDayInput } from '../generated/TreatDayInputDto';
+export type { TreatRecipeDto as TreatRecipe } from '../generated/TreatRecipeDto';
+export type { TreatMeal } from '../generated/TreatMeal';
+export type { TreatAdminDto as TreatAdmin } from '../generated/TreatAdminDto';
+export type { TreatDishInputDto as TreatDishInput } from '../generated/TreatDishInputDto';
 export type { FastMenuDto as FastMenu } from '../generated/FastMenuDto';
 export type { LeftOutDto as LeftOut } from '../generated/LeftOutDto';
 export type { MenuAdminDto as MenuAdmin } from '../generated/MenuAdminDto';

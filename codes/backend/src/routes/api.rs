@@ -1,4 +1,4 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, places, plan, staff, time_methods};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, places, plan, staff, time_methods, treat_day};
 use crate::app::exceptions::AppError;
 use crate::app::http::middleware::require_admin;
 use crate::bootstrap::AppState;
@@ -42,6 +42,8 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/modes", get(admin::modes))
         .route("/modes/{slug}", patch(admin::update_mode))
         .route("/modes/{slug}/menu", get(fast_menu::show).post(fast_menu::add))
+        .route("/treats", get(treat_day::list).post(treat_day::add))
+        .route("/treats/{id}", patch(treat_day::update).delete(treat_day::remove))
         .route("/menu-dishes/{id}", patch(fast_menu::reorder).delete(fast_menu::remove))
         .route("/mode-notes", get(modes::notes))
         .route("/mode-notes/{kind}/{id}/review", post(modes::review_note))
@@ -119,6 +121,8 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/auth/reset", post(auth::reset))
         .route("/me/profiles", get(me::profiles).post(me::create_profile))
         .route("/me/profiles/{id}", put(me::update_profile).delete(me::delete_profile))
+        .route("/me/profiles/{id}/treat-day", put(treat_day::choose))
+        .route("/me/profiles/{id}/treat-day/move", post(treat_day::shift))
         .route("/me/profiles/{id}/fasting", get(fasting_year::choice).put(fasting_year::choose))
         .route("/me/profiles/{id}/labs", post(me::add_lab))
         .route("/me/profiles/{id}/labs/{lab}", delete(me::delete_lab))
@@ -178,6 +182,8 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("POST", "/api/v1/me/profiles", "session", "add a profile (tier: profiles)"),
     ("PUT", "/api/v1/me/profiles/{id}", "session", "save a profile"),
     ("DELETE", "/api/v1/me/profiles/{id}", "session", "delete a profile"),
+    ("PUT", "/api/v1/me/profiles/{id}/treat-day", "session", "treat day: weekday (null = off), meal, favourite; adults only, `asked` where a doctor should be asked first"),
+    ("POST", "/api/v1/me/profiles/{id}/treat-day/move", "session", "move the next treat day by up to three days; its own date puts it back"),
     ("GET", "/api/v1/me/profiles/{id}/fasting", "session", "place, method, school of law, voluntary fasts kept, and why to see a doctor first"),
     ("PUT", "/api/v1/me/profiles/{id}/fasting", "session", "save place, method, school of law and voluntary fasts"),
     ("POST", "/api/v1/me/profiles/{id}/labs", "session", "add a lab value (tier: history)"),
@@ -238,6 +244,10 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("PATCH", "/api/v1/admin/posts/{slug}", "admin", "publish or hide an article"),
     ("GET", "/api/v1/admin/modes", "admin", "diet modes, on and off"),
     ("PATCH", "/api/v1/admin/modes/{slug}", "admin", "switch a diet mode on/off or move it"),
+    ("GET", "/api/v1/admin/treats", "editor", "the favourites of the treat day, the conditions without a rule for each, and who would be left with nothing"),
+    ("POST", "/api/v1/admin/treats", "editor", "add a favourite: food, judged_as, is_main, allergens, beside, swap"),
+    ("PATCH", "/api/v1/admin/treats/{id}", "editor", "switch a favourite on or off, or give it a new place"),
+    ("DELETE", "/api/v1/admin/treats/{id}", "editor", "take a favourite off the list"),
     ("GET", "/api/v1/admin/modes/{slug}/menu", "editor", "the menus of a mode's own meals, and the parts that could leave somebody with nothing"),
     ("POST", "/api/v1/admin/modes/{slug}/menu", "editor", "add a food or recipe to a part of a meal"),
     ("PATCH", "/api/v1/admin/menu-dishes/{id}", "editor", "move a dish within its part (place 0 = the usual dish)"),

@@ -16,6 +16,7 @@ mod shares;
 mod snapshot;
 mod stats;
 mod sync;
+mod treat_day;
 
 pub use accounts::{AccountRepository, UserFilter};
 pub use billing::{BillingRepository, PaymentFilter, Settlement};
@@ -26,4 +27,5 @@ pub use medicines::{slug_of, ImportRow, MedicineRepository};
 pub use shares::ShareRepository;
 pub use stats::StatsRepository;
 pub use sync::{PlatformRow, RunFilter, RunResult, RunRow, SourceConfig, SourceRow, SyncRepository};
+pub use treat_day::TreatFields;
 pub use profiles::{FastingFields, FullProfile, MedicineFields, ProfileFields, ProfileRepository};
