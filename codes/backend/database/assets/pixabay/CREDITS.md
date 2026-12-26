@@ -121,3 +121,24 @@ Picked by eye and by each image's own tags: the right food, whole in frame, no p
 | food-peach.webp | [1825806](https://pixabay.com/photos/fruit-peach-ecliptic-1825806/) | fruit, peach, ecliptic, peach, peach, peach, peach, peach |
 | food-blueberry.webp | [539135](https://pixabay.com/photos/blueberry-fruit-blue-539135/) | blueberry, fruit, blue, blueberry, blueberry, blueberry, blueberry, blueberry |
 | food-cardamom.webp | [774819](https://pixabay.com/photos/cardamon-pods-spices-cardamon-774819/) | cardamon pods, spices, cardamon, herbal, flavor, pods, healthy, aromatic, asian, oriental, fragrance, organic, |
+| food-chicken-feet.webp | [2629781](https://pixabay.com/photos/phoenix-caught-palmatum-hot-2629781/) | chicken-feet, braised, spicy, chili, pepper, sauce, snack, dish, cuisine, food, appetizer, savory, marinated,  |
+| food-cloves.webp | [1326474](https://pixabay.com/photos/clove-spice-pink-food-ingredient-1326474/) | clove, spice, seasoning, condiment, aromatic, dry, dried, brown, food, ingredient, cooking, culinary, flavor,  |
+| food-cream.webp | [840832](https://pixabay.com/photos/berries-whipped-cream-cream-whipped-840832/) | raspberry, whipped-cream, dessert, berry, fruit, bowl, fresh, ripe, juicy, sweet, red, white, closeup, food, s |
+| food-garlic-powder.webp | [3331950](https://pixabay.com/photos/spices-garlic-dried-garlic-handful-3331950/) | spices, garlic, dried garlic, handful, condiments, close-up, granules, for gourmets, spicy, white |
+| food-ghee.webp | [186909](https://pixabay.com/photos/butter-butter-dish-breakfast-186909/) | butter, butterdish, dairy, spread, breakfast, food, yellow, block, closeup, fresh, kitchen, cream, fat, ingred |
+| food-grape-juice.webp | [618](https://pixabay.com/photos/glass-drink-fruit-juice-thirst-618/) | glass, juice, fruit-juice, grape-juice, drink, refreshment, red, liquid, cold, transparent, close-up, table, s |
+| food-pigeon.webp | [1265174](https://pixabay.com/photos/roasted-pigeon-%E7%83%A7%E4%B9%B3%E9%B8%BD-chinese-cuisine-1265174/) | roasted-pigeon, pigeon, cantonese, chinese, cuisine, dish, meat, crispy, golden-brown, gourmet, restaurant, tr |
+| food-ketchup.webp | [3327933](https://pixabay.com/photos/sauce-cuisine-food-dinner-meal-3327933/) | sauce, condiment, dip, gravy-boat, metal, stainless-steel, ketchup, mayonnaise, mustard, white-background, iso |
+
+## Free of copyright, not from Pixabay
+
+CC0 1.0 or public domain: free for any use, no attribution required (credited here anyway). Background removed here; so are camera and place data. The background of food-chicken-feet, -cloves, -cream, -garlic-powder, -ghee, -grape-juice and -pigeon (Pixabay, above) was removed here too.
+
+| File | Source | By | Licence | Shows |
+|---|---|---|---|---|
+| food-chomchom.webp | [Wikimedia Commons 3169441](https://commons.wikimedia.org/wiki/File:BD_Porabarir_Chamcham.JPG) | P.K.Niyogi | Public domain | Porabari chomchom, Tangail |
+| food-semai.webp | [Wikimedia Commons 16205472](https://commons.wikimedia.org/wiki/File:Punjabi_Sawian_(Punjabi_Vermicelli).JPG) | Miansari66 | CC0 1.0 | sweet vermicelli with nuts |
+| food-chicken-liver.webp | [Wikimedia Commons 94668652](https://commons.wikimedia.org/wiki/File:3058Cusine_foods_of_Bulacan_02.jpg) | Judgefloro | CC0 1.0 | chicken livers, the liver half of the plate |
+| food-peanut-oil.webp | [Wikimedia Commons 177747623](https://commons.wikimedia.org/wiki/File:Groundnut_oil.jpg) | KISUMAR123 | CC0 1.0 | bottle labelled groundnut oil |
+| food-tehari.webp | [WordPress Photo Directory 155780](https://wordpress.org/photos/photo/20868e2763/) | see page | CC0 1.0 | Classic Bangladeshi Tehari |
+| food-falooda.webp | [WordPress Photo Directory 213846](https://wordpress.org/photos/photo/5976a16e3a/) | see page | CC0 1.0 | Kozhikode falooda |

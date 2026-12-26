@@ -230,3 +230,39 @@ Checked by eye and by each image's tags: the right food or dish, no people or lo
 | recipe-rice-kanji.webp | [2765178](https://pixabay.com/photos/mush-food-egg-yolk-2765178/) | mush, food, egg yolk, mush, mush, mush, mush, mush |
 | recipe-bel-sharbat.webp | [6278853](https://pixabay.com/photos/beli-drink-fruit-mug-food-6278853/) | beli, drink, fruit, mug, food, bengal quince, golden apple, sri lankan, sri, lanka, india, fruit, bengal quinc |
 | recipe-barley-vegetable-soup.webp | [2152265](https://pixabay.com/photos/potato-soup-potato-soup-wild-garlic-2152265/) | potato soup, potato, soup, wild garlic, edible, food, nourishment, having lunch, healthy, enjoy the meal, meal |
+| food-chicken-feet.webp | [2629781](https://pixabay.com/photos/phoenix-caught-palmatum-hot-2629781/) | chicken-feet, braised, spicy, chili, pepper, sauce, snack, dish, cuisine, food, appetizer, savory, marinated,  |
+| food-cloves.webp | [1326474](https://pixabay.com/photos/clove-spice-pink-food-ingredient-1326474/) | clove, spice, seasoning, condiment, aromatic, dry, dried, brown, food, ingredient, cooking, culinary, flavor,  |
+| food-cream.webp | [840832](https://pixabay.com/photos/berries-whipped-cream-cream-whipped-840832/) | raspberry, whipped-cream, dessert, berry, fruit, bowl, fresh, ripe, juicy, sweet, red, white, closeup, food, s |
+| food-garlic-powder.webp | [3331950](https://pixabay.com/photos/spices-garlic-dried-garlic-handful-3331950/) | spices, garlic, dried garlic, handful, condiments, close-up, granules, for gourmets, spicy, white |
+| food-ghee.webp | [186909](https://pixabay.com/photos/butter-butter-dish-breakfast-186909/) | butter, butterdish, dairy, spread, breakfast, food, yellow, block, closeup, fresh, kitchen, cream, fat, ingred |
+| food-grape-juice.webp | [618](https://pixabay.com/photos/glass-drink-fruit-juice-thirst-618/) | glass, juice, fruit-juice, grape-juice, drink, refreshment, red, liquid, cold, transparent, close-up, table, s |
+| food-pigeon.webp | [1265174](https://pixabay.com/photos/roasted-pigeon-%E7%83%A7%E4%B9%B3%E9%B8%BD-chinese-cuisine-1265174/) | roasted-pigeon, pigeon, cantonese, chinese, cuisine, dish, meat, crispy, golden-brown, gourmet, restaurant, tr |
+| food-ketchup.webp | [3327933](https://pixabay.com/photos/sauce-cuisine-food-dinner-meal-3327933/) | sauce, condiment, dip, gravy-boat, metal, stainless-steel, ketchup, mayonnaise, mustard, white-background, iso |
+| food-french-beans.webp | [2505076](https://pixabay.com/photos/green-beans-green-beans-vegetable-2505076/) | green bean, bean, vegetable, food, fresh, legume, pod, produce, ingredient, organic, raw, healthy, nutrition,  |
+| food-cornstarch.webp | [6161540](https://pixabay.com/photos/corn-maze-corn-flour-agriculture-6161540/) | corn, maize, corn-cob, corn-kernel, corn-husk, corn-flour, cornstarch, starch, powder, bowl, ingredient, agric |
+| food-energy-drink.webp | [19836](https://pixabay.com/photos/cans-background-top-beverage-19836/) | can, aluminum, beverage, drink, soda, soft-drink, energy-drink, packaging, ring-pull, top-view, closeup, patte |
+| condition-pcos.webp | [791891](https://pixabay.com/photos/salad-fresh-veggies-vegetables-791891/) | salad, vegetable, lettuce, tomato, radish, cucumber, fresh, healthy, meal, vegetarian, vegan, diet, green, bow |
+| condition-anaemia.webp | [1427360](https://pixabay.com/photos/spinach-healthy-green-dieting-1427360/) | spinach, healthy, green, dieting, greens, diet, eating, nutrition, nature, eating healthy, healthy eating, hea |
+| condition-dengue.webp | [607349](https://pixabay.com/photos/poop-coconut-water-cocktail-607349/) | coconut, coconut-water, green-coconut, tropical, drink, beverage, refreshment, fresh, natural, hydration, summ |
+| condition-jaundice.webp | [5173103](https://pixabay.com/photos/mixed-fruits-healthy-fruits-banana-5173103/) | mixed fruits, healthy fruits, banana, papaya, mixed fruits, papaya, papaya, papaya, papaya, papaya, Uttar Prad |
+| condition-typhoid.webp | [4855760](https://pixabay.com/photos/broth-vegetable-grass-dinner-meal-4855760/) | broth, vegetable, nature, grass, dinner, meal, calories, it is tasty, edible, food, hot, cuisine |
+| condition-viral-fever.webp | [10410096](https://pixabay.com/photos/lemon-tea-ginger-tea-white-cup-10410096/) | lemon, ginger, tea, ginger tea, lemon tea, herbal tea, hot beverage, drink, cup, saucer, white cup, lemon peel |
+| condition-food-poisoning.webp | [2907724](https://pixabay.com/photos/white-rice-japanese-meal-restaurant-2907724/) | white-rice, rice, steamed-rice, cooked-rice, bowl, food, meal, grain, starch, japanese, asian-food, side-dish, |
+| condition-diarrhoea.webp | [2296444](https://pixabay.com/photos/water-glass-drops-drink-clear-2296444/) | water, glass, pouring, splash, drink, clear, fresh, hydration, liquid, droplet, reflection, blue, cold, clean, |
+| condition-constipation.webp | [1836008](https://pixabay.com/photos/dried-apricots-prunes-dried-fruits-1836008/) | dried-apricot, prune, dried-fruit, apricot, plum, snack, sweet, healthy, natural, organic, closeup, macro, iso |
+| condition-gastric-ulcer.webp | [7951849](https://pixabay.com/photos/porridge-banana-baby-food-meal-7951849/) | porridge, banana, baby food, meal, porridge, porridge, porridge, porridge, porridge |
+| condition-low-blood-pressure.webp | [3175117](https://pixabay.com/photos/juice-drink-glass-fruit-3175117/) | lemonade, lemon, mint, drink, beverage, glass, straw, citrus, slice, refreshment, cold, summer, healthy, detox |
+
+## Free of copyright, not from Pixabay
+
+CC0 1.0 or public domain: free for any use, no attribution required (credited here anyway). Camera and place data are removed from the files.
+
+| File | Source | By | Licence | Shows |
+|---|---|---|---|---|
+| food-chomchom.webp | [Wikimedia Commons 3169441](https://commons.wikimedia.org/wiki/File:BD_Porabarir_Chamcham.JPG) | P.K.Niyogi | Public domain | Porabari chomchom, Tangail |
+| food-semai.webp | [Wikimedia Commons 16205472](https://commons.wikimedia.org/wiki/File:Punjabi_Sawian_(Punjabi_Vermicelli).JPG) | Miansari66 | CC0 1.0 | sweet vermicelli with nuts |
+| food-chicken-liver.webp | [Wikimedia Commons 94668652](https://commons.wikimedia.org/wiki/File:3058Cusine_foods_of_Bulacan_02.jpg) | Judgefloro | CC0 1.0 | chicken livers, the liver half of the plate |
+| food-chicken-gizzard.webp | [Wikimedia Commons 98745157](https://commons.wikimedia.org/wiki/File:Chicken_gizzards.jpg) | Harald the Bard | CC0 1.0 | chicken gizzards |
+| food-peanut-oil.webp | [Wikimedia Commons 177747623](https://commons.wikimedia.org/wiki/File:Groundnut_oil.jpg) | KISUMAR123 | CC0 1.0 | bottle labelled groundnut oil |
+| food-tehari.webp | [WordPress Photo Directory 155780](https://wordpress.org/photos/photo/20868e2763/) | see page | CC0 1.0 | Classic Bangladeshi Tehari |
+| food-falooda.webp | [WordPress Photo Directory 213846](https://wordpress.org/photos/photo/5976a16e3a/) | see page | CC0 1.0 | Kozhikode falooda |
