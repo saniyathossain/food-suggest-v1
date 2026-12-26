@@ -2,11 +2,12 @@
 SHELL := /bin/bash
 COMPOSE := docker compose -f docker/docker-compose.yml
 DEV := $(COMPOSE) -f docker/docker-compose.dev.yml
+EDGE := $(COMPOSE) -f docker/docker-compose.edge.yml
 # Docker Desktop here has 6 CPUs and 6 GB for every container: an uncapped cargo run takes them all and every other container (the app, the
 # dev server, other projects) crawls. Builds run with a ceiling; raise it for a faster build: make check BUILD_CAPS='--cpus 5 --memory 5g'
 BUILD_CAPS ?= --cpus 3 --memory 4g
 
-.PHONY: help env db s3 media types types-check routes make-migration migrate-status cache-clear up dev down logs build migrate seed fresh about admin-token check web-build
+.PHONY: help env https db s3 media types types-check routes make-migration migrate-status cache-clear up dev down logs build migrate seed fresh about admin-token check web-build
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*## ' Makefile | awk 'BEGIN{FS=":.*## "}{printf "  %-12s %s\n", $$1, $$2}'
@@ -32,8 +33,12 @@ up: db s3 ## Build and start (http://127.0.0.1:8100)
 dev: db s3 ## Start app + Vite hot reload (http://127.0.0.1:5180)
 	$(DEV) up -d --build
 
+https: ## Open the running app on https (https://localhost:8445); the app itself is not rebuilt or restarted
+	@docker/certs.sh
+	$(EDGE) up -d --no-deps --force-recreate edge
+
 down: ## Stop everything
-	$(DEV) down
+	$(DEV) -f docker/docker-compose.edge.yml down
 
 logs: ## Follow app logs
 	$(COMPOSE) logs -f app

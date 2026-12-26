@@ -11,6 +11,7 @@ Needs Docker and docker-commons (`common-postgres`, optional `common-redis-1`) o
 
 ```bash
 make up            # env files + database + build + start → http://127.0.0.1:8100
+make https         # the running app on https → https://localhost:8445 (all in Docker; browsers warn once until docker/certs/authority.pem is trusted)
 make s3            # private MinIO bucket + scoped user (docker-commons)
 make dev           # same + Vite hot reload → http://127.0.0.1:5180
 make admin-token   # token for http://127.0.0.1:8100/admin
@@ -25,7 +26,8 @@ Sign up at `/register`. Make the first super admin from the console, then manage
 docker compose -f docker/docker-compose.yml exec app food user:role you@example.com super_admin
 ```
 
-Password-reset links go to the app log (`MAIL_DRIVER=log`) until an SMTP driver is set. Tiers, limits and prices are
+Password-reset mail needs an SMTP account (`MAIL_DRIVER=smtp` and the `MAIL_*` lines in `app.env`). Until then the forgot-password
+page says so, nothing about a link is logged, and `food user:reset-link <email>` prints a one-hour link to hand over yourself. Tiers, limits and prices are
 edited in Admin → Tiers and limits; medicines (brands) are imported there as CSV.
 
 ## Switch drivers (Laravel-style, `docker/.envs/app.env`, then restart)
