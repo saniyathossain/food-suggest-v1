@@ -38,12 +38,12 @@ function Sign({ mark }: { mark: Mark }) {
 }
 
 function Legend() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <ul className="fast-legend">
       {MARKS.map((mark) => (
         <li key={mark}>
-          <Sign mark={mark} /> {t.fastYear.marks[mark]}
+          <Sign mark={mark} /> {translate(`fastYear.marks.${mark}`)}
         </li>
       ))}
     </ul>
@@ -53,9 +53,9 @@ function Legend() {
 type CellProps = Readonly<{ item: CalendarDay; mark: Mark | null; names: string; isOutside: boolean; isToday: boolean; isChosen: boolean; isStop: boolean; onPick: () => void }>;
 
 function Cell({ item, mark, names, isOutside, isToday, isChosen, isStop, onPick }: CellProps) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const lunarWords = useLunarWords();
-  const label = [dayWords(item.day, lang, 'long'), item.lunar && lunarWords(item.lunar), names, mark && t.fastYear.marks[mark]].filter(Boolean).join(', ');
+  const label = [dayWords(item.day, lang, 'long'), item.lunar && lunarWords(item.lunar), names, mark && translate(`fastYear.marks.${mark}`)].filter(Boolean).join(', ');
   return (
     <button
       type="button"
@@ -78,9 +78,9 @@ function Cell({ item, mark, names, isOutside, isToday, isChosen, isStop, onPick 
 
 /** "Rajab, Shaban 1448": the lunar months of the days on screen that belong to this month. */
 function useLunarMonths(days: CalendarDay[]): string {
-  const { t, num } = useI18n();
+  const { words, num } = useI18n();
   const found = days.flatMap((item) => (item.lunar ? [item.lunar] : []));
-  const names = [...new Set(found.map((lunar) => t.fastYear.months[lunar.month - 1] ?? ''))].join(', ');
+  const names = [...new Set(found.map((lunar) => words.fastYear.months[lunar.month - 1] ?? ''))].join(', ');
   const years = [...new Set(found.map((lunar) => num(lunar.year)))].join('–');
   return `${names} ${years}`.trim();
 }
@@ -88,7 +88,7 @@ function useLunarMonths(days: CalendarDay[]): string {
 type Props = Readonly<{ calendar: FastCalendar; kinds: Map<string, FastKind>; kept: string[]; month: string; chosen: string; isStale: boolean; onPick: (day: string) => void; onMonth: (month: string) => void }>;
 
 export function MonthGrid({ calendar, kinds, kept, month, chosen, isStale, onPick, onMonth }: Props) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const grid = useRef<HTMLDivElement>(null);
   const locale = lang === 'bn' ? 'bn-BD' : 'en-GB';
   const lunarMonths = useLunarMonths(calendar.days.filter((item) => monthOf(item.day) === month));
@@ -110,18 +110,18 @@ export function MonthGrid({ calendar, kinds, kept, month, chosen, isStale, onPic
   };
   const arrow = 'press key grid size-11 place-items-center rounded-full';
   return (
-    <section aria-label={t.fastYear.calendar} className="fast-month surface">
+    <section aria-label={translate('fastYear.calendar')} className="fast-month surface">
       <header className="flex items-center justify-between gap-3">
         <div aria-live="polite" className="grid min-w-0 gap-0.5">
           <h2 className="text-title-2">{digits(parse(month).toLocaleDateString(locale, { month: 'long', year: 'numeric' }), lang)}</h2>
           <p className="text-subhead text-muted-foreground">{lunarMonths}</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className={arrow} aria-label={t.date.prev} onClick={() => onMonth(nextMonth(month, -1))}><ArrowLeft size={18} /></button>
-          <button type="button" className={arrow} aria-label={t.date.next} onClick={() => onMonth(nextMonth(month, 1))}><ChevronRight size={18} /></button>
+          <button type="button" className={arrow} aria-label={translate('date.prev')} onClick={() => onMonth(nextMonth(month, -1))}><ArrowLeft size={18} /></button>
+          <button type="button" className={arrow} aria-label={translate('date.next')} onClick={() => onMonth(nextMonth(month, 1))}><ChevronRight size={18} /></button>
         </div>
       </header>
-      <div ref={grid} role="grid" aria-label={t.fastYear.calendar} aria-busy={isStale} className="fast-grid" onKeyDown={onKey}>
+      <div ref={grid} role="grid" aria-label={translate('fastYear.calendar')} aria-busy={isStale} className="fast-grid" onKeyDown={onKey}>
         <div role="row">{heads.map((head) => <span key={head} role="columnheader">{head}</span>)}</div>
         {Array.from({ length: 6 }, (_, week) => (
           <div role="row" key={week}>

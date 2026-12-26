@@ -11,10 +11,10 @@ const KIND_ICON: Record<DietModeKind, ReactNode> = { general: <Sun size={20} />,
 const KIND_TONE: Record<DietModeKind, string> = { general: 'var(--leaf)', religious_fast: 'var(--aubergine)', time_restricted: 'var(--river)' };
 
 export function ModePicker({ modes, value, onChange }: { modes: DietModeBrief[]; value: string; onChange: (slug: string) => void }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (modes.length < 2) return null;
   return (
-    <div role="radiogroup" aria-label={t.modes.title} className="grid gap-2.5 sm:grid-cols-3">
+    <div role="radiogroup" aria-label={translate('modes.title')} className="grid gap-2.5 sm:grid-cols-3">
       {modes.map((mode) => {
         const active = mode.slug === value;
         return (
@@ -37,7 +37,7 @@ export function ModePicker({ modes, value, onChange }: { modes: DietModeBrief[];
             <span className="text-footnote text-muted-foreground">{mode.summary}</span>
             {mode.window && (
               <span className="w-fit rounded-full bg-muted px-2 py-0.5 text-caption font-semibold">
-                {t.modes.window}: {mode.window}
+                {translate('modes.window')}: {mode.window}
               </span>
             )}
           </button>

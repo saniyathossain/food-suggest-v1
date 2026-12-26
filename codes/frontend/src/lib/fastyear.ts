@@ -23,15 +23,15 @@ export function markOf(day: CalendarDay, kinds: Map<string, FastKind>, kept: str
 }
 
 export function useLunarWords(): (lunar: LunarDate) => string {
-  const { t, lang } = useI18n();
-  return (lunar) => digits(t.fastYear.lunar.replace('{day}', String(lunar.day)).replace('{month}', t.fastYear.months[lunar.month - 1] ?? '').replace('{year}', String(lunar.year)), lang);
+  const { translate, words, lang } = useI18n();
+  return (lunar) => digits(translate('fastYear.lunar', { day: String(lunar.day), month: words.fastYear.months[lunar.month - 1] ?? '', year: String(lunar.year) }), lang);
 }
 
 /** How times outside the official table were worked out, in words. */
 export function useWorkedOut(): (method: TimeMethod, place: Place) => string {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   return (method, place) =>
-    (place.has_table ? t.fastYear.calculated : t.places.calculated)
+    (place.has_table ? translate('fastYear.calculated') : translate('places.calculated'))
       .replace('{name}', method.name)
       .replace('{country}', place.country)
       .replace('{angle}', num(method.fajr_angle))
@@ -53,7 +53,7 @@ export function useAhead(day: CalendarDay | null): { kind: 'sehri' | 'iftar'; le
 
 /** The choice of the person on screen; `choice` is null until it is known. */
 export function useFastingChoice() {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const auth = useAuth();
   const guest = usePrefs().fasting;
   const people = useResource<Person[]>(auth.status === 'in' ? `/api/v1/me/profiles?lang=${lang}` : null);
@@ -86,10 +86,10 @@ export function useFastingChoice() {
         clearCache();
       } catch {
         setSaved({ id: personId, choice: own });
-        toast(t.fastYear.saveFailed);
+        toast(translate('fastYear.saveFailed'));
       }
     },
-    [guest, isGuest, own, personId, t],
+    [guest, isGuest, own, personId, translate],
   );
   return { choice, change, doctorFirst: own?.doctor_first ?? [], people: people.data ?? [], person, setPerson: setChosen };
 }

@@ -2,6 +2,7 @@
 // and on hover (or touch) a crosshair with the day's value in a small floating card. Plain SVG; the curve is drawn once and the
 // pointer only moves two elements, so it costs nothing. Respects reduced motion (the draw-in is CSS and switches off).
 import { useId, useRef, useState } from 'react';
+import { bendsOf, start } from '@/lib/curve';
 import { cn } from '@/lib/utils';
 
 export type SeriesPoint = { key: string; value: number };
@@ -19,27 +20,10 @@ type Props = Readonly<{
 const W = 600;
 const PAD = { left: 6, right: 6, top: 10, bottom: 4 };
 
-/** A curve through the points that never overshoots them (monotone cubic), so a quiet day never dips below zero. */
+/** One soft curve through all the points. */
 function curve(xs: number[], ys: number[]): string {
-  const n = xs.length;
-  if (n === 0) return '';
-  if (n === 1) return `M${xs[0]},${ys[0]}`;
-  const slope = xs.slice(1).map((x, i) => ((ys[i + 1] ?? 0) - (ys[i] ?? 0)) / (x - (xs[i] ?? 0) || 1));
-  const tangent = ys.map((_, i) => {
-    if (i === 0) return slope[0] ?? 0;
-    if (i === n - 1) return slope[n - 2] ?? 0;
-    const before = slope[i - 1] ?? 0;
-    const after = slope[i] ?? 0;
-    return before * after <= 0 ? 0 : (before + after) / 2;
-  });
-  let path = `M${xs[0]},${ys[0]}`;
-  for (let i = 0; i < n - 1; i++) {
-    const x0 = xs[i] ?? 0;
-    const x1 = xs[i + 1] ?? 0;
-    const third = (x1 - x0) / 3;
-    path += ` C${x0 + third},${(ys[i] ?? 0) + (tangent[i] ?? 0) * third} ${x1 - third},${(ys[i + 1] ?? 0) - (tangent[i + 1] ?? 0) * third} ${x1},${ys[i + 1]}`;
-  }
-  return path;
+  const spots = xs.map((x, index) => ({ x, y: ys[index] ?? 0 }));
+  return spots[0] ? start(spots[0]) + bendsOf(spots).join('') : '';
 }
 
 export function AreaChart({ points, color = 'var(--leaf)', height = 168, format = String, ariaLabel, className }: Props) {

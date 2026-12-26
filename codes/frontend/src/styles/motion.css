@@ -93,21 +93,6 @@
     transform: translate3d(0, 100%, 0);
   }
 }
-/* the band (at 50% of a 200vw image) travels from just left of the screen to just right of it, then rests */
-@keyframes shimmer-wave {
-  0% {
-    background-position: -130vw 0;
-  }
-  75%,
-  100% {
-    background-position: 30vw 0;
-  }
-}
-@keyframes bone-in {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes progress-run {
   from {
     transform: translateX(-110%);

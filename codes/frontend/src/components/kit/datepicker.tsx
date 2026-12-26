@@ -20,7 +20,7 @@ function useWords() {
 const trigger = 'field press flex h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-lg px-3.5 text-start text-callout';
 
 export function DatePicker({ value, onChange, min, max, id, label, placeholder, clearable = false, className }: { value: string; onChange: (value: string) => void; min?: string | undefined; max?: string | undefined; id?: string | undefined; label: string; placeholder?: string | undefined; clearable?: boolean; className?: string | undefined }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const words = useWords();
   const [open, setOpen] = useState(false);
   const pick = (day: string) => {
@@ -31,12 +31,12 @@ export function DatePicker({ value, onChange, min, max, id, label, placeholder, 
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger id={id} aria-label={label} className={cn(trigger, className)}>
         <CalendarDays size={18} className="shrink-0 text-muted-foreground" />
-        <span className={cn('min-w-0 flex-1 truncate', !value && 'text-faint-foreground')}>{value ? words(value) : placeholder ?? t.date.pick}</span>
+        <span className={cn('min-w-0 flex-1 truncate', !value && 'text-faint-foreground')}>{value ? words(value) : placeholder ?? translate('date.pick')}</span>
         {clearable && value && (
           <span
             role="button"
             tabIndex={0}
-            aria-label={t.date.clear}
+            aria-label={translate('date.clear')}
             onClick={(event) => {
               event.stopPropagation();
               onChange('');
@@ -54,11 +54,11 @@ export function DatePicker({ value, onChange, min, max, id, label, placeholder, 
         <Calendar from={value} min={min} max={max} onPick={pick} />
         <div className="flex items-center justify-between gap-2 border-t px-1 pt-2">
           <button type="button" onClick={() => pick(iso(new Date()))} disabled={Boolean(max && iso(new Date()) > max)} className="press h-8 rounded-full px-3 text-footnote font-semibold text-primary hover:bg-primary-soft disabled:opacity-40">
-            {t.date.today}
+            {translate('date.today')}
           </button>
           {clearable && (
             <button type="button" onClick={() => pick('')} className="press h-8 rounded-full px-3 text-footnote font-semibold text-muted-foreground hover:bg-accent">
-              {t.date.clear}
+              {translate('date.clear')}
             </button>
           )}
         </div>
@@ -70,16 +70,16 @@ export function DatePicker({ value, onChange, min, max, id, label, placeholder, 
 export type Range = { from: string; to: string };
 
 export function DateRangePicker({ value, onChange, min, max, label, className }: { value: Range; onChange: (value: Range) => void; min?: string | undefined; max?: string | undefined; label: string; className?: string | undefined }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const words = useWords();
   const [open, setOpen] = useState(false);
   const [start, setStart] = useState('');
   const now = new Date();
   const back = (days: number): Range => ({ from: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)), to: iso(now) });
   const presets: { label: string; range: Range }[] = [
-    { label: t.date.last7, range: back(6) },
-    { label: t.date.last30, range: back(29) },
-    { label: t.date.thisMonth, range: { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: iso(now) } },
+    { label: translate('date.last7'), range: back(6) },
+    { label: translate('date.last30'), range: back(29) },
+    { label: translate('date.thisMonth'), range: { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: iso(now) } },
   ];
   const finish = (range: Range) => {
     onChange(range);
@@ -93,7 +93,7 @@ export function DateRangePicker({ value, onChange, min, max, label, className }:
     }
     finish(day < start ? { from: day, to: start } : { from: start, to: day });
   };
-  const text = value.from && value.to ? `${words(value.from)} – ${words(value.to)}` : t.date.pickRange;
+  const text = value.from && value.to ? `${words(value.from)} – ${words(value.to)}` : translate('date.pickRange');
   return (
     <Popover
       open={open}
@@ -115,7 +115,7 @@ export function DateRangePicker({ value, onChange, min, max, label, className }:
           ))}
         </div>
         <Calendar from={start || value.from} to={start ? '' : value.to} min={min} max={max} onPick={pick} />
-        <p className="px-2 pb-1 text-caption text-muted-foreground">{start ? t.date.pickEnd : t.date.pickStart}</p>
+        <p className="px-2 pb-1 text-caption text-muted-foreground">{start ? translate('date.pickEnd') : translate('date.pickStart')}</p>
       </PopoverContent>
     </Popover>
   );

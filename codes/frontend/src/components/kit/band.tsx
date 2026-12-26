@@ -5,6 +5,7 @@
 import { useRef, type ReactNode } from 'react';
 import { Artwork } from '@/components/kit/artwork';
 import { Cutout } from '@/components/kit/cutout';
+import { Say } from '@/components/kit/ink';
 import type { Fruit } from '@/components/kit/fruittile';
 import { Photo } from '@/components/kit/photo';
 import { useBend } from '@/lib/bend';
@@ -74,15 +75,14 @@ export function Band({ fruit, title, picture, alt, category, pending = false, le
   );
 }
 
-/** The band while its page is on the way: the same pane, with the plate's words as bones. */
+/** The band while its page is on the way: the same pane, with the plate's words still to come. */
 export function BandBones() {
   return (
-    <div className="band juice" data-fruit="almond" data-picture="none" aria-busy="true">
+    <div className="band juice" data-fruit="almond" data-picture="cutout">
       <div className="band-plate">
-        <span className="shimmer block h-4 w-28 rounded-full" />
-        <span className="shimmer block h-10 w-3/4 rounded-full" />
-        <span className="shimmer block h-4 w-full rounded-full" />
-        <span className="shimmer block h-4 w-2/3 rounded-full" />
+        <Say size={12} />
+        <Say as="h1" size={16} />
+        <Say as="p" size={90} />
       </div>
     </div>
   );

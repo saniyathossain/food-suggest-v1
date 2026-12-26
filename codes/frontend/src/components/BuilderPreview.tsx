@@ -8,21 +8,21 @@ import type { Bootstrap, Profile, Verdict } from '@/lib/types';
 import { QUIET } from '@/lib/utils';
 
 export function BuilderPreview({ boot, draft }: { boot: Bootstrap; draft: Profile }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const chosen = boot.conditions.filter((condition) => draft.conditions.includes(condition.slug));
   const counts: Record<Verdict, number> = { avoid: 0, limit: 0, ok: 0, recommended: 0 };
   chosen.forEach((condition) => VERDICTS.forEach((verdict) => (counts[verdict] += condition.counts[verdict])));
   const country = boot.countries.find((item) => item.code === draft.country)?.name ?? draft.country;
   return (
-    <aside aria-label={t.profile.live} className="grid content-start gap-5 rounded-2xl border bg-[color-mix(in_srgb,var(--primary)_5%,var(--card))] p-5 sm:p-6">
+    <aside aria-label={translate('profile.live')} className="grid content-start gap-5 rounded-2xl border bg-[color-mix(in_srgb,var(--primary)_5%,var(--card))] p-5 sm:p-6">
       <div className="grid gap-1">
-        <p className="eyebrow">{t.profile.live}</p>
+        <p className="eyebrow">{translate('profile.live')}</p>
         <p className="text-title-3 font-bold">
-          {t.gender[draft.gender]} · {num(draft.age)} {t.profile.years} · {country}
+          {translate(`gender.${draft.gender}`)} · {num(draft.age)} {translate('profile.years')} · {country}
         </p>
       </div>
       {chosen.length === 0 ? (
-        <p className="text-subhead text-muted-foreground">{t.profile.liveEmpty}</p>
+        <p className="text-subhead text-muted-foreground">{translate('profile.liveEmpty')}</p>
       ) : (
         <>
           <ul className="flex flex-wrap gap-1.5">
@@ -41,7 +41,7 @@ export function BuilderPreview({ boot, draft }: { boot: Bootstrap; draft: Profil
               {VERDICTS.map((verdict) => (
                 <div key={verdict} className="flex items-center gap-2.5 rounded-xl bg-card px-3 py-2.5 shadow-[var(--sh-xs)]">
                   <i className="dot" style={{ background: verdictColor[verdict] }} />
-                  <dt className="min-w-0 flex-1 truncate text-footnote text-muted-foreground">{t.verdict[verdict]}</dt>
+                  <dt className="min-w-0 flex-1 truncate text-footnote text-muted-foreground">{translate(`verdict.${verdict}`)}</dt>
                   <dd className="text-title-3 font-extrabold tabular-nums">{num(counts[verdict])}</dd>
                 </div>
               ))}

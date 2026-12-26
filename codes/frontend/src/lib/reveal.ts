@@ -1,14 +1,17 @@
-// Skeleton to content, for every page at once: when a commit removes a skeleton (a .shimmer bone or an aria-busy block), what
-// React put in its place eases in (fade, 6 px rise, a little blur; siblings 30 ms apart) instead of snapping. Content that comes
-// from the cache never had a skeleton, so it shows at once. One MutationObserver; its callback runs before the next paint, so the
-// new content is never seen at full strength first, and it starts faint, not unseen: words can be read from their first frame. A page's
-// opening band is left out: it is the largest paint, and a fade would delay it. Off under reduced motion.
+// Skeleton to content, for what loads inside a page: when a commit removes a lone bone (.shimmer), what React put in its place settles in (a
+// fade and a 6 px rise, siblings 30 ms apart) instead of snapping. A page's own shape does not need it: it melts over the real thing, which
+// already stands there (lib/ink.ts). An answer that came before its bone had been seen for 150 ms shows at once. Each bone's light is put in
+// step here too, as it starts. Off under reduced motion.
+import { inStep } from '@/lib/ink';
 import { reducedMotion } from '@/lib/utils';
 
-const BONE = '.shimmer, [aria-busy="true"]';
+const BONE = '.shimmer';
+/** a bone seen for less than this was a fast answer */
+const FAST_MS = 150;
+const born = new WeakMap<Element, number>();
 const FRAMES: Keyframe[] = [
-  { opacity: 0.35, transform: 'translateY(6px)', filter: 'blur(3px)' },
-  { opacity: 1, transform: 'none', filter: 'blur(0)' },
+  { opacity: 0.35, transform: 'translateY(6px)' },
+  { opacity: 1, transform: 'none' },
 ];
 const MOST = 16;
 
@@ -16,10 +19,17 @@ function isBone(node: Node): boolean {
   return node instanceof Element && (node.matches(BONE) || node.querySelector(BONE) !== null);
 }
 
+/** Whether a lone bone went that had been seen long enough for a change to be noticed. */
+function hadBone(node: Node): boolean {
+  if (!(node instanceof Element) || node.matches('.bones') || node.querySelector('.bones')) return false;
+  const bone = node.matches(BONE) ? node : node.querySelector(BONE);
+  return bone !== null && performance.now() - (born.get(bone) ?? performance.now()) >= FAST_MS;
+}
+
 function reveal(records: MutationRecord[]): void {
   const emptied = new Set<Node>();
   for (const record of records) {
-    if ([...record.removedNodes].some(isBone)) emptied.add(record.target);
+    if ([...record.removedNodes].some(hadBone)) emptied.add(record.target);
   }
   if (emptied.size === 0) return;
   const fresh: HTMLElement[] = [];
@@ -35,6 +45,11 @@ function reveal(records: MutationRecord[]): void {
 }
 
 export function installReveal(root: HTMLElement): void {
+  document.addEventListener('animationstart', ({ target, animationName }) => {
+    if (animationName !== 'shimmer-sweep' || !(target instanceof HTMLElement)) return;
+    born.set(target, performance.now());
+    inStep(target);
+  });
   if (reducedMotion() || typeof Element.prototype.animate !== 'function') return;
   new MutationObserver(reveal).observe(root, { childList: true, subtree: true });
 }

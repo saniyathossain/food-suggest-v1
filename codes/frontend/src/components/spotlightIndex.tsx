@@ -1,13 +1,12 @@
 // More things the search (⌘K) can find: habits and medicine generics (from one small public index, fetched when the search opens and
 // filtered here, so it stays fast and works offline once loaded), and, for staff only, the admin pages.
-import type { Dictionary } from '@/lang/en';
 import { useEffect, useState } from 'react';
 import { Icon, KeyRound } from '@/components/icons';
 import { Pill } from '@/components/icons/page';
 import type { Hit } from '@/components/spotlightHits';
 import { endpoints, getJson } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { loadAdminWords, useI18n } from '@/lib/i18n';
+import { loadAdminWords, useI18n, type Translate } from '@/lib/i18n';
 import { navigate } from '@/lib/router';
 import type { Habit, Role } from '@/lib/types';
 
@@ -38,23 +37,23 @@ function useSearchIndex(open: boolean): SearchIndex {
   return index;
 }
 
-const adminLabels = (t: Dictionary): Record<(typeof ADMIN_PAGES)[number], string> => ({
-  conditions: t.nav.conditions,
-  coverage: t.admin.ops.sections.coverage,
-  rulesio: t.admin.ops.sections.rulesio,
-  foods: t.admin.newFood,
-  accounts: t.admin.users,
-  tiers: t.admin.tiersTitle,
-  payments: t.admin.paymentsTitle,
-  gateways: t.admin.gatewaysTitle,
-  medicines: t.admin.medicinesTitle,
-  modes: t.admin.modes,
-  recipes: t.recipes.title,
-  posts: t.blog.title,
-  calendar: t.admin.ops.sections.calendar,
-  media: t.admin.ops.sections.media,
-  insights: t.admin.ops.sections.insights,
-  audit: t.admin.ops.sections.audit,
+const adminLabels = (translate: Translate): Record<(typeof ADMIN_PAGES)[number], string> => ({
+  conditions: translate('nav.conditions'),
+  coverage: translate('admin.ops.sections.coverage'),
+  rulesio: translate('admin.ops.sections.rulesio'),
+  foods: translate('admin.newFood'),
+  accounts: translate('admin.users'),
+  tiers: translate('admin.tiersTitle'),
+  payments: translate('admin.paymentsTitle'),
+  gateways: translate('admin.gatewaysTitle'),
+  medicines: translate('admin.medicinesTitle'),
+  modes: translate('admin.modes'),
+  recipes: translate('recipes.title'),
+  posts: translate('blog.title'),
+  calendar: translate('admin.ops.sections.calendar'),
+  media: translate('admin.ops.sections.media'),
+  insights: translate('admin.ops.sections.insights'),
+  audit: translate('admin.ops.sections.audit'),
 });
 
 /** Whether the reader may open admin pages. */
@@ -65,7 +64,7 @@ export function useIsStaff(): boolean {
 
 /** Habit, medicine and admin-page hits for a typed term (none for an empty term), and how far this tier's search reaches. */
 export function useMoreHits(open: boolean, term: string, normal: (text: string) => string): { hits: Hit[]; level: number } {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const index = useSearchIndex(open);
   const isStaff = useIsStaff();
   const [hasWords, setHasWords] = useState(false);
@@ -79,14 +78,14 @@ export function useMoreHits(open: boolean, term: string, normal: (text: string) 
   const habits: Hit[] = index.habits
     .filter((habit) => has(habit.title, habit.detail, habit.condition?.name))
     .slice(0, 4)
-    .map((habit, position) => ({ id: `h-${position}-${habit.title}`, group: t.spotlight.habits, label: habit.title, hint: habit.condition?.name ?? habit.detail, icon: <Icon name={habit.icon} size={18} />, run: go(habit.condition ? `/condition/${habit.condition.slug}` : '/plan') }));
+    .map((habit, position) => ({ id: `h-${position}-${habit.title}`, group: translate('spotlight.habits'), label: habit.title, hint: habit.condition?.name ?? habit.detail, icon: <Icon name={habit.icon} size={18} />, run: go(habit.condition ? `/condition/${habit.condition.slug}` : '/plan') }));
   const medicines: Hit[] = index.medicines
     .filter((item) => has(item.name, item.group))
     .slice(0, 4)
-    .map((item) => ({ id: `m-${item.slug}`, group: t.spotlight.medicines, label: item.name, hint: item.group, icon: <Pill size={18} />, run: go(`/medicines/${item.slug}`) }));
-  const labels = hasWords ? adminLabels(t) : undefined;
+    .map((item) => ({ id: `m-${item.slug}`, group: translate('spotlight.medicines'), label: item.name, hint: item.group, icon: <Pill size={18} />, run: go(`/medicines/${item.slug}`) }));
+  const labels = hasWords ? adminLabels(translate) : undefined;
   const admin: Hit[] = labels
-    ? ADMIN_PAGES.filter((page) => has(labels[page], page)).slice(0, 4).map((page) => ({ id: `ad-${page}`, group: t.spotlight.admin, label: labels[page], icon: <KeyRound size={18} />, run: go(`/admin/${page}`) }))
+    ? ADMIN_PAGES.filter((page) => has(labels[page], page)).slice(0, 4).map((page) => ({ id: `ad-${page}`, group: translate('spotlight.admin'), label: labels[page], icon: <KeyRound size={18} />, run: go(`/admin/${page}`) }))
     : [];
   return { hits: [...habits, ...medicines, ...admin], level };
 }

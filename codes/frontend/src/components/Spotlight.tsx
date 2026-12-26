@@ -42,7 +42,7 @@ function HitRow({ hit, index, active, onHover, onChoose }: { hit: Hit; index: nu
 }
 
 export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onClose: () => void }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
@@ -76,14 +76,14 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
   let lastGroup = '';
   return (
     <div data-spotlight className="anim-fade fixed inset-0 z-50 grid items-start justify-items-center bg-black/25 px-3 pt-[12vh]" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={t.spotlight.title} className="glass glass-dense anim-dialog w-full max-w-[640px] overflow-hidden rounded-2xl" onMouseDown={(event) => event.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={translate('spotlight.title')} className="glass glass-dense anim-dialog w-full max-w-[640px] overflow-hidden rounded-2xl" onMouseDown={(event) => event.stopPropagation()}>
         <label className="flex items-center gap-3 border-b px-5 py-4">
           <Search size={24} className="text-muted-foreground" />
           <input
             autoFocus
             value={query}
-            placeholder={t.spotlight.placeholder}
-            aria-label={t.spotlight.title}
+            placeholder={translate('spotlight.placeholder')}
+            aria-label={translate('spotlight.title')}
             aria-controls="spotlight-results"
             aria-activedescendant={hits[active] ? `spot-${hits[active].id}` : undefined}
             onChange={(event) => setQuery(event.target.value)}
@@ -97,8 +97,8 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
           />
           <kbd className="rounded-md border bg-card px-2 py-0.5 text-caption font-semibold text-muted-foreground">esc</kbd>
         </label>
-        <div id="spotlight-results" ref={list} role="listbox" aria-label={t.spotlight.title} className="max-h-[min(60vh,460px)] overflow-y-auto overscroll-contain p-2">
-          {hits.every((hit) => hit.id === 'locked') && <p className="px-3 py-8 text-center text-subhead text-muted-foreground">{t.spotlight.none}</p>}
+        <div id="spotlight-results" ref={list} role="listbox" aria-label={translate('spotlight.title')} className="max-h-[min(60vh,460px)] overflow-y-auto overscroll-contain p-2">
+          {hits.every((hit) => hit.id === 'locked') && <p className="px-3 py-8 text-center text-subhead text-muted-foreground">{translate('spotlight.none')}</p>}
           {hits.map((hit, index) => {
             const heading = hit.group !== lastGroup ? hit.group : null;
             lastGroup = hit.group;
@@ -111,9 +111,9 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
           })}
         </div>
         <p className="hidden gap-3 border-t px-5 py-2.5 text-caption text-muted-foreground sm:flex">
-          <span>↑ ↓ {t.spotlight.move}</span>
-          <span>↵ {t.spotlight.open}</span>
-          <span>⌘K {t.spotlight.toggle}</span>
+          <span>↑ ↓ {translate('spotlight.move')}</span>
+          <span>↵ {translate('spotlight.open')}</span>
+          <span>⌘K {translate('spotlight.toggle')}</span>
         </p>
       </div>
     </div>

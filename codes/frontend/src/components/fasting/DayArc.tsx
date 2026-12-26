@@ -19,7 +19,7 @@ const place = (share: number) => ({ x: MIDDLE - WIDE * Math.cos(Math.PI * share)
 type Props = Readonly<{ sehri: string; iftar: string; fajr?: string | null; sehriAt: string; iftarAt: string }>;
 
 export function DayArc({ sehri, iftar, fajr, sehriAt, iftarAt }: Props) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const now = useMinute();
   const hours = useHours();
   const length = Math.round((Date.parse(iftarAt) - Date.parse(sehriAt)) / MINUTE);
@@ -40,17 +40,17 @@ export function DayArc({ sehri, iftar, fajr, sehriAt, iftarAt }: Props) {
         {passed > 0 && passed < 1 && <circle className="day-arc-sun" cx={sun.x} cy={sun.y} r="10" />}
       </svg>
       <p className="day-arc-length">
-        <strong>{t.fastYear.length.replace('{time}', hours(length))}</strong>
-        <span>{t.fastYear.dots}</span>
+        <strong>{translate('fastYear.length', { time: hours(length) })}</strong>
+        <span>{translate('fastYear.dots')}</span>
       </p>
       <dl>
         <div>
-          <dt>{t.fastTimes.next.sehri}</dt>
+          <dt>{translate('fastTimes.next.sehri')}</dt>
           <dd>{clock(sehri, lang)}</dd>
-          {fajr && <dd className="day-arc-fajr">{t.fastTimes.fajr} {clock(fajr, lang)}</dd>}
+          {fajr && <dd className="day-arc-fajr">{translate('fastTimes.fajr')} {clock(fajr, lang)}</dd>}
         </div>
         <div>
-          <dt>{t.fastTimes.next.iftar}</dt>
+          <dt>{translate('fastTimes.next.iftar')}</dt>
           <dd>{clock(iftar, lang)}</dd>
         </div>
       </dl>

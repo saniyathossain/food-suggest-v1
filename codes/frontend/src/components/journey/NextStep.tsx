@@ -7,9 +7,9 @@ import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 
 export function NextStep({ icon: Glyph, title, lead, href, label }: { icon: AppIcon; title: string; lead: string; href: string; label: string }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <section aria-label={t.journey.next} className="next-step surface no-print flex flex-wrap items-center gap-x-5 gap-y-4 rounded-xl p-5 sm:p-6">
+    <section aria-label={translate('journey.next')} className="next-step surface no-print flex flex-wrap items-center gap-x-5 gap-y-4 rounded-xl p-5 sm:p-6">
       <span aria-hidden className="tile size-14 rounded-2xl [--tone:var(--primary)]">
         <Glyph size={26} />
       </span>
@@ -27,9 +27,9 @@ export function NextStep({ icon: Glyph, title, lead, href, label }: { icon: AppI
 /** The usual ending of a content page: a member goes to their plan, a visitor to the builder on the front page, which needs no account; `condition` is already
     chosen there (components/ProfileForm). */
 export function PlanNext({ kind, condition }: { kind: 'condition' | 'food' | 'recipe' | 'article'; condition?: string | undefined }) {
-  const { t } = useI18n();
+  const { words } = useI18n();
   const auth = useAuth();
-  const copy = t.journey.plan[kind];
+  const copy = words.journey.plan[kind];
   const member = auth.status === 'in';
   return <NextStep icon={CalendarDays} title={copy.title} lead={copy.lead} href={member ? '/plan' : `/${condition ? `?for=${condition}` : ''}#builder`} label={member ? copy.member : copy.guest} />;
 }

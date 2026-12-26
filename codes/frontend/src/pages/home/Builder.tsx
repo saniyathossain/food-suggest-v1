@@ -7,12 +7,12 @@ import { useI18n } from '@/lib/i18n';
 import type { Bootstrap } from '@/lib/types';
 
 export default function Builder({ boot }: { boot: Bootstrap }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <>
       <section id="builder" aria-labelledby="builder-title" className="grid scroll-mt-28">
         <div className="surface rounded-xl p-5 sm:p-7">
-          <SectionTitle icon={Sparkles} id="builder-title" title={t.landing.tryTitle} lead={t.home.builderLead} />
+          <SectionTitle icon={Sparkles} id="builder-title" title={translate('landing.tryTitle')} lead={translate('home.builderLead')} />
           <ProfileForm boot={boot} live />
         </div>
       </section>

@@ -19,7 +19,7 @@ import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { Fineprint } from '@/components/Sources';
 import { VerdictBadge, verdictColor } from '@/components/Verdict';
 import { endpoints, useResource } from '@/lib/api';
-import { clock, useI18n, useT } from '@/lib/i18n';
+import { clock, useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import { onLink } from '@/lib/router';
 import type { FoodDetail } from '@/lib/types';
@@ -27,11 +27,11 @@ import NotFound from '@/pages/NotFound';
 import { QUIET, tone } from '@/lib/utils';
 
 function ByCondition({ data }: { data: FoodDetail }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (data.verdicts.length === 0) return null;
   return (
     <section>
-      <SectionTitle icon={Stethoscope} id="food-conditions" title={t.food.byCondition} accent="leaf" />
+      <SectionTitle icon={Stethoscope} id="food-conditions" title={translate('food.byCondition')} accent="leaf" />
       <ul className="grid gap-3 md:grid-cols-2">
         {data.verdicts.map((entry) => (
           <li key={entry.condition.slug}>
@@ -58,11 +58,11 @@ function ByCondition({ data }: { data: FoodDetail }) {
 }
 
 function Meals({ data }: { data: FoodDetail }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   if (data.meal_slots.length === 0) return null;
   return (
     <section>
-      <SectionTitle icon={Clock} title={t.food.inMeals} accent="mango" />
+      <SectionTitle icon={Clock} title={translate('food.inMeals')} accent="mango" />
       <ul className="flex flex-wrap gap-2">
         {data.meal_slots.map((slot) => (
           <li key={slot.slug} className="chip pl-3">
@@ -75,12 +75,11 @@ function Meals({ data }: { data: FoodDetail }) {
 }
 
 function SwapList({ data }: { data: FoodDetail }) {
-  const { t } = useI18n();
-  const translate = useT();
+  const { translate } = useI18n();
   if (data.swaps.length === 0) return null;
   return (
     <section className="tone-ground rounded-2xl p-5 [--tone:var(--river)] sm:p-7">
-      <SectionTitle icon={Repeat} id="food-swaps" title={t.food.swaps} lead={t.food.swapsLead} accent="river" />
+      <SectionTitle icon={Repeat} id="food-swaps" title={translate('food.swaps')} lead={translate('food.swapsLead')} accent="river" />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.swaps.map((swap) => (
           <li key={swap.slug}>
@@ -106,7 +105,7 @@ function withDefaults(raw: FoodDetail | undefined): FoodDetail | undefined {
 }
 
 export default function Food({ slug }: { slug: string }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const { profile } = usePrefs();
   const resource = useResource<FoodDetail>(endpoints.food(slug, lang));
   const data = withDefaults(resource.data);
@@ -118,7 +117,7 @@ export default function Food({ slug }: { slug: string }) {
   return (
     <MotionRoot>
       <main className="page">
-        <Crumbs trail={[{ href: '/foods', label: t.nav.foods }]} here={data?.name} />
+        <Crumbs trail={[{ href: '/foods', label: translate('nav.foods') }]} here={data?.name} />
         {error && <ErrorBox />}
         {!data && !error && <FoodBones />}
         {data && (
@@ -131,7 +130,7 @@ export default function Food({ slug }: { slug: string }) {
             <SwapList data={data} />
             {data.recipes.length > 0 && (
               <section className="grid gap-4">
-                <SectionTitle icon={Utensils} id="food-recipes" title={t.recipes.withFood} accent="saffron" className="mb-0" />
+                <SectionTitle icon={Utensils} id="food-recipes" title={translate('recipes.withFood')} accent="saffron" className="mb-0" />
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {data.recipes.map((recipe) => (
                     <RecipeCard key={recipe.slug} recipe={recipe} mine={profile?.conditions ?? []} sizes="(max-width: 640px) 100vw, 440px" />
@@ -144,11 +143,11 @@ export default function Food({ slug }: { slug: string }) {
             <Fineprint items={data.sources} />
             <PageDock
               parts={[
-                { id: 'food-conditions', label: t.nav.conditions },
-                { id: 'nutrition-title', label: t.dock.nutrition },
-                { id: 'food-swaps', label: t.dock.swaps },
-                { id: 'food-recipes', label: t.nav.recipes },
-                { id: 'sources-title', label: t.dock.sources },
+                { id: 'food-conditions', label: translate('nav.conditions') },
+                { id: 'nutrition-title', label: translate('dock.nutrition') },
+                { id: 'food-swaps', label: translate('dock.swaps') },
+                { id: 'food-recipes', label: translate('nav.recipes') },
+                { id: 'sources-title', label: translate('dock.sources') },
               ]}
             />
           </div>

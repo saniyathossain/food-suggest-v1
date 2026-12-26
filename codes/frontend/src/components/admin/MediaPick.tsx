@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 type Props = { media: MediaItem[]; value: number | null; image: string | null; label: string; onPick: (id: number) => void };
 
 export function MediaPick({ media, value, image, label, onPick }: Props) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <Popover>
       <PopoverTrigger aria-label={label} title={label} className="press grid size-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl bg-muted text-muted-foreground transition-colors hover:text-foreground">
@@ -19,7 +19,7 @@ export function MediaPick({ media, value, image, label, onPick }: Props) {
       <PopoverContent align="start" className="grid w-[min(22rem,calc(100vw-2rem))] gap-2 p-2.5">
         <p className="px-1 text-footnote font-semibold">{label}</p>
         {media.length === 0 ? (
-          <p className="px-1 py-3 text-footnote text-muted-foreground">{t.admin.none}</p>
+          <p className="px-1 py-3 text-footnote text-muted-foreground">{translate('admin.none')}</p>
         ) : (
           <ul className="grid max-h-64 grid-cols-4 gap-1.5 overflow-y-auto overscroll-contain">
             {media.slice(0, 120).map((item) => (
@@ -33,7 +33,7 @@ export function MediaPick({ media, value, image, label, onPick }: Props) {
         )}
         {value !== null && (
           <button type="button" onClick={() => onPick(0)} className="press h-9 rounded-full text-footnote font-semibold text-avoid-ink hover:bg-accent">
-            {t.admin.delete}
+            {translate('admin.delete')}
           </button>
         )}
       </PopoverContent>

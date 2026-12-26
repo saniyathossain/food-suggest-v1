@@ -1,6 +1,7 @@
 // The medicine library: every generic medicine by name or group, with how it is taken, how many food notes and medicine conflicts it has.
 // One bar of tools (search, group and when to take it with live counts, any order) and a cursor-paged grid that loads the next page as
 // you scroll. Filters are remembered on the device. General information with a pharmacist-first message; it never suggests a dose.
+import { CardsShape } from '@/components/kit/shapes';
 import { useDeferredValue, useEffect, useRef } from 'react';
 import { LayoutGrid } from '@/components/icons';
 import { Clock, Pill } from '@/components/icons/page';
@@ -25,7 +26,7 @@ const TONES = ['var(--tone-sky)', 'var(--river)', 'var(--aubergine)', 'var(--cor
 const toneOf = (slug: string): string => TONES[[...slug].reduce((sum, char) => sum + char.charCodeAt(0), 0) % TONES.length] ?? TONES[0] ?? 'var(--primary)';
 
 export function MedicineCardView({ item }: { item: MedicineCard }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   return (
     <a href={`/medicines/${item.slug}`} onClick={onLink} className="surface group grid content-start gap-3 rounded-xl p-5">
       <div className="flex items-start gap-3">
@@ -42,18 +43,18 @@ export function MedicineCardView({ item }: { item: MedicineCard }) {
           <span className="truncate text-footnote text-muted-foreground">{item.group}</span>
         </div>
       </div>
-      <p className="line-clamp-2 min-h-[2.6em] text-footnote text-muted-foreground">{item.how_to_take || t.library.noLabel}</p>
+      <p className="line-clamp-2 min-h-[2.6em] text-footnote text-muted-foreground">{item.how_to_take || translate('library.noLabel')}</p>
       <p className="flex flex-wrap gap-1.5 text-caption font-semibold">
-        <span className="rounded-full bg-primary-soft px-2.5 py-1 text-primary">{t.meds.foodOptions[item.food_timing]}</span>
-        {item.food_notes > 0 && <span className="rounded-full bg-[var(--tint-butter)] px-2.5 py-1 text-[var(--tint-ink)]">{t.library.foodNotes.replace('{n}', num(item.food_notes))}</span>}
-        {item.drug_conflicts > 0 && <span className="rounded-full bg-[var(--tint-blush)] px-2.5 py-1 text-[var(--tint-ink)]">{t.library.drugConflicts.replace('{n}', num(item.drug_conflicts))}</span>}
+        <span className="rounded-full bg-primary-soft px-2.5 py-1 text-primary">{translate(`meds.foodOptions.${item.food_timing}`)}</span>
+        {item.food_notes > 0 && <span className="rounded-full bg-[var(--tint-butter)] px-2.5 py-1 text-[var(--tint-ink)]">{translate('library.foodNotes', { n: num(item.food_notes) })}</span>}
+        {item.drug_conflicts > 0 && <span className="rounded-full bg-[var(--tint-blush)] px-2.5 py-1 text-[var(--tint-ink)]">{translate('library.drugConflicts', { n: num(item.drug_conflicts) })}</span>}
       </p>
     </a>
   );
 }
 
 export default function Medicines() {
-  const { t, lang, num } = useI18n();
+  const { translate, lang, num } = useI18n();
   const [query, setQuery] = usePersisted('pathya.meds.q', '');
   const [groups, setGroups] = usePersisted<string[]>('pathya.meds.groups', []);
   const [timings, setTimings] = usePersisted<FoodTiming[]>('pathya.meds.timings', []);
@@ -78,29 +79,25 @@ export default function Medicines() {
   const facets = list.first?.groups ?? [];
   return (
     <main className="page grid gap-6">
-      <PageHead icon={Pill} color="var(--tone-teal)" title={t.library.title} lead={t.library.lead} />
+      <PageHead icon={Pill} color="var(--tone-teal)" title={translate('library.title')} lead={translate('library.lead')} />
       <FilterBar
-        label={t.library.title}
+        label={translate('library.title')}
         query={query}
         onQuery={setQuery}
-        placeholder={t.library.search}
+        placeholder={translate('library.search')}
         fields={[
-          { key: 'group', label: t.library.groups, icon: LayoutGrid, picked: groups, onSet: setGroups, options: facets.map((group) => ({ value: group.slug, label: group.name, count: group.count })) },
-          { key: 'timing', label: t.library.when, icon: Clock, picked: timings, onSet: (values) => setTimings(values as FoodTiming[]), options: TIMINGS.map((value) => ({ value, label: t.meds.foodOptions[value], count: list.first?.timings.find((item) => item.value === value)?.count })) },
+          { key: 'group', label: translate('library.groups'), icon: LayoutGrid, picked: groups, onSet: setGroups, options: facets.map((group) => ({ value: group.slug, label: group.name, count: group.count })) },
+          { key: 'timing', label: translate('library.when'), icon: Clock, picked: timings, onSet: (values) => setTimings(values as FoodTiming[]), options: TIMINGS.map((value) => ({ value, label: translate(`meds.foodOptions.${value}`), count: list.first?.timings.find((item) => item.value === value)?.count })) },
         ]}
-        sort={{ value: sort, onChange: setSort, options: SORTS.map((item) => ({ value: item, label: item === 'conflicts' ? t.library.mostNotes : t.list.sorts[SORT_LABEL[item]] })) }}
-        count={list.first ? t.list.results.replace('{n}', num(list.first.total)) : ''}
+        sort={{ value: sort, onChange: setSort, options: SORTS.map((item) => ({ value: item, label: item === 'conflicts' ? translate('library.mostNotes') : translate(`list.sorts.${SORT_LABEL[item]}`) })) }}
+        count={list.first ? translate('list.results', { n: num(list.first.total) }) : ''}
         busy={list.busy}
         onReset={reset}
       />
       {list.error && <ErrorBox />}
-      {list.first && list.items.length === 0 && <EmptyState icon={Pill} title={t.library.emptyTitle} lead={t.library.emptyLead} primary={{ label: t.list.reset, onClick: reset }} />}
+      {list.first && list.items.length === 0 && <EmptyState icon={Pill} title={translate('library.emptyTitle')} lead={translate('library.emptyLead')} primary={{ label: translate('list.reset'), onClick: reset }} />}
       {!list.first && !list.error && (
-        <div aria-busy="true" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }, (_, index) => (
-            <span key={index} className="shimmer block h-44 rounded-xl" />
-          ))}
-        </div>
+        <CardsShape count={8} className="gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" />
       )}
       {list.items.length > 0 && (
         <div className={cn('grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:gap-6', list.busy && 'opacity-80')}>

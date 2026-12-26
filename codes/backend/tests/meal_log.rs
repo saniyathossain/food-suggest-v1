@@ -134,6 +134,9 @@ fn a_range_groups_by_day_and_names_the_limits_passed() {
     assert!(span.days[0].over.is_empty());
     assert_eq!(span.days[1].entries, 2);
     assert_eq!(span.days[1].over, vec![MeterKey::Sodium]);
+    let sodium = span.references.iter().find(|item| item.key == MeterKey::Sodium).expect("sodium has a reference");
+    assert_eq!((sodium.kind, sodium.target), (MeterKind::Limit, 2000.0));
+    assert_eq!(span.references.len(), 9, "every number a day is measured by");
 }
 
 #[test]

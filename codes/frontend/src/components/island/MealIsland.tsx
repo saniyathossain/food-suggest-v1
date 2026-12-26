@@ -11,7 +11,7 @@ import { islandAccent } from '@/components/islandcn/theme';
 import { TickingTime } from '@/components/islandcn/ticking-time';
 import { useActivity } from '@/components/islandcn/use-activity';
 import { Restaurant01Icon } from '@hugeicons/core-free-icons';
-import { clock, digits, useI18n, useT } from '@/lib/i18n';
+import { clock, digits, useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import type { Bootstrap } from '@/lib/types';
 
@@ -20,8 +20,7 @@ const AHEAD_MIN = 30;
 const NOW_MIN = 5;
 
 function MealActivity({ name, time, until }: { name: string; time: string; until: number }) {
-  const { t, lang } = useI18n();
-  const translate = useT();
+  const { translate, lang } = useI18n();
   const accent = islandAccent.green;
   const left = Math.max(0, Math.ceil((until - Date.now()) / 60000));
   const now = left <= NOW_MIN;
@@ -31,31 +30,31 @@ function MealActivity({ name, time, until }: { name: string; time: string; until
   const controls = useActivity(
     () => ({
       id: 'next-meal',
-      label: `${t.island.nextMeal}: ${at}${now ? `, ${t.island.timeToEat}` : `, ${digits(String(left), lang)} ${t.island.minutes}`}`,
+      label: `${translate('island.nextMeal')}: ${at}${now ? `, ${translate('island.timeToEat')}` : `, ${digits(String(left), lang)} ${translate('island.minutes')}`}`,
       // "18 min" is wider than the split's capsule: the capsule shows the minutes alone
       compact: withBubble(
         {
           leading: <Glyph icon={MealGlyph} color={accent} />,
-          trailing: now ? <CompactText color={accent}>{t.widget.now}</CompactText> : <CompactText>{count} {t.island.minutes}</CompactText>,
+          trailing: now ? <CompactText color={accent}>{translate('widget.now')}</CompactText> : <CompactText>{count} {translate('island.minutes')}</CompactText>,
         },
         now ? <Glyph icon={MealGlyph} color={accent} /> : <CompactText>{count}</CompactText>,
       ),
-      minimal: <MinimalPair leading={<Glyph icon={MealGlyph} color={accent} />} trailing={<CompactText>{now ? t.widget.now : count}</CompactText>} />,
+      minimal: <MinimalPair leading={<Glyph icon={MealGlyph} color={accent} />} trailing={<CompactText>{now ? translate('widget.now') : count}</CompactText>} />,
       expanded: {
         leading: (
           <SensorRow glyph={<Glyph icon={MealGlyph} color={accent} size={18} />}>
-            <ContextLabel>{t.island.nextMeal}</ContextLabel>
+            <ContextLabel>{translate('island.nextMeal')}</ContextLabel>
           </SensorRow>
         ),
         bottom: (
           <ExpandedBottom gap={6} style={{ paddingBottom: 10 }}>
-            {now ? <ExpandedValue color={accent}>{t.island.timeToEat}</ExpandedValue> : <ExpandedValue unit={t.island.minutes}>{count}</ExpandedValue>}
+            {now ? <ExpandedValue color={accent}>{translate('island.timeToEat')}</ExpandedValue> : <ExpandedValue unit={translate('island.minutes')}>{count}</ExpandedValue>}
             <ExpandedSubtitle>{at}</ExpandedSubtitle>
           </ExpandedBottom>
         ),
       },
     }),
-    [name, time, until, now, lang, t],
+    [name, time, until, now, lang, translate],
   );
   // expand once when the meal is due
   const told = useRef(false);

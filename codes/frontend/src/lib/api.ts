@@ -22,7 +22,9 @@ const inflight = new Map<string, Promise<unknown>>();
 const OUTAGE_STATUS = new Set([502, 503, 504]);
 
 async function request<Body>(url: string, init?: RequestInit): Promise<Body> {
-  const response = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } }).catch((error: unknown) => {
+  // a write names the reader's language, so a refusal comes back in it; a read carries `lang=` in its address
+  const language: Record<string, string> = init?.method ? { 'Accept-Language': document.documentElement.lang } : {};
+  const response = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...language, ...init?.headers } }).catch((error: unknown) => {
     suspectOutage();
     throw error;
   });

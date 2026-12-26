@@ -4,7 +4,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { loadIconNames } from '@/components/icons';
 import { ErrorBox } from '@/components/kit/loaderror';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RouteBones } from '@/components/kit/routebones';
+import { extra } from '@/lib/extra';
 import { MenuBar } from '@/components/MenuBar';
 import { TabBar } from '@/components/TabBar';
 import { OutageScreen } from '@/components/Outage';
@@ -17,9 +19,8 @@ import { useSettled } from '@/lib/settled';
 import { useRouteTitle } from '@/lib/title';
 import type { Bootstrap } from '@/lib/types';
 import Home from '@/pages/Home';
-import { StatusIsland } from '@/components/island/StatusIsland';
 
-const MealIsland = lazy(() => import('@/components/island/MealIsland').then((module) => ({ default: module.MealIsland })));
+const MealLayer = extra(() => import('@/components/island/MealLayer'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const Condition = lazy(() => import('@/pages/Condition'));
 const Plan = lazy(() => import('@/pages/Plan'));
@@ -38,8 +39,8 @@ const Pricing = lazy(() => import('@/pages/Pricing'));
 const Recipe = lazy(() => import('@/pages/Recipe'));
 const Read = lazy(() => import('@/pages/Read'));
 const Article = lazy(() => import('@/pages/Article'));
-const ConfirmHost = lazy(() => import('@/components/kit/confirmhost').then((module) => ({ default: module.ConfirmHost })));
-const ToastLayer = lazy(() => import('@/components/kit/toast').then((module) => ({ default: module.ToastLayer })));
+const ConfirmHost = extra(() => import('@/components/kit/confirmhost').then((module) => ({ default: module.ConfirmHost })));
+const ToastLayer = extra(() => import('@/components/kit/toast').then((module) => ({ default: module.ToastLayer })));
 const Spotlight = lazy(() => import('@/components/Spotlight').then((module) => ({ default: module.Spotlight })));
 
 const chunks = [
@@ -86,7 +87,7 @@ function Signed({ next, children }: { next: string; children: React.ReactNode })
   useEffect(() => {
     if (auth.status === 'out') navigate(`/login?next=${encodeURIComponent(next)}`);
   }, [auth.status, next]);
-  return auth.status === 'in' ? <>{children}</> : <RouteBones home={false} />;
+  return auth.status === 'in' ? <>{children}</> : <RouteBones path={next} />;
 }
 
 function Screen({ boot, path }: { boot: Bootstrap; path: string }) {
@@ -146,7 +147,7 @@ function useSpotlightKeys(): [boolean, (open: boolean) => void] {
 
 /** The first stop of the Tab key: over the bar, straight to the page. */
 function SkipLink() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const skip = () => {
     const main = document.querySelector('main');
     main?.setAttribute('tabindex', '-1');
@@ -154,7 +155,7 @@ function SkipLink() {
   };
   return (
     <button type="button" onClick={skip} className="skip-link main-key">
-      {t.missing.skip}
+      {translate('missing.skip')}
     </button>
   );
 }
@@ -168,9 +169,9 @@ export default function App() {
   useRouteTitle(path);
   useEffect(whenIdle, []);
   useEffect(() => goToPart(location.hash.slice(1)), []);
-  const bones = <RouteBones home={path === '/'} />;
+  const bones = <RouteBones path={path} />;
   return (
-    <StatusIsland>
+    <>
       <SkipLink />
       <MenuBar boot={boot} />
       <TabBar />
@@ -193,15 +194,17 @@ export default function App() {
       )}
       {!boot && !error && bones}
       {boot && (
-        <Suspense fallback={bones}>
-          <Screen boot={boot} path={path} />
-        </Suspense>
+        <ErrorBoundary resetKey={path}>
+          <Suspense fallback={bones}>
+            <Screen boot={boot} path={path} />
+          </Suspense>
+        </ErrorBoundary>
       )}
-      {boot && settled && (
+      {boot && settled && !path.startsWith('/admin') && (
         <Suspense fallback={null}>
-          <MealIsland boot={boot} />
+          <MealLayer boot={boot} />
         </Suspense>
       )}
-    </StatusIsland>
+    </>
   );
 }

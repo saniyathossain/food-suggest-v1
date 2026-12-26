@@ -13,24 +13,24 @@ export interface Crumb {
 }
 
 export function Crumbs({ trail, here }: { trail: Crumb[]; here?: string | undefined }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   useTitle(here);
-  const all = trail[0]?.href === '/' ? trail : [{ href: '/', label: t.nav.today }, ...trail];
-  const parent = all[all.length - 1] ?? { href: '/', label: t.nav.today };
+  const all = trail[0]?.href === '/' ? trail : [{ href: '/', label: translate('nav.today') }, ...trail];
+  const parent = all[all.length - 1] ?? { href: '/', label: translate('nav.today') };
   const back = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
     goBack(parent.href);
   };
   return (
-    <nav aria-label={t.journey.trail} className="no-print mb-5 flex min-w-0 items-center gap-2.5">
+    <nav aria-label={translate('journey.trail')} className="no-print mb-5 flex min-w-0 items-center gap-2.5">
       <a
         href={parent.href}
         onClick={back}
         className="crumb-back press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-2.5 pr-4 text-subhead font-semibold text-foreground"
       >
         <ArrowLeft size={17} />
-        <span className="sr-only">{t.journey.backTo} </span>
+        <span className="sr-only">{translate('journey.backTo')} </span>
         {parent.label}
       </a>
       <ol className="crumb-track hidden min-w-0 items-center gap-0.5 text-footnote text-muted-foreground md:flex">

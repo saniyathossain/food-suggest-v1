@@ -44,10 +44,10 @@ function content(job: Job, phase: Phase, words: { done: string; problem: string 
 /** `track(job, request)` shows `job` on the island for as long as `request` runs and hands back the request's own result. */
 export function useJobIsland() {
   const island = useIslandActions();
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return useCallback(
     async <Result,>(job: Omit<Job, 'id'>, request: Promise<Result>): Promise<Result> => {
-      const words = { done: t.island.done, problem: t.island.problem };
+      const words = { done: translate('island.done'), problem: translate('island.problem') };
       const full: Job = { ...job, id: `job-${crypto.randomUUID()}` };
       const handle = island.start({ id: full.id, group: 'admin-jobs', ...content(full, 'running', words) });
       try {
@@ -61,6 +61,6 @@ export function useJobIsland() {
         throw error;
       }
     },
-    [island, t],
+    [island, translate],
   );
 }

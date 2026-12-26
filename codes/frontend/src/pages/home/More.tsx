@@ -1,4 +1,5 @@
 // The rest of Today, in its own chunk (after first paint): conditions (feature + shelf), swaps that help (river band), today's tip.
+import { CardsShape } from '@/components/kit/shapes';
 import { Conditions } from './Conditions';
 import { Swaps } from './Swaps';
 import { Tip } from './Tip';
@@ -13,7 +14,7 @@ export default function HomeMore({ boot }: { boot: Bootstrap }) {
     <>
       <Conditions boot={boot} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:has-[>:only-child]:grid-cols-1">
-        {foods ? <Swaps foods={foods} /> : <span aria-hidden className="shimmer block h-[560px] rounded-xl md:h-[275px]" />}
+        {foods ? <Swaps foods={foods} /> : <CardsShape count={1} lines={180} card="h-[560px] md:h-[275px]" />}
         <Tip />
       </div>
     </>

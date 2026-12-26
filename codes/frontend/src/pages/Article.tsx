@@ -11,6 +11,7 @@ import { PageBones } from '@/components/kit/routeskeleton';
 import { Disclaimer } from '@/components/Sources';
 import { endpoints, useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
+import { whyMissing } from '@/lib/refusal';
 import { topicName } from '@/lib/tags';
 import type { Post, PostCard } from '@/lib/types';
 import NotFound from '@/pages/NotFound';
@@ -116,11 +117,11 @@ function Body({ lines }: { lines: string[] }) {
 }
 
 export default function Article({ slug }: { slug: string }) {
-  const { t, lang, num } = useI18n();
+  const { translate, words, lang, num } = useI18n();
   const { data, error } = useResource<Post>(endpoints.post(slug, lang));
   const { data: all } = useResource<PostCard[]>(endpoints.posts(lang));
   if (error?.status === 404) return <NotFound />;
-  if (error) return <main className="page"><ErrorBox message={error.message} /></main>;
+  if (error) return <main className="page"><ErrorBox message={whyMissing(error, translate)} /></main>;
   if (!data) return <PageBones shape="article" />;
   const more = (all ?? []).filter((post) => post.slug !== data.slug).slice(0, 3);
   // the excerpt already leads the page; an opening paragraph that repeats it is dropped
@@ -130,7 +131,7 @@ export default function Article({ slug }: { slug: string }) {
   return (
     <main className="page grid gap-6">
       <ReadingProgress />
-      <Crumbs trail={[{ href: '/read', label: t.nav.read }]} here={data.title} />
+      <Crumbs trail={[{ href: '/read', label: translate('nav.read') }]} here={data.title} />
       <article className="grid gap-10">
         <Band
           fruit="melon"
@@ -139,7 +140,7 @@ export default function Article({ slug }: { slug: string }) {
           picture={data.image ? { src: data.image, transparent: false } : null}
           before={
             <>
-              <BookOpen size={15} /> {num(data.reading_minutes)} {t.blog.read}
+              <BookOpen size={15} /> {num(data.reading_minutes)} {translate('blog.read')}
               <span aria-hidden>·</span>
               <time dateTime={data.published_on}>{published}</time>
             </>
@@ -149,7 +150,7 @@ export default function Article({ slug }: { slug: string }) {
           {data.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {data.tags.map((tag) => (
-                <span key={tag} className="band-fact">{topicName(tag, t)}</span>
+                <span key={tag} className="band-fact">{topicName(tag, words)}</span>
               ))}
             </div>
           )}
@@ -157,10 +158,10 @@ export default function Article({ slug }: { slug: string }) {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-16">
           <Body lines={lines} />
           <aside className="grid content-start gap-6 lg:sticky lg:top-28 lg:self-start">
-            {headings.length >= 3 && <Contents items={headings} title={t.blog.toc} />}
+            {headings.length >= 3 && <Contents items={headings} title={translate('blog.toc')} />}
             {data.sources.length > 0 && (
               <section className="grid gap-3">
-                <h2 className="text-headline">{t.blog.sources}</h2>
+                <h2 className="text-headline">{translate('blog.sources')}</h2>
                 <ul className="grid gap-2">
                   {data.sources.map((source) => (
                     <li key={source.title} className="text-subhead">
@@ -184,7 +185,7 @@ export default function Article({ slug }: { slug: string }) {
       </article>
       {more.length > 0 && (
         <section className="mt-8 grid gap-4">
-          <h2 className="text-title-2 font-bold">{t.blog.more}</h2>
+          <h2 className="text-title-2 font-bold">{translate('blog.more')}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((post) => (
               <ArticleCard key={post.slug} post={post} />

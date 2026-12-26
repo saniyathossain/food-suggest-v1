@@ -10,7 +10,7 @@ import { MedicinesPanel } from '@/components/account/MedicinesPanel';
 import { PersonForm } from '@/components/account/PersonForm';
 import { UpgradeCard } from '@/components/account/Upgrade';
 import { WelcomeSteps } from '@/components/journey/WelcomeSteps';
-import { PageBones } from '@/components/kit/routeskeleton';
+import { RouteBones } from '@/components/kit/routebones';
 import { toast } from '@/components/kit/toast';
 import { ChartLine, Lock, LogOut, Pill, Plus, Users } from '@/components/icons/page';
 import { UserRound } from '@/components/icons';
@@ -49,7 +49,7 @@ function useAskedPart(ready: boolean, open: (tab: Tab) => void) {
 }
 
 export default function Account({ boot, welcome = false }: { boot: Bootstrap; welcome?: boolean }) {
-  const { t, lang, num } = useI18n();
+  const { translate, words, lang, num } = useI18n();
   const { me } = useAuth();
   const prefs = usePrefs();
   const [people, setPeople] = useState<Person[] | null>(null);
@@ -70,7 +70,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
   useEffect(() => {
     void load();
   }, [load]);
-  if (!me || !people) return <PageBones shape="plan" />;
+  if (!me || !people) return <RouteBones path={welcome ? '/welcome' : '/account'} />;
   const person = typeof chosen === 'number' ? people.find((row) => row.id === chosen) ?? null : null;
   const cap = feature(me, 'profiles');
   const full = cap >= 0 && people.length >= cap;
@@ -82,14 +82,14 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
       ? { id: 0, name: me.name, relation: 'me', birth_year: new Date().getFullYear() - draft.age, age: draft.age, gender: draft.gender, country: draft.country, pregnancy: 'none', mode: draft.mode ?? 'everyday', height_cm: null, waist_cm: null, activity: null, sleep_hours: null, budget: null, place: draft.place ?? null, time_method: draft.time_method ?? null, night: draft.night ?? null, allergens: [], allergies: [], surgeries: [], conditions: boot.conditions.filter((item) => draft.conditions.includes(item.slug)).map((item) => ({ condition: { slug: item.slug, name: item.name, icon: item.icon, color: item.color }, diagnosed_year: null })), medicines: [], labs: [], madhab: null, fasts: [] }
       : null);
   const saved = async (id: number) => {
-    toast(t.account.saved);
+    toast(translate('account.saved'));
     await load();
     setChosen(id);
     setVersion((now) => now + 1);
     if (welcome) setTab('medicines');
   };
   const remove = async () => {
-    if (!person || !(await confirmDialog({ title: t.account.delete, body: t.account.confirmDelete, tone: 'danger' }))) return;
+    if (!person || !(await confirmDialog({ title: translate('account.delete'), body: translate('account.confirmDelete'), tone: 'danger' }))) return;
     await send(`/api/v1/me/profiles/${person.id}`, 'DELETE');
     setChosen(null);
     await load();
@@ -97,23 +97,23 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
   /** Another person's form opens in place of this one: what was typed and not saved would be lost. */
   const choose = async (next: number | 'new') => {
     if (next === chosen) return;
-    if (dirty.current && !(await confirmDialog({ title: t.account.leaveTitle, body: t.account.leaveBody, action: t.account.leaveAction }))) return;
+    if (dirty.current && !(await confirmDialog({ title: translate('account.leaveTitle'), body: translate('account.leaveBody'), action: translate('account.leaveAction') }))) return;
     setChosen(next);
     if (next === 'new') setTab('about');
   };
   const tabs: { value: Tab; label: string }[] = [
-    { value: 'about', label: t.account.about },
-    { value: 'medicines', label: t.account.medicines },
-    { value: 'history', label: t.account.history },
+    { value: 'about', label: translate('account.about') },
+    { value: 'medicines', label: translate('account.medicines') },
+    { value: 'history', label: translate('account.history') },
   ];
   return (
     <main className="page grid gap-8">
-      <PageHead icon={UserRound} color="var(--tone-iris)" title={welcome ? t.account.welcome : t.account.title} lead={welcome ? t.account.welcomeLead : `${me.email} · ${me.tier.name}`}>
+      <PageHead icon={UserRound} color="var(--tone-iris)" title={welcome ? translate('account.welcome') : translate('account.title')} lead={welcome ? translate('account.welcomeLead') : `${me.email} · ${me.tier.name}`}>
         <div className="flex flex-wrap gap-2">
-          {people.length > 0 && <Button onClick={() => navigate('/plan')}>{t.account.finish}</Button>}
+          {people.length > 0 && <Button onClick={() => navigate('/plan')}>{translate('account.finish')}</Button>}
           {!welcome && (
-            <Button variant="outline" onClick={() => void leave(t.auth)}>
-              <LogOut size={18} /> {t.auth.signOut}
+            <Button variant="outline" onClick={() => void leave(words.auth)}>
+              <LogOut size={18} /> {translate('auth.signOut')}
             </Button>
           )}
         </div>
@@ -121,7 +121,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
       {welcome && <WelcomeSteps step={people.length === 0 ? 0 : tab === 'medicines' ? 1 : tab === 'history' ? 2 : 0} />}
       <section className="grid gap-3">
         <h2 className="flex items-center gap-2 text-headline">
-          <Users size={18} /> {t.account.family}
+          <Users size={18} /> {translate('account.family')}
         </h2>
         <div className="flex flex-wrap gap-2">
           {people.map((row) => (
@@ -129,20 +129,20 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
                 <UserRound size={15} />
               </span>
-              <span className="min-w-0 truncate">{row.name}</span> <span className="shrink-0 text-caption text-muted-foreground">{t.account.relation[row.relation]}</span>
+              <span className="min-w-0 truncate">{row.name}</span> <span className="shrink-0 text-caption text-muted-foreground">{translate(`account.relation.${row.relation}`)}</span>
             </button>
           ))}
           <button type="button" aria-pressed={chosen === 'new'} onClick={() => void choose('new')} className="chip press gap-1.5">
-            {full ? <Lock size={15} /> : <Plus size={15} />} {t.account.addPerson}
+            {full ? <Lock size={15} /> : <Plus size={15} />} {translate('account.addPerson')}
           </button>
         </div>
-        {full && chosen === 'new' && <UpgradeCard text={t.account.familyFull.replace('{n}', num(cap))} />}
+        {full && chosen === 'new' && <UpgradeCard text={translate('account.familyFull', { n: num(cap) })} />}
       </section>
       {(person || (chosen === 'new' && !full) || people.length === 0) && (
         <section className="surface grid grid-cols-[minmax(0,1fr)] gap-6 rounded-xl p-5 sm:p-7">
           {person && (
             <div className="min-w-0 max-w-full">
-              <Segmented label={t.account.profiles} value={tab} onChange={(value) => { setTab(value); if (!welcome) remember(value); }} options={tabs} />
+              <Segmented label={translate('account.profiles')} value={tab} onChange={(value) => { setTab(value); if (!welcome) remember(value); }} options={tabs} />
             </div>
           )}
           {/* stays in the page behind the other tabs, so a look at the medicines does not lose what was typed */}
@@ -151,20 +151,20 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
           </div>
           {person && tab === 'medicines' && (
             <>
-              <h2 className="flex items-center gap-2 text-title-3 font-bold"><Pill size={20} /> {t.meds.title}</h2>
+              <h2 className="flex items-center gap-2 text-title-3 font-bold"><Pill size={20} /> {translate('meds.title')}</h2>
               <MedicinesPanel me={me} person={person} preset={wanted} onChanged={() => void load()} />
             </>
           )}
           {person && tab === 'history' && (
             <>
-              <h2 className="flex items-center gap-2 text-title-3 font-bold"><ChartLine size={20} /> {t.labs.title}</h2>
+              <h2 className="flex items-center gap-2 text-title-3 font-bold"><ChartLine size={20} /> {translate('labs.title')}</h2>
               <BloodPressureCard me={me} person={person} onChanged={() => void load()} />
               <LabsPanel me={me} person={person} onChanged={() => void load()} />
             </>
           )}
           {person && tab === 'about' && person.relation !== 'me' && (
             <Button variant="ghost" onClick={() => void remove()} className="w-fit text-avoid-ink">
-              {t.account.delete}
+              {translate('account.delete')}
             </Button>
           )}
         </section>

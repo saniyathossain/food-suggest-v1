@@ -2,7 +2,7 @@
 
      1. the scroll edge: content dissolves under the top bar instead of being cut by it,
      2. direction-aware page transitions (lib/router.ts sets <html data-nav>): deeper pages arrive from the right, going back from the
-        left, sibling tabs rise; the outgoing page leaves faster than the new one arrives,
+        left, pages beside each other in the bar move along it; the outgoing page leaves faster than the new one arrives,
      3. button states (busy, done, error) as colour and motion, not only an icon swap,
      4. the parts of a chip, and the plain boxes inside pages.
 
@@ -56,18 +56,28 @@ html[data-nav='shallower'] {
   --vt-in: -22px;
   --vt-rise: 0px;
 }
+/* along the bar's links the pages stand side by side: the same way as the bead in the bar moves */
+html[data-nav='next'] {
+  --vt-out: -28px;
+  --vt-in: 40px;
+  --vt-rise: 0px;
+}
+html[data-nav='before'] {
+  --vt-out: 28px;
+  --vt-in: -40px;
+  --vt-rise: 0px;
+}
+/* no blur: the picture of a whole page is too large to blur in every frame */
 @keyframes vt-leave {
   to {
     opacity: 0;
     transform: translate3d(var(--vt-out), 0, 0) scale(0.995);
-    filter: blur(3px);
   }
 }
 @keyframes vt-arrive {
   from {
     opacity: 0;
     transform: translate3d(var(--vt-in), var(--vt-rise), 0);
-    filter: blur(4px);
   }
 }
 ::view-transition-old(page) {

@@ -6,6 +6,7 @@ pub mod sanitize;
 pub mod traffic;
 pub mod i18n;
 pub mod page;
+pub mod refusals;
 pub mod storage;
 pub mod sun;
 pub mod throttle;

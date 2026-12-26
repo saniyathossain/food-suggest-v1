@@ -86,12 +86,24 @@ pub struct DaySummaryDto {
     pub over: Vec<MeterKey>,
 }
 
+/// What a number of the day is measured against, without a day: for a line across a chart.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct ReferenceDto {
+    pub key: MeterKey,
+    pub kind: MeterKind,
+    pub unit: String,
+    pub target: f32,
+}
+
 #[derive(Debug, Serialize, TS)]
 #[ts(export)]
 pub struct MealRangeDto {
     pub from: String,
     pub to: String,
     pub days: Vec<DaySummaryDto>,
+    /// limits first, then goals: a typical adult's day, not advice
+    pub references: Vec<ReferenceDto>,
 }
 
 #[derive(Debug, Deserialize)]

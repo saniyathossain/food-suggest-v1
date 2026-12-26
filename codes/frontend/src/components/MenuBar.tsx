@@ -2,8 +2,7 @@
 // the links fold into a sheet that drops from the bar. Brand, the main links, the Conditions menu (Radix, its own chunk, loaded after first paint), Spotlight, the clock,
 // language and theme, and the account menu under the round picture.
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { ListChecks, Pill } from '@/components/icons/page';
-import { Book, CalendarDays, ChevronDown, Home, LayoutGrid, Menu, Moon, Close, Scale, Search, Utensils, type AppIcon } from '@/components/icons';
+import { Book, CalendarDays, ChevronDown, Home, LayoutGrid, ListChecks, Menu, Moon, Close, Pill, Scale, Search, Utensils, type AppIcon } from '@/components/icons';
 import { AccountLink } from '@/components/AccountLink';
 import { LiquidPill, useLiquid } from '@/components/kit/liquid';
 import { LanguageButton, PreferenceButtons } from '@/components/Preferences';
@@ -29,17 +28,17 @@ export interface NavLink {
 }
 
 export function useLinks(): NavLink[] {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return [
-    { href: '/', label: t.nav.today, Glyph: Home },
-    { href: '/plan', label: t.nav.plan, Glyph: CalendarDays },
-    { href: '/planner', label: t.nav.meals, Glyph: ListChecks },
-    { href: '/foods', label: t.nav.foods, Glyph: Search },
-    { href: '/recipes', label: t.nav.recipes, Glyph: Utensils },
-    { href: '/read', label: t.nav.read, Glyph: Book },
-    { href: '/fasting', label: t.nav.fasting, Glyph: Moon, menuOnly: true },
-    { href: '/medicines', label: t.nav.medicines, Glyph: Pill, menuOnly: true },
-    { href: '/tools/bmi', label: t.nav.bmi, Glyph: Scale },
+    { href: '/', label: translate('nav.today'), Glyph: Home },
+    { href: '/plan', label: translate('nav.plan'), Glyph: CalendarDays },
+    { href: '/planner', label: translate('nav.meals'), Glyph: ListChecks },
+    { href: '/foods', label: translate('nav.foods'), Glyph: Search },
+    { href: '/recipes', label: translate('nav.recipes'), Glyph: Utensils },
+    { href: '/read', label: translate('nav.read'), Glyph: Book },
+    { href: '/fasting', label: translate('nav.fasting'), Glyph: Moon, menuOnly: true },
+    { href: '/medicines', label: translate('nav.medicines'), Glyph: Pill, menuOnly: true },
+    { href: '/tools/bmi', label: translate('nav.bmi'), Glyph: Scale },
   ];
 }
 
@@ -48,11 +47,11 @@ export const navItem =
 
 /** Static twin of the Radix menu trigger, shown until the menu's chunk arrives (keeps Radix off the first paint). */
 export function ConditionsTrigger() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const path = usePath();
   return (
     <button type="button" className={navItem} aria-current={path.startsWith('/condition/') ? 'page' : undefined}>
-      <LayoutGrid size={17} className="@max-[1359px]/bar:hidden" /> {t.nav.conditions} <ChevronDown size={14} />
+      <LayoutGrid size={17} className="@max-[1359px]/bar:hidden" /> {translate('nav.conditions')} <ChevronDown size={14} />
     </button>
   );
 }
@@ -62,7 +61,7 @@ function openSpotlight() {
 }
 
 export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const path = usePath();
   const links = useLinks();
   const [open, setOpen] = useState(false);
@@ -84,9 +83,9 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
       <div className="open-bar flex h-14 min-w-0 items-center gap-2 rounded-full pl-3 pr-2">
         <a href="/" onClick={onLink} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1 text-title-3 font-bold tracking-[-0.018em]">
           <img src="/favicon.svg" alt="" width="32" height="32" />
-          <span>{t.app.name}</span>
+          <span>{translate('app.name')}</span>
         </a>
-        <nav ref={liquid.host} aria-label={t.nav.main} className="liquid-host ml-4 hidden min-w-0 items-center gap-0.5 xl:flex">
+        <nav ref={liquid.host} aria-label={translate('nav.main')} className="liquid-host ml-4 hidden min-w-0 items-center gap-0.5 xl:flex">
           <LiquidPill pill={liquid.pill} />
           {links.filter((link) => !link.menuOnly).map((link) => (
             <a key={link.href} href={link.href} onClick={onLink} className={navItem} aria-current={section === link.href ? 'page' : undefined}>
@@ -102,9 +101,9 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           )}
         </nav>
         <span className="flex-1" />
-        <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="key press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1360px]/bar:min-w-44 @min-[1360px]/bar:justify-start @min-[1360px]/bar:px-3.5 @min-[1360px]/bar:pr-2">
+        <button type="button" onClick={openSpotlight} aria-label={translate('spotlight.button')} className="key press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1360px]/bar:min-w-44 @min-[1360px]/bar:justify-start @min-[1360px]/bar:px-3.5 @min-[1360px]/bar:pr-2">
           <Search size={18} />
-          <span className="hidden flex-1 text-start @min-[1360px]/bar:inline">{t.spotlight.button}</span>
+          <span className="hidden flex-1 text-start @min-[1360px]/bar:inline">{translate('spotlight.button')}</span>
           <kbd className="hidden rounded-full bg-[var(--track)] px-2 py-0.5 text-caption font-medium @min-[1360px]/bar:inline">⌘K</kbd>
         </button>
         <LanguageButton className="hidden @min-[320px]/bar:max-xl:grid" />
@@ -115,10 +114,10 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           </Suspense>
         ) : (
           <a href={`/login?next=${encodeURIComponent(path)}`} onClick={onLink} className="press inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap main-key rounded-full px-4 text-subhead font-semibold">
-            {t.auth.signIn}
+            {translate('auth.signIn')}
           </a>
         )}
-        <button type="button" className={cn(iconButtonClass('md', 'ghost'), 'max-lg:hidden xl:hidden')} aria-expanded={open} aria-controls="menu-sheet" aria-label={t.nav.menu} onClick={() => setOpen(!open)}>
+        <button type="button" className={cn(iconButtonClass('md', 'ghost'), 'max-lg:hidden xl:hidden')} aria-expanded={open} aria-controls="menu-sheet" aria-label={translate('nav.menu')} onClick={() => setOpen(!open)}>
           <span key={String(open)} className="swap-in grid">
             {open ? <Close size={21} /> : <Menu size={21} />}
           </span>

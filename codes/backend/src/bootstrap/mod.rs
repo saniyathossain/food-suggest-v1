@@ -89,6 +89,7 @@ pub fn app(state: AppState) -> Router {
         .merge(routes::web::router(&state))
         .with_state(state)
         .layer(axum::middleware::from_fn(crate::app::http::middleware::sanitize_json))
+        .layer(axum::middleware::from_fn(crate::app::http::middleware::reader_language))
         .layer(axum::middleware::from_fn(request_log))
         .layer(CompressionLayer::new())
         .layer(cors)

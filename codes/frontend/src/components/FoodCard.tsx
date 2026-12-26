@@ -18,23 +18,23 @@ type Props = { food: FoodSearch; category?: string | undefined; sizes: string; r
 
 /** Badges laid over a photo: frosted pills that stay readable on any picture, each with a coloured dot for what it says. */
 export function FoodBadges({ inSeason, imported, gi = null, age = null }: { inSeason: boolean; imported: boolean; gi?: number | null | undefined; age?: number | null | undefined }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   return (
     <>
       {inSeason && (
         <span className="photo-badge">
-          <i aria-hidden style={{ background: 'var(--mango)' }} /> {t.foods.inSeason}
+          <i aria-hidden style={{ background: 'var(--mango)' }} /> {translate('foods.inSeason')}
         </span>
       )}
       {imported && (
         <span className="photo-badge">
-          <i aria-hidden style={{ background: 'var(--tone-sky)' }} /> {t.foods.imported}
+          <i aria-hidden style={{ background: 'var(--tone-sky)' }} /> {translate('foods.imported')}
         </span>
       )}
       {age !== null && (
         <span className="photo-badge">
           <i aria-hidden style={{ background: 'var(--tone-rose)' }} />
-          {age === 0 ? t.baby.fromBirth : t.baby.fromMonths.replace('{n}', num(age))}
+          {age === 0 ? translate('baby.fromBirth') : translate('baby.fromMonths', { n: num(age) })}
         </span>
       )}
       {gi !== null && (

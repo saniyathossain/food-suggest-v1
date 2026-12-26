@@ -8,12 +8,12 @@ import type { Fasting } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 export function WaterWidget({ className, fasting }: { className?: string | undefined; fasting: Fasting | null | undefined }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const { count, keep } = useGlasses(fasting);
   const log = (index: number) => {
     const glasses = index + 1 === count ? index : index + 1;
     keep(glasses);
-    if (glasses > count) toast(`${num(glasses)} / ${num(GOAL)} ${t.widget.glasses}`);
+    if (glasses > count) toast(`${num(glasses)} / ${num(GOAL)} ${translate('widget.glasses')}`);
   };
   return (
     <section aria-labelledby="water-title" className={cn('fact !block !p-5 sm:!p-6', className)} style={{ ['--b' as string]: 'var(--tone-sky)' }}>
@@ -21,11 +21,11 @@ export function WaterWidget({ className, fasting }: { className?: string | undef
       <Water share={count / GOAL} />
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="water-title" className="flex items-center gap-2 text-headline font-semibold">
-          <GlassWater size={20} className="text-[var(--tone-sky)]" /> {t.widget.water}
+          <GlassWater size={20} className="text-[var(--tone-sky)]" /> {translate('widget.water')}
         </h2>
         <strong className="text-title-3 tabular-nums">
           {num(count)}
-          <span className="text-subhead font-medium text-muted-foreground"> / {num(GOAL)} {t.widget.glasses}</span>
+          <span className="text-subhead font-medium text-muted-foreground"> / {num(GOAL)} {translate('widget.glasses')}</span>
         </strong>
       </div>
       <div className="mt-4 grid grid-cols-8 gap-1.5 sm:gap-2.5">
@@ -33,7 +33,7 @@ export function WaterWidget({ className, fasting }: { className?: string | undef
           <button
             key={index}
             type="button"
-            aria-label={`${num(index + 1)} ${t.widget.glasses}`}
+            aria-label={`${num(index + 1)} ${translate('widget.glasses')}`}
             aria-pressed={index < count}
             onClick={() => log(index)}
             className="press group relative h-14 cursor-pointer overflow-hidden rounded-b-xl rounded-t-md border border-[color-mix(in_oklab,var(--tone-sky)_40%,transparent)] bg-[image:var(--tile-face)] hover:border-[var(--tone-sky)]"
@@ -46,7 +46,7 @@ export function WaterWidget({ className, fasting }: { className?: string | undef
           </button>
         ))}
       </div>
-      <p className="mt-3 text-footnote text-muted-foreground">{t.widget.tapToAdd}</p>
+      <p className="mt-3 text-footnote text-muted-foreground">{translate('widget.tapToAdd')}</p>
     </section>
   );
 }

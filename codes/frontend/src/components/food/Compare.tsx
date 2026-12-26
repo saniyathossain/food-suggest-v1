@@ -13,22 +13,22 @@ const pick = (variant: FoodVariant, measure: Measure): number | null => {
 };
 
 export function Compare({ variants, chosen, onChoose }: { variants: FoodVariant[]; chosen: string; onChoose: (slug: string) => void }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const [measure, setMeasure] = useState<Measure>('kcal');
   const rows = variants.map((variant) => ({ variant, value: pick(variant, measure) }));
   const top = Math.max(1, ...rows.map((row) => row.value ?? 0));
-  const unit = measure === 'kcal' ? t.food.kcal : 'g';
+  const unit = measure === 'kcal' ? translate('food.kcal') : 'g';
   const measures: { key: Measure; label: string }[] = [
-    { key: 'kcal', label: t.food.kcal },
-    { key: 'protein', label: t.food.protein },
-    { key: 'carbs', label: t.food.carbs },
-    { key: 'fat', label: t.food.fat },
+    { key: 'kcal', label: translate('food.kcal') },
+    { key: 'protein', label: translate('food.protein') },
+    { key: 'carbs', label: translate('food.carbs') },
+    { key: 'fat', label: translate('food.fat') },
   ];
   return (
     <div className="grid content-start gap-3 rounded-2xl border bg-muted/40 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-headline">{t.food.compare}</h3>
-        <div role="group" aria-label={t.food.compare} className="flex gap-1 rounded-full bg-muted p-0.5">
+        <h3 className="text-headline">{translate('food.compare')}</h3>
+        <div role="group" aria-label={translate('food.compare')} className="flex gap-1 rounded-full bg-muted p-0.5">
           {measures.map((item) => (
             <button key={item.key} type="button" aria-pressed={measure === item.key} onClick={() => setMeasure(item.key)} className={cn('press h-7 rounded-full px-2.5 text-caption font-semibold transition-colors', measure === item.key ? 'bg-card text-foreground shadow-[var(--sh-xs)]' : 'text-muted-foreground hover:text-foreground')}>
               {item.label}
@@ -36,7 +36,7 @@ export function Compare({ variants, chosen, onChoose }: { variants: FoodVariant[
           ))}
         </div>
       </div>
-      <p className="text-caption text-muted-foreground">{t.food.compareLead}</p>
+      <p className="text-caption text-muted-foreground">{translate('food.compareLead')}</p>
       <ul className="grid gap-1">
         {rows.map(({ variant, value }) => {
           const on = variant.slug === chosen;

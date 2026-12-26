@@ -38,6 +38,11 @@ impl Bundle {
         }
     }
 
+    /// The one file a module is built into.
+    pub fn file_of(&self, module: &str) -> Option<&str> {
+        self.chunks.get(module).map(|chunk| chunk.file.as_str())
+    }
+
     /// The files of a page's module that the app's first file does not already bring.
     pub fn files_of(&self, module: &str) -> Vec<&str> {
         let mut first = BTreeSet::new();
@@ -62,6 +67,12 @@ mod tests {
     #[test]
     fn a_page_asks_for_its_own_files_and_their_parts_once() {
         assert_eq!(Bundle::parse(LIST).files_of("src/pages/Food.tsx"), vec!["assets/kit-1.js", "assets/Food-1.js"]);
+    }
+
+    #[test]
+    fn a_module_is_found_by_its_source() {
+        assert_eq!(Bundle::parse(LIST).file_of("src/pages/Food.tsx"), Some("assets/Food-1.js"));
+        assert_eq!(Bundle::parse(LIST).file_of("src/lang/en.ts"), None);
     }
 
     #[test]

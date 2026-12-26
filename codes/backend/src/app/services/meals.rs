@@ -4,7 +4,7 @@
 //! 2,000 mg, saturated fat under 10 % of energy; EU labelling reference intakes for the "get" nutrients). General guidance,
 //! not personal advice: the plan's rules for the person's conditions always come first.
 use crate::app::dtos::catalog::NutrientsDto;
-use crate::app::dtos::meal::{DayLogDto, DaySummaryDto, MealEntryDto, MealRangeDto, MealTotalDto, MeterDto, OverDaysDto, WeekFoodDto, WeeklyReportDto};
+use crate::app::dtos::meal::{DayLogDto, DaySummaryDto, MealEntryDto, MealRangeDto, MealTotalDto, MeterDto, OverDaysDto, ReferenceDto, WeekFoodDto, WeeklyReportDto};
 use crate::app::dtos::share::ExportMealDto;
 use crate::app::enums::{MealTime, MeterKey, MeterKind};
 use crate::app::models::{food, food_variant, meal_log};
@@ -105,6 +105,11 @@ pub fn meters(totals: &NutrientsDto) -> Vec<MeterDto> {
         .collect()
 }
 
+/// The day's references on their own.
+fn references() -> Vec<ReferenceDto> {
+    SPECS.iter().map(|spec| ReferenceDto { key: spec.key, kind: spec.kind, unit: spec.unit.to_owned(), target: spec.target }).collect()
+}
+
 /// A logged entry resolved against the catalog (None when its food has left the catalog).
 struct Resolved<'a> {
     log: &'a meal_log::Model,
@@ -167,7 +172,7 @@ pub fn day(index: &CatalogIndex<'_>, profile_id: i32, date: &str, logs: &[meal_l
     }
 }
 
-/// Days that have entries in a range, oldest first, each with its totals and the limits it passed.
+/// Days that have entries in a range, oldest first, each with its totals and the limits it passed; and what they are measured against.
 pub fn range(snapshot: &CatalogSnapshot, from: &str, to: &str, logs: &[meal_log::Model]) -> MealRangeDto {
     let resolved = resolve(snapshot, logs);
     let mut by_day: BTreeMap<&str, Vec<&Resolved<'_>>> = BTreeMap::new();
@@ -182,7 +187,7 @@ pub fn range(snapshot: &CatalogSnapshot, from: &str, to: &str, logs: &[meal_log:
             DaySummaryDto { date: date.to_owned(), entries: u32::try_from(items.len()).unwrap_or(u32::MAX), totals, over }
         })
         .collect();
-    MealRangeDto { from: from.to_owned(), to: to.to_owned(), days }
+    MealRangeDto { from: from.to_owned(), to: to.to_owned(), days, references: references() }
 }
 
 fn note(index: &CatalogIndex<'_>) -> String {

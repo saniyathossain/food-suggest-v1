@@ -21,17 +21,16 @@ const EMPTY: FastKindAdmin = { slug: '', kind: 'weekly', weekday: 1, month: null
 
 /** "Monday", "13–15, every month", "9 Dhul Hijjah". */
 export function useFalls(): (row: FastKindAdmin) => string {
-  const { t, lang, num } = useI18n();
+  const { translate, words, lang, num } = useI18n();
   return (row) => {
     if (row.kind === 'weekly') return new Date(2023, 0, 1 + (row.weekday ?? 0)).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'long' });
     const days = row.first === row.last ? num(row.first ?? 0) : `${num(row.first ?? 0)}–${num(row.last ?? 0)}`;
-    return row.month === null ? `${days}, ${t.admin.fastYear.everyMonth}` : `${days} ${t.fastYear.months[row.month - 1] ?? ''}`;
+    return row.month === null ? `${days}, ${translate('admin.fastYear.everyMonth')}` : `${days} ${words.fastYear.months[row.month - 1] ?? ''}`;
   };
 }
 
 export function FastKinds({ admin }: { admin: Admin }) {
-  const { t, lang, num } = useI18n();
-  const words = t.admin.fastYear;
+  const { translate, lang, num } = useI18n();
   const { data, error, reload } = useGet<FastKindAdmin[]>(PATH, admin.token);
   const [query, setQuery] = useState('');
   const [stance, setStance] = useState<'all' | FastStance>('all');
@@ -43,7 +42,7 @@ export function FastKinds({ admin }: { admin: Admin }) {
   const turn = async (row: FastKindAdmin, active: boolean) => {
     try {
       await send(`${PATH}/${row.slug}`, 'PUT', { ...row, active }, admin.token);
-      toast(t.admin.saved);
+      toast(translate('admin.saved'));
     } catch (failure) {
       toast(refusalText(failure));
     }
@@ -51,28 +50,28 @@ export function FastKinds({ admin }: { admin: Admin }) {
   };
   return (
     <section className="surface grid gap-4 rounded-2xl p-5 sm:p-6">
-      <SectionTitle icon={ListChecks} title={words.kindsTitle} lead={words.kindsLead} accent="leaf" className="mb-0">
-        <Button variant="outline" icon={Plus} onClick={() => setEditing(EMPTY)}>{words.add}</Button>
+      <SectionTitle icon={ListChecks} title={translate('admin.fastYear.kindsTitle')} lead={translate('admin.fastYear.kindsLead')} accent="leaf" className="mb-0">
+        <Button variant="outline" icon={Plus} onClick={() => setEditing(EMPTY)}>{translate('admin.fastYear.add')}</Button>
       </SectionTitle>
       {error && <ErrorBox message={error} onRetry={reload} />}
       <div className="flex flex-wrap gap-3">
-        <Input type="search" aria-label={words.search} placeholder={words.search} value={query} onChange={(event) => setQuery(event.target.value)} className="max-w-xs" />
+        <Input type="search" aria-label={translate('admin.fastYear.search')} placeholder={translate('admin.fastYear.search')} value={query} onChange={(event) => setQuery(event.target.value)} className="max-w-xs" />
         <Segmented
-          label={words.kindsTitle}
+          label={translate('admin.fastYear.kindsTitle')}
           value={stance}
           onChange={setStance}
-          options={[{ value: 'all' as const, label: `${t.admin.all} ${num(found.length)}` }, ...STANCES.map((value) => ({ value, label: `${words.stance[value]} ${num(found.filter((row) => row.stance === value).length)}` }))]}
+          options={[{ value: 'all' as const, label: `${translate('admin.all')} ${num(found.length)}` }, ...STANCES.map((value) => ({ value, label: `${translate(`admin.fastYear.stance.${value}`)} ${num(found.filter((row) => row.stance === value).length)}` }))]}
         />
       </div>
       <div className="relative overflow-x-auto">
         <table className="data-table w-full min-w-[620px] text-left text-subhead">
           <thead>
             <tr>
-              <th scope="col">{words.name}</th>
-              <th scope="col">{words.falls}</th>
-              <th scope="col">{t.admin.kind}</th>
-              <th scope="col">{words.isShown}</th>
-              <th scope="col"><span className="sr-only">{words.editTitle}</span></th>
+              <th scope="col">{translate('admin.fastYear.name')}</th>
+              <th scope="col">{translate('admin.fastYear.falls')}</th>
+              <th scope="col">{translate('admin.kind')}</th>
+              <th scope="col">{translate('admin.fastYear.isShown')}</th>
+              <th scope="col"><span className="sr-only">{translate('admin.fastYear.editTitle')}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -80,12 +79,12 @@ export function FastKinds({ admin }: { admin: Admin }) {
               <tr key={row.slug}>
                 <td><strong>{row.name[lang]}</strong></td>
                 <td>{falls(row)}</td>
-                <td>{words.stance[row.stance]}</td>
-                <td><Switch checked={row.active} onCheckedChange={(on) => void turn(row, on)} aria-label={`${row.name[lang]}: ${words.isShown}`} /></td>
-                <td className="text-end"><Button variant="ghost" icon={Pencil} aria-label={`${words.editTitle}: ${row.name[lang]}`} onClick={() => setEditing(row)} /></td>
+                <td>{translate(`admin.fastYear.stance.${row.stance}`)}</td>
+                <td><Switch checked={row.active} onCheckedChange={(on) => void turn(row, on)} aria-label={`${row.name[lang]}: ${translate('admin.fastYear.isShown')}`} /></td>
+                <td className="text-end"><Button variant="ghost" icon={Pencil} aria-label={`${translate('admin.fastYear.editTitle')}: ${row.name[lang]}`} onClick={() => setEditing(row)} /></td>
               </tr>
             ))}
-            {data && shown.length === 0 && <tr><td colSpan={5} className="text-center text-muted-foreground">{words.none}</td></tr>}
+            {data && shown.length === 0 && <tr><td colSpan={5} className="text-center text-muted-foreground">{translate('admin.fastYear.none')}</td></tr>}
           </tbody>
         </table>
       </div>

@@ -10,7 +10,7 @@ import { canLocate, nearestPlace, type NearestFailure } from '@/lib/nearest';
 type Props = Readonly<{ id: string; value: string; onChange: (code: string) => void; disabled?: boolean }>;
 
 export function PlacePick({ id, value, onChange, disabled }: Props) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [isLooking, setIsLooking] = useState(false);
   const [failure, setFailure] = useState<NearestFailure | null>(null);
   const look = async () => {
@@ -26,12 +26,12 @@ export function PlacePick({ id, value, onChange, disabled }: Props) {
   };
   return (
     <div className="grid gap-2">
-      <RemoteSelect id={id} kind="places" aria-label={t.places.label} value={value} onChange={onChange} emptyLabel={t.fastTimes.notChosen} disabled={disabled} />
+      <RemoteSelect id={id} kind="places" aria-label={translate('places.label')} value={value} onChange={onChange} emptyLabel={translate('fastTimes.notChosen')} disabled={disabled} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        {canLocate() && <Button variant="ghost" size="sm" className="-ml-4" icon={MapPin} state={isLooking ? 'busy' : 'idle'} disabled={disabled} onClick={() => void look()}>{t.places.nearest}</Button>}
-        <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" className="inline-block w-fit py-1 text-caption text-muted-foreground">{t.places.credit}</a>
+        {canLocate() && <Button variant="ghost" size="sm" className="-ml-4" icon={MapPin} state={isLooking ? 'busy' : 'idle'} disabled={disabled} onClick={() => void look()}>{translate('places.nearest')}</Button>}
+        <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" className="inline-block w-fit py-1 text-caption text-muted-foreground">{translate('places.credit')}</a>
       </div>
-      {failure && <p role="alert" className="text-footnote">{t.places[failure]}</p>}
+      {failure && <p role="alert" className="text-footnote">{translate(`places.${failure}`)}</p>}
     </div>
   );
 }

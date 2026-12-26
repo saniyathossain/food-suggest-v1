@@ -11,7 +11,7 @@ import type { FoodPatch } from '@/lib/types';
 import { refusalText, type Admin, type RawFood } from './useAdmin';
 
 export function FoodEdit({ admin, slug, onClose }: { admin: Admin; slug: string | null; onClose: () => void }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const food: RawFood | undefined = admin.snapshot?.foods.find((item) => item.slug === slug);
   const [draft, setDraft] = useState({ en: '', bn: '', category: '', active: true });
   useEffect(() => {
@@ -35,20 +35,20 @@ export function FoodEdit({ admin, slug, onClose }: { admin: Admin; slug: string 
     <Dialog open={slug !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t.admin.editFood}</DialogTitle>
+          <DialogTitle>{translate('admin.editFood')}</DialogTitle>
           <DialogDescription className="font-mono text-footnote">{slug}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="edit-en">{t.admin.nameEn}</Label>
+            <Label htmlFor="edit-en">{translate('admin.nameEn')}</Label>
             <Input id="edit-en" value={draft.en} maxLength={120} onChange={(event) => setDraft({ ...draft, en: event.target.value })} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="edit-bn">{t.admin.nameBn}</Label>
+            <Label htmlFor="edit-bn">{translate('admin.nameBn')}</Label>
             <Input id="edit-bn" lang="bn" value={draft.bn} maxLength={120} onChange={(event) => setDraft({ ...draft, bn: event.target.value })} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="edit-category">{t.admin.category}</Label>
+            <Label htmlFor="edit-category">{translate('admin.category')}</Label>
             <Select id="edit-category" value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
               {admin.snapshot?.categories.map((item) => (
                 <option key={item.id} value={item.slug}>
@@ -58,16 +58,16 @@ export function FoodEdit({ admin, slug, onClose }: { admin: Admin; slug: string 
             </Select>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="edit-active">{t.admin.modeStatus}</Label>
+            <Label htmlFor="edit-active">{translate('admin.modeStatus')}</Label>
             <Select id="edit-active" value={draft.active ? 'on' : 'off'} onChange={(event) => setDraft({ ...draft, active: event.target.value === 'on' })}>
-              <option value="on">{t.admin.on}</option>
-              <option value="off">{t.admin.draft}</option>
+              <option value="on">{translate('admin.on')}</option>
+              <option value="off">{translate('admin.draft')}</option>
             </Select>
           </div>
         </div>
         <DialogFooter>
           <ActionButton disabled={!draft.en.trim() || !draft.category} onClick={save}>
-            {t.admin.save}
+            {translate('admin.save')}
           </ActionButton>
         </DialogFooter>
       </DialogContent>

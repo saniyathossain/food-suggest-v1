@@ -3,7 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Close } from '@/components/icons'
 import { cn } from '@/lib/utils'
 import { setNonce } from 'get-nonce'
-import { t } from '@/lib/i18n'
+import { translate } from '@/lib/i18n'
 
 // A modal Radix dialog locks the page's scroll by writing a <style> element (react-remove-scroll), which a strict style-src refuses.
 // Shell Console's answer: hand that element the page's CSP nonce (get-nonce). The server must print it into
@@ -94,7 +94,7 @@ export const DialogContent = React.forwardRef<
           className="press absolute right-4 top-6 rounded-full p-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer sm:top-4"
         >
           <Close className="size-4" />
-          <span className="sr-only">{t('kit.dialog.close')}</span>
+          <span className="sr-only">{translate('kit.dialog.close')}</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

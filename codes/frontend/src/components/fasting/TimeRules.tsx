@@ -10,19 +10,18 @@ const RULES: NightRule[] = ['middle', 'seventh'];
 type Props = Readonly<{ calendar: FastCalendar; choice: FastingChoiceInput; onChange: (patch: Partial<FastingChoiceInput>) => void }>;
 
 export function TimeRules({ calendar, choice, onChange }: Props) {
-  const { t, num } = useI18n();
-  const words = t.places;
+  const { translate, num } = useI18n();
   if (!calendar.place || calendar.methods.length < 2) return null;
   return (
     <section aria-labelledby="fasting-rules" className="grid gap-4">
       <div className="grid gap-1">
-        <h2 id="fasting-rules" className="text-title-2">{words.rules}</h2>
-        <p className="max-w-[62ch] text-subhead text-muted-foreground">{words.rulesLead}</p>
+        <h2 id="fasting-rules" className="text-title-2">{translate('places.rules')}</h2>
+        <p className="max-w-[62ch] text-subhead text-muted-foreground">{translate('places.rulesLead')}</p>
       </div>
       <div className="grid max-w-md gap-1.5">
-        <Label htmlFor="fasting-method">{words.method}</Label>
-        <Select id="fasting-method" aria-label={words.method} value={choice.method ?? ''} onChange={(event) => onChange({ method: event.target.value || null })} as="menu" searchable>
-          <option value="">{words.usual.replace('{country}', calendar.place.country)}</option>
+        <Label htmlFor="fasting-method">{translate('places.method')}</Label>
+        <Select id="fasting-method" aria-label={translate('places.method')} value={choice.method ?? ''} onChange={(event) => onChange({ method: event.target.value || null })} as="menu" searchable>
+          <option value="">{translate('places.usual', { country: calendar.place.country })}</option>
           {calendar.methods.map((item) => (
             <option key={item.slug} value={item.slug}>{`${item.name} (${num(item.fajr_angle)}°)`}</option>
           ))}
@@ -30,13 +29,13 @@ export function TimeRules({ calendar, choice, onChange }: Props) {
       </div>
       {calendar.night && (
         <div className="grid gap-2">
-          <p id="fasting-night" className="text-subhead font-semibold">{words.night}</p>
+          <p id="fasting-night" className="text-subhead font-semibold">{translate('places.night')}</p>
           <div role="group" aria-labelledby="fasting-night" className="flex flex-wrap gap-2">
             {RULES.map((rule) => (
-              <button key={rule} type="button" aria-pressed={calendar.night === rule} onClick={() => onChange({ night: rule })} className="chip press">{words.nights[rule]}</button>
+              <button key={rule} type="button" aria-pressed={calendar.night === rule} onClick={() => onChange({ night: rule })} className="chip press">{translate(`places.nights.${rule}`)}</button>
             ))}
           </div>
-          <p className="max-w-[62ch] text-footnote text-muted-foreground">{words.nightLead}</p>
+          <p className="max-w-[62ch] text-footnote text-muted-foreground">{translate('places.nightLead')}</p>
         </div>
       )}
     </section>

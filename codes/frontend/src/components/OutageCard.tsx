@@ -23,14 +23,14 @@ const stateOf = (up: boolean, checking: boolean): CheckState => {
 };
 
 function Card({ outage }: { outage: Outage }) {
-  const { t, num } = useI18n();
+  const { translate, words, num } = useI18n();
   const { checks, kind, checking, tries, wait, check } = useOutageChecks(outage);
   const offline = kind === 'offline';
   const serverUp = checks.length > 0;
   const LeadIcon = offline ? WifiOff : kind === 'database' ? Database : Server;
   const details = [`Pathya outage · ${kind}`, new Date(outage.since).toISOString(), location.href, outage.requestId && `request ${outage.requestId}`].filter(Boolean).join('\n');
   const copy = () =>
-    navigator.clipboard.writeText(details).then(() => toast(t.outage.copied));
+    navigator.clipboard.writeText(details).then(() => toast(translate('outage.copied')));
   return (
     <main role="alert" className="surface card-pad w-full max-w-[520px] rounded-2xl shadow-lg">
       <div className="flex items-start gap-4">
@@ -38,47 +38,47 @@ function Card({ outage }: { outage: Outage }) {
           <LeadIcon size={28} />
         </span>
         <div>
-          <h1 className="text-title-2">{t.outage[kind].title}</h1>
-          <p className="mt-1.5 text-subhead text-muted-foreground">{t.outage[kind].why}</p>
+          <h1 className="text-title-2">{translate(`outage.${kind}.title`)}</h1>
+          <p className="mt-1.5 text-subhead text-muted-foreground">{translate(`outage.${kind}.why`)}</p>
         </div>
       </div>
       <ul className="well mt-5 divide-y overflow-hidden">
-        <StatusRow icon={Globe} label={t.outage.you} state={stateOf(!offline, checking)} note={offline ? t.outage.notAnswering : t.outage.answering} />
-        <StatusRow icon={Server} label={t.outage.serverRow} state={stateOf(serverUp, checking)} note={serverUp ? t.outage.answering : t.outage.notAnswering} />
+        <StatusRow icon={Globe} label={translate('outage.you')} state={stateOf(!offline, checking)} note={offline ? translate('outage.notAnswering') : translate('outage.answering')} />
+        <StatusRow icon={Server} label={translate('outage.serverRow')} state={stateOf(serverUp, checking)} note={serverUp ? translate('outage.answering') : translate('outage.notAnswering')} />
         {checks.map((item) => (
           <StatusRow
             key={item.kind}
             icon={KIND_ICON[item.kind] ?? Server}
-            label={`${t.outage.kinds[item.kind as keyof typeof t.outage.kinds] ?? item.kind} · ${item.name}`}
+            label={`${words.outage.kinds[item.kind as keyof typeof words.outage.kinds] ?? item.kind} · ${item.name}`}
             state={stateOf(item.up, checking)}
-            note={item.up ? t.outage.answering : item.critical ? t.outage.needed : t.outage.optional}
+            note={item.up ? translate('outage.answering') : item.critical ? translate('outage.needed') : translate('outage.optional')}
           />
         ))}
       </ul>
       <div className="mt-5 flex flex-wrap items-center gap-5">
-        <CountdownRing until={wait.until} total={wait.total} label={checking ? t.outage.checking : t.outage.nextCheck} format={(seconds) => num(seconds)} />
+        <CountdownRing until={wait.until} total={wait.total} label={checking ? translate('outage.checking') : translate('outage.nextCheck')} format={(seconds) => num(seconds)} />
         <dl className="grid gap-1 text-subhead">
           <div className="flex gap-2">
-            <dt className="text-muted-foreground">{t.outage.downFor}</dt>
+            <dt className="text-muted-foreground">{translate('outage.downFor')}</dt>
             <dd className="font-semibold">
               <Elapsed since={outage.since} />
             </dd>
           </div>
           <div className="flex gap-2">
-            <dt className="text-muted-foreground">{t.outage.checks}</dt>
+            <dt className="text-muted-foreground">{translate('outage.checks')}</dt>
             <dd className="font-semibold tabular-nums">{num(tries)}</dd>
           </div>
         </dl>
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
         <ActionButton icon={RotateCw} onClick={check}>
-          {t.outage.checkNow}
+          {translate('outage.checkNow')}
         </ActionButton>
         <Button variant="outline" icon={Copy} onClick={() => void copy().catch(() => undefined)}>
-          {t.outage.copy}
+          {translate('outage.copy')}
         </Button>
       </div>
-      <p className="mt-5 text-footnote text-muted-foreground">{t.outage.safe}</p>
+      <p className="mt-5 text-footnote text-muted-foreground">{translate('outage.safe')}</p>
     </main>
   );
 }

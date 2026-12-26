@@ -16,13 +16,13 @@ const minutesOf = (time: string) => {
 };
 
 function Gap({ minutes }: { minutes: number }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  const text = `${hours > 0 ? `${hours}${t.common.h} ` : ''}${rest > 0 ? `${rest}${t.common.min}` : ''}`.trim();
+  const text = `${hours > 0 ? `${hours}${translate('common.h')} ` : ''}${rest > 0 ? `${rest}${translate('common.min')}` : ''}`.trim();
   return (
     <li aria-hidden className="ml-[13px] border-l-2 border-dashed border-border py-1.5 pl-6 text-caption font-semibold text-muted-foreground">
-      {digits(text, lang)} {t.modes.gap}
+      {digits(text, lang)} {translate('modes.gap')}
     </li>
   );
 }
@@ -58,13 +58,13 @@ function Timeline({ moments }: { moments: Moment[] }) {
 
 /** Which to eat first: vegetables, protein, then rice or ruti — the order that raises blood sugar least. */
 function EatingOrder({ text, source }: { text: string; source: Source | null }) {
-  const { t, num } = useI18n();
+  const { translate, words, num } = useI18n();
   const icons = ['vegetables', 'proteins', 'grains'];
   return (
     <div className="grid gap-4 rounded-2xl border bg-card p-5">
-      <h3 className="text-headline">{t.modes.order}</h3>
+      <h3 className="text-headline">{translate('modes.order')}</h3>
       <ol className="flex flex-wrap items-center gap-2">
-        {t.modes.orderSteps.map((step, index) => (
+        {words.modes.orderSteps.map((step, index) => (
           <li key={step} className="flex items-center gap-2">
             <span className="order-step flex items-center gap-2 rounded-full bg-muted py-1.5 pl-1.5 pr-3.5 text-subhead font-semibold" style={{ animationDelay: `${index * 120}ms` }}>
               <span className="grid size-7 place-items-center rounded-full bg-card text-primary shadow-sm">
@@ -73,7 +73,7 @@ function EatingOrder({ text, source }: { text: string; source: Source | null }) 
               <span className="numeral text-caption text-muted-foreground">{num(index + 1)}</span>
               {step}
             </span>
-            {index < t.modes.orderSteps.length - 1 && <span aria-hidden className="text-muted-foreground">→</span>}
+            {index < words.modes.orderSteps.length - 1 && <span aria-hidden className="text-muted-foreground">→</span>}
           </li>
         ))}
       </ol>
@@ -84,7 +84,7 @@ function EatingOrder({ text, source }: { text: string; source: Source | null }) 
 }
 
 export function ModePanel({ mode, everyday }: { mode: DietMode; everyday: Moment[] }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const moments: Moment[] = mode.slots.length > 0 ? mode.slots : everyday;
   const order = mode.tips.find((tip) => tip.kind === 'order');
   const lists = (['do', 'dont', 'safety'] as const).map((kind) => ({ kind, items: mode.tips.filter((tip) => tip.kind === kind) })).filter((group) => group.items.length > 0);
@@ -98,7 +98,7 @@ export function ModePanel({ mode, everyday }: { mode: DietMode; everyday: Moment
             <p className="mt-1 text-subhead text-muted-foreground">{mode.summary}</p>
             {mode.window && (
               <p className="mt-2 w-fit rounded-full bg-muted px-2.5 py-1 text-caption font-semibold">
-                {t.modes.window}: {mode.window}
+                {translate('modes.window')}: {mode.window}
               </p>
             )}
           </div>
@@ -109,7 +109,7 @@ export function ModePanel({ mode, everyday }: { mode: DietMode; everyday: Moment
           <div key={group.kind} className={cn('grid content-start gap-2 rounded-2xl border p-4', group.kind === 'safety' ? 'border-coral/40 bg-[color-mix(in_srgb,var(--coral)_7%,var(--card))]' : 'bg-card')}>
             <h4 className="flex items-center gap-1.5 text-subhead font-semibold">
               {group.kind === 'safety' ? <TriangleAlert size={16} className="text-coral" /> : <Check size={16} className={group.kind === 'do' ? 'text-leaf' : 'text-saffron'} />}
-              {t.modes.tips[group.kind]}
+              {translate(`modes.tips.${group.kind}`)}
             </h4>
             <ul className="grid gap-2">
               {group.items.map((tip) => (

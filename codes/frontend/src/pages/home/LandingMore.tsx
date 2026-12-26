@@ -13,19 +13,19 @@ import { tone } from '@/lib/utils';
 const SOURCES = ['NHS', 'WHO', 'NIH · MedlinePlus', 'Harvard T.H. Chan', 'British Heart Foundation', 'Diabetes UK', 'USDA FoodData Central', 'Bangladesh Dietary Guidelines'];
 
 function Articles() {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const { data, error } = useResource<PostCard[]>(endpoints.posts(lang));
   // its place is held while the list is on its way, so what stands below does not jump
   if (!data && !error) return <span aria-hidden className="block h-[560px] md:h-[520px]" />;
   if (!data || data.length === 0) return null;
   return (
     <section aria-labelledby="articles-title">
-      <SectionTitle icon={BookOpen} id="articles-title" title={t.more.readTitle} lead={t.more.readLead}>
+      <SectionTitle icon={BookOpen} id="articles-title" title={translate('more.readTitle')} lead={translate('more.readLead')}>
         <a href="/read" onClick={onLink} className="press inline-flex h-10 items-center gap-1.5 rounded-full border bg-card px-4 text-subhead font-semibold hover:bg-muted">
-          {t.more.allArticles} <ArrowRight size={16} />
+          {translate('more.allArticles')} <ArrowRight size={16} />
         </a>
       </SectionTitle>
-      <Carousel label={t.more.readTitle} previous={t.common.previous} next={t.common.next}>
+      <Carousel label={translate('more.readTitle')} previous={translate('common.previous')} next={translate('common.next')}>
         {data.slice(0, 8).map((post) => (
           <div key={post.slug} className="flex w-[min(82vw,340px)] flex-col *:flex-1">
             <ArticleCard post={post} />
@@ -37,13 +37,13 @@ function Articles() {
 }
 
 function Trust() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <section aria-labelledby="trust-title" data-fruit="water" className="juice grid content-start gap-5 p-5 sm:p-6">
       <div className="grid gap-3">
         <span aria-hidden className="tile size-11 rounded-lg" style={tone('var(--river)')}><ShieldKey size={22} /></span>
-        <h2 id="trust-title" className="text-title-2">{t.more.trustTitle}</h2>
-        <p className="text-subhead text-muted-foreground">{t.more.trustLead}</p>
+        <h2 id="trust-title" className="text-title-2">{translate('more.trustTitle')}</h2>
+        <p className="text-subhead text-muted-foreground">{translate('more.trustLead')}</p>
       </div>
       <ul className="flex flex-wrap gap-2">
         {SOURCES.map((source) => (
@@ -57,13 +57,13 @@ function Trust() {
 }
 
 function Questions() {
-  const { t } = useI18n();
-  const items = t.more.faq.split(';;').map((pair) => pair.split('||') as [string, string]);
+  const { translate } = useI18n();
+  const items = translate('more.faq').split(';;').map((pair) => pair.split('||') as [string, string]);
   return (
     <section aria-labelledby="faq-title" className="surface grid content-start gap-3 rounded-xl p-5 sm:p-6">
       <div className="grid gap-1">
-        <h2 id="faq-title" className="text-title-2">{t.more.faqTitle}</h2>
-        <p className="text-subhead text-muted-foreground">{t.more.faqLead}</p>
+        <h2 id="faq-title" className="text-title-2">{translate('more.faqTitle')}</h2>
+        <p className="text-subhead text-muted-foreground">{translate('more.faqLead')}</p>
       </div>
       <div className="divide-y">
         {items.map(([question, answer]) => (

@@ -14,9 +14,9 @@ export function Avatar({ name }: { name: string }) {
 }
 
 export function AccountLink({ name }: { name: string }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <a href="/account" onClick={onLink} aria-label={`${t.auth.account}: ${name}`} className={avatarKey}>
+    <a href="/account" onClick={onLink} aria-label={`${translate('auth.account')}: ${name}`} className={avatarKey}>
       <Avatar name={name} />
     </a>
   );

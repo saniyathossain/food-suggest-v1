@@ -10,19 +10,18 @@ import { LinearProgress } from '@/components/islandcn/linear-progress';
 import { ProgressRing } from '@/components/islandcn/progress-ring';
 import { islandAccent, islandInk } from '@/components/islandcn/theme';
 import { useActivity } from '@/components/islandcn/use-activity';
-import { useI18n, useT } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 
 const LINGER_MS = 3500;
 
 type Batch = { progress: number; total: number; failed: number; running: boolean };
 
 function UploadActivity({ batch }: { batch: Batch }) {
-  const { t, num } = useI18n();
-  const translate = useT();
+  const { translate, num } = useI18n();
   const percent = Math.round(batch.progress * 100);
   const accent = batch.failed > 0 ? islandAccent.red : batch.running ? islandAccent.blue : islandAccent.green;
   const mark = batch.running ? UploadGlyph : batch.failed > 0 ? WarningGlyph : CheckGlyph;
-  const title = batch.running ? t.island.uploading : batch.failed > 0 ? t.island.problem : t.island.uploaded;
+  const title = batch.running ? translate('island.uploading') : batch.failed > 0 ? translate('island.problem') : translate('island.uploaded');
   const detail = batch.failed > 0 ? translate('island.failed', batch.failed) : translate('island.photos', batch.total);
   const controls = useActivity(
     () => ({

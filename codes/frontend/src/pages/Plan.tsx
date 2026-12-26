@@ -7,7 +7,7 @@ import { UpgradeCard } from '@/components/account/Upgrade';
 import { CalendarClock, Clock, HeartHandshake, ListChecks, Pencil, Pill, Printer, Repeat, StickyNote } from '@/components/icons/page';
 import { KeyRound, UserRound } from '@/components/icons';
 import { ErrorBox } from '@/components/kit/loaderror';
-import { PageBones } from '@/components/kit/routeskeleton';
+import { PlanShape, RouteBones } from '@/components/kit/routebones';
 import { PageDock } from '@/components/kit/dock';
 import { SectionTitle } from '@/components/kit/section';
 import { toast } from '@/components/kit/toast';
@@ -29,24 +29,25 @@ import { useAuth } from '@/lib/auth';
 import { type PlaceRules, useFasting } from '@/lib/fasting';
 import { markPlanSeen } from '@/lib/firstrun';
 import { useI18n } from '@/lib/i18n';
+import { whyMissing, whyRefused } from '@/lib/refusal';
 import { readPrefs, setPrefs } from '@/lib/prefs';
 import { personInput } from '@/lib/person';
 import { navigate, onLink } from '@/lib/router';
 import type { Bootstrap, Person, PersonInput, PersonalPlan, Plan as PlanData } from '@/lib/types';
 
 function SignInFirst() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <main className="page grid min-h-[60dvh] place-items-center">
       <section className="surface grid max-w-lg gap-4 rounded-xl p-7 text-center">
         <span className="tone-soft mx-auto grid size-14 place-items-center rounded-2xl [--tone:var(--brand)]">
           <KeyRound size={26} />
         </span>
-        <h1 className="text-title-1 font-bold">{t.auth.needed}</h1>
-        <p className="text-subhead text-muted-foreground">{t.auth.neededLead}</p>
+        <h1 className="text-title-1 font-bold">{translate('auth.needed')}</h1>
+        <p className="text-subhead text-muted-foreground">{translate('auth.neededLead')}</p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button onClick={() => navigate('/login?next=/plan')}>{t.auth.signIn}</Button>
-          <Button variant="outline" onClick={() => navigate('/register')}>{t.auth.signUp}</Button>
+          <Button onClick={() => navigate('/login?next=/plan')}>{translate('auth.signIn')}</Button>
+          <Button variant="outline" onClick={() => navigate('/register')}>{translate('auth.signUp')}</Button>
         </div>
       </section>
     </main>
@@ -54,33 +55,29 @@ function SignInFirst() {
 }
 
 function Limited({ plan }: { plan: PersonalPlan }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const lines = [
-    plan.limited.conditions.length > 0 && t.tiers.limitedConditions.replace('{list}', plan.limited.conditions.join(', ')),
-    plan.limited.suggestions > 0 && t.tiers.limitedSuggestions.replace('{n}', num(plan.limited.suggestions)),
-    plan.limited.mode && t.tiers.limitedMode,
-    plan.limited.treat_day && t.tiers.limitedTreat,
-    plan.limited.medicines && t.tiers.limitedMedicines,
+    plan.limited.conditions.length > 0 && translate('tiers.limitedConditions', { list: plan.limited.conditions.join(', ') }),
+    plan.limited.suggestions > 0 && translate('tiers.limitedSuggestions', { n: num(plan.limited.suggestions) }),
+    plan.limited.mode && translate('tiers.limitedMode'),
+    plan.limited.treat_day && translate('tiers.limitedTreat'),
+    plan.limited.medicines && translate('tiers.limitedMedicines'),
   ].filter(Boolean) as string[];
   if (lines.length === 0) return null;
-  return <UpgradeCard text={`${t.tiers.limited}: ${lines.join(' ')}`} />;
+  return <UpgradeCard text={`${translate('tiers.limited')}: ${lines.join(' ')}`} />;
 }
 
 type BodyProps = { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; ask: PlaceRules; saving: boolean; onReload: () => Promise<void>; onChange: (patch: Partial<PersonInput>) => void };
 
 function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: BodyProps) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const fasts = data.mode?.kind === 'religious_fast';
   const { data: fasting, error: timesError } = useFasting(ask, fasts);
   const hasConditions = data.profile.conditions.length > 0;
   const mode = data.mode;
   const insight = hasConditions ? [
-      t.insight.plan
-        .replace('{0}', num(data.foods.avoid.length))
-        .replace('{1}', num(data.foods.limit.length))
-        .replace('{2}', num(data.foods.recommended.length))
-        .replace('{3}', data.foods.recommended.slice(0, 3).map((food) => food.name).join(', ')),
-      data.foods.recommended.concat(data.foods.limit, data.foods.avoid).some((food) => food.conflict) ? t.insight.conflict : '',
+      translate('insight.plan', { 0: num(data.foods.avoid.length), 1: num(data.foods.limit.length), 2: num(data.foods.recommended.length), 3: data.foods.recommended.slice(0, 3).map((food) => food.name).join(', ') }),
+      data.foods.recommended.concat(data.foods.limit, data.foods.avoid).some((food) => food.conflict) ? translate('insight.conflict') : '',
     ]
       .filter(Boolean)
       .join(' ') : undefined;
@@ -101,19 +98,19 @@ function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: B
       {mode && data.menu && <FastMenu key={plan.profile_id} menu={data.menu} mode={mode} fasting={fasting} />}
       {mode && (
         <section className="grid gap-5">
-          <SectionTitle icon={Clock} id="plan-mode" title={t.modes.title} lead={t.modes.lead} accent="aubergine" />
+          <SectionTitle icon={Clock} id="plan-mode" title={translate('modes.title')} lead={translate('modes.lead')} accent="aubergine" />
           <ModePicker modes={boot.modes} value={mode.slug} onChange={(slug) => onChange({ mode: slug })} />
           <ModePanel mode={mode} everyday={everyday} />
         </section>
       )}
       {!ownMeals && (
         <section className="grid gap-6">
-          <SectionTitle icon={CalendarClock} id="plan-day" title={t.plan.day} accent="saffron" />
+          <SectionTitle icon={CalendarClock} id="plan-day" title={translate('plan.day')} accent="saffron" />
           <PlanMeals data={data} />
           {plan.alternatives.some((row) => row.options.length > 1) && (
             <div className="grid gap-3">
               <h3 className="flex items-center gap-2 text-headline">
-                <Repeat size={18} /> {t.alternatives.title}
+                <Repeat size={18} /> {translate('alternatives.title')}
               </h3>
               <Alternatives plan={plan} />
             </div>
@@ -123,30 +120,30 @@ function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: B
       {plan.treat && <TreatDay key={`treat-${plan.profile_id}`} boot={boot} treat={plan.treat} person={plan.profile_id} onSaved={onReload} />}
       {hasConditions && (
         <section>
-          <SectionTitle icon={ListChecks} id="plan-foods" title={t.plan.foods} accent="leaf" />
+          <SectionTitle icon={ListChecks} id="plan-foods" title={translate('plan.foods')} accent="leaf" />
           <PlanFoods data={data} />
         </section>
       )}
       {plan.medication && (
         <section>
-          <SectionTitle icon={Pill} id="plan-checks" title={t.meds.checks} accent="river" />
+          <SectionTitle icon={Pill} id="plan-checks" title={translate('meds.checks')} accent="river" />
           <Medication report={plan.medication} />
         </section>
       )}
       <section>
-        <SectionTitle icon={Clock} id="plan-when" title={t.plan.when} accent="river" />
+        <SectionTitle icon={Clock} id="plan-when" title={translate('plan.when')} accent="river" />
         <div className="grid gap-6 lg:grid-cols-2">
           <TimingList items={timed(data.timing.do)} showCondition />
           <TimingList items={timed(data.timing.dont)} showCondition />
         </div>
       </section>
       <section>
-        <SectionTitle icon={HeartHandshake} id="plan-habits" title={t.plan.habits} accent="coral" />
+        <SectionTitle icon={HeartHandshake} id="plan-habits" title={translate('plan.habits')} accent="coral" />
         <HabitGrid items={data.habits} />
       </section>
       {data.notes.length > 0 && (
         <section className="tone-ground rounded-2xl p-6 [--tone:var(--aubergine)] sm:p-8">
-          <SectionTitle icon={StickyNote} title={t.plan.notes} accent="aubergine" />
+          <SectionTitle icon={StickyNote} title={translate('plan.notes')} accent="aubergine" />
           <ul className="grid list-disc gap-2 pl-5 text-callout marker:text-aubergine">
             {data.notes.map((note) => (
               <li key={note}>{note}</li>
@@ -157,15 +154,15 @@ function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: B
       <Fineprint items={data.sources} />
       <PageDock
         parts={[
-          { id: 'plan-times', label: t.fastTimes.title },
-          { id: 'plan-menu', label: t.fastMenu.title },
-          { id: 'plan-mode', label: t.modes.title },
-          { id: 'plan-day', label: t.plan.day },
-          { id: 'plan-treat', label: t.treat.title },
-          { id: 'plan-foods', label: t.plan.foods },
-          { id: 'plan-checks', label: t.meds.checks },
-          { id: 'plan-when', label: t.plan.when },
-          { id: 'plan-habits', label: t.plan.habits },
+          { id: 'plan-times', label: translate('fastTimes.title') },
+          { id: 'plan-menu', label: translate('fastMenu.title') },
+          { id: 'plan-mode', label: translate('modes.title') },
+          { id: 'plan-day', label: translate('plan.day') },
+          { id: 'plan-treat', label: translate('treat.title') },
+          { id: 'plan-foods', label: translate('plan.foods') },
+          { id: 'plan-checks', label: translate('meds.checks') },
+          { id: 'plan-when', label: translate('plan.when') },
+          { id: 'plan-habits', label: translate('plan.habits') },
         ]}
       />
     </div>
@@ -173,7 +170,7 @@ function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: B
 }
 
 export default function Plan({ boot }: { boot: Bootstrap }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const auth = useAuth();
   const [people, setPeople] = useState<Person[] | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -202,7 +199,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
   useEffect(() => {
     if (empty) navigate('/welcome');
   }, [empty]);
-  if (auth.status === 'loading' || empty) return <PageBones shape="plan" />;
+  if (auth.status === 'loading' || empty) return <RouteBones path="/plan" />;
   if (auth.status === 'out') return <SignInFirst />;
   const person = people?.find((row) => row.id === (chosen ?? plan?.profile_id)) ?? people?.[0];
   const change = async (patch: Partial<PersonInput>) => {
@@ -217,7 +214,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
       clearCache();
       await load();
     } catch (failure) {
-      toast(failure instanceof ApiError ? failure.message : String(failure));
+      toast(whyRefused(failure, translate), 'bad');
     } finally {
       setSaving(false);
     }
@@ -226,7 +223,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
     <main className="page">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="sr-only">{t.plan.title}</h1>
+          <h1 className="sr-only">{translate('plan.title')}</h1>
           {people && people.length > 1 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {people.map((row) => (
@@ -239,15 +236,15 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
         </div>
         <div className="no-print flex gap-2">
           <a href="/account" onClick={onLink} className="inline-flex h-11 items-center gap-2 rounded-full border px-5 text-subhead font-semibold">
-            <Pencil size={17} /> {t.profile.edit}
+            <Pencil size={17} /> {translate('profile.edit')}
           </a>
           <Button variant="outline" icon={Printer} onClick={() => window.print()}>
-            {t.plan.print}
+            {translate('plan.print')}
           </Button>
         </div>
       </div>
-      {error && <ErrorBox message={error.message} />}
-      {!plan && !error && <PageBones shape="plan" />}
+      {error && <ErrorBox message={whyMissing(error, translate)} />}
+      {!plan && !error && <PlanShape />}
       {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} ask={{ place: person?.place ?? '', method: person?.time_method ?? null, night: person?.night ?? null }} saving={saving} onReload={load} onChange={(patch) => void change(patch)} />}
     </main>
   );

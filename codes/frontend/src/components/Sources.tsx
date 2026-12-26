@@ -9,7 +9,7 @@ const SHOWN = 2;
 
 /** Compact by default: the first two sources in one quiet row each; "Show all" opens the rest. */
 export function Sources({ items }: { items: Source[] }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const [open, setOpen] = useState(false);
   if (items.length === 0) return null;
   const more = items.length > SHOWN;
@@ -18,12 +18,12 @@ export function Sources({ items }: { items: Source[] }) {
     <section aria-labelledby="sources-title" className="surface-soft rounded-xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="sources-title" className="flex items-center gap-2 text-callout font-semibold">
-          <BookOpen size={18} className="text-muted-foreground" /> {t.sources.title}
+          <BookOpen size={18} className="text-muted-foreground" /> {translate('sources.title')}
           <span className="rounded-full bg-muted px-2 py-0.5 text-caption font-semibold text-muted-foreground tabular-nums">{num(items.length)}</span>
         </h2>
         {more && (
           <button type="button" aria-expanded={open} aria-controls="sources-list" onClick={() => setOpen(!open)} className="press inline-flex h-8 items-center gap-1 rounded-full px-3 text-footnote font-semibold text-primary hover:bg-primary-soft">
-            {open ? t.sources.showFewer : t.sources.showAll.replace('{n}', num(items.length))}
+            {open ? translate('sources.showFewer') : translate('sources.showAll', { n: num(items.length) })}
             <ChevronDown size={14} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
           </button>
         )}
@@ -61,11 +61,11 @@ export function Fineprint({ items }: { items: Source[] }) {
 }
 
 export function Disclaimer() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <p className="flex gap-3 rounded-xl border border-dashed border-foreground/25 p-4 text-footnote leading-relaxed text-muted-foreground lg:self-stretch">
       <Info size={18} className="shrink-0" />
-      {t.disclaimer}
+      {translate('disclaimer')}
     </p>
   );
 }

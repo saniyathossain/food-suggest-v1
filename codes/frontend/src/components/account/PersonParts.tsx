@@ -79,88 +79,88 @@ function Lines({ id, label, hint, placeholder, value, onChange }: { id: string; 
 }
 
 export function WhoPart({ draft, set, errors }: PartProps) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <Part title={t.account.parts.who.title} hint={t.account.parts.who.hint}>
+    <Part title={translate('account.parts.who.title')} hint={translate('account.parts.who.hint')}>
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
-        <Field id="person-name" label={t.account.name} placeholder={t.ph.name} value={draft.name} onChange={(name) => set({ name })} error={errors.name} />
-        <Field id="person-year" kind="year" label={t.account.birthYear} placeholder={t.ph.birthYear} value={draft.birthYear} onChange={(birthYear) => set({ birthYear })} error={errors.birth_year} />
+        <Field id="person-name" label={translate('account.name')} placeholder={translate('ph.name')} value={draft.name} onChange={(name) => set({ name })} error={errors.name} />
+        <Field id="person-year" kind="year" label={translate('account.birthYear')} placeholder={translate('ph.birthYear')} value={draft.birthYear} onChange={(birthYear) => set({ birthYear })} error={errors.birth_year} />
       </div>
-      <Choice label={t.account.relationLabel} value={draft.relation} onChange={(relation) => set({ relation })} options={RELATIONS.map((value) => ({ value, label: t.account.relation[value] }))} />
-      <Choice label={t.profile.gender} value={draft.gender} onChange={(gender) => set({ gender })} options={GENDERS.map((value) => ({ value, label: t.gender[value] }))} />
-      {draft.gender === 'female' && <Choice label={t.account.pregnancy} value={draft.pregnancy} onChange={(pregnancy) => set({ pregnancy })} options={PREGNANCIES.map((value) => ({ value, label: t.account.pregnancyOptions[value] }))} />}
+      <Choice label={translate('account.relationLabel')} value={draft.relation} onChange={(relation) => set({ relation })} options={RELATIONS.map((value) => ({ value, label: translate(`account.relation.${value}`) }))} />
+      <Choice label={translate('profile.gender')} value={draft.gender} onChange={(gender) => set({ gender })} options={GENDERS.map((value) => ({ value, label: translate(`gender.${value}`) }))} />
+      {draft.gender === 'female' && <Choice label={translate('account.pregnancy')} value={draft.pregnancy} onChange={(pregnancy) => set({ pregnancy })} options={PREGNANCIES.map((value) => ({ value, label: translate(`account.pregnancyOptions.${value}`) }))} />}
     </Part>
   );
 }
 
 export function ConditionPart({ draft, set, boot, cap }: PartProps & { boot: Bootstrap; cap: number }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const chosen = boot.conditions.filter((condition) => condition.slug in draft.conditions);
   const toggle = (slug: string) => {
     const { [slug]: had, ...rest } = draft.conditions;
     set({ conditions: had === undefined ? { ...rest, [slug]: '' } : rest });
   };
   return (
-    <Part title={t.account.conditions} hint={t.account.parts.conditions.hint}>
-      <div role="group" aria-label={t.account.conditions} className="flex flex-wrap gap-2">
+    <Part title={translate('account.conditions')} hint={translate('account.parts.conditions.hint')}>
+      <div role="group" aria-label={translate('account.conditions')} className="flex flex-wrap gap-2">
         {boot.conditions.map((condition) => (
           <FilterChip key={condition.slug} on={condition.slug in draft.conditions} onClick={() => toggle(condition.slug)} label={condition.name} />
         ))}
       </div>
-      {cap >= 0 && chosen.length > cap && <UpgradeCard text={t.tiers.limitedConditions.replace('{list}', String(chosen.length - cap))} />}
+      {cap >= 0 && chosen.length > cap && <UpgradeCard text={translate('tiers.limitedConditions', { list: String(chosen.length - cap) })} />}
       {chosen.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2">
           {chosen.map((condition) => (
-            <Field key={condition.slug} id={`year-${condition.slug}`} kind="year" label={t.account.foundIn.replace('{name}', condition.name)} placeholder={t.account.foundInHint} value={draft.conditions[condition.slug] ?? ''} onChange={(year) => set({ conditions: { ...draft.conditions, [condition.slug]: year } })} />
+            <Field key={condition.slug} id={`year-${condition.slug}`} kind="year" label={translate('account.foundIn', { name: condition.name })} placeholder={translate('account.foundInHint')} value={draft.conditions[condition.slug] ?? ''} onChange={(year) => set({ conditions: { ...draft.conditions, [condition.slug]: year } })} />
           ))}
         </div>
       )}
-      <Lines id="surgeries" label={t.account.surgeries} hint={t.account.surgeriesHint} placeholder={t.ph.surgeries} value={draft.surgeries} onChange={(surgeries) => set({ surgeries })} />
+      <Lines id="surgeries" label={translate('account.surgeries')} hint={translate('account.surgeriesHint')} placeholder={translate('ph.surgeries')} value={draft.surgeries} onChange={(surgeries) => set({ surgeries })} />
     </Part>
   );
 }
 
 export function AllergyPart({ draft, set, boot }: PartProps & { boot: Bootstrap }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <Part title={t.account.allergies} hint={t.account.parts.allergies.hint}>
-      <div role="group" aria-label={t.account.allergies} className="flex flex-wrap gap-2">
+    <Part title={translate('account.allergies')} hint={translate('account.parts.allergies.hint')}>
+      <div role="group" aria-label={translate('account.allergies')} className="flex flex-wrap gap-2">
         {boot.allergens.map((kind) => {
           const on = draft.allergens.includes(kind);
-          return <FilterChip key={kind} on={on} label={t.account.allergen[kind]} onClick={() => set({ allergens: on ? draft.allergens.filter((item) => item !== kind) : [...draft.allergens, kind] })} />;
+          return <FilterChip key={kind} on={on} label={translate(`account.allergen.${kind}`)} onClick={() => set({ allergens: on ? draft.allergens.filter((item) => item !== kind) : [...draft.allergens, kind] })} />;
         })}
       </div>
-      <Lines id="allergies" label={t.account.otherAllergies} hint={t.account.allergiesHint} placeholder={t.ph.allergies} value={draft.allergies} onChange={(allergies) => set({ allergies })} />
+      <Lines id="allergies" label={translate('account.otherAllergies')} hint={translate('account.allergiesHint')} placeholder={translate('ph.allergies')} value={draft.allergies} onChange={(allergies) => set({ allergies })} />
     </Part>
   );
 }
 
 export function FoodPart({ draft, set, boot, modesAllowed }: PartProps & { boot: Bootstrap; modesAllowed: boolean }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <Part title={t.account.parts.food.title} hint={t.account.parts.food.hint}>
-      {boot.modes.length > 1 && <Choice label={t.modes.title} value={draft.mode} onChange={(mode) => set({ mode })} options={boot.modes.map((item) => ({ value: item.slug, label: item.name }))} />}
-      {!modesAllowed && boot.modes.some((item) => item.slug === draft.mode && item.needs_tier) && <UpgradeCard text={t.tiers.limitedMode} />}
-      <Choice label={t.account.budgetLabel} value={draft.budget} onChange={(budget) => set({ budget })} options={[{ value: '' as Budget | '', label: t.account.notSet }, ...BUDGETS.map((value) => ({ value, label: t.account.budget[value] }))]} />
+    <Part title={translate('account.parts.food.title')} hint={translate('account.parts.food.hint')}>
+      {boot.modes.length > 1 && <Choice label={translate('modes.title')} value={draft.mode} onChange={(mode) => set({ mode })} options={boot.modes.map((item) => ({ value: item.slug, label: item.name }))} />}
+      {!modesAllowed && boot.modes.some((item) => item.slug === draft.mode && item.needs_tier) && <UpgradeCard text={translate('tiers.limitedMode')} />}
+      <Choice label={translate('account.budgetLabel')} value={draft.budget} onChange={(budget) => set({ budget })} options={[{ value: '' as Budget | '', label: translate('account.notSet') }, ...BUDGETS.map((value) => ({ value, label: translate(`account.budget.${value}`) }))]} />
       <div className="grid max-w-sm gap-1.5">
-        <Label htmlFor="person-place">{t.places.label}</Label>
+        <Label htmlFor="person-place">{translate('places.label')}</Label>
         <PlacePick id="person-place" value={draft.place} onChange={(place) => set({ place })} />
-        <p className="text-footnote text-muted-foreground">{t.places.hint}</p>
+        <p className="text-footnote text-muted-foreground">{translate('places.hint')}</p>
       </div>
     </Part>
   );
 }
 
 export function BodyPart({ draft, set, errors }: PartProps) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <Part title={t.account.parts.body.title} hint={t.account.aboutYouHint}>
+    <Part title={translate('account.parts.body.title')} hint={translate('account.aboutYouHint')}>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field id="person-height" kind="number" label={t.account.heightCm} value={draft.height} onChange={(height) => set({ height })} error={errors.height_cm} />
-        <Field id="person-waist" kind="number" label={t.account.waistCm} value={draft.waist} onChange={(waist) => set({ waist })} error={errors.waist_cm} />
-        <Field id="person-sleep" kind="number" label={t.account.sleepHours} value={draft.sleep} onChange={(sleep) => set({ sleep })} error={errors.sleep_hours} />
+        <Field id="person-height" kind="number" label={translate('account.heightCm')} value={draft.height} onChange={(height) => set({ height })} error={errors.height_cm} />
+        <Field id="person-waist" kind="number" label={translate('account.waistCm')} value={draft.waist} onChange={(waist) => set({ waist })} error={errors.waist_cm} />
+        <Field id="person-sleep" kind="number" label={translate('account.sleepHours')} value={draft.sleep} onChange={(sleep) => set({ sleep })} error={errors.sleep_hours} />
       </div>
-      <Choice label={t.account.activityLabel} value={draft.activity} onChange={(activity) => set({ activity })} options={[{ value: '' as Activity | '', label: t.account.notSet }, ...ACTIVITIES.map((value) => ({ value, label: t.account.activity[value] }))]} />
+      <Choice label={translate('account.activityLabel')} value={draft.activity} onChange={(activity) => set({ activity })} options={[{ value: '' as Activity | '', label: translate('account.notSet') }, ...ACTIVITIES.map((value) => ({ value, label: translate(`account.activity.${value}`) }))]} />
     </Part>
   );
 }

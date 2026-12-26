@@ -10,22 +10,22 @@ export const LINK_KINDS: LinkEnd['kind'][] = ['food', 'condition', 'medicine', '
 const TONE: Record<LinkVerdict, 'avoid' | 'limit' | 'ok' | 'recommended'> = { serious: 'avoid', avoid: 'avoid', caution: 'limit', limit: 'limit', recommended: 'recommended', ok: 'ok' };
 
 export function LinkBadge({ verdict }: { verdict: LinkVerdict }) {
-  const { t } = useI18n();
-  return <Badge variant={TONE[verdict]}>{t.links.verdict[verdict]}</Badge>;
+  const { translate } = useI18n();
+  return <Badge variant={TONE[verdict]}>{translate(`links.verdict.${verdict}`)}</Badge>;
 }
 
 /** The words for one end, in the page's language. */
 export function useEndLabel() {
-  const { t } = useI18n();
+  const { words } = useI18n();
   return (end: LinkEnd): string => {
     if (end.label) return end.label;
     const [head = '', tail = ''] = end.key.split(':');
-    if (end.kind === 'allergen') return t.account.allergen[end.key as Allergen] ?? end.key;
-    if (head === 'age') return t.links.age[tail as keyof typeof t.links.age] ?? end.key;
-    if (head === 'sex') return t.links.sex[tail as keyof typeof t.links.sex] ?? end.key;
-    if (head === 'pregnancy') return t.links.pregnancy[tail as keyof typeof t.links.pregnancy] ?? end.key;
-    const reading = t.links.reading[head as keyof typeof t.links.reading];
-    return reading ? `${reading} · ${t.links.band[tail as keyof typeof t.links.band] ?? tail}` : end.key;
+    if (end.kind === 'allergen') return words.account.allergen[end.key as Allergen] ?? end.key;
+    if (head === 'age') return words.links.age[tail as keyof typeof words.links.age] ?? end.key;
+    if (head === 'sex') return words.links.sex[tail as keyof typeof words.links.sex] ?? end.key;
+    if (head === 'pregnancy') return words.links.pregnancy[tail as keyof typeof words.links.pregnancy] ?? end.key;
+    const reading = words.links.reading[head as keyof typeof words.links.reading];
+    return reading ? `${reading} · ${words.links.band[tail as keyof typeof words.links.band] ?? tail}` : end.key;
   };
 }
 

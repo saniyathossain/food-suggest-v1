@@ -25,20 +25,20 @@ function offered(foods: FoodSearch[]): FoodSearch[] {
 }
 
 export default function NotFound() {
-  const { t, lang } = useI18n();
-  useTitle(t.missing.title);
+  const { translate, lang } = useI18n();
+  useTitle(translate('missing.title'));
   const { data, error } = useResource<FoodSearch[]>(endpoints.foods(lang, '', ''));
   const water = data?.find((food) => food.slug === 'water');
   return (
     <main className="page grid gap-6">
-      <Band fruit="water" title={t.missing.title} alt="" picture={water?.cutout ? { src: water.cutout, transparent: true } : null} category="drinks" pending={!data && !error}>
-        <p className="max-w-[52ch] text-callout">{t.missing.lead}</p>
+      <Band fruit="water" title={translate('missing.title')} alt="" picture={water?.cutout ? { src: water.cutout, transparent: true } : null} category="drinks" pending={!data && !error}>
+        <p className="max-w-[52ch] text-callout">{translate('missing.lead')}</p>
         <div className="mt-1 flex flex-wrap gap-2.5">
           <button type="button" className={buttonClass('default', 'lg')} onClick={() => window.dispatchEvent(new Event('spotlight:open'))}>
-            <Search /> {t.missing.search}
+            <Search /> {translate('missing.search')}
           </button>
           <a href="/" onClick={onLink} className={buttonClass('outline', 'lg')}>
-            {t.missing.home}
+            {translate('missing.home')}
           </a>
         </div>
       </Band>

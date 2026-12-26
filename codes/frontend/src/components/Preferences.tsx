@@ -1,6 +1,7 @@
 // Language and theme, the two choices every page offers (top bar on a wide screen, the menu sheet on a phone). Both switch with a
 // view transition (lib/switching): the theme grows from the pressed control, the language crossfades.
 import { Monitor, Moon, Sun } from '@/components/icons';
+import { LiquidPill, useLiquid } from '@/components/kit/liquid';
 import { useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import type { Lang, ThemeMode } from '@/lib/types';
@@ -24,10 +25,10 @@ const compact = 'key press grid size-10 shrink-0 cursor-pointer place-items-cent
 
 /** One press to the other language, named in that language. */
 export function LanguageButton({ className }: { className?: string | undefined }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const other = LANGS.find((option) => option.value !== lang) ?? LANGS[0]!;
   return (
-    <button type="button" lang={other.value} className={cn(compact, className)} title={other.name} aria-label={`${t.prefs.language}: ${other.name}`} onClick={() => void switching().then((module) => module.switchLang(other.value))}>
+    <button type="button" lang={other.value} className={cn(compact, className)} title={other.name} aria-label={`${translate('prefs.language')}: ${other.name}`} onClick={() => void switching().then((module) => module.switchLang(other.value))}>
       {other.label}
     </button>
   );
@@ -35,7 +36,7 @@ export function LanguageButton({ className }: { className?: string | undefined }
 
 /** The top bar's compact pair: one button switches the language, one cycles the theme (light → dark → auto). */
 export function PreferenceButtons({ className }: { className?: string | undefined }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const { theme } = usePrefs();
   const order: ThemeMode[] = ['light', 'dark', 'auto'];
   const next = order[(order.indexOf(theme) + 1) % order.length] ?? 'light';
@@ -43,7 +44,7 @@ export function PreferenceButtons({ className }: { className?: string | undefine
   return (
     <div className={cn('flex items-center gap-1.5', className)}>
       <LanguageButton />
-      <button type="button" className={compact} title={`${t.prefs.theme}: ${t.theme[theme]}`} aria-label={`${t.prefs.theme}: ${t.theme[theme]} → ${t.theme[next]}`} onClick={(event) => {
+      <button type="button" className={compact} title={`${translate('prefs.theme')}: ${translate(`theme.${theme}`)}`} aria-label={`${translate('prefs.theme')}: ${translate(`theme.${theme}`)} → ${translate(`theme.${next}`)}`} onClick={(event) => {
         const origin = { currentTarget: event.currentTarget };
         void switching().then((module) => module.switchTheme(next, origin));
       }}>
@@ -54,20 +55,24 @@ export function PreferenceButtons({ className }: { className?: string | undefine
 }
 
 export function Preferences({ className }: { className?: string | undefined }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const { theme } = usePrefs();
+  const tongue = useLiquid<HTMLDivElement>(lang);
+  const light = useLiquid<HTMLDivElement>(theme);
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <div className="seg seg-sm" role="group" aria-label={t.prefs.language}>
+      <div ref={tongue.host} data-liquid className="seg seg-sm liquid-host" role="group" aria-label={translate('prefs.language')}>
+        <LiquidPill pill={tongue.pill} />
         {LANGS.map((option) => (
           <button key={option.value} type="button" lang={option.value} aria-pressed={option.value === lang} title={option.name} onClick={() => option.value !== lang && void switching().then((module) => module.switchLang(option.value))}>
             {option.label}
           </button>
         ))}
       </div>
-      <div className="seg seg-sm" role="group" aria-label={t.prefs.theme}>
+      <div ref={light.host} data-liquid className="seg seg-sm liquid-host" role="group" aria-label={translate('prefs.theme')}>
+        <LiquidPill pill={light.pill} />
         {THEMES.map(({ value, Glyph }) => (
-          <button key={value} type="button" aria-pressed={value === theme} aria-label={t.theme[value]} title={t.theme[value]} onClick={(event) => {
+          <button key={value} type="button" aria-pressed={value === theme} aria-label={translate(`theme.${value}`)} title={translate(`theme.${value}`)} onClick={(event) => {
             if (value === theme) return;
             const origin = { currentTarget: event.currentTarget };
             void switching().then((module) => module.switchTheme(value, origin));

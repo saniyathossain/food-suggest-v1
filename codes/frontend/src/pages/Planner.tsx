@@ -9,7 +9,8 @@ import { UpgradeCard } from '@/components/account/Upgrade';
 import { PageHead } from '@/components/kit/pagehead';
 import { EmptyState } from '@/components/journey/EmptyState';
 import { ErrorBox } from '@/components/kit/loaderror';
-import { PageBones } from '@/components/kit/routeskeleton';
+import { RouteBones } from '@/components/kit/routebones';
+import { CardsShape } from '@/components/kit/shapes';
 import { toast } from '@/components/kit/toast';
 import { ArrowLeft, ChevronRight, ListChecks, Plus } from '@/components/icons/page';
 import { endpoints, send, useResource } from '@/lib/api';
@@ -54,18 +55,18 @@ function useDay(profile: number | null, date: string) {
 }
 
 function DayBar({ date, onShift }: { date: string; onShift: (days: number) => void }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const label = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${date}T12:00:00`));
   const arrow = 'press grid size-10 place-items-center rounded-full border bg-card hover:bg-accent';
   return (
     <div className="flex items-center gap-2">
-      <button type="button" onClick={() => onShift(-1)} aria-label={t.planner.before} className={arrow}>
+      <button type="button" onClick={() => onShift(-1)} aria-label={translate('planner.before')} className={arrow}>
         <ArrowLeft size={18} />
       </button>
       <p className="min-w-[11rem] text-center text-subhead font-semibold" aria-live="polite">
-        {date === today() ? `${t.planner.today} · ${label}` : label}
+        {date === today() ? `${translate('planner.today')} · ${label}` : label}
       </p>
-      <button type="button" onClick={() => onShift(1)} aria-label={t.planner.after} className={arrow}>
+      <button type="button" onClick={() => onShift(1)} aria-label={translate('planner.after')} className={arrow}>
         <ChevronRight size={18} />
       </button>
     </div>
@@ -73,7 +74,7 @@ function DayBar({ date, onShift }: { date: string; onShift: (days: number) => vo
 }
 
 export default function Planner() {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const auth = useAuth();
   const [people, setPeople] = useState<Person[] | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -100,13 +101,13 @@ export default function Planner() {
     (['recommended', 'limit', 'avoid'] as const).forEach((key) => plan?.plan.foods[key].forEach((food) => map.set(food.slug, key)));
     return map;
   }, [plan]);
-  if (auth.status !== 'in' || people === null) return <PageBones shape="plan" />;
+  if (auth.status !== 'in' || people === null) return <RouteBones path="/planner" />;
   const add = async (meal: MealTime, food: FoodSearch, grams: number) => {
     try {
       await send(`/api/v1/me/profiles/${chosen}/meals`, 'POST', { food: food.slug, grams, meal, eaten_on: date });
       await load();
     } catch (failure) {
-      toast(t.planner.failed, 'bad');
+      toast(translate('planner.failed'), 'bad');
       throw failure;
     }
   };
@@ -126,12 +127,12 @@ export default function Planner() {
   };
   return (
     <main className="page grid gap-6">
-      <PageHead icon={ListChecks} color="var(--mango)" title={t.planner.title} lead={t.planner.lead}>
+      <PageHead icon={ListChecks} color="var(--mango)" title={translate('planner.title')} lead={translate('planner.lead')}>
         <DayBar date={date} onShift={(days) => setDate((now) => shift(now, days))} />
       </PageHead>
-      {people.length === 0 && <EmptyState icon={ListChecks} title={t.planner.noProfile} lead={t.planner.noProfileLead} primary={{ label: t.journey.steps.about.action, href: '/welcome' }} />}
+      {people.length === 0 && <EmptyState icon={ListChecks} title={translate('planner.noProfile')} lead={translate('planner.noProfileLead')} primary={{ label: translate('journey.steps.about.action'), href: '/welcome' }} />}
       {people.length > 1 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t.account.profiles}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={translate('account.profiles')}>
           {people.map((person) => (
             <button key={person.id} type="button" aria-pressed={chosen === person.id} onClick={() => setChosen(person.id)} className={cn('chip press', chosen === person.id && 'chip-on')}>
               {person.name}
@@ -139,9 +140,9 @@ export default function Planner() {
           ))}
         </div>
       )}
-      {people.length > 0 && !allowed && <UpgradeCard text={t.planner.upgrade} />}
+      {people.length > 0 && !allowed && <UpgradeCard text={translate('planner.upgrade')} />}
       {allowed && failed && <ErrorBox />}
-      {allowed && chosen !== null && !ready && !failed && <PageBones shape="plan" />}
+      {allowed && chosen !== null && !ready && !failed && <CardsShape count={4} className="lg:grid-cols-2" card="min-h-56" />}
       {allowed && ready && (
         <>
           <DayTotals day={day} />
@@ -151,7 +152,7 @@ export default function Planner() {
             ))}
             {more && (
               <button type="button" onClick={more} className="press inline-flex min-h-11 w-fit items-center gap-2 rounded-2xl px-4 py-2 text-start text-subhead font-semibold text-primary hover:bg-primary-soft">
-                <Plus size={17} className="shrink-0" /> {fasts ? t.planner.notFasting : t.planner.alsoFasting}
+                <Plus size={17} className="shrink-0" /> {fasts ? translate('planner.notFasting') : translate('planner.alsoFasting')}
               </button>
             )}
           </div>

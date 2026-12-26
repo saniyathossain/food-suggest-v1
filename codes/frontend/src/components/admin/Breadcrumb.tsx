@@ -8,9 +8,9 @@ import { onLink } from '@/lib/router';
 export type Crumb = { label: string; href?: string | undefined };
 
 export function Breadcrumb({ trail }: { trail: Crumb[] }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <nav aria-label={t.admin.breadcrumb} className="max-w-full overflow-x-auto">
+    <nav aria-label={translate('admin.breadcrumb')} className="max-w-full overflow-x-auto">
       <ol className="flex w-max items-center gap-1 rounded-full border bg-card/70 px-1.5 py-1 text-footnote">
         {trail.map((crumb, index) => {
           const last = index === trail.length - 1;

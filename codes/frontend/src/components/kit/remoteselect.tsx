@@ -28,7 +28,7 @@ type Props = {
 const PAGE = 20;
 
 export function RemoteSelect({ kind, value, onChange, token, id, placeholder, emptyLabel, className, disabled, ...rest }: Props) {
-  const { t, lang, num } = useI18n();
+  const { translate, lang, num } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<OptionDto[]>([]);
@@ -118,11 +118,11 @@ export function RemoteSelect({ kind, value, onChange, token, id, placeholder, em
       <PopoverContent align="start" className="grid w-[max(var(--radix-popover-trigger-width),16rem)] gap-1 p-1.5" onKeyDown={key}>
         <label className="flex h-10 items-center gap-2 rounded-xl border bg-background/60 px-3">
           <Search size={15} className="text-muted-foreground" />
-          <span className="sr-only">{t.table.find}</span>
-          <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.table.find} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
+          <span className="sr-only">{translate('table.find')}</span>
+          <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder={translate('table.find')} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
         </label>
         <ul ref={list} role="listbox" aria-label={rest['aria-label']} onScroll={onScroll} className="grid max-h-72 gap-0.5 overflow-y-auto overscroll-contain">
-          {rows.length === 0 && !loading && <li className="px-3 py-3 text-footnote text-muted-foreground">{t.table.noRows}</li>}
+          {rows.length === 0 && !loading && <li className="px-3 py-3 text-footnote text-muted-foreground">{translate('table.noRows')}</li>}
           {rows.map((option, index) => {
             const on = (option?.value ?? '') === value;
             return (
@@ -137,8 +137,8 @@ export function RemoteSelect({ kind, value, onChange, token, id, placeholder, em
           })}
           {loading && (
             <li aria-hidden className="grid gap-1 px-3 py-2">
-              <span className="shimmer h-4 w-3/5 rounded bg-muted" />
-              <span className="shimmer h-3 w-2/5 rounded bg-muted" />
+              <span className="shimmer h-4 w-3/5 rounded" />
+              <span className="shimmer h-3 w-2/5 rounded" />
             </li>
           )}
         </ul>

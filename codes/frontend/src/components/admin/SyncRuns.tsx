@@ -26,8 +26,7 @@ function Chip({ icon: Glyph, label, count, tone }: { icon: typeof Check; label: 
 }
 
 function RunItem({ run }: { run: SyncRun }) {
-  const { t, num, lang } = useI18n();
-  const copy = t.admin.syncSources;
+  const { translate, num, lang } = useI18n();
   const Node = NODE[run.status];
   const time = new Date(Number(run.started_at) * 1000).toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
   const retried = run.attempts > 1;
@@ -37,16 +36,16 @@ function RunItem({ run }: { run: SyncRun }) {
       <article className="sw-run-card" data-state={run.status}>
         <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <strong className="min-w-0 truncate text-headline">{run.source_name}</strong>
-          <span className="text-footnote text-muted-foreground">{time} · {copy.by[run.started_by === 'schedule' ? 'schedule' : 'manual']} · {copy.status[run.status]}</span>
+          <span className="text-footnote text-muted-foreground">{time} · {translate(`admin.syncSources.by.${run.started_by === 'schedule' ? 'schedule' : 'manual'}`)} · {translate(`admin.syncSources.status.${run.status}`)}</span>
         </header>
         <div className="flex flex-wrap gap-2">
-          {run.attempts > 0 && <Chip icon={Repeat} label={retried ? copy.retried : copy.attempts} count={num(retried ? run.attempts - 1 : run.attempts)} tone={retried ? 'retry' : undefined} />}
+          {run.attempts > 0 && <Chip icon={Repeat} label={retried ? translate('admin.syncSources.retried') : translate('admin.syncSources.attempts')} count={num(retried ? run.attempts - 1 : run.attempts)} tone={retried ? 'retry' : undefined} />}
           {run.status === 'ok' && (
             <>
-              <Chip icon={Database} label={copy.seen} count={num(run.rows_seen)} />
-              <Chip icon={Plus} label={copy.created} count={num(run.rows_created)} tone={run.rows_created === 0 ? 'zero' : undefined} />
-              <Chip icon={Pencil} label={copy.updated} count={num(run.rows_updated)} tone={run.rows_updated === 0 ? 'zero' : undefined} />
-              <Chip icon={Minus} label={copy.skipped} count={num(run.rows_skipped)} tone={run.rows_skipped === 0 ? 'zero' : undefined} />
+              <Chip icon={Database} label={translate('admin.syncSources.seen')} count={num(run.rows_seen)} />
+              <Chip icon={Plus} label={translate('admin.syncSources.created')} count={num(run.rows_created)} tone={run.rows_created === 0 ? 'zero' : undefined} />
+              <Chip icon={Pencil} label={translate('admin.syncSources.updated')} count={num(run.rows_updated)} tone={run.rows_updated === 0 ? 'zero' : undefined} />
+              <Chip icon={Minus} label={translate('admin.syncSources.skipped')} count={num(run.rows_skipped)} tone={run.rows_skipped === 0 ? 'zero' : undefined} />
             </>
           )}
         </div>
@@ -59,8 +58,7 @@ function RunItem({ run }: { run: SyncRun }) {
 type Props = { admin: Admin; sources: SyncSource[]; refresh: number; status: string; onStatus: (value: string) => void };
 
 export function SyncRuns({ admin, sources, refresh, status, onStatus }: Props) {
-  const { t, num, lang } = useI18n();
-  const copy = t.admin.syncSources;
+  const { translate, num, lang } = useI18n();
   const when = useWhen();
   const [source, setSource] = useState('');
   const [query, setQuery] = useState('');
@@ -91,29 +89,29 @@ export function SyncRuns({ admin, sources, refresh, status, onStatus }: Props) {
   const label = (run: SyncRun) => {
     const day = new Date(Number(run.started_at) * 1000);
     const apart = Math.round((new Date(new Date().toDateString()).getTime() - new Date(day.toDateString()).getTime()) / 86_400_000);
-    if (apart === 0) return copy.today;
-    if (apart === 1) return copy.yesterday;
+    if (apart === 0) return translate('admin.syncSources.today');
+    if (apart === 1) return translate('admin.syncSources.yesterday');
     return day.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: day.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
   };
-  const pills = [{ value: '', label: copy.all }, ...(['running', 'ok', 'failed'] as SyncStatus[]).map((value) => ({ value, label: copy.status[value] }))];
+  const pills = [{ value: '', label: translate('admin.syncSources.all') }, ...(['running', 'ok', 'failed'] as SyncStatus[]).map((value) => ({ value, label: translate(`admin.syncSources.status.${value}`) }))];
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <SyncPills pills={pills} value={status} onChange={onStatus} label={copy.statusFilter} />
-        <Select value={source} onChange={(event) => setSource(event.target.value)} aria-label={copy.source} className="h-10 min-w-48 rounded-full">
-          <option value="">{copy.allSources}</option>
+        <SyncPills pills={pills} value={status} onChange={onStatus} label={translate('admin.syncSources.statusFilter')} />
+        <Select value={source} onChange={(event) => setSource(event.target.value)} aria-label={translate('admin.syncSources.source')} className="h-10 min-w-48 rounded-full">
+          <option value="">{translate('admin.syncSources.allSources')}</option>
           {sources.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
         </Select>
         <label className="field flex h-10 min-w-[12rem] flex-1 items-center gap-2 rounded-full px-4">
           <Search size={16} className="text-muted-foreground" />
-          <span className="sr-only">{t.table.search}</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.table.search} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
+          <span className="sr-only">{translate('table.search')}</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={translate('table.search')} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
         </label>
       </div>
       {items.length === 0 && !loading ? (
-        <p className="sw-card text-center text-subhead text-muted-foreground">{copy.noRuns}</p>
+        <p className="sw-card text-center text-subhead text-muted-foreground">{translate('admin.syncSources.noRuns')}</p>
       ) : (
-        <ol className="sw-timeline" aria-busy={loading} aria-label={copy.runsTitle}>
+        <ol className="sw-timeline" aria-busy={loading} aria-label={translate('admin.syncSources.runsTitle')}>
           {items.map((run, at) => (
             <Fragment key={run.id}>
               {(at === 0 || dayOf(items[at - 1] as SyncRun) !== dayOf(run)) && <li className="sw-day" title={when(Number(run.started_at))}>{label(run)}</li>}
@@ -123,8 +121,8 @@ export function SyncRuns({ admin, sources, refresh, status, onStatus }: Props) {
         </ol>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3 text-footnote text-muted-foreground">
-        <p aria-live="polite">{copy.shownOf.replace('{n}', num(items.length)).replace('{m}', num(total))}</p>
-        {items.length < total && <Button variant="outline" size="sm" state={loading ? 'busy' : 'idle'} onClick={() => fetchPage(page + 1)}>{copy.showMore}</Button>}
+        <p aria-live="polite">{translate('admin.syncSources.shownOf', { n: num(items.length), m: num(total) })}</p>
+        {items.length < total && <Button variant="outline" size="sm" state={loading ? 'busy' : 'idle'} onClick={() => fetchPage(page + 1)}>{translate('admin.syncSources.showMore')}</Button>}
       </div>
     </div>
   );

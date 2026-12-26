@@ -1,5 +1,5 @@
 // Fails the build when a file that reaches the browser uses what the house rules forbid: the browser's own dialogs (confirm / alert /
-// prompt), raw HTML injection, script addresses or eval. Reads src, public and index.html. Run by `npm run build` and `npm run check`.
+// prompt), raw HTML injection, script addresses or eval, or that reads words through `t` instead of `translate`. Reads src, public and index.html. Run by `npm run build` and `npm run check`.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -11,6 +11,7 @@ const RULES = [
   [/dangerouslySetInnerHTML|\.(innerHTML|outerHTML)\s*\+?=[^=]|insertAdjacentHTML|createContextualFragment|document\.write(ln)?\(|srcdoc/i, 'raw HTML injection (XSS): render text, never markup'],
   [/['"`]\s*javascript:/i, 'script address (XSS): use an event handler'],
   [/(^|[^\w.])eval\(|new Function\(|set(Timeout|Interval)\(\s*['"`]/, 'running text as code is forbidden'],
+  [/\{[^}=]*\bt\b[^}=]*\} = useI18n\(\)|\buseT\(|(^|[^\w.$])t\(['"`]|import \{[^}]*\bt\b[^}]*\} from '@\/lib\/i18n'/, "words: `translate('key')` from useI18n() or lib/i18n, never `t`"],
   [/<script(?![^>]*\ssrc=)[^>]*>|\son(click|load|error|submit)="/i, 'inline script: the CSP blocks it'],
 ];
 

@@ -25,7 +25,7 @@ type Props = {
 };
 
 export function Calendar({ from, to = '', min, max, onPick }: Props) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const locale = lang === 'bn' ? 'bn-BD' : 'en-GB';
   const first = lang === 'bn' ? 6 : 1; // 0 Sunday … 6 Saturday
   const anchor = from ? parse(from) : new Date();
@@ -63,13 +63,13 @@ export function Calendar({ from, to = '', min, max, onPick }: Props) {
   return (
     <div className="grid w-[19rem] max-w-full gap-2 p-1" onKeyDown={key}>
       <div className="flex items-center justify-between">
-        <button type="button" onClick={() => step(-1)} aria-label={t.date.prev} className={arrow}>
+        <button type="button" onClick={() => step(-1)} aria-label={translate('date.prev')} className={arrow}>
           <ArrowLeft size={17} />
         </button>
         <p aria-live="polite" className="text-subhead font-bold">
           {month.toLocaleDateString(locale, { month: 'long', year: 'numeric' }).replace(/\d+/g, (value) => digits(value, lang))}
         </p>
-        <button type="button" onClick={() => step(1)} aria-label={t.date.next} className={arrow}>
+        <button type="button" onClick={() => step(1)} aria-label={translate('date.next')} className={arrow}>
           <ChevronRight size={17} />
         </button>
       </div>

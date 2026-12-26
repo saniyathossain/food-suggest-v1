@@ -22,26 +22,26 @@ export function usePatchCondition(admin: Admin, condition: RawCondition | undefi
 }
 
 export function ConditionSettings({ admin, condition }: { admin: Admin; condition: RawCondition }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const patch = usePatchCondition(admin, condition);
   return (
     <section className="surface grid gap-5 rounded-2xl p-5 sm:p-6">
-      <h2 className="text-title-3">{t.admin.condition}</h2>
+      <h2 className="text-title-3">{translate('admin.condition')}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_200px]">
         <div className="grid gap-2">
-          <Label htmlFor="name-en">{t.admin.nameEn}</Label>
-          <Input id="name-en" placeholder={t.ph.nameEn} defaultValue={condition.name.en} onBlur={(event) => event.target.value !== condition.name.en && void patch({ name: { ...condition.name, en: event.target.value } })} />
+          <Label htmlFor="name-en">{translate('admin.nameEn')}</Label>
+          <Input id="name-en" placeholder={translate('ph.nameEn')} defaultValue={condition.name.en} onBlur={(event) => event.target.value !== condition.name.en && void patch({ name: { ...condition.name, en: event.target.value } })} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="name-bn">{t.admin.nameBn}</Label>
-          <Input id="name-bn" placeholder={t.ph.nameBn} lang="bn" defaultValue={condition.name.bn} onBlur={(event) => event.target.value !== condition.name.bn && void patch({ name: { ...condition.name, bn: event.target.value } })} />
+          <Label htmlFor="name-bn">{translate('admin.nameBn')}</Label>
+          <Input id="name-bn" placeholder={translate('ph.nameBn')} lang="bn" defaultValue={condition.name.bn} onBlur={(event) => event.target.value !== condition.name.bn && void patch({ name: { ...condition.name, bn: event.target.value } })} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="color">{t.admin.color}</Label>
+          <Label htmlFor="color">{translate('admin.color')}</Label>
           <input id="color" type="color" defaultValue={condition.color} onBlur={(event) => event.target.value !== condition.color && void patch({ color: event.target.value })} className="field h-11 w-16 cursor-pointer rounded-md p-1" />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="icon">{t.admin.icon}</Label>
+          <Label htmlFor="icon">{translate('admin.icon')}</Label>
           <Select id="icon" value={condition.icon} onChange={(event) => void patch({ icon: event.target.value })}>
             {iconNames.map((name) => (
               <option key={name}>{name}</option>
@@ -51,7 +51,7 @@ export function ConditionSettings({ admin, condition }: { admin: Admin; conditio
       </div>
       <div className="flex items-center gap-3">
         <Switch id="active" checked={condition.active} onCheckedChange={(active) => void patch({ active })} />
-        <Label htmlFor="active">{t.admin.active}</Label>
+        <Label htmlFor="active">{translate('admin.active')}</Label>
       </div>
     </section>
   );

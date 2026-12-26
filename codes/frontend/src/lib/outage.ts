@@ -23,14 +23,14 @@ function set(next: Outage | null): void {
 }
 
 /** Ask the server what is up. A refused or timed-out request means the server itself is not answering. */
-export async function readyz(): Promise<{ ok: boolean; checks: ReadyCheckDto[]; requestId: string }> {
+export async function readyz(): Promise<{ ok: boolean; /** something answered at all */ reached: boolean; checks: ReadyCheckDto[]; requestId: string }> {
   try {
     const response = await fetch('/readyz', { cache: 'no-store', signal: AbortSignal.timeout(4000) });
     const body = (await response.json().catch(() => null)) as ReadinessDto | null;
-    if (!body) return { ok: false, checks: [], requestId: '' };
-    return { ok: body.ok, checks: body.checks, requestId: response.headers.get('x-request-id') ?? '' };
+    if (!body) return { ok: false, reached: true, checks: [], requestId: '' };
+    return { ok: body.ok, reached: true, checks: body.checks, requestId: response.headers.get('x-request-id') ?? '' };
   } catch {
-    return { ok: false, checks: [], requestId: '' };
+    return { ok: false, reached: false, checks: [], requestId: '' };
   }
 }
 
@@ -40,13 +40,27 @@ export function kindOf(checks: ReadyCheckDto[]): OutageKind {
   return 'server';
 }
 
+/** This device was told that it reads from what it kept. */
+let isTold = false;
+
+/** Nobody answers, but the catalogue is kept here (public/sw.js): what was opened before still opens, so nothing covers the screen; one
+ *  note tells it (lib/offline.ts). */
+async function readsKept(): Promise<boolean> {
+  if (!navigator.serviceWorker?.controller) return false;
+  const kept = await caches.match(`/api/v1/bootstrap?lang=${document.documentElement.lang}`, { ignoreVary: true }).catch(() => undefined);
+  if (kept && !isTold) window.dispatchEvent(new Event('pathya:kept'));
+  isTold = Boolean(kept);
+  return isTold;
+}
+
 /** A call failed the way an outage fails: confirm with /readyz before taking over the screen. */
 export function suspectOutage(requestId = ''): void {
   if (state || probing) return;
   probing = true;
   void readyz()
-    .then((result) => {
+    .then(async (result) => {
       if (result.ok && navigator.onLine !== false) return;
+      if (!result.reached && (await readsKept())) return;
       set({ since: Date.now(), kind: kindOf(result.checks), checks: result.checks, requestId: requestId || result.requestId });
     })
     .finally(() => {
@@ -69,3 +83,6 @@ export function useOutage(): Outage | null {
 }
 
 window.addEventListener('offline', () => suspectOutage());
+window.addEventListener('online', () => {
+  isTold = false;
+});

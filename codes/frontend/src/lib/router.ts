@@ -1,5 +1,6 @@
 // 40-line history router: no dependency, works with the API's SPA fallback. It also tells the page transition (styles/glass.css)
-// which way the reader is going: <html data-nav> is "deeper" (list → detail), "shallower" (detail → list, back) or "peer" (tab to tab).
+// which way the reader is going: <html data-nav> is "deeper" (list → detail), "shallower" (detail → list, back), "next" or
+// "before" (along the links of the bars) or "peer".
 import { useSyncExternalStore } from 'react';
 import { showRest } from '@/lib/later';
 
@@ -18,9 +19,13 @@ let inApp = false;
 const doc = document as Document & { startViewTransition?: (callback: () => void | Promise<void>) => { finished: Promise<void> } };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function direction(from: string, to: string): 'deeper' | 'shallower' | 'peer' {
-  const a = depthOf(from);
-  const b = depthOf(to);
+/** The order of the links in the bars: a page further along comes in from that side. */
+const ORDER = ['/', '/plan', '/planner', '/foods', '/recipes', '/read', '/fasting', '/medicines', '/tools/bmi'];
+
+function direction(from: string, to: string): 'deeper' | 'shallower' | 'next' | 'before' | 'peer' {
+  const [left, right] = [ORDER.indexOf(from), ORDER.indexOf(to.split(/[?#]/)[0] ?? to)];
+  if (left >= 0 && right >= 0 && left !== right) return right > left ? 'next' : 'before';
+  const [a, b] = [depthOf(from), depthOf(to)];
   return b > a ? 'deeper' : b < a ? 'shallower' : 'peer';
 }
 

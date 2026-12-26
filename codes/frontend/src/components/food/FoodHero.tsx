@@ -12,24 +12,24 @@ import { seasonText, yearRound } from '@/lib/season';
 import type { FoodDetail } from '@/lib/types';
 
 function Season({ data }: { data: FoodDetail }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (data.season.length === 0) return null;
-  const months = yearRound(data.season) ? t.food.yearRound : seasonText(data.season, t.season.months);
+  const months = yearRound(data.season) ? translate('food.yearRound') : seasonText(data.season, translate('season.months'));
   return (
     <span className="band-fact">
       <CalendarDays size={16} className="shrink-0" />
       <span className="min-w-0">
-        {t.food.season}: {months}
-        {data.in_season && <b className="font-semibold text-recommended-ink"> · {t.food.inSeason}</b>}
+        {translate('food.season')}: {months}
+        {data.in_season && <b className="font-semibold text-recommended-ink"> · {translate('food.inSeason')}</b>}
       </span>
     </span>
   );
 }
 
 function Advice({ data }: { data: FoodDetail }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const mine = usePrefs().profile?.conditions ?? [];
-  if (data.verdicts.length === 0) return <p className="text-subhead">{t.foods.neutral}</p>;
+  if (data.verdicts.length === 0) return <p className="text-subhead">{translate('foods.neutral')}</p>;
   const own = data.verdicts.filter((entry) => mine.includes(entry.condition.slug));
   if (own.length === 0) {
     return (
@@ -52,7 +52,7 @@ function Advice({ data }: { data: FoodDetail }) {
 }
 
 export function FoodHero({ data, variant }: { data: FoodDetail; variant: string }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const { ordered, current, show } = usePictures(data.photos, variant);
   const group = data.category.slug;
   return (
@@ -65,7 +65,7 @@ export function FoodHero({ data, variant }: { data: FoodDetail; variant: string 
         <>
           <CategoryIcon slug={group} size={18} /> {data.category.name}
           {data.subcategory && <span>· {data.subcategory.name}</span>}
-          {data.origin === 'imported' && <span>· {t.food.imported}</span>}
+          {data.origin === 'imported' && <span>· {translate('food.imported')}</span>}
         </>
       }
       corner={ordered.length > 1 && <PictureStrip photos={ordered} current={current?.url ?? ''} name={data.name} category={group} onShow={show} />}
@@ -73,7 +73,7 @@ export function FoodHero({ data, variant }: { data: FoodDetail; variant: string 
       <div className="flex flex-wrap gap-2 empty:hidden">
         <Season data={data} />
         {data.age_from_months !== null && (
-          <span className="band-fact">{data.age_from_months === 0 ? t.baby.fromBirth : t.baby.fromMonths.replace('{n}', num(data.age_from_months))}</span>
+          <span className="band-fact">{data.age_from_months === 0 ? translate('baby.fromBirth') : translate('baby.fromMonths', { n: num(data.age_from_months) })}</span>
         )}
       </div>
       <Advice data={data} />

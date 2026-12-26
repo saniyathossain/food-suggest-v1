@@ -17,31 +17,31 @@ import { tone } from '@/lib/utils';
 const pill = 'inline-flex h-9 items-center gap-2 rounded-full border bg-card px-3.5 text-subhead font-semibold';
 
 export function ProfileBar({ boot, data }: { boot: Bootstrap; data: Plan }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className={pill}>
         <Flag code={data.profile.country} /> {boot.countries.find((country) => country.code === data.profile.country)?.name}
       </span>
       <span className={pill}>
-        {num(data.profile.age)} {t.profile.years} · {t.ageGroup[data.profile.age_group]}
+        {num(data.profile.age)} {translate('profile.years')} · {translate(`ageGroup.${data.profile.age_group}`)}
       </span>
-      <span className={pill}>{t.gender[data.profile.gender]}</span>
+      <span className={pill}>{translate(`gender.${data.profile.gender}`)}</span>
       {data.profile.conditions.map((condition) => (
         <a key={condition.slug} href={`/condition/${condition.slug}`} onClick={onLink} className={`${pill} press hover:border-primary/40`}>
           {condition.name}
         </a>
       ))}
-      {data.profile.conditions.length === 0 && <span className="text-subhead text-muted-foreground">{t.plan.noConditions}</span>}
+      {data.profile.conditions.length === 0 && <span className="text-subhead text-muted-foreground">{translate('plan.noConditions')}</span>}
     </div>
   );
 }
 
 export function PlanMeals({ data }: { data: Plan }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   return (
     // a wrapping grid, not a sideways rail: the whole day is visible at once and no card runs off the page
-    <ul aria-label={t.plan.day} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul aria-label={translate('plan.day')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {data.meals.map((meal) => (
         <li key={meal.slug} className="surface overflow-hidden rounded-xl">
           {meal.cutout ? (
@@ -61,7 +61,7 @@ export function PlanMeals({ data }: { data: Plan }) {
             <ul className="flex flex-wrap gap-1.5">
               {meal.items.map((item) => (
                 <li key={item.slug}>
-                  <a href={`/food/${item.slug}`} onClick={onLink} title={t.verdict[item.verdict]} className="inline-flex items-center gap-1.5 min-h-8 rounded-full bg-muted px-2.5 py-1 text-footnote font-semibold hover:bg-accent" style={tone(verdictColor[item.verdict])}>
+                  <a href={`/food/${item.slug}`} onClick={onLink} title={translate(`verdict.${item.verdict}`)} className="inline-flex items-center gap-1.5 min-h-8 rounded-full bg-muted px-2.5 py-1 text-footnote font-semibold hover:bg-accent" style={tone(verdictColor[item.verdict])}>
                     <i className="dot" /> {item.name}
                   </a>
                 </li>
@@ -78,7 +78,7 @@ export function PlanMeals({ data }: { data: Plan }) {
 const PLAN_LANES: Verdict[] = ['recommended', 'limit', 'avoid'];
 
 export function PlanFoods({ data }: { data: Plan }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const lists: Record<string, Plan['foods']['avoid']> = { avoid: data.foods.avoid, limit: data.foods.limit, recommended: data.foods.recommended };
   return (
     <Lanes
@@ -89,17 +89,17 @@ export function PlanFoods({ data }: { data: Plan }) {
           count: items.length,
           body: (
             <>
-            {items.length === 0 && <li className="py-3 text-subhead text-muted-foreground">{verdict === 'recommended' ? '—' : t.plan.empty}</li>}
+            {items.length === 0 && <li className="py-3 text-subhead text-muted-foreground">{verdict === 'recommended' ? '—' : translate('plan.empty')}</li>}
             {items.map((food) => (
               <FoodRow key={food.slug} slug={food.slug} name={food.name} image={food.image} cutout={food.cutout} category={food.category}>
                 {food.best_way && (
                   <span className="inline-flex items-center gap-1 text-footnote font-semibold text-recommended-ink">
-                    <Leaf size={13} /> {t.plan.bestWay}: {food.best_way}
+                    <Leaf size={13} /> {translate('plan.bestWay')}: {food.best_way}
                   </span>
                 )}
                 {food.conflict && (
                   <span className="inline-flex items-center gap-1 text-footnote font-semibold text-limit-ink">
-                    <TriangleAlert size={14} /> {t.plan.conflict}
+                    <TriangleAlert size={14} /> {translate('plan.conflict')}
                   </span>
                 )}
                 {food.reasons.map((reason, index) => (

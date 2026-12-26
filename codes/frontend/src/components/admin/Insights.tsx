@@ -1,6 +1,7 @@
 // Admin dashboard, one bento: a divided strip of the numbers to watch, visits as an area over the last thirty days beside the plan mix
 // as a ring, then the busiest routes, new accounts, paid money by month and how the catalogue splits by food group. Traffic is counted
 // without any personal data. Panels are single frames: nothing bordered sits inside another bordered thing.
+import { ChartShape } from '@/components/kit/shapes';
 import { useMemo } from 'react';
 import { AreaChart } from '@/components/charts/AreaChart';
 import { Donut, type Slice } from '@/components/charts/Donut';
@@ -78,7 +79,7 @@ function Columns({ rows, color }: { rows: { key: string; value: number; note: st
 }
 
 export function Insights({ admin }: { admin: Admin }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const traffic = useGet<Traffic>('/api/v1/admin/traffic', admin.token);
   const mix = useGet<PlanMix>('/api/v1/admin/plan-mix', admin.token);
   const counts = useGet<SectionCountsDto>('/api/v1/admin/counts', admin.token);
@@ -92,14 +93,14 @@ export function Insights({ admin }: { admin: Admin }) {
     .map((category) => ({ key: category.slug, label: category.name.en, value: admin.snapshot?.foods.filter((food) => food.category_id === category.id).length ?? 0, color: groupTone(category.slug) }))
     .sort((first, second) => second.value - first.value);
   const stats: { label: string; value: string; note?: string | undefined; alert?: boolean }[] = [
-    { label: t.admin.ops.accountsTotal, value: num(mix.data?.accounts ?? counts.data?.accounts ?? 0) },
-    { label: t.admin.ops.traffic, value: num(traffic.data?.total ?? 0) },
-    { label: t.admin.ops.revenue, value: thisMonth ? `৳${num(thisMonth.paid_bdt)}` : `৳${num(0)}`, note: thisMonth?.month },
-    { label: t.admin.paymentsTitle, value: num(counts.data?.payments_review ?? 0), alert: (counts.data?.payments_review ?? 0) > 0 },
+    { label: translate('admin.ops.accountsTotal'), value: num(mix.data?.accounts ?? counts.data?.accounts ?? 0) },
+    { label: translate('admin.ops.traffic'), value: num(traffic.data?.total ?? 0) },
+    { label: translate('admin.ops.revenue'), value: thisMonth ? `৳${num(thisMonth.paid_bdt)}` : `৳${num(0)}`, note: thisMonth?.month },
+    { label: translate('admin.paymentsTitle'), value: num(counts.data?.payments_review ?? 0), alert: (counts.data?.payments_review ?? 0) > 0 },
   ];
   return (
     <div className="grid gap-5">
-      <section aria-label={t.admin.groups.home} className="surface grid grid-cols-2 divide-foreground/10 rounded-2xl lg:grid-cols-4 lg:divide-x [&>*:nth-child(-n+2)]:border-b [&>*:nth-child(-n+2)]:border-foreground/10 lg:[&>*:nth-child(-n+2)]:border-b-0">
+      <section aria-label={translate('admin.groups.home')} className="surface grid grid-cols-2 divide-foreground/10 rounded-2xl lg:grid-cols-4 lg:divide-x [&>*:nth-child(-n+2)]:border-b [&>*:nth-child(-n+2)]:border-foreground/10 lg:[&>*:nth-child(-n+2)]:border-b-0">
         {stats.map((stat) => (
           <div key={stat.label} className="grid gap-1 px-5 py-4 sm:px-6">
             <span className="text-footnote text-muted-foreground">{stat.label}</span>
@@ -109,20 +110,20 @@ export function Insights({ admin }: { admin: Admin }) {
         ))}
       </section>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Panel title={t.admin.ops.traffic} lead={t.admin.ops.trafficNote}>
+        <Panel title={translate('admin.ops.traffic')} lead={translate('admin.ops.trafficNote')}>
           {traffic.error && <p role="alert" className="text-footnote text-avoid-ink">{traffic.error}</p>}
-          {!traffic.data && !traffic.error && <span className="shimmer block h-44 rounded-xl" aria-busy="true" />}
-          {traffic.data && <AreaChart points={visits} color="var(--leaf)" ariaLabel={`${t.admin.ops.traffic}: ${num(traffic.data.total)}`} format={(value) => num(value)} />}
+          {!traffic.data && !traffic.error && <ChartShape className="h-44" />}
+          {traffic.data && <AreaChart points={visits} color="var(--leaf)" ariaLabel={`${translate('admin.ops.traffic')}: ${num(traffic.data.total)}`} format={(value) => num(value)} />}
         </Panel>
-        <Panel title={t.admin.ops.planMix}>
+        <Panel title={translate('admin.ops.planMix')}>
           {mix.error && <p role="alert" className="text-footnote text-avoid-ink">{mix.error}</p>}
-          {!mix.data && !mix.error && <span className="shimmer block h-44 rounded-xl" aria-busy="true" />}
-          {mix.data && slices.some((slice) => slice.value > 0) && <Donut data={slices} total={num(mix.data.accounts)} center={t.admin.ops.accountsTotal} format={(value) => num(value)} ariaLabel={t.admin.ops.planMix} className="sm:flex-row lg:flex-col xl:flex-row" />}
+          {!mix.data && !mix.error && <ChartShape className="h-44" />}
+          {mix.data && slices.some((slice) => slice.value > 0) && <Donut data={slices} total={num(mix.data.accounts)} center={translate('admin.ops.accountsTotal')} format={(value) => num(value)} ariaLabel={translate('admin.ops.planMix')} className="sm:flex-row lg:flex-col xl:flex-row" />}
           {mix.data && mix.data.roles.length > 0 && (
             <p className="flex flex-wrap gap-1.5 text-caption font-semibold">
               {mix.data.roles.map((role) => (
                 <span key={role.role} className="rounded-full bg-muted px-2.5 py-1">
-                  {t.admin.roles[role.role]} · {num(role.count)}
+                  {translate(`admin.roles.${role.role}`)} · {num(role.count)}
                 </span>
               ))}
             </p>
@@ -130,20 +131,20 @@ export function Insights({ admin }: { admin: Admin }) {
         </Panel>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-3">
-        <Panel title={t.admin.ops.trafficRoutes}>
-          {traffic.data && traffic.data.routes.length === 0 && <p className="text-muted-foreground">{t.admin.ops.nothingYet}</p>}
+        <Panel title={translate('admin.ops.trafficRoutes')}>
+          {traffic.data && traffic.data.routes.length === 0 && <p className="text-muted-foreground">{translate('admin.ops.nothingYet')}</p>}
           {traffic.data && <BarList color="var(--leaf)" rows={traffic.data.routes.slice(0, 8).map((route) => ({ key: route.route, label: route.route, value: route.hits }))} />}
         </Panel>
-        <Panel title={t.admin.ops.signups}>
-          {mix.data && <AreaChart points={signups} color="var(--river)" height={132} ariaLabel={t.admin.ops.signups} format={(value) => num(value)} />}
+        <Panel title={translate('admin.ops.signups')}>
+          {mix.data && <AreaChart points={signups} color="var(--river)" height={132} ariaLabel={translate('admin.ops.signups')} format={(value) => num(value)} />}
         </Panel>
-        <Panel title={t.admin.ops.revenue}>
-          {mix.data && money.length === 0 && <p className="text-muted-foreground">{t.admin.ops.nothingYet}</p>}
-          {money.length > 0 && <Columns color="var(--saffron)" rows={money.map((month) => ({ key: month.month, value: month.paid_bdt, note: `${num(month.payments)} ${t.admin.ops.payments}` }))} />}
+        <Panel title={translate('admin.ops.revenue')}>
+          {mix.data && money.length === 0 && <p className="text-muted-foreground">{translate('admin.ops.nothingYet')}</p>}
+          {money.length > 0 && <Columns color="var(--saffron)" rows={money.map((month) => ({ key: month.month, value: month.paid_bdt, note: `${num(month.payments)} ${translate('admin.ops.payments')}` }))} />}
         </Panel>
       </div>
       {groups.length > 0 && (
-        <Panel title={t.nav.foods} lead={`${num(admin.snapshot?.foods.length ?? 0)} · ${num(groups.length)} ${t.admin.foodsTable.group.toLowerCase()}`}>
+        <Panel title={translate('nav.foods')} lead={`${num(admin.snapshot?.foods.length ?? 0)} · ${num(groups.length)} ${translate('admin.foodsTable.group').toLowerCase()}`}>
           <div className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
             <BarList color="var(--primary)" rows={groups.slice(0, Math.ceil(groups.length / 3))} />
             <BarList color="var(--primary)" rows={groups.slice(Math.ceil(groups.length / 3), Math.ceil((groups.length * 2) / 3))} />

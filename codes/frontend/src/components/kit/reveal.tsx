@@ -54,12 +54,12 @@ export function useReveal<Item>(items: Item[] | undefined, reset: unknown, step 
 }
 
 export function RevealMore({ more, byItself, sentinel, showMore, left }: { more: boolean; byItself: boolean; sentinel: React.RefObject<HTMLDivElement | null>; showMore: () => void; left: number }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   if (!more) return null;
   return (
     <div ref={sentinel} className="mt-6 flex justify-center">
       <button type="button" onClick={showMore} className="press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-5 text-subhead font-semibold transition-colors hover:bg-muted">
-        {byItself ? <Loader size={16} className="animate-spin" /> : <ChevronDown size={16} />} {t.common.more.replace('{n}', num(left))}
+        {byItself ? <Loader size={16} className="animate-spin" /> : <ChevronDown size={16} />} {translate('common.more', { n: num(left) })}
       </button>
     </div>
   );

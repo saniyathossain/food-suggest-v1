@@ -17,13 +17,13 @@ import type { DietMode, FastMenu as Menu, Fasting, MenuStep } from '@/lib/types'
 type Props = Readonly<{ menu: Menu; mode: DietMode; fasting: Fasting | null | undefined }>;
 
 function Treats({ menu }: Readonly<{ menu: Menu }>) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (menu.treats.length === 0) return null;
   return (
     <section aria-labelledby="menu-treats" data-fruit="papaya" className="juice menu-treats">
       <div className="grid gap-1">
-        <h3 id="menu-treats" className="text-headline">{t.fastMenu.treats}</h3>
-        <p className="text-subhead">{t.fastMenu.treatsLead}</p>
+        <h3 id="menu-treats" className="text-headline">{translate('fastMenu.treats')}</h3>
+        <p className="text-subhead">{translate('fastMenu.treatsLead')}</p>
       </div>
       <ul>
         {menu.treats.map((treat) => (
@@ -32,7 +32,7 @@ function Treats({ menu }: Readonly<{ menu: Menu }>) {
             <div className="grid min-w-0 content-start gap-0.5">
               <a href={`/food/${treat.slug}`} onClick={onLink} className="w-fit text-callout font-semibold">{treat.name}</a>
               <p className="text-footnote">{treat.note}</p>
-              <DishLinks label={t.fastMenu.instead} dishes={[treat.swap]} />
+              <DishLinks label={translate('fastMenu.instead')} dishes={[treat.swap]} />
             </div>
           </li>
         ))}
@@ -42,7 +42,7 @@ function Treats({ menu }: Readonly<{ menu: Menu }>) {
 }
 
 export function FastMenu({ menu, mode, fasting }: Props) {
-  const { t, lang, num } = useI18n();
+  const { translate, lang, num } = useI18n();
   // null = the next meals from now, which may belong to two fasts
   const [number, setNumber] = useState<number | null>(null);
   const first = menu.next[0];
@@ -61,17 +61,17 @@ export function FastMenu({ menu, mode, fasting }: Props) {
     const time = step.slot === 'sehri' ? day?.sehri_ends : step.slot === 'iftar' ? day?.iftar : null;
     return time ? clock(time, lang) : '';
   };
-  const fastWords = (step: MenuStep) => [t.fastTimes.fast.replace('{n}', num(step.number)), dayOf(step) && dayWords(dayOf(step)?.day ?? '', lang)].filter(Boolean).join(', ');
+  const fastWords = (step: MenuStep) => [translate('fastTimes.fast', { n: num(step.number) }), dayOf(step) && dayWords(dayOf(step)?.day ?? '', lang)].filter(Boolean).join(', ');
   return (
     <section className="grid gap-5">
-      <SectionTitle icon={Utensils} id="plan-menu" title={t.fastMenu.title} lead={t.fastMenu.lead} accent="saffron" className="mb-0" />
+      <SectionTitle icon={Utensils} id="plan-menu" title={translate('fastMenu.title')} lead={translate('fastMenu.lead')} accent="saffron" className="mb-0" />
       <div className="flex flex-wrap items-center gap-2">
         <div className="no-print flex gap-1">
-          <IconButton icon={ArrowLeft} label={t.fastMenu.before} size="md" tone="soft" disabled={before < 1} onClick={() => setNumber(before)} />
-          <IconButton icon={ArrowRight} label={t.fastMenu.after} size="md" tone="soft" disabled={after > menu.days} onClick={() => setNumber(after)} />
+          <IconButton icon={ArrowLeft} label={translate('fastMenu.before')} size="md" tone="soft" disabled={before < 1} onClick={() => setNumber(before)} />
+          <IconButton icon={ArrowRight} label={translate('fastMenu.after')} size="md" tone="soft" disabled={after > menu.days} onClick={() => setNumber(after)} />
         </div>
-        <p role="status" className="text-callout font-semibold tabular-nums">{number !== null ? fastWords({ slot: '', number }) : isOn ? t.fastMenu.nextMeals : t.fastMenu.firstDay}</p>
-        {number !== null && first && <Button variant="ghost" className="no-print" onClick={() => setNumber(null)}>{isOn ? t.fastMenu.showNext : t.fastMenu.firstDay}</Button>}
+        <p role="status" className="text-callout font-semibold tabular-nums">{number !== null ? fastWords({ slot: '', number }) : isOn ? translate('fastMenu.nextMeals') : translate('fastMenu.firstDay')}</p>
+        {number !== null && first && <Button variant="ghost" className="no-print" onClick={() => setNumber(null)}>{isOn ? translate('fastMenu.showNext') : translate('fastMenu.firstDay')}</Button>}
       </div>
       <ul className="surface menu-meals">
         {steps.map((step) => {

@@ -8,7 +8,7 @@ import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export function ConfirmHost() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const open = useAsk();
   const danger = open?.tone === 'danger';
   return (
@@ -26,15 +26,15 @@ export function ConfirmHost() {
             <DialogTitle>{open.title}</DialogTitle>
             {open.body && <DialogDescription>{open.body}</DialogDescription>}
             {!open.body && <DialogDescription className="sr-only">{open.title}</DialogDescription>}
-            {danger && <p className="text-footnote text-faint-foreground">{t.ask.cannotUndo}</p>}
+            {danger && <p className="text-footnote text-faint-foreground">{translate('ask.cannotUndo')}</p>}
           </div>
           <DialogFooter className="sm:grid sm:auto-cols-fr sm:grid-flow-col">
             {open.notice ? (
-              <Button data-safe onClick={() => answer(true)}>{open.action ?? t.ask.ok}</Button>
+              <Button data-safe onClick={() => answer(true)}>{open.action ?? translate('ask.ok')}</Button>
             ) : (
               <>
-                <Button data-safe variant="outline" onClick={() => answer(false)}>{t.ask.cancel}</Button>
-                <Button variant={danger ? 'destructive' : 'default'} onClick={() => answer(true)}>{open.action ?? (danger ? t.ask.delete : t.ask.yes)}</Button>
+                <Button data-safe variant="outline" onClick={() => answer(false)}>{translate('ask.cancel')}</Button>
+                <Button variant={danger ? 'destructive' : 'default'} onClick={() => answer(true)}>{open.action ?? (danger ? translate('ask.delete') : translate('ask.yes'))}</Button>
               </>
             )}
           </DialogFooter>

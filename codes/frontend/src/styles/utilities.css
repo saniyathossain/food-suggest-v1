@@ -312,18 +312,6 @@
 
 /* ---- loading and motion helpers ------------------------------------------------------ */
 
-/* a placeholder bone. The band of light is painted against the viewport (background-attachment: fixed), so every bone on the
-   screen shows the same wave at the same moment; it fades in after 80 ms, so a fast answer never flashes a grey block */
-@utility shimmer {
-  background-color: var(--bone);
-  background-image: linear-gradient(100deg, transparent 40%, var(--bone-hi) 50%, transparent 60%);
-  background-size: 200vw 100%;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  animation:
-    shimmer-wave 1.6s var(--ease-in-soft) infinite,
-    bone-in 240ms var(--ease-out) 80ms backwards;
-}
 /* an indeterminate loading line */
 @utility progress-line {
   position: relative;

@@ -59,18 +59,18 @@ export function useNextFast(fasting: Fasting | null | undefined): { event: FastE
 
 /** "45 days" from two days up (counted on the calendar, as the notes about the first day do), else "2 h 14 min". */
 export function useTimeLeft(): (minutes: number, days: number) => string {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const hoursLeft = useHours();
-  return (minutes, days) => (days >= 2 ? t.fastTimes.days.replace('{n}', digits(String(days), lang)) : hoursLeft(minutes));
+  return (minutes, days) => (days >= 2 ? translate('fastTimes.days', { n: digits(String(days), lang) }) : hoursLeft(minutes));
 }
 
 /** "12 h 6 min". */
 export function useHours(): (minutes: number) => string {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   return (minutes) => {
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
-    const parts = [hours > 0 ? `${hours} ${t.common.h}` : '', rest > 0 || hours === 0 ? `${rest} ${t.common.min}` : ''];
+    const parts = [hours > 0 ? `${hours} ${translate('common.h')}` : '', rest > 0 || hours === 0 ? `${rest} ${translate('common.min')}` : ''];
     return digits(parts.filter(Boolean).join(' '), lang);
   };
 }

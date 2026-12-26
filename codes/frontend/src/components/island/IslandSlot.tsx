@@ -1,6 +1,4 @@
-// The island's drawing half: the capsule and its springs (lib/island/surface, islandcn). It is its own chunk, fetched when the browser is
-// idle (StatusIsland), so the first bundle carries only the activity store and an English reader pays nothing for a capsule that is
-// hidden until something runs. Activities started before it arrives wait in the store and show as soon as it lands.
+// The island's drawing half: the capsule and its springs (lib/island/surface, islandcn), hidden while there is nothing in it.
 import { Island, useIsland } from '@/lib/island';
 import { usePrefs } from '@/lib/prefs';
 

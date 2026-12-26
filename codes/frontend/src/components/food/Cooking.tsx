@@ -16,10 +16,10 @@ const FAT_TONE: Record<CookingFat, string> = { none: 'var(--leaf)', little: 'var
 const FAT_ICON: Record<CookingFat, ReactNode> = { none: <Leaf size={14} />, little: <Droplet size={14} />, added: <Droplet size={14} />, deep: <Fire size={14} /> };
 
 export function FatPill({ fat }: { fat: CookingFat }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--tone)_14%,transparent)] px-2 py-0.5 text-caption font-semibold text-[color-mix(in_srgb,var(--tone)_48%,var(--foreground))]" style={{ '--tone': FAT_TONE[fat] } as React.CSSProperties}>
-      {FAT_ICON[fat]} {t.food.fatLevel[fat]}
+      {FAT_ICON[fat]} {translate(`food.fatLevel.${fat}`)}
     </span>
   );
 }
@@ -32,7 +32,7 @@ const groupOf = (variant: FoodVariant): Group => (variant.method === null ? 'typ
 const GROUPS: Group[] = ['raw', 'cooked', 'types'];
 
 function Choice({ variant, active, best, slot, onChoose }: { variant: FoodVariant; active: boolean; best: boolean; slot: boolean; onChoose: () => void }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <button
       type="button"
@@ -46,7 +46,7 @@ function Choice({ variant, active, best, slot, onChoose }: { variant: FoodVarian
     >
       {best && (
         <span className="absolute -top-2.5 right-3 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-caption font-semibold text-primary-foreground shadow-sm">
-          <Star size={12} /> {t.food.lightest}
+          <Star size={12} /> {translate('food.lightest')}
         </span>
       )}
       {/* every card in a group keeps the picture's slot when any of them has a picture, so the row stays one height */}
@@ -63,7 +63,7 @@ function Choice({ variant, active, best, slot, onChoose }: { variant: FoodVarian
       <span className="text-subhead font-semibold leading-snug">{variant.name}</span>
       <span className="flex items-baseline gap-1">
         {variant.per_100g.kcal === null ? <span className="numeral text-title-3">—</span> : <CountUp value={Math.round(variant.per_100g.kcal)} className="numeral text-title-3" />}
-        <span className="text-caption text-muted-foreground">{t.food.kcal}</span>
+        <span className="text-caption text-muted-foreground">{translate('food.kcal')}</span>
       </span>
       {variant.fat && <FatPill fat={variant.fat} />}
     </button>
@@ -72,13 +72,13 @@ function Choice({ variant, active, best, slot, onChoose }: { variant: FoodVarian
 
 /** Choice cards, one per way of having the food, grouped raw / cooked / other kinds when it has more than one group. */
 export function CookingPicker({ variants, chosen, best, onChoose }: PickerProps) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const groups = GROUPS.map((group) => ({ group, items: variants.filter((variant) => groupOf(variant) === group) })).filter((entry) => entry.items.length > 0);
   return (
-    <div role="radiogroup" aria-label={t.food.waysToCook} className="flex flex-wrap gap-x-6 gap-y-5">
+    <div role="radiogroup" aria-label={translate('food.waysToCook')} className="flex flex-wrap gap-x-6 gap-y-5">
       {groups.map(({ group, items }) => (
         <div key={group} className="grid min-w-0 content-start gap-2" style={{ flex: `${Math.min(items.length, 4)} 1 ${Math.min(items.length, 3) * 10.5}rem` }}>
-          {groups.length > 1 && <p className="text-footnote font-semibold text-muted-foreground">{t.food.variantGroup[group]}</p>}
+          {groups.length > 1 && <p className="text-footnote font-semibold text-muted-foreground">{translate(`food.variantGroup.${group}`)}</p>}
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(8.25rem,100%),12rem))] gap-2.5">
             {items.map((variant) => (
               <Choice key={variant.slug} variant={variant} active={variant.slug === chosen} best={variant.slug === best} slot={items.some((item) => item.photo)} onChoose={() => onChoose(variant.slug)} />
@@ -97,26 +97,26 @@ function signed(value: number, format: (value: number) => string) {
 
 /** Under the numbers: how this way compares with the plain one, and which conditions are stricter about it. */
 export function CookingNotes({ variant, plain }: { variant: FoodVariant; plain: FoodVariant | undefined }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const delta = variant.versus_default;
   return (
     <div className="grid gap-4">
       {delta && plain && (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-muted px-4 py-3 text-subhead">
           <span className="text-muted-foreground">
-            {t.food.versus} {plain.name}
+            {translate('food.versus')} {plain.name}
           </span>
           <strong className={cn('tabular-nums', delta.kcal > 0.5 ? 'text-limit-ink' : 'text-recommended-ink')}>
-            {signed(delta.kcal, (value) => `${num(Math.round(value))} ${t.food.kcal}`)}
+            {signed(delta.kcal, (value) => `${num(Math.round(value))} ${translate('food.kcal')}`)}
           </strong>
           <strong className={cn('tabular-nums', delta.fat_g > 0.5 ? 'text-limit-ink' : 'text-recommended-ink')}>
-            {signed(delta.fat_g, (value) => `${num(Math.round(value * 10) / 10)} g ${t.food.fat.toLowerCase()}`)}
+            {signed(delta.fat_g, (value) => `${num(Math.round(value * 10) / 10)} g ${translate('food.fat').toLowerCase()}`)}
           </strong>
         </p>
       )}
       {variant.verdicts.length > 0 && (
         <div className="grid gap-2.5">
-          <h3 className="text-headline">{t.food.stricter}</h3>
+          <h3 className="text-headline">{translate('food.stricter')}</h3>
           <ul className="grid gap-2.5 md:grid-cols-2">
             {variant.verdicts.map((entry) => (
               <li key={entry.condition.slug} className="grid gap-2 rounded-xl border bg-card p-4">

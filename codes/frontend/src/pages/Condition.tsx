@@ -50,7 +50,7 @@ function Cover({ data }: { data: ConditionDetail }) {
 }
 
 function Body({ data }: { data: ConditionDetail }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const [tab, setTab] = useState<Tab>('foods');
   return (
     <div className="grid gap-8">
@@ -64,9 +64,9 @@ function Body({ data }: { data: ConditionDetail }) {
           onChange={setTab}
           className="seg-solid"
           options={[
-            { value: 'foods', label: <><Utensils size={18} /> {t.condition.foods}</> },
-            { value: 'timing', label: <><Clock size={18} /> {t.condition.timing} · {num(data.timing.length)}</> },
-            { value: 'habits', label: <><HeartHandshake size={18} /> {t.condition.habits} · {num(data.habits.length)}</> },
+            { value: 'foods', label: <><Utensils size={18} /> {translate('condition.foods')}</> },
+            { value: 'timing', label: <><Clock size={18} /> {translate('condition.timing')} · {num(data.timing.length)}</> },
+            { value: 'habits', label: <><HeartHandshake size={18} /> {translate('condition.habits')} · {num(data.habits.length)}</> },
           ]}
         />
       </div>
@@ -75,12 +75,7 @@ function Body({ data }: { data: ConditionDetail }) {
           {tab === 'foods' && (
             <div className="grid gap-5">
               <Insight portions={VERDICTS.map((verdict) => ({ value: data.foods[verdict].length, color: verdictColor[verdict] }))}>
-                {t.insight.condition
-                  .replace('{0}', data.name)
-                  .replace('{1}', num(data.foods.avoid.length))
-                  .replace('{2}', num(data.foods.limit.length))
-                  .replace('{3}', num(data.foods.recommended.length))
-                  .replace('{4}', data.foods.recommended.slice(0, 3).map((food) => food.name).join(', '))}
+                {translate('insight.condition', { 0: data.name, 1: num(data.foods.avoid.length), 2: num(data.foods.limit.length), 3: num(data.foods.recommended.length), 4: data.foods.recommended.slice(0, 3).map((food) => food.name).join(', ') })}
               </Insight>
               <Lanes
                 lanes={VERDICTS.map((verdict) => ({
@@ -109,10 +104,10 @@ function Body({ data }: { data: ConditionDetail }) {
       <Fineprint items={data.sources} />
       <PageDock
         parts={[
-          { id: 'condition-facts', label: t.dock.about },
-          { id: 'condition-plan', label: t.nav.foods },
-          { id: 'linked-title', label: t.dock.linked },
-          { id: 'sources-title', label: t.dock.sources },
+          { id: 'condition-facts', label: translate('dock.about') },
+          { id: 'condition-plan', label: translate('nav.foods') },
+          { id: 'linked-title', label: translate('dock.linked') },
+          { id: 'sources-title', label: translate('dock.sources') },
         ]}
       />
     </div>
@@ -120,13 +115,13 @@ function Body({ data }: { data: ConditionDetail }) {
 }
 
 export default function Condition({ slug }: { slug: string }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const { data, error } = useResource<ConditionDetail>(endpoints.condition(slug, lang));
   if (error?.status === 404) return <NotFound />;
   return (
     <MotionRoot>
       <main className="page">
-        <Crumbs trail={[{ href: '/#conditions-title', label: t.nav.conditions }]} here={data?.name} />
+        <Crumbs trail={[{ href: '/#conditions-title', label: translate('nav.conditions') }]} here={data?.name} />
         {error && <ErrorBox />}
         {!data && !error && <ConditionBones />}
         {data && <Body data={data} />}

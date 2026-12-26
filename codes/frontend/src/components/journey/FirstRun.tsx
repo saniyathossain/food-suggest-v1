@@ -1,6 +1,8 @@
 // The guided first run, on Today for a member whose set-up is not finished: four steps (account, about you, conditions, your first
 // plan) with the current one lit and one button for it. It reads the account's own state (no profile yet → step 2, a profile without
 // conditions → step 3, both → step 4 until the plan has been opened), and the reader can put it away.
+import { Bones } from '@/components/kit/ink';
+import { FirstRunShape } from '@/components/kit/routebones';
 import { useState } from 'react';
 import { ArrowRight, Check } from '@/components/icons/page';
 import { buttonClass } from '@/components/ui/button-styles';
@@ -13,12 +15,12 @@ import { cn } from '@/lib/utils';
 type Step = { key: 'account' | 'about' | 'conditions' | 'plan'; done: boolean };
 
 export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; noProfile: boolean }) {
-  const { t, num } = useI18n();
+  const { translate, words, num } = useI18n();
   const [hidden, setHidden] = useState(checklistHidden);
   const known = plan !== undefined || noProfile;
   if (hidden) return null;
   // its place is held while the plan is asked for, unless this device knows the steps are behind the reader
-  if (!known) return planSeen() ? null : <span aria-hidden className="shimmer block h-[421px] rounded-xl sm:h-[194px] xl:h-[90px]" />;
+  if (!known) return planSeen() ? null : <Bones><FirstRunShape /></Bones>;
   const hasProfile = plan !== undefined;
   const hasConditions = (plan?.plan.profile.conditions.length ?? 0) > 0;
   const steps: Step[] = [
@@ -31,17 +33,17 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
   if (current === -1) return null;
   const step = steps[current];
   if (!step) return null;
-  const copy = t.journey.steps[step.key];
+  const copy = words.journey.steps[step.key];
   const to = step.key === 'plan' ? '/plan' : '/welcome';
   const finished = steps.filter((item) => item.done).length;
   return (
     <section aria-labelledby="first-run-title" className="first-run surface grid gap-4 rounded-xl p-5 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:items-center xl:gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="first-run-title" className="text-title-3 font-bold">
-          {t.journey.firstTitle}
+          {translate('journey.firstTitle')}
         </h2>
         <p className="rounded-full bg-primary-soft px-3 py-1 text-footnote font-bold text-primary tabular-nums">
-          {t.journey.progress.replace('{done}', num(finished)).replace('{total}', num(steps.length))}
+          {translate('journey.progress', { done: num(finished), total: num(steps.length) })}
         </p>
       </header>
       <ol className="grid gap-2 sm:grid-cols-4">
@@ -56,7 +58,7 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
               <span className={cn('grid size-8 place-items-center rounded-full text-footnote font-bold tabular-nums', item.done ? 'bg-recommended text-white' : now ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}>
                 {item.done ? <Check size={15} strokeWidth={2.6} className="check-pop" /> : num(index + 1)}
               </span>
-              <span className="min-w-0 truncate text-subhead font-semibold">{t.journey.steps[item.key].name}</span>
+              <span className="min-w-0 truncate text-subhead font-semibold">{translate(`journey.steps.${item.key}.name`)}</span>
             </li>
           );
         })}
@@ -82,7 +84,7 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
             }}
             className="press h-12 rounded-full px-4 text-subhead font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
-            {t.journey.later}
+            {translate('journey.later')}
           </button>
         </div>
       </div>

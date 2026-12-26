@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const TONE = { avoid: 'bg-avoid/12', limit: 'bg-limit/15', ok: 'bg-muted', recommended: 'bg-recommended/14' } as const;
 
 export function Alternatives({ plan }: { plan: PersonalPlan }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const named = new Map(plan.plan.meals.map((meal) => [meal.slug, meal]));
   const rows = plan.alternatives.filter((row: MealOptions) => row.options.length > 0);
   if (rows.length === 0) return null;
@@ -21,7 +21,7 @@ export function Alternatives({ plan }: { plan: PersonalPlan }) {
             {row.options.map((plate, index) => (
               <li key={plate.map((item) => item.slug).join('-')} className="flex flex-wrap items-center gap-1.5">
                 <span className="numeral w-14 text-caption text-muted-foreground">
-                  {t.alternatives.option} {num(index + 1)}
+                  {translate('alternatives.option')} {num(index + 1)}
                 </span>
                 {plate.map((item) => (
                   <a key={item.slug} href={`/food/${item.slug}`} onClick={onLink} className={cn('rounded-full px-2.5 py-1 text-footnote font-semibold transition-colors hover:text-primary', TONE[item.verdict])}>

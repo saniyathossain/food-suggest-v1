@@ -9,12 +9,12 @@ const GLYPH = { about: Info, symptoms: Activity, causes: Lightbulb, see_doctor: 
 const TONE: Record<DetailKind, string> = { about: 'var(--primary)', symptoms: 'var(--river)', causes: 'var(--mango)', see_doctor: 'var(--limit)', urgent: 'var(--avoid)' };
 
 function Part({ group, className }: { group: DetailGroup; className?: string }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const Glyph = GLYPH[group.kind];
   return (
     <section aria-labelledby={`fact-${group.kind}`} className={`surface-soft grid content-start gap-2.5 rounded-xl p-4 ${className ?? ''}`} style={group.kind === 'urgent' ? { background: `color-mix(in srgb, ${TONE.urgent} 9%, var(--card))`, borderColor: `color-mix(in srgb, ${TONE.urgent} 32%, transparent)` } : undefined}>
       <h2 id={`fact-${group.kind}`} className="flex items-center gap-2 text-callout font-semibold">
-        <Glyph size={18} style={{ color: TONE[group.kind] }} /> {t.conditionDetails.kinds[group.kind]}
+        <Glyph size={18} style={{ color: TONE[group.kind] }} /> {translate(`conditionDetails.kinds.${group.kind}`)}
       </h2>
       <ul className="grid gap-1.5 text-subhead leading-snug">
         {group.items.map((line) => (
@@ -29,7 +29,7 @@ function Part({ group, className }: { group: DetailGroup; className?: string }) 
 }
 
 export function ConditionFacts({ details }: { details: DetailGroup[] }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (details.length === 0) return null;
   const find = (kind: DetailKind) => details.find((group) => group.kind === kind);
   const about = find('about');
@@ -51,7 +51,7 @@ export function ConditionFacts({ details }: { details: DetailGroup[] }) {
         </div>
       )}
       {urgent && <Part group={urgent} />}
-      <p className="text-footnote text-muted-foreground">{t.conditionDetails.note}</p>
+      <p className="text-footnote text-muted-foreground">{translate('conditionDetails.note')}</p>
     </div>
   );
 }

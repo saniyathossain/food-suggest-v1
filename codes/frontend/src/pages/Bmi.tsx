@@ -34,26 +34,26 @@ function Slider({ label, icon: Glyph, value, min, max, step, unit, onChange }: {
 }
 
 function Inputs({ heightCm, weightKg, setHeightCm, setWeightKg }: { heightCm: number; weightKg: number; setHeightCm: (value: number) => void; setWeightKg: (value: number) => void }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const [unit, setUnit] = useState<Unit>('metric');
   const metric = unit === 'metric';
   const feet = Math.floor(heightCm / 30.48);
   const inches = Math.round((heightCm / 2.54) % 12);
   const fromFeet = (value: number) => Math.round((Math.floor(value) * 12 + Math.round((value % 1) * 10)) * 2.54);
   return (
-    <section aria-label={t.bmi.inputs} className="surface grid content-start gap-7 rounded-2xl p-5 sm:p-7">
-      <Segmented<Unit> label={t.bmi.units} value={unit} onChange={setUnit} className="w-fit" options={[{ value: 'metric', label: 'cm · kg' }, { value: 'imperial', label: 'ft · lb' }]} />
-      <Slider label={t.bmi.height} icon={Ruler} value={metric ? heightCm : Number(`${feet}.${inches}`)} min={metric ? 120 : 4} max={metric ? 210 : 7} step={metric ? 1 : 0.1} unit={metric ? 'cm' : `ft (${digits(`${feet}′${inches}″`, lang)})`} onChange={(value) => setHeightCm(metric ? value : fromFeet(value))} />
-      <Slider label={t.bmi.weight} icon={Scale} value={metric ? weightKg : Math.round(weightKg * 2.20462)} min={metric ? 30 : 66} max={metric ? 160 : 350} step={1} unit={metric ? 'kg' : 'lb'} onChange={(value) => setWeightKg(metric ? value : Math.round(value / 2.20462))} />
+    <section aria-label={translate('bmi.inputs')} className="surface grid content-start gap-7 rounded-2xl p-5 sm:p-7">
+      <Segmented<Unit> label={translate('bmi.units')} value={unit} onChange={setUnit} className="w-fit" options={[{ value: 'metric', label: 'cm · kg' }, { value: 'imperial', label: 'ft · lb' }]} />
+      <Slider label={translate('bmi.height')} icon={Ruler} value={metric ? heightCm : Number(`${feet}.${inches}`)} min={metric ? 120 : 4} max={metric ? 210 : 7} step={metric ? 1 : 0.1} unit={metric ? 'cm' : `ft (${digits(`${feet}′${inches}″`, lang)})`} onChange={(value) => setHeightCm(metric ? value : fromFeet(value))} />
+      <Slider label={translate('bmi.weight')} icon={Scale} value={metric ? weightKg : Math.round(weightKg * 2.20462)} min={metric ? 30 : 66} max={metric ? 160 : 350} step={1} unit={metric ? 'kg' : 'lb'} onChange={(value) => setWeightKg(metric ? value : Math.round(value / 2.20462))} />
       <p className="flex items-center gap-2 text-footnote text-muted-foreground">
-        <Info size={16} /> {t.bmi.private}
+        <Info size={16} /> {translate('bmi.private')}
       </p>
     </section>
   );
 }
 
 function Result({ heightCm, weightKg }: { heightCm: number; weightKg: number }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const bmi = bmiOf(heightCm, weightKg);
   const band = bandOf(bmi);
   const meters = heightCm / 100;
@@ -65,58 +65,58 @@ function Result({ heightCm, weightKg }: { heightCm: number; weightKg: number }) 
         <Rolling text={num(bmi.toFixed(1))} /> <small className="text-callout font-semibold text-muted-foreground">BMI</small>
       </p>
       <p key={band} className="data-in text-title-2 font-bold" style={{ color: `color-mix(in srgb, ${color} 70%, var(--foreground))` }}>
-        {t.bmi.bands[band]}
+        {translate(`bmi.bands.${band}`)}
       </p>
-      <p className="max-w-[46ch] text-subhead text-muted-foreground">{t.bmi.sentences[band]}</p>
+      <p className="max-w-[46ch] text-subhead text-muted-foreground">{translate(`bmi.sentences.${band}`)}</p>
       <dl className="grid w-full gap-3 sm:grid-cols-2">
         <div className="surface rounded-xl p-3">
-          <dt className="text-footnote text-muted-foreground">{t.bmi.healthyRange}</dt>
+          <dt className="text-footnote text-muted-foreground">{translate('bmi.healthyRange')}</dt>
           <dd className="text-headline tabular-nums">{num(round1(18.5 * meters * meters))}–{num(round1(22.9 * meters * meters))} kg</dd>
         </div>
         <div className="surface rounded-xl p-3">
-          <dt className="text-footnote text-muted-foreground">{t.bmi.worldScale}</dt>
-          <dd className="text-headline">{t.bmi.bands[worldBand(bmi)]}</dd>
+          <dt className="text-footnote text-muted-foreground">{translate('bmi.worldScale')}</dt>
+          <dd className="text-headline">{translate(`bmi.bands.${worldBand(bmi)}`)}</dd>
         </div>
       </dl>
       <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-footnote">
         {BANDS.map((entry) => (
           <li key={entry.band} aria-current={entry.band === band ? 'true' : undefined} className="flex items-center gap-1.5 text-muted-foreground aria-[current=true]:font-semibold aria-[current=true]:text-foreground" style={tone(entry.tone)}>
-            <i className="dot" /> {t.bmi.bands[entry.band]} <small>{t.bmi.ranges[entry.band]}</small>
+            <i className="dot" /> {translate(`bmi.bands.${entry.band}`)} <small>{translate(`bmi.ranges.${entry.band}`)}</small>
           </li>
         ))}
       </ul>
       <Button icon={Sparkles} onClick={() => navigate('/plan')}>
-        {t.home.build}
+        {translate('home.build')}
       </Button>
     </section>
   );
 }
 
 export default function Bmi() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [heightCm, setHeightCm] = useState(160);
   const [weightKg, setWeightKg] = useState(62);
   return (
     <main className="page grid gap-10">
-      <PageHead icon={Scale} color="var(--tone-sky)" title={t.bmi.title} lead={t.bmi.lead} />
+      <PageHead icon={Scale} color="var(--tone-sky)" title={translate('bmi.title')} lead={translate('bmi.lead')} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Inputs heightCm={heightCm} weightKg={weightKg} setHeightCm={setHeightCm} setWeightKg={setWeightKg} />
         <Result heightCm={heightCm} weightKg={weightKg} />
       </div>
       <section className="surface-soft rounded-2xl p-5 sm:p-7">
         <h2 className="flex items-center gap-2 text-title-3">
-          <Info size={20} /> {t.bmi.goodToKnow}
+          <Info size={20} /> {translate('bmi.goodToKnow')}
         </h2>
         <ul className="mt-3 grid list-disc gap-2 pl-5 text-callout">
-          {t.bmi.notes.split('|').map((note) => (
+          {translate('bmi.notes').split('|').map((note) => (
             <li key={note}>{note}</li>
           ))}
         </ul>
       </section>
       <Sources
         items={[
-          { title: t.bmi.sourceWho, publisher: 'WHO Expert Consultation (The Lancet 363:157–163)', url: 'https://pubmed.ncbi.nlm.nih.gov/14726171/', year: 2004 },
-          { title: t.bmi.sourceNhs, publisher: 'NHS', url: 'https://www.nhs.uk/health-assessment-tools/calculate-your-body-mass-index/calculate-bmi-for-adults', year: null },
+          { title: translate('bmi.sourceWho'), publisher: 'WHO Expert Consultation (The Lancet 363:157–163)', url: 'https://pubmed.ncbi.nlm.nih.gov/14726171/', year: 2004 },
+          { title: translate('bmi.sourceNhs'), publisher: 'NHS', url: 'https://www.nhs.uk/health-assessment-tools/calculate-your-body-mass-index/calculate-bmi-for-adults', year: null },
         ]}
       />
     </main>

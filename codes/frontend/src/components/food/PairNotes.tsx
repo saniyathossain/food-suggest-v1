@@ -4,10 +4,10 @@ import { useI18n } from '@/lib/i18n';
 import type { MealPair } from '@/lib/types';
 
 export function PairNotes({ notes }: Readonly<{ notes: MealPair[] }>) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (notes.length === 0) return null;
   return (
-    <ul aria-label={t.pairs.inMeal} className="grid gap-1.5 border-t pt-3">
+    <ul aria-label={translate('pairs.inMeal')} className="grid gap-1.5 border-t pt-3">
       {notes.map((note) => (
         <li key={`${note.first}-${note.second}`} className="grid gap-0.5 text-footnote">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

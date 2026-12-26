@@ -24,20 +24,20 @@ import { refusalText, type Admin, type RawCondition } from './useAdmin';
 const ACCEPT = 'image/jpeg,image/png,image/webp';
 
 function Tile({ admin, item, condition }: { admin: Admin; item: MediaItem; condition: RawCondition | undefined }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const patch = usePatchCondition(admin, condition);
   const chosen = condition?.media_id === item.id;
   const remove = async () => {
-    if (!(await confirmDialog({ title: t.admin.deleteMediaTitle, body: t.admin.deleteMedia, tone: 'danger' }))) return;
+    if (!(await confirmDialog({ title: translate('admin.deleteMediaTitle'), body: translate('admin.deleteMedia'), tone: 'danger' }))) return;
     await send(`/api/v1/admin/media/${item.id}`, 'DELETE', undefined, admin.token).then(admin.saved);
   };
   return (
     <li className="group relative">
       <button type="button" aria-pressed={chosen} title={`${item.source ?? ''} · ${item.license ?? ''}`} onClick={() => void patch({ media_id: chosen ? 0 : item.id })} className={cn('press block w-full cursor-pointer overflow-hidden rounded-lg ring-offset-2 ring-offset-card', chosen && 'ring-3 ring-primary')}>
         <Photo src={item.url} tone={condition?.color} ratio="4 / 3" sizes="180px" zoom />
-        <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-caption font-semibold text-white">{t.admin.status[item.status]}</span>
+        <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-caption font-semibold text-white">{translate(`admin.status.${item.status}`)}</span>
       </button>
-      <button type="button" aria-label={t.admin.delete} title={t.admin.delete} onClick={() => void remove()} className="press absolute right-2 top-2 grid size-8 cursor-pointer place-items-center rounded-full bg-card text-muted-foreground opacity-0 shadow-md transition-opacity focus-visible:opacity-100 group-hover:opacity-100 hover:text-avoid-ink">
+      <button type="button" aria-label={translate('admin.delete')} title={translate('admin.delete')} onClick={() => void remove()} className="press absolute right-2 top-2 grid size-8 cursor-pointer place-items-center rounded-full bg-card text-muted-foreground opacity-0 shadow-md transition-opacity focus-visible:opacity-100 group-hover:opacity-100 hover:text-avoid-ink">
         <Trash size={15} />
       </button>
     </li>
@@ -45,7 +45,7 @@ function Tile({ admin, item, condition }: { admin: Admin; item: MediaItem; condi
 }
 
 export function MediaLibrary({ admin, condition }: { admin: Admin; condition: RawCondition | undefined }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const [url, setUrl] = useState('');
   const uploads = useUploads(admin.token, () => admin.loadMedia(admin.token));
   const importUrl = () =>
@@ -53,7 +53,7 @@ export function MediaLibrary({ admin, condition }: { admin: Admin; condition: Ra
       .then(() => {
         setUrl('');
         admin.loadMedia(admin.token);
-        toast(t.admin.saved);
+        toast(translate('admin.saved'));
       })
       .catch((error: unknown) => {
         toast(refusalText(error), 'bad');
@@ -63,11 +63,11 @@ export function MediaLibrary({ admin, condition }: { admin: Admin; condition: Ra
     <section className="surface grid gap-5 rounded-2xl p-5 sm:p-6">
       <div>
         <h2 className="text-title-3">
-          {t.admin.media} · {num(admin.media.length)}
+          {translate('admin.media')} · {num(admin.media.length)}
         </h2>
-        <p className="mt-1 text-subhead text-muted-foreground">{t.admin.mediaLead}</p>
+        <p className="mt-1 text-subhead text-muted-foreground">{translate('admin.mediaLead')}</p>
       </div>
-      <Dropzone onFiles={uploads.start} accept={ACCEPT} maxBytes={10 * 1024 * 1024} multiple hint={t.admin.dropHint} />
+      <Dropzone onFiles={uploads.start} accept={ACCEPT} maxBytes={10 * 1024 * 1024} multiple hint={translate('admin.dropHint')} />
       <UploadIsland items={uploads.items} />
       {uploads.items.length > 0 && (
         <ul className="grid gap-2">
@@ -84,7 +84,7 @@ export function MediaLibrary({ admin, condition }: { admin: Admin; condition: Ra
                 {item.state === 'uploading' && `${num(Math.round(item.progress * 100))}%`}
               </span>
               {item.state !== 'uploading' && (
-                <button type="button" aria-label={t.kit.dialog.close} onClick={() => uploads.dismiss(item.id)} className="press grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-accent">
+                <button type="button" aria-label={translate('kit.dialog.close')} onClick={() => uploads.dismiss(item.id)} className="press grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-accent">
                   <Close size={15} />
                 </button>
               )}
@@ -94,11 +94,11 @@ export function MediaLibrary({ admin, condition }: { admin: Admin; condition: Ra
       )}
       <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => event.preventDefault()}>
         <div className="grid min-w-[260px] flex-1 gap-2">
-          <Label htmlFor="media-url">{t.admin.image}</Label>
+          <Label htmlFor="media-url">{translate('admin.image')}</Label>
           <Input id="media-url" type="url" required placeholder="https://images.pexels.com/photos/…" value={url} onChange={(event) => setUrl(event.target.value)} />
         </div>
         <ActionButton variant="outline" icon={Plus} disabled={!url} onClick={importUrl}>
-          {t.admin.import}
+          {translate('admin.import')}
         </ActionButton>
       </form>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -106,7 +106,7 @@ export function MediaLibrary({ admin, condition }: { admin: Admin; condition: Ra
           <Tile key={item.id} admin={admin} item={item} condition={condition} />
         ))}
       </ul>
-      <small className="text-footnote text-muted-foreground">{t.admin.pickHint}</small>
+      <small className="text-footnote text-muted-foreground">{translate('admin.pickHint')}</small>
     </section>
   );
 }

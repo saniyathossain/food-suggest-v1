@@ -4,6 +4,7 @@ const FLAG = 'pathya.reloaded';
 export const STALE_CHUNK = /dynamically imported module|Importing a module script failed|Unable to preload CSS|Failed to load module script|error loading dynamically/i;
 
 export function reloadForNewBuild(): boolean {
+  if (navigator.onLine === false) return false;
   try {
     if (sessionStorage.getItem(FLAG)) return false;
     sessionStorage.setItem(FLAG, String(Date.now()));

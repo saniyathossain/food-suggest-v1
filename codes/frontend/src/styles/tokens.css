@@ -178,8 +178,8 @@
   --sh-lg: var(--raised);
 
   /* a placeholder bone and the light that passes over it */
-  --bone: light-dark(oklch(0.38 0.025 80 / 0.09), oklch(1 0 0 / 0.08));
-  --bone-hi: light-dark(oklch(1 0 0 / 0.6), oklch(1 0 0 / 0.1));
+  --bone: light-dark(oklch(0.38 0.025 80 / 0.11), oklch(1 0 0 / 0.085));
+  --bone-hi: light-dark(oklch(1 0 0 / 0.85), oklch(1 0 0 / 0.15));
 
   /* motion, one calm voice: things arrive on a long soft deceleration, leave on a gentle ease-in; a chosen thing travels on the spring */
   --dur-quick: 150ms;

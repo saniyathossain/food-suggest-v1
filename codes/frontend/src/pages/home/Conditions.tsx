@@ -13,14 +13,14 @@ import { tone } from '@/lib/utils';
 /** The two figures worth knowing before opening a condition: how much is good to eat and how much is not. A condition with nothing to eat more
  *  of or nothing to avoid shows the next step of the scale instead. */
 function Counts({ condition: { counts } }: { condition: ConditionSummary }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const shown: Verdict[] = [counts.recommended > 0 ? 'recommended' : 'ok', counts.avoid > 0 ? 'avoid' : 'limit'];
   return (
     <span className="shot-line">
       {shown.map((verdict) => (
         <span key={verdict} className="inline-flex items-center gap-1.5">
           <i className="dot" style={{ background: verdictColor[verdict] }} />
-          <b className="font-semibold tabular-nums text-foreground">{num(counts[verdict])}</b> {t.verdict[verdict]}
+          <b className="font-semibold tabular-nums text-foreground">{num(counts[verdict])}</b> {translate(`verdict.${verdict}`)}
         </span>
       ))}
     </span>
@@ -50,12 +50,12 @@ function ConditionShot({ condition }: { condition: ConditionSummary }) {
 }
 
 export function Conditions({ boot }: { boot: Bootstrap }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (boot.conditions.length === 0) return null;
   return (
     <section aria-labelledby="conditions-title">
-      <SectionTitle icon={LayoutGrid} id="conditions-title" title={t.home.conditionsTitle} lead={t.home.conditionsLead} accent="leaf" />
-      <Carousel label={t.home.conditionsTitle} previous={t.common.previous} next={t.common.next}>
+      <SectionTitle icon={LayoutGrid} id="conditions-title" title={translate('home.conditionsTitle')} lead={translate('home.conditionsLead')} accent="leaf" />
+      <Carousel label={translate('home.conditionsTitle')} previous={translate('common.previous')} next={translate('common.next')}>
         {boot.conditions.map((condition) => (
           <ConditionShot key={condition.slug} condition={condition} />
         ))}

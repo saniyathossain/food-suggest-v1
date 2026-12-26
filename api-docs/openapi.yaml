@@ -7,7 +7,8 @@ info:
     Public reads are computed from one cached catalog snapshot (zero queries per page view) and answer in one
     language chosen by `lang`. Admin routes need `Authorization: Bearer <ADMIN_TOKEN>` (replaced by RBAC in the
     platform unit). Roles: super_admin, admin, editor, medical_reviewer (reviews, never publishes or edits), user.
-    Errors are `{"error", "code"}` plus `fields` on 422; every response carries `x-request-id`. An address under /api that does not
+    Errors are `{"error", "code"}` plus `fields` on 422; `error` is a sentence for the reader, in Bangla when `Accept-Language`
+    starts with `bn` (or the address has `lang=bn`), else in English, and `code` is the same in both. Every response carries `x-request-id`. An address under /api that does not
     exist answers 404 in the same shape.
     Guidance is general information, not medical advice.
 
@@ -82,7 +83,7 @@ paths:
   /api/v1/me/profiles/{id}/meals/range:
     get:
       summary: 'Days that have entries, each with totals and the limits it passed (tiers: meal_log and charts_pack)'
-      description: 'Defaults to the last 30 days; at most 92 days, oldest first. Days with no entries are left out.'
+      description: 'Defaults to the last 30 days; at most 92 days, oldest first. Days with no entries are left out. `references` is what a day is measured against (a typical adult''s), limits first, then goals.'
       security: [{ session: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: from, in: query, schema: { type: string } }, { name: to, in: query, schema: { type: string } }]
       responses:
@@ -90,7 +91,7 @@ paths:
           description: The range
           content:
             application/json:
-              example: { from: '2026-10-25', to: '2026-11-23', days: [{ date: '2026-11-22', entries: 2, totals: { kcal: 780.0, sodium_mg: 3900.0 }, over: [sodium] }] }
+              example: { from: '2026-10-25', to: '2026-11-23', days: [{ date: '2026-11-22', entries: 2, totals: { kcal: 780.0, sodium_mg: 3900.0 }, over: [sodium] }], references: [{ key: kcal, kind: limit, unit: kcal, target: 2000.0 }, { key: sodium, kind: limit, unit: mg, target: 2000.0 }] }
         '402': { description: Upgrade required }
   /api/v1/me/profiles/{id}/meals/{entry}:
     delete: { summary: 'Remove a logged food (tier: meal_log)', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: entry, in: path, required: true, schema: { type: integer } }], responses: { '204': { description: Removed }, '404': { description: Not found } } }

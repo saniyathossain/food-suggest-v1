@@ -1,23 +1,22 @@
-// Pathya's words live in typed dictionaries (src/lang/en.ts, bn.ts: bn is typed as en's shape). Pages read the tree (`t.nav.plan`);
-// components ported from Shell Console call `t('kit.dialog.close', …args)` with a dot key, as they do there. Both read the same
-// dictionaries: the adapter below is the bridge, typed so a missing key is a compile error.
-import { useCallback } from 'react';
-import { en, type Dictionary } from '@/lang/en';
+// Pathya's words live in typed dictionaries (src/lang/en.ts, bn.ts: bn is typed as en's shape). Everything reads them by key through
+// `translate('nav.plan')`, with values as `translate('dash.helloName', { name })`: the same name and call as in the GitHub Actions checker.
+// A missing key is a compile error. `words` is the tree itself, only for a list of words or one that may not be there.
+import type { Dictionary } from '@/lang/en';
 import { readPrefs, usePrefs } from '@/lib/prefs';
 import type { Lang } from '@/lib/types';
 
-// English ships in the first bundle; Bangla is its own chunk, fetched before the first render when it is the saved language
-// (main.tsx) and before the switch when the reader picks it (lib/switching). Until it is here, English stands in.
-// The admin pages' words are chunks of their own in both languages: until `loadAdminWords` has run, `t.admin` is not there, and only the admin
+// Each language is a chunk of its own. The reader's is asked for in the page's head, beside the first bundle (public/theme.js; the server
+// names the files), and is there before the first render (main.tsx); the other comes when the browser is idle or the reader picks it
+// (lib/switching). The admin pages' words are chunks of their own in both languages: until `loadAdminWords` has run, `t.admin` is not there, and only the admin
 // pages and a staff member's search read it.
 const plain = (words: Omit<Dictionary, 'admin'>): Dictionary => words as Dictionary;
-const dictionaries: Partial<Record<Lang, Dictionary>> = { en: plain(en) };
+const dictionaries: Partial<Record<Lang, Dictionary>> = {};
 let isStaffHere = false;
 
 const adminWordsOf = (lang: Lang) => (lang === 'bn' ? import('@/lang/bn.admin') : import('@/lang/en.admin'));
 
 export async function loadLanguage(lang: Lang): Promise<void> {
-  const known = dictionaries[lang] ?? plain((await import('@/lang/bn')).bn);
+  const known = dictionaries[lang] ?? plain(lang === 'bn' ? (await import('@/lang/bn')).bn : (await import('@/lang/en')).en);
   dictionaries[lang] = isStaffHere && !known.admin ? { ...known, admin: (await adminWordsOf(lang)).adminWords } : known;
 }
 
@@ -27,7 +26,9 @@ export function loadAdminWords(lang: Lang): Promise<void> {
   return loadLanguage(lang);
 }
 
-const dictionary = (lang: Lang): Dictionary => dictionaries[lang] ?? plain(en);
+/** While one language is on its way the other stands in; a key is its own word if there is neither. */
+const NOTHING = {} as Dictionary;
+const dictionary = (lang: Lang): Dictionary => dictionaries[lang] ?? dictionaries.en ?? dictionaries.bn ?? NOTHING;
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
 export function digits(value: string, lang: Lang): string {
@@ -52,11 +53,6 @@ export function clock(time: string, lang: Lang): string {
   return `${twelve}:${minute} ${hour < 12 ? 'am' : 'pm'}`;
 }
 
-export function useI18n() {
-  const { lang } = usePrefs();
-  return { lang, t: dictionary(lang), num: (value: string | number) => digits(String(value), lang) };
-}
-
 /** Every dot key of the dictionary that ends in a string ("kit.dialog.close"). */
 type Leaves<Tree, Prefix extends string = ''> = {
   [Key in keyof Tree & string]: Tree[Key] extends string ? `${Prefix}${Key}` : Leaves<Tree[Key], `${Prefix}${Key}.`>;
@@ -64,6 +60,10 @@ type Leaves<Tree, Prefix extends string = ''> = {
 export type MessageKey = Leaves<Dictionary>;
 
 type Branch = { [key: string]: string | Branch };
+/** What a message is filled with: `{name}` by name, `{0}` by place. A number takes the language's digits, a text stays as it is. */
+type Value = string | number | undefined;
+type Values = Readonly<Record<string, Value>>;
+export type Translate = (key: MessageKey, ...values: [Values] | Value[]) => string;
 
 function lookup(tree: Branch, key: string): string {
   let node: string | Branch | undefined = tree;
@@ -74,32 +74,50 @@ function lookup(tree: Branch, key: string): string {
   return typeof node === 'string' ? node : key;
 }
 
-/** A value in a message: numbers take the language's digits, missing ones are left out. */
-function show(value: unknown, lang: Lang): string {
-  if (value === undefined || value === null) return '';
-  return digits(String(value), lang);
+/** By name, a text stays as it is and a number takes the language's digits; by place, everything takes them. */
+function fill(text: string, values: readonly (Values | Value)[], lang: Lang): string {
+  const [first] = values;
+  const isNamed = typeof first === 'object';
+  const known = (isNamed ? first : Object.fromEntries(values.entries())) as Values;
+  return text.replace(/\{(\w+)\}/g, (gap, name: string) => {
+    if (!Object.hasOwn(known, name)) return gap;
+    const value = String(known[name] ?? '');
+    return isNamed && typeof known[name] !== 'number' ? value : digits(value, lang);
+  });
 }
 
-/** The message for a dot key in a language; arguments fill {0}, {1}… in order. */
-export function message(lang: Lang, key: MessageKey, ...args: unknown[]): string {
-  return lookup(dictionary(lang) as unknown as Branch, key).replace(/\{(\d+)\}/g, (_, index: string) => show(args[Number(index)], lang));
+/** One function for each dictionary, so it only changes when the words do, and each key is looked up once. */
+const translators = new WeakMap<Dictionary, Translate>();
+function translatorOf(lang: Lang): Translate {
+  const tree = dictionary(lang);
+  const known = translators.get(tree);
+  if (known) return known;
+  const found = new Map<string, string>();
+  const made: Translate = (key, ...values) => {
+    let text = found.get(key);
+    if (text === undefined) {
+      text = lookup(tree as unknown as Branch, key);
+      found.set(key, text);
+    }
+    return values.length > 0 ? fill(text, values, lang) : text;
+  };
+  translators.set(tree, made);
+  return made;
 }
 
-/** Shell Console's `t(key, …args)`, in the language chosen now (for code outside React or in a component that re-renders anyway). */
-export function t(key: MessageKey, ...args: unknown[]): string {
-  return message(readPrefs().lang, key, ...args);
-}
-
-/** `t` as a hook: the component re-renders when the language changes. */
-export function useT(): (key: MessageKey, ...args: unknown[]) => string {
+/** The words for a component: it draws again when the language changes. */
+export function useI18n() {
   const { lang } = usePrefs();
-  return useCallback((key: MessageKey, ...args: unknown[]) => message(lang, key, ...args), [lang]);
+  return { lang, translate: translatorOf(lang), words: dictionary(lang), num: (value: string | number) => digits(String(value), lang) };
 }
+
+/** The same outside React, in the language chosen now. */
+export const translate: Translate = (key, ...values) => translatorOf(readPrefs().lang)(key, ...values);
 
 /** "12s", "1m 5s", "2h 3m": a duration in the language's words and digits. */
 export function duration(totalSeconds: number, lang: Lang): string {
   const whole = Math.max(0, Math.round(totalSeconds));
-  if (whole < 60) return message(lang, 'kit.time.s', whole);
-  if (whole < 3600) return message(lang, 'kit.time.ms', Math.floor(whole / 60), whole % 60);
-  return message(lang, 'kit.time.hm', Math.floor(whole / 3600), Math.floor((whole % 3600) / 60));
+  if (whole < 60) return translatorOf(lang)('kit.time.s', whole);
+  if (whole < 3600) return translatorOf(lang)('kit.time.ms', Math.floor(whole / 60), whole % 60);
+  return translatorOf(lang)('kit.time.hm', Math.floor(whole / 3600), Math.floor((whole % 3600) / 60));
 }

@@ -1,0 +1,346 @@
+/* The graphs of the member's page (components/dash), inside the panes of dash.css. Graph colours are the tones and chart colours; a verdict's
+   colour is used only for a verdict. */
+
+/* ---- the week's water ---- */
+.water-week {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.water-week li {
+  display: grid;
+  grid-template-rows: auto minmax(6.5rem, 1fr) auto;
+  justify-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.water-week b {
+  min-height: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.water-week li[aria-current] > span:not(.water-glass, .sr-only) {
+  font-weight: 700;
+}
+.water-glass {
+  position: relative;
+  width: min(100%, 2.125rem);
+  overflow: hidden;
+  border-radius: 0.375rem 0.375rem 0.75rem 0.75rem;
+  background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08));
+  box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1));
+}
+.water-glass i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(light-dark(oklch(0.72 0.11 235), oklch(0.75 0.1 232)), light-dark(oklch(0.62 0.125 245), oklch(0.6 0.115 242)));
+  transform-origin: bottom;
+  transition: scale 900ms var(--ease-out);
+}
+
+/* ---- the year of the bazaar ---- */
+[data-fruit='lime'].dash-pane {
+  --season: light-dark(oklch(0.56 0.13 128), oklch(0.82 0.13 122));
+  --dot-ring: light-dark(#ffffff, oklch(0.3 0.04 120));
+}
+.dash-pane:has(.trend-bare) .trend {
+  margin-top: auto;
+}
+
+/* ---- the blood sugar ladder ---- */
+.gi-ladder {
+  display: grid;
+  flex: 1;
+  align-content: space-evenly;
+  gap: 0.25rem;
+}
+.gi-ladder a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.gi-ladder a > :first-child {
+  grid-row: span 2;
+}
+.gi-ladder a > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gi-ladder a:hover > span:nth-child(2) {
+  font-weight: 600;
+}
+.gi-ladder b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.gi-way {
+  grid-column: 2 / -1;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1));
+}
+.gi-way i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: light-dark(oklch(0.6 0.15 42), oklch(0.76 0.13 48));
+  transform-origin: left;
+}
+.gi-scale {
+  display: flex;
+  margin-inline-start: 2.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.gi-scale span + span {
+  padding-inline-start: 0.25rem;
+  border-inline-start: 1px solid color-mix(in oklab, var(--foreground) 32%, transparent);
+}
+
+/* ---- the plan's shape ---- */
+.plan-shape {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  gap: 1.5rem 2rem;
+}
+@media (min-width: 768px) {
+  .plan-shape {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  }
+}
+[data-verdict='recommended'] {
+  --said: var(--recommended);
+  --said-ink: var(--recommended-ink);
+}
+[data-verdict='limit'] {
+  --said: var(--limit);
+  --said-ink: var(--limit-ink);
+}
+[data-verdict='avoid'] {
+  --said: var(--avoid);
+  --said-ink: var(--avoid-ink);
+}
+.plan-plate {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+.plan-plate .plate-middle b {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.plan-plate .plate-middle small {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+.plan-plate ul {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+.plan-plate li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.625rem;
+  font-size: 0.9375rem;
+}
+.plan-plate li i {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--said);
+}
+.plan-plate li :is(strong, b) {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plan-plate li span {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--foreground) 72%, var(--muted-foreground));
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-bars {
+  display: grid;
+  align-content: space-evenly;
+  align-self: stretch;
+  gap: 0.5rem;
+}
+.group-bars > li {
+  display: grid;
+  grid-template-columns: 1.25rem 7.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.group-bar {
+  display: flex;
+  gap: 2px;
+  min-width: 3.5rem;
+}
+.group-bar > [data-verdict] {
+  display: grid;
+  flex: 1 1 1.125rem;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.375rem;
+  color: var(--said-ink);
+  background: color-mix(in oklab, var(--said) 26%, var(--pane));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.group-bar > :first-child {
+  border-start-start-radius: 0.375rem;
+  border-end-start-radius: 0.375rem;
+}
+.group-bar > :last-child {
+  border-start-end-radius: 0.375rem;
+  border-end-end-radius: 0.375rem;
+}
+
+/* ---- readings ---- */
+.readings {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+}
+.readings:empty {
+  display: none;
+}
+.reading {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+}
+.reading h3 {
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.reading > p strong {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.reading > :is(p, small) {
+  color: color-mix(in oklab, var(--foreground) 72%, var(--muted-foreground));
+  font-size: 0.8125rem;
+}
+.reading > p strong {
+  color: var(--foreground);
+}
+.reading .reading-key {
+  display: flex;
+  gap: 1rem;
+}
+.reading-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* ---- foods to eat more of ---- */
+.food-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 1280px) {
+  .food-rail {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+.food-rail a {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: var(--round-md);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: center;
+  transition: background 160ms var(--ease-out);
+}
+.food-rail a:hover {
+  background: var(--accent);
+}
+
+/* ---- a graph draws itself once, when its pane comes into view (lib/inview.ts): lines from left to right, bars and water from their foot ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-strained]) .dash-pane[data-seen='no'] {
+    & .trend-plot > svg {
+      clip-path: inset(-20px 100% -20px -20px);
+    }
+    & .trend-dot,
+    & .trend-limit-name,
+    & .limit-dots-days i {
+      opacity: 0;
+    }
+    & .water-glass i {
+      scale: 1 0 !important;
+    }
+    & .gi-way i,
+    & .group-bar {
+      scale: 0 1;
+    }
+    & .day-arc-passed {
+      stroke-dashoffset: 1;
+    }
+    & .day-arc-sun {
+      opacity: 0;
+    }
+  }
+  .dash-pane[data-seen='yes'] {
+    & .trend-plot > svg {
+      clip-path: inset(-20px);
+      transition: clip-path 1000ms var(--ease-out);
+      /* figures that arrive, or are changed, while the pane is in view */
+      @starting-style {
+        clip-path: inset(-20px 100% -20px -20px);
+      }
+    }
+    & .trend-dot,
+    & .trend-limit-name {
+      transition: opacity 260ms 700ms, left 240ms var(--ease-out), top 240ms var(--ease-out);
+    }
+    & .limit-dots-days i {
+      transition: opacity 320ms calc(300ms + sibling-index() * 28ms);
+    }
+    & .water-week li .water-glass i {
+      transition-delay: calc(var(--turn, 0) * 60ms);
+    }
+    & :is(.gi-way i, .group-bar) {
+      transition: scale 800ms var(--ease-out) calc(var(--turn, 0) * 55ms);
+    }
+    & .day-arc-passed {
+      transition: stroke-dashoffset 1000ms var(--ease-out);
+    }
+    & .day-arc-sun {
+      transition: opacity 300ms 700ms;
+    }
+  }
+}
+.dash-pane .day-arc-passed {
+  stroke-dasharray: 1;
+}
+.group-bar {
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .water-glass i {
+    transition: none;
+  }
+}

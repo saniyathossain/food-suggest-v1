@@ -1,0 +1,88 @@
+/* What is still on its way. A page's shape is its own panes with one layer of grey over them (lib/ink.ts), a lone bar is `shimmer`; one band
+   of light crosses both, moved by a transform only, so nothing is painted while it runs. */
+@utility shimmer {
+  --x: 0px;
+  background: var(--bone);
+  overflow: hidden;
+  isolation: isolate;
+  animation: bone-in 240ms var(--ease-out) 80ms backwards;
+  &:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+}
+.shimmer::after,
+.ink::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(26rem, 60vw);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--bone-hi) 30%, transparent) 25%, var(--bone-hi) 50%, color-mix(in oklab, var(--bone-hi) 30%, transparent) 75%, transparent);
+  transform: translate3d(calc(-1 * var(--x, 0px) - 100%), 0, 0);
+  animation: shimmer-sweep 1.9s cubic-bezier(0.45, 0.05, 0.4, 1) infinite;
+  will-change: transform;
+}
+@keyframes shimmer-sweep {
+  82%,
+  100% {
+    transform: translate3d(calc(100vw - var(--x, 0px)), 0, 0);
+  }
+}
+@keyframes bone-in {
+  from {
+    opacity: 0;
+  }
+}
+
+:where(.bones) {
+  position: relative;
+}
+.bones :is([data-bone], [data-lines]) {
+  visibility: hidden;
+}
+.bones [data-bone]::after {
+  display: none;
+}
+/* a pane comes in once: not as a shape and then again */
+.bones :not(.ink),
+.bones :not(.ink)::before,
+.bones :not(.ink)::after {
+  animation: none;
+}
+.ink {
+  --x: 0px;
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  clip-path: inset(50%);
+  background: var(--bone);
+  overflow: hidden;
+  pointer-events: none;
+  animation: bone-in 200ms var(--ease-out) 60ms backwards;
+}
+body > .ink {
+  z-index: 20;
+}
+.standing :is(.rise, .page-in, .stagger > *) {
+  animation-duration: 1ms;
+  animation-delay: 0s;
+}
+
+/* without movement the shapes breathe instead; a weak device keeps them still */
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after,
+  .ink::after {
+    display: none;
+  }
+  .ink,
+  .shimmer {
+    animation: ink-breathes 1.9s ease-in-out infinite !important;
+  }
+}
+html[data-strained] :is(.shimmer, .ink)::after {
+  display: none;
+}
+@keyframes ink-breathes {
+  50% {
+    opacity: 0.55;
+  }
+}

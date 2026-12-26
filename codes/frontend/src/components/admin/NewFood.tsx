@@ -13,7 +13,7 @@ import { refusalText, type Admin } from './useAdmin';
 const blank = { slug: '', category: '', en: '', bn: '' };
 
 export function NewFood({ admin }: { admin: Admin }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const [draft, setDraft] = useState(blank);
   const ready = /^[a-z0-9-]{2,60}$/.test(draft.slug) && draft.category !== '' && draft.en.trim() !== '';
   const create = () => {
@@ -30,14 +30,14 @@ export function NewFood({ admin }: { admin: Admin }) {
   };
   return (
     <section className="surface grid gap-5 rounded-2xl p-5 sm:p-6">
-      <h2 className="text-title-3">{t.admin.newFood}</h2>
+      <h2 className="text-title-3">{translate('admin.newFood')}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="grid gap-2">
-          <Label htmlFor="food-slug">{t.admin.slug}</Label>
-          <Input id="food-slug" placeholder={t.ph.slug} pattern="[a-z0-9-]{2,60}" value={draft.slug} onChange={(event) => setDraft({ ...draft, slug: event.target.value })} />
+          <Label htmlFor="food-slug">{translate('admin.slug')}</Label>
+          <Input id="food-slug" placeholder={translate('ph.slug')} pattern="[a-z0-9-]{2,60}" value={draft.slug} onChange={(event) => setDraft({ ...draft, slug: event.target.value })} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="food-category">{t.admin.category}</Label>
+          <Label htmlFor="food-category">{translate('admin.category')}</Label>
           <Select id="food-category" value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
             <option value="" />
             {admin.snapshot?.categories.map((item) => (
@@ -48,16 +48,16 @@ export function NewFood({ admin }: { admin: Admin }) {
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="food-en">{t.admin.nameEn}</Label>
-          <Input id="food-en" placeholder={t.ph.nameEn} value={draft.en} onChange={(event) => setDraft({ ...draft, en: event.target.value })} />
+          <Label htmlFor="food-en">{translate('admin.nameEn')}</Label>
+          <Input id="food-en" placeholder={translate('ph.nameEn')} value={draft.en} onChange={(event) => setDraft({ ...draft, en: event.target.value })} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="food-bn">{t.admin.nameBn}</Label>
-          <Input id="food-bn" placeholder={t.ph.nameBn} lang="bn" value={draft.bn} onChange={(event) => setDraft({ ...draft, bn: event.target.value })} />
+          <Label htmlFor="food-bn">{translate('admin.nameBn')}</Label>
+          <Input id="food-bn" placeholder={translate('ph.nameBn')} lang="bn" value={draft.bn} onChange={(event) => setDraft({ ...draft, bn: event.target.value })} />
         </div>
       </div>
       <ActionButton icon={Plus} disabled={!ready} onClick={create} className="w-fit">
-        {t.admin.create}
+        {translate('admin.create')}
       </ActionButton>
     </section>
   );

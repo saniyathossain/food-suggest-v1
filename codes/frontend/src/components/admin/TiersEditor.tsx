@@ -14,7 +14,7 @@ import { useI18n } from '@/lib/i18n';
 import type { FeatureKey, Tier, TierPreview } from '@/lib/types';
 
 export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Tier[]; onSaved: () => void }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [draft, setDraft] = useState<Tier[]>(tiers);
   useEffect(() => {
     setDraft(tiers);
@@ -34,7 +34,7 @@ export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Ti
   const save = async (tier: Tier) => {
     try {
       await send(`/api/v1/admin/tiers/${tier.slug}`, 'PATCH', { price_bdt: tier.price_bdt, features: tier.features }, admin.token);
-      toast(t.admin.saved);
+      toast(translate('admin.saved'));
       onSaved();
     } catch (error) {
       toast(refusalText(error));
@@ -42,7 +42,7 @@ export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Ti
   };
   return (
     <section className="surface grid gap-4 rounded-2xl p-5 sm:p-6">
-      <SectionTitle icon={Crown} title={t.admin.tiersTitle} lead={t.admin.tiersLead} accent="saffron" className="mb-0" />
+      <SectionTitle icon={Crown} title={translate('admin.tiersTitle')} lead={translate('admin.tiersLead')} accent="saffron" className="mb-0" />
       <div className="overflow-x-auto">
         <table className="data-table w-full min-w-[640px] text-left text-subhead">
           <thead>
@@ -53,24 +53,24 @@ export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Ti
           </thead>
           <tbody>
             <tr className="border-b">
-              <td className="py-2.5 pr-3 text-muted-foreground">{t.admin.price}</td>
+              <td className="py-2.5 pr-3 text-muted-foreground">{translate('admin.price')}</td>
               {draft.map((tier) => (
                 <td key={tier.slug} className="py-2.5 pr-3">
-                  <Input aria-label={`${tier.name}: ${t.admin.price}`} inputMode="numeric" placeholder={t.ph.price} value={tier.price_bdt ?? ''} onChange={(event) => setPrice(tier.slug, event.target.value.replace(/\D/g, ''))} className="!h-9 !w-28" />
+                  <Input aria-label={`${tier.name}: ${translate('admin.price')}`} inputMode="numeric" placeholder={translate('ph.price')} value={tier.price_bdt ?? ''} onChange={(event) => setPrice(tier.slug, event.target.value.replace(/\D/g, ''))} className="!h-9 !w-28" />
                 </td>
               ))}
             </tr>
             {features.map((feature) => (
               <tr key={feature} className="border-b last:border-0">
-                <td className="py-2.5 pr-3 text-muted-foreground">{t.tiers.features[feature]}</td>
+                <td className="py-2.5 pr-3 text-muted-foreground">{translate(`tiers.features.${feature}`)}</td>
                 {draft.map((tier) => {
                   const value = tier.features.find((item) => item.feature === feature)?.value ?? 0;
                   return (
                     <td key={tier.slug} className="py-2.5 pr-3">
                       {isSwitch(feature) ? (
-                        <Switch checked={value === 1} onCheckedChange={(on) => set(tier.slug, feature, on ? 1 : 0)} aria-label={`${tier.name}: ${t.tiers.features[feature]}`} />
+                        <Switch checked={value === 1} onCheckedChange={(on) => set(tier.slug, feature, on ? 1 : 0)} aria-label={`${tier.name}: ${translate(`tiers.features.${feature}`)}`} />
                       ) : (
-                        <Input aria-label={`${tier.name}: ${t.tiers.features[feature]}`} inputMode="numeric" placeholder="0" value={value} onChange={(event) => set(tier.slug, feature, Number(event.target.value.replace(/[^\d-]/g, '') || 0))} className="!h-9 !w-24" />
+                        <Input aria-label={`${tier.name}: ${translate(`tiers.features.${feature}`)}`} inputMode="numeric" placeholder="0" value={value} onChange={(event) => set(tier.slug, feature, Number(event.target.value.replace(/[^\d-]/g, '') || 0))} className="!h-9 !w-24" />
                       )}
                     </td>
                   );
@@ -82,8 +82,8 @@ export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Ti
               {draft.map((tier) => (
                 <td key={tier.slug} className="pt-3 pr-3">
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => void showPreview(tier)}>{t.admin.ops.preview}</Button>
-                    <Button size="sm" onClick={() => void save(tier)}>{t.admin.saveTier}</Button>
+                    <Button size="sm" variant="outline" onClick={() => void showPreview(tier)}>{translate('admin.ops.preview')}</Button>
+                    <Button size="sm" onClick={() => void save(tier)}>{translate('admin.saveTier')}</Button>
                   </div>
                 </td>
               ))}
@@ -93,21 +93,21 @@ export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Ti
       </div>
       {preview && (
         <div role="status" className="grid gap-2 rounded-xl border bg-card p-4 text-subhead">
-          <strong>{preview.tier}: {t.admin.ops.previewAccounts} {preview.accounts}</strong>
+          <strong>{preview.tier}: {translate('admin.ops.previewAccounts')} {preview.accounts}</strong>
           {preview.changes.length === 0 ? (
-            <p className="text-muted-foreground">{t.admin.ops.previewNone}</p>
+            <p className="text-muted-foreground">{translate('admin.ops.previewNone')}</p>
           ) : (
             <ul className="grid gap-1 text-footnote">
               {preview.changes.map((change) => (
-                <li key={change.feature}>{t.tiers.features[change.feature]}: {t.admin.ops.before} {change.before} → {t.admin.ops.after} {change.after}</li>
+                <li key={change.feature}>{translate(`tiers.features.${change.feature}`)}: {translate('admin.ops.before')} {change.before} → {translate('admin.ops.after')} {change.after}</li>
               ))}
             </ul>
           )}
-          {preview.gains.length > 0 && <p className="text-footnote text-ok-ink">{t.admin.ops.gains}: {preview.gains.map((feature) => t.tiers.features[feature]).join(', ')}</p>}
-          {preview.losses.length > 0 && <p className="text-footnote text-avoid-ink">{t.admin.ops.losses}: {preview.losses.map((feature) => t.tiers.features[feature]).join(', ')}</p>}
+          {preview.gains.length > 0 && <p className="text-footnote text-ok-ink">{translate('admin.ops.gains')}: {preview.gains.map((feature) => translate(`tiers.features.${feature}`)).join(', ')}</p>}
+          {preview.losses.length > 0 && <p className="text-footnote text-avoid-ink">{translate('admin.ops.losses')}: {preview.losses.map((feature) => translate(`tiers.features.${feature}`)).join(', ')}</p>}
         </div>
       )}
-      <p className="text-footnote text-muted-foreground">{t.admin.onlySuper}</p>
+      <p className="text-footnote text-muted-foreground">{translate('admin.onlySuper')}</p>
     </section>
   );
 }

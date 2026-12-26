@@ -12,6 +12,19 @@
   // a link can ask for its language (?lang=bn, as the sitemap lists them)
   var asked = (/[?&]lang=(bn|en)\b/.exec(location.search) || [])[1];
   root.lang = asked || saved.lang || (/^bn\b/i.test(first) ? 'bn' : 'en');
+  // the bar around the page (a phone's status bar, an installed app's title bar) takes the page's own ground; lib/prefs.ts keeps it so
+  var dark = saved.theme === 'dark' || (saved.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (dark) document.querySelector('meta[name="theme-color"]').content = '#100e0b';
+  if (root.lang === 'bn') document.querySelector('link[rel="manifest"]').href = '/app.bn.webmanifest';
+  // the reader's words, beside the app's first file instead of after it (the server names both files on <html>)
+  var words = root.dataset[root.lang === 'bn' ? 'wordsBn' : 'wordsEn'];
+  if (words) {
+    var file = document.createElement('link');
+    file.rel = 'modulepreload';
+    file.crossOrigin = 'anonymous';
+    file.href = words;
+    document.head.appendChild(file);
+  }
   function ask(address) {
     var link = document.createElement('link');
     link.rel = 'preload';

@@ -10,12 +10,12 @@ import type { Bootstrap } from '@/lib/types';
 import { QUIET } from '@/lib/utils';
 
 export default function ConditionsMenu({ boot }: { boot: Bootstrap | undefined }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const path = usePath();
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger className={navItem} aria-current={path.startsWith('/condition/') ? 'page' : undefined}>
-        <LayoutGrid size={18} className="@max-[1359px]/bar:hidden" /> {t.nav.conditions} <ChevronDown size={15} className="transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
+        <LayoutGrid size={18} className="@max-[1359px]/bar:hidden" /> {translate('nav.conditions')} <ChevronDown size={15} className="transition-transform duration-200 [[data-state=open]_&]:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuContent sideOffset={14} align="start" className="min-w-72">
         {boot?.conditions.map((condition) => (

@@ -2,6 +2,7 @@
 // band). Signed in: the person's own dashboard (pages/home/Dashboard: schedule, next meal, report tiles, their eat-more list,
 // their plan card) — built from their saved plan. While the session is checked, this device's last answer picks the page.
 import { lazy, Suspense } from 'react';
+import { MemberBones } from '@/components/kit/routebones';
 import { useAuth, wasSignedIn } from '@/lib/auth';
 import type { Bootstrap } from '@/lib/types';
 import { Landing } from './home/Landing';
@@ -17,16 +18,10 @@ export default function Home({ boot }: { boot: Bootstrap }) {
   return (
     <main>
       <div className="page grid gap-12 pt-6 lg:gap-14">
-        {status === 'loading' && (
-          <div aria-busy="true" className="grid gap-4 md:grid-cols-[1fr_1.3fr_1fr]">
-            <span className="shimmer block h-[420px] rounded-xl" />
-            <span className="shimmer block h-[420px] rounded-xl" />
-            <span className="shimmer block h-[420px] rounded-xl max-md:hidden" />
-          </div>
-        )}
+        {status === 'loading' && <MemberBones />}
         {status === 'out' && <Landing boot={boot} />}
         {status === 'in' && (
-          <Suspense fallback={<span aria-busy="true" className="shimmer block h-[420px] rounded-xl" />}>
+          <Suspense fallback={<MemberBones />}>
             <Dashboard boot={boot} />
           </Suspense>
         )}

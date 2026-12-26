@@ -21,21 +21,21 @@ type Props = {
 };
 
 export function MealCard({ meal, entries, foods, verdicts, suggestions, onAdd, onRemove }: Props) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const [open, setOpen] = useState(false);
   const kcal = entries.reduce((sum, entry) => sum + (entry.nutrients.kcal ?? 0), 0);
   return (
     <section aria-labelledby={`meal-${meal}`} className="surface grid content-start gap-4 rounded-xl p-4 sm:p-6">
       <header className="flex items-baseline justify-between gap-3">
         <h2 id={`meal-${meal}`} className="text-title-3 font-bold">
-          {t.planner.meals[meal]}
+          {translate(`planner.meals.${meal}`)}
         </h2>
         <p className="numeral text-title-3">
           {num(Math.round(kcal))}
-          <small> {t.food.kcal}</small>
+          <small> {translate('food.kcal')}</small>
         </p>
       </header>
-      {entries.length === 0 && !open && <p className="text-subhead text-muted-foreground">{t.planner.emptyMeal}</p>}
+      {entries.length === 0 && !open && <p className="text-subhead text-muted-foreground">{translate('planner.emptyMeal')}</p>}
       <ul className="grid">
         {entries.map((entry) => (
           <li key={entry.id} className="flex items-center gap-3 border-b py-2.5 last:border-0">
@@ -45,7 +45,7 @@ export function MealCard({ meal, entries, foods, verdicts, suggestions, onAdd, o
               <span className="text-caption text-muted-foreground tabular-nums">{num(entry.grams)} g</span>
             </span>
             <span className="text-subhead font-semibold tabular-nums">{entry.nutrients.kcal === null ? '—' : num(Math.round(entry.nutrients.kcal))}</span>
-            <button type="button" onClick={() => void onRemove(entry.id)} aria-label={`${t.planner.remove}: ${entry.name}`} className="press grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-danger-soft hover:text-avoid-ink">
+            <button type="button" onClick={() => void onRemove(entry.id)} aria-label={`${translate('planner.remove')}: ${entry.name}`} className="press grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-danger-soft hover:text-avoid-ink">
               <Close size={16} />
             </button>
           </li>
@@ -56,12 +56,12 @@ export function MealCard({ meal, entries, foods, verdicts, suggestions, onAdd, o
       ) : (
         <div className="grid gap-3">
           <button type="button" onClick={() => setOpen(true)} className="press inline-flex h-11 w-fit items-center gap-2 rounded-full border border-dashed px-4 text-subhead font-semibold text-primary hover:bg-primary-soft">
-            <Plus size={17} /> {t.planner.addFood}
+            <Plus size={17} /> {translate('planner.addFood')}
           </button>
           {suggestions.length > 0 && (
             <div className="grid gap-2">
               <p className="flex items-center gap-1.5 text-caption font-semibold text-muted-foreground">
-                <Sparkles size={14} /> {t.planner.suggest}
+                <Sparkles size={14} /> {translate('planner.suggest')}
               </p>
               <ul className="flex flex-wrap gap-2">
                 {suggestions.map((food) => (

@@ -2,7 +2,7 @@
 // part being read opens out with its name; a pointer over another bead shows that name. A phone has its tab bar there instead.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft } from '@/components/icons/page';
+import { ArrowLeft } from '@/components/icons';
 import { useI18n } from '@/lib/i18n';
 import { reducedMotion } from '@/lib/utils';
 
@@ -64,13 +64,13 @@ function useReading(ids: string): { present: string[]; here: string } {
 const behavior = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');
 
 export function PageDock({ parts }: { parts: DockPart[] }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const live = useScrolledPast(SHOW_AFTER);
   const { present, here } = useReading(parts.map((part) => part.id).join(' '));
   const reached = present.indexOf(here);
   return createPortal(
     <div className="beads no-print" data-live={live || undefined} inert={!live}>
-      <nav aria-label={t.dock.parts}>
+      <nav aria-label={translate('dock.parts')}>
         {parts.filter((part) => present.includes(part.id)).map(({ id, label }, index) => (
           <button key={id} type="button" data-read={index < reached || undefined} aria-current={id === here ? 'true' : undefined} onClick={() => partOf(id)?.scrollIntoView({ behavior: behavior(), block: 'start' })}>
             <span className="bead" aria-hidden />
@@ -78,7 +78,7 @@ export function PageDock({ parts }: { parts: DockPart[] }) {
           </button>
         ))}
       </nav>
-      <button type="button" className="beads-top" aria-label={t.dock.top} title={t.dock.top} onClick={() => window.scrollTo({ top: 0, behavior: behavior() })}>
+      <button type="button" className="beads-top" aria-label={translate('dock.top')} title={translate('dock.top')} onClick={() => window.scrollTo({ top: 0, behavior: behavior() })}>
         <ArrowLeft size={17} className="rotate-90" />
       </button>
     </div>,

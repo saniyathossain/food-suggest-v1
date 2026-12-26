@@ -43,7 +43,7 @@ function useStuck() {
 }
 
 function Pill({ field, onOpen }: { field: FilterField; onOpen: () => void }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const names = field.picked.map((value) => field.options.find((option) => option.value === value)?.label ?? value);
   const rest = names.length - NAMED;
   return (
@@ -54,7 +54,7 @@ function Pill({ field, onOpen }: { field: FilterField; onOpen: () => void }) {
         <b>{names.slice(0, NAMED).join(', ')}</b>
         {rest > 0 && <small>+{num(rest)}</small>}
       </button>
-      <button type="button" aria-label={`${t.list.remove}: ${field.label}`} onClick={() => field.onSet([])} className="cursor-pointer">
+      <button type="button" aria-label={`${translate('list.remove')}: ${field.label}`} onClick={() => field.onSet([])} className="cursor-pointer">
         <X size={13} />
       </button>
     </li>
@@ -62,7 +62,7 @@ function Pill({ field, onOpen }: { field: FilterField; onOpen: () => void }) {
 }
 
 export function FilterBar<Sort extends string>({ label, query, onQuery, placeholder, fields, sort, count, busy = false, view, onReset }: Props<Sort>) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [opened, setOpened] = useState<string | null>(null);
   const { bar, stuck } = useStuck();
   // while the list is on its way its choices are not known yet: the key holds its place, so the line does not grow when they arrive
@@ -77,25 +77,25 @@ export function FilterBar<Sort extends string>({ label, query, onQuery, placehol
             <span className="sr-only">{label}</span>
             <input type="search" value={query} maxLength={80} placeholder={placeholder} onChange={(event) => onQuery(event.target.value)} />
             {query && (
-              <button type="button" aria-label={t.list.clearSearch} onClick={() => onQuery('')} className="cursor-pointer">
+              <button type="button" aria-label={translate('list.clearSearch')} onClick={() => onQuery('')} className="cursor-pointer">
                 <X size={14} />
               </button>
             )}
           </label>
           <FilterMenu fields={offered} opened={opened} onOpen={setOpened} count={count} />
-          <SortSelect label={t.list.sort} {...sort} />
+          <SortSelect label={translate('list.sort')} {...sort} />
           <span className="line-count" aria-live="polite">
             <Rolling text={count} />
           </span>
           {view && (
             <Segmented<ListView>
-              label={t.list.view}
+              label={translate('list.view')}
               value={view.value}
               onChange={view.onChange}
               className="view-switch"
               options={[
-                { value: 'grid', name: t.list.cards, label: <LayoutGrid size={17} /> },
-                { value: 'list', name: t.list.rows, label: <ListRows size={17} /> },
+                { value: 'grid', name: translate('list.cards'), label: <LayoutGrid size={17} /> },
+                { value: 'list', name: translate('list.rows'), label: <ListRows size={17} /> },
               ]}
             />
           )}
@@ -103,14 +103,14 @@ export function FilterBar<Sort extends string>({ label, query, onQuery, placehol
         {(asked.length > 0 || query.trim() !== '') && (
           <div className="asked-line">
             {asked.length > 0 && (
-              <ul className="asked-pills" aria-label={t.list.now}>
+              <ul className="asked-pills" aria-label={translate('list.now')}>
                 {asked.map((field) => (
                   <Pill key={field.key} field={field} onOpen={() => setOpened(field.key)} />
                 ))}
               </ul>
             )}
             <button type="button" className="quiet-btn cursor-pointer" onClick={onReset}>
-              {t.list.reset}
+              {translate('list.reset')}
             </button>
           </div>
         )}

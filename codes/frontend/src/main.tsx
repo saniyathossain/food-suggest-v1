@@ -5,6 +5,8 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { installChrome } from '@/lib/chrome';
 import { markDeviceStrain } from '@/lib/device';
 import { loadLanguage } from '@/lib/i18n';
+import { watchInstall } from '@/lib/install';
+import { keepForOffline } from '@/lib/offline';
 import { readPrefs } from '@/lib/prefs';
 import { installReveal } from '@/lib/reveal';
 import { banglaFontReady, warmOtherLanguage } from '@/lib/warm';
@@ -28,11 +30,25 @@ for (const name of ['alert', 'confirm', 'prompt'] as const) {
 markDeviceStrain();
 watchFirstScreen();
 installChrome();
+watchInstall();
+keepForOffline();
 const root = document.getElementById('root');
-// a Bangla reader's dictionary arrives before the first render (never an English flash); English needs no wait
-const startLang = readPrefs().lang;
-const ready = Promise.all([loadLanguage(startLang), startLang === 'bn' ? banglaFontReady() : undefined]).catch(() => undefined);
-if (root) void ready.then(() => render(root));
+const RETRY_MS = 3000;
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/** The reader's words are there before the first render (never a flash of the other language). When their file cannot be had, the other
+ * language does; with neither, the start screen stays and asks again. */
+async function wordsReady(): Promise<void> {
+  const lang = readPrefs().lang;
+  const words = loadLanguage(lang).catch(() => loadLanguage(lang === 'bn' ? 'en' : 'bn'));
+  try {
+    await Promise.all([words, lang === 'bn' ? banglaFontReady() : undefined]);
+  } catch {
+    await wait(RETRY_MS);
+    await wordsReady();
+  }
+}
+if (root) void wordsReady().then(() => render(root));
 
 function render(root: HTMLElement): void {
   installReveal(root);

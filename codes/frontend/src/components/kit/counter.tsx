@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { Minus, Plus } from '@/components/icons/page';
 import { IconButton } from '@/components/ui/icon-button';
-import { t, useI18n } from '@/lib/i18n';
+import { translate, useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = Readonly<{
@@ -48,7 +48,7 @@ export function Counter({ value, onChange, label, min = 0, max = 999, id, classN
   };
   return (
     <div className={cn('field inline-flex h-11 items-center gap-1 rounded-full px-1', className)}>
-      <IconButton icon={Minus} label={t('kit.counter.less', label)} tone="soft" disabled={value <= min} onPointerDown={() => press(-1)} onPointerUp={stop} onPointerLeave={stop} onClick={(event) => event.detail === 0 && latest.current(-1)} />
+      <IconButton icon={Minus} label={translate('kit.counter.less', label)} tone="soft" disabled={value <= min} onPointerDown={() => press(-1)} onPointerUp={stop} onPointerLeave={stop} onClick={(event) => event.detail === 0 && latest.current(-1)} />
       <input
         id={id}
         inputMode="numeric"
@@ -64,7 +64,7 @@ export function Counter({ value, onChange, label, min = 0, max = 999, id, classN
           act(event.shiftKey);
         }}
       />
-      <IconButton icon={Plus} label={t('kit.counter.more', label)} tone="soft" disabled={value >= max} onPointerDown={() => press(1)} onPointerUp={stop} onPointerLeave={stop} onClick={(event) => event.detail === 0 && latest.current(1)} />
+      <IconButton icon={Plus} label={translate('kit.counter.more', label)} tone="soft" disabled={value >= max} onPointerDown={() => press(1)} onPointerUp={stop} onPointerLeave={stop} onClick={(event) => event.detail === 0 && latest.current(1)} />
     </div>
   );
 }

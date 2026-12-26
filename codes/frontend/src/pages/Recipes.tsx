@@ -14,6 +14,7 @@ import { ErrorBox } from '@/components/kit/loaderror';
 import { RevealMore, useReveal } from '@/components/kit/reveal';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { endpoints, useResource } from '@/lib/api';
+import { useShuffle } from '@/lib/shuffle';
 import { useI18n } from '@/lib/i18n';
 import { usePersisted } from '@/lib/persisted';
 import { usePrefs } from '@/lib/prefs';
@@ -30,7 +31,7 @@ const QUICK = 30;
 const FIRST = 2;
 
 export default function Recipes() {
-  const { t, lang, num } = useI18n();
+  const { translate, lang, num } = useI18n();
   const { profile } = usePrefs();
   const mine = profile?.conditions ?? [];
   const { data, error } = useResource<Card[]>(endpoints.recipes(lang));
@@ -58,6 +59,7 @@ export default function Recipes() {
   const videos = data?.filter((recipe) => recipe.has_video).length ?? 0;
   const active = Number(needle !== '') + kinds.length + levels.length + Number(within > 0) + Number(video) + Number(forMe);
   const reveal = useReveal(shown, `${kinds.join()}${levels.join()}${within}${video}${forMe}${needle}${sort}`, 12);
+  const list = useShuffle<HTMLDivElement>();
   const filtering = active > 0;
   const reset = () => {
     setQuery('');
@@ -68,12 +70,12 @@ export default function Recipes() {
     setForMe(false);
   };
   const fields: FilterField[] = [
-    { key: 'kind', label: t.recipes.mealType, icon: Utensils, picked: kinds, onSet: (values) => setKinds(values as RecipeKind[]), options: KINDS.map((item) => ({ value: item, label: t.recipes.kinds[item], count: count('kind', (recipe) => recipe.kind === item) })) },
-    { key: 'level', label: t.recipes.difficultyTitle, icon: ChefHat, picked: levels, onSet: (values) => setLevels(values as Difficulty[]), options: LEVELS.map((item) => ({ value: item, label: t.recipes.difficulty[item], count: count('level', (recipe) => recipe.difficulty === item) })) },
-    { key: 'time', label: t.list.time, icon: Clock, single: true, picked: within ? [String(within)] : [], onSet: ([value]) => setWithin(Number(value ?? 0)), options: TIMES.map((minutes) => ({ value: String(minutes), label: t.list.under.replace('{n}', num(minutes)), count: count('time', (recipe) => recipe.minutes <= minutes) })) },
+    { key: 'kind', label: translate('recipes.mealType'), icon: Utensils, picked: kinds, onSet: (values) => setKinds(values as RecipeKind[]), options: KINDS.map((item) => ({ value: item, label: translate(`recipes.kinds.${item}`), count: count('kind', (recipe) => recipe.kind === item) })) },
+    { key: 'level', label: translate('recipes.difficultyTitle'), icon: ChefHat, picked: levels, onSet: (values) => setLevels(values as Difficulty[]), options: LEVELS.map((item) => ({ value: item, label: translate(`recipes.difficulty.${item}`), count: count('level', (recipe) => recipe.difficulty === item) })) },
+    { key: 'time', label: translate('list.time'), icon: Clock, single: true, picked: within ? [String(within)] : [], onSet: ([value]) => setWithin(Number(value ?? 0)), options: TIMES.map((minutes) => ({ value: String(minutes), label: translate('list.under', { n: num(minutes) }), count: count('time', (recipe) => recipe.minutes <= minutes) })) },
     {
       key: 'show',
-      label: t.list.show,
+      label: translate('list.show'),
       icon: Star,
       picked: [...(video ? ['video'] : []), ...(forMe ? ['mine'] : [])],
       onSet: (values) => {
@@ -81,8 +83,8 @@ export default function Recipes() {
         setForMe(values.includes('mine'));
       },
       options: [
-        { value: 'video', label: t.list.video, count: count('video', (recipe) => recipe.has_video), icon: <Youtube size={17} /> },
-        ...(mine.length > 0 ? [{ value: 'mine', label: t.recipes.forMe, count: count('mine', fits), icon: <Leaf size={17} /> }] : []),
+        { value: 'video', label: translate('list.video'), count: count('video', (recipe) => recipe.has_video), icon: <Youtube size={17} /> },
+        ...(mine.length > 0 ? [{ value: 'mine', label: translate('recipes.forMe'), count: count('mine', fits), icon: <Leaf size={17} /> }] : []),
       ],
     },
   ];
@@ -91,26 +93,26 @@ export default function Recipes() {
     <main className="page grid gap-6">
       <Stage
         color="var(--mango)"
-        title={t.stage.recipes}
-        soft={t.stage.recipesSoft}
-        lead={t.recipes.lead}
-        caption={t.stage.recipesQuick.replace('{n}', num(QUICK))}
+        title={translate('stage.recipes')}
+        soft={translate('stage.recipesSoft')}
+        lead={translate('recipes.lead')}
+        caption={translate('stage.recipesQuick', { n: num(QUICK) })}
         part={data?.filter((recipe) => recipe.minutes <= QUICK).length}
         total={data?.length ?? 0}
         rows={[
-          { label: t.recipes.difficulty.easy, part: data?.filter((recipe) => recipe.difficulty === 'easy').length ?? 0 },
-          { label: t.list.video, part: videos },
+          { label: translate('recipes.difficulty.easy'), part: data?.filter((recipe) => recipe.difficulty === 'easy').length ?? 0 },
+          { label: translate('list.video'), part: videos },
         ]}
         plate={<PlateOfPhoto dish={served && { href: `/recipe/${served.slug}`, name: served.title, src: served.image ?? '' }} />}
       />
       <FilterBar
-        label={t.recipes.title}
+        label={translate('recipes.title')}
         query={query}
         onQuery={setQuery}
-        placeholder={t.recipes.search}
+        placeholder={translate('recipes.search')}
         fields={fields}
-        sort={{ value: sort, onChange: setSort, options: RECIPE_SORTS.map((item) => ({ value: item, label: t.list.sorts[item] })) }}
-        count={shown ? t.recipes.count.replace('{n}', num(shown.length)) : ''}
+        sort={{ value: sort, onChange: setSort, options: RECIPE_SORTS.map((item) => ({ value: item, label: translate(`list.sorts.${item}`) })) }}
+        count={shown ? translate('recipes.count', { n: num(shown.length) }) : ''}
         busy={!data}
         onReset={reset}
       />
@@ -121,9 +123,9 @@ export default function Recipes() {
           <section aria-labelledby="recommended-title" className="grid gap-3">
             <h2 id="recommended-title" className="flex items-center gap-2.5 text-title-3 font-bold">
               <span className="tile size-9 rounded-md [--tone:var(--mango)]"><Leaf size={17} /></span>
-              {t.recipes.recommended}
+              {translate('recipes.recommended')}
             </h2>
-            <Carousel label={t.recipes.recommended} previous={t.common.previous} next={t.common.next}>
+            <Carousel label={translate('recipes.recommended')} previous={translate('common.previous')} next={translate('common.next')}>
               {recommended.map((recipe, index) => (
                 <RecipeCard key={recipe.slug} recipe={recipe} eager={index < FIRST} mine={mine} sizes={SIZES} className="w-[min(78vw,290px)]" />
               ))}
@@ -134,19 +136,19 @@ export default function Recipes() {
           <section aria-labelledby="all-title" className="grid gap-3">
             <h2 id="all-title" className="flex items-center gap-2.5 text-title-3 font-bold">
               <span className="tile size-9 rounded-md [--tone:var(--mango)]"><ChefHat size={17} /></span>
-              {t.recipes.allRecipes}
+              {translate('recipes.allRecipes')}
             </h2>
             {shown.length === 0 && (
               <EmptyState
                 icon={ChefHat}
-                title={t.journey.empty.recipesTitle}
-                lead={t.journey.empty.recipesLead}
-                primary={{ label: t.list.reset, onClick: reset }}
-                secondary={{ label: t.journey.empty.foods, href: '/foods' }}
+                title={translate('journey.empty.recipesTitle')}
+                lead={translate('journey.empty.recipesLead')}
+                primary={{ label: translate('list.reset'), onClick: reset }}
+                secondary={{ label: translate('journey.empty.foods'), href: '/foods' }}
               />
             )}
             {shown.length > 0 && (
-              <div className="rise grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div ref={list} className="rise grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {reveal.visible?.map((recipe) => (
                   <RecipeCard key={recipe.slug} recipe={recipe} mine={mine} sizes={SIZES} />
                 ))}

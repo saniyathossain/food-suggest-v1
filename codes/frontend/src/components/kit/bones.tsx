@@ -1,10 +1,7 @@
-// Placeholders shaped like the content they stand for (Shell Console's bones): the same boxes, sizes and gaps as the real thing, so
-// nothing jumps when the data lands. The shimmer is one calm wave; under reduced motion it is a still block.
+// Placeholders shaped like the content they stand for: the same boxes, sizes and gaps as the real thing, so nothing jumps when the data
+// lands. One layer paints them all (kit/ink.tsx).
+import { Bone, Bones } from '@/components/kit/ink';
 import { cn } from '@/lib/utils';
-
-export function Bone({ className = '' }: Readonly<{ className?: string | undefined }>) {
-  return <span aria-hidden className={cn('shimmer block', !/(^|\s)rounded/.test(className) && 'rounded-md', className)} />;
-}
 
 /** A line of text. */
 export function TextBone({ className = '' }: Readonly<{ className?: string | undefined }>) {
@@ -56,29 +53,29 @@ export function TitleBone() {
 /** A grid of cards. */
 export function GridBones({ count = 6, ratio, className }: Readonly<{ count?: number | undefined; ratio?: string | undefined; className?: string | undefined }>) {
   return (
-    <div aria-busy="true" className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
+    <Bones className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
       {Array.from({ length: count }, (_, index) => (
         <CardBone key={index} ratio={ratio} />
       ))}
-    </div>
+    </Bones>
   );
 }
 
 /** A shelf of cards (a carousel). */
 export function ShelfBones({ count = 4 }: Readonly<{ count?: number | undefined }>) {
   return (
-    <div aria-busy="true" className="flex gap-4 overflow-hidden">
+    <Bones className="flex gap-4 overflow-hidden">
       {Array.from({ length: count }, (_, index) => (
         <CardBone key={index} ratio="aspect-[4/3]" className="w-[min(78vw,280px)] shrink-0" />
       ))}
-    </div>
+    </Bones>
   );
 }
 
 /** Verdict lanes (components/Lanes.tsx): a tinted header with its tile, then food rows; a side-scrolling rail on a phone. */
 export function LaneBones({ count = 4 }: Readonly<{ count?: number | undefined }>) {
   return (
-    <div aria-busy="true" className="rail -mx-4 items-start gap-4 px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4 [&>*]:shrink-0">
+    <Bones className="rail -mx-4 items-start gap-4 px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4 [&>*]:shrink-0">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="surface flex w-[min(84vw,360px)] flex-col overflow-hidden rounded-xl md:w-auto">
           <div className="mb-2 flex items-center gap-3 bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)] p-4">
@@ -96,7 +93,7 @@ export function LaneBones({ count = 4 }: Readonly<{ count?: number | undefined }
           </div>
         </div>
       ))}
-    </div>
+    </Bones>
   );
 }
 
@@ -123,12 +120,12 @@ export function FoodCardBone({ ratio = 'aspect-[16/9]' }: Readonly<{ ratio?: str
 /** The food lookup grid: the same columns as the results. */
 export function FoodGridBones({ count = 8 }: Readonly<{ count?: number | undefined }>) {
   return (
-    <div aria-busy="true" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 2xl:gap-8">
+    <Bones className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 2xl:gap-8">
       <TextBone className="col-span-full -mb-3 h-3 w-20" />
       {Array.from({ length: count }, (_, index) => (
         <FoodCardBone key={index} />
       ))}
-    </div>
+    </Bones>
   );
 }
 
@@ -158,13 +155,13 @@ export function RecipeCardBone({ className }: Readonly<{ className?: string | un
 /** The recipes page under its banner: the recommended shelf, then the full grid. */
 export function RecipeListBones() {
   return (
-    <div aria-busy="true" className="grid gap-12">
+    <Bones className="grid gap-12">
       <div className="grid gap-3">
         <div className="flex items-center gap-2.5">
           <Bone className="size-8 rounded-lg" />
           <TextBone className="h-4 w-32" />
         </div>
-        <div className="flex gap-4 overflow-hidden">
+        <div data-cut className="flex gap-4 overflow-hidden">
           {[0, 1, 2, 3].map((index) => (
             <RecipeCardBone key={index} className="w-[min(78vw,290px)] shrink-0" />
           ))}
@@ -177,7 +174,7 @@ export function RecipeListBones() {
           <RecipeCardBone />
         </div>
       </div>
-    </div>
+    </Bones>
   );
 }
 
@@ -204,21 +201,21 @@ function ArticleCardBone({ lead = false }: Readonly<{ lead?: boolean }>) {
 /** The reading list: the lead article wide, the rest three across. */
 export function ArticleListBones() {
   return (
-    <div aria-busy="true" className="grid gap-5">
+    <Bones className="grid gap-5">
       <ArticleCardBone lead />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <ArticleCardBone />
         <ArticleCardBone />
         <ArticleCardBone />
       </div>
-    </div>
+    </Bones>
   );
 }
 
 /** The plans (pages/Pricing.tsx): name, summary, price, eight feature rows, the button. */
 export function TierBones() {
   return (
-    <div aria-busy="true" className="grid gap-5 md:grid-cols-3">
+    <Bones className="grid gap-5 md:grid-cols-3">
       {[0, 1, 2].map((index) => (
         <div key={index} className="surface grid content-start gap-5 rounded-xl p-6">
           <div className="grid gap-2">
@@ -237,6 +234,6 @@ export function TierBones() {
           <Bone className="h-10 w-full rounded-full" />
         </div>
       ))}
-    </div>
+    </Bones>
   );
 }

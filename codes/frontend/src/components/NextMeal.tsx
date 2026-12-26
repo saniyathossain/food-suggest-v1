@@ -34,7 +34,7 @@ export function useNextSlot(boot: Bootstrap, own?: Slots) {
 
 /** The way to the next meal: how much of the gap since the last one has passed (0 to 1), and the time left in words. */
 export function useMealClock(boot: Bootstrap, own?: Slots) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const { slots, next, current } = useNextSlot(boot, own);
   if (!next) return null;
   const previous = slots[slots.indexOf(next) - 1];
@@ -46,16 +46,16 @@ export function useMealClock(boot: Bootstrap, own?: Slots) {
   const hours = Math.floor(left / 60);
   const eta = (
     <>
-      {hours > 0 && <>{digits(String(hours), lang)} <small>{t.common.h}</small> </>}
-      {digits(String(left % 60), lang)} <small>{t.common.min}</small>
+      {hours > 0 && <>{digits(String(hours), lang)} <small>{translate('common.h')}</small> </>}
+      {digits(String(left % 60), lang)} <small>{translate('common.min')}</small>
     </>
   );
-  return { next, share, isNow, eta: isNow ? <>{t.widget.now}</> : eta, time: clock(next.time, lang) };
+  return { next, share, isNow, eta: isNow ? <>{translate('widget.now')}</> : eta, time: clock(next.time, lang) };
 }
 
 /** The next meal as a pill on the hero photo: a ring filling toward it, its name and time, and how long until. */
 export function NextMeal({ boot }: { boot: Bootstrap }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const { profile } = usePrefs();
   const meal = useMealClock(boot);
   // everyday clock meals only: a fasting mode (Ramadan, 16:8) has its own times, shown on the plan
@@ -69,7 +69,7 @@ export function NextMeal({ boot }: { boot: Bootstrap }) {
       </span>
       <span className="grid leading-tight">
         <small className="text-footnote text-muted-foreground">
-          {t.widget.nextMeal} · {meal.time}
+          {translate('widget.nextMeal')} · {meal.time}
         </small>
         <strong className="text-callout">{meal.next.name}</strong>
       </span>

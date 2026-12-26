@@ -8,27 +8,27 @@ import { cn } from '@/lib/utils';
 const round = (value: number) => Math.round(value * 10) / 10;
 
 export function DayTotals({ day }: { day: DayLog }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const kcal = day.meters.find((meter) => meter.key === 'kcal');
   const left = kcal ? Math.round(kcal.target - kcal.amount) : null;
   const macros = [
-    { key: 'protein', label: t.food.protein, value: day.totals.protein_g ?? 0, color: 'var(--river)' },
-    { key: 'carbs', label: t.food.carbs, value: day.totals.carb_g ?? 0, color: 'var(--saffron)' },
-    { key: 'fat', label: t.food.fat, value: day.totals.fat_g ?? 0, color: 'var(--coral)' },
+    { key: 'protein', label: translate('food.protein'), value: day.totals.protein_g ?? 0, color: 'var(--river)' },
+    { key: 'carbs', label: translate('food.carbs'), value: day.totals.carb_g ?? 0, color: 'var(--saffron)' },
+    { key: 'fat', label: translate('food.fat'), value: day.totals.fat_g ?? 0, color: 'var(--coral)' },
   ];
   return (
-    <section aria-label={t.planner.today} className="surface grid gap-6 rounded-xl p-5 sm:p-7 lg:grid-cols-[minmax(0,27rem)_1fr]">
+    <section aria-label={translate('planner.today')} className="surface grid gap-6 rounded-xl p-5 sm:p-7 lg:grid-cols-[minmax(0,27rem)_1fr]">
       <div className="grid content-center justify-items-start gap-3">
         <Donut
           data={macros}
           total={num(Math.round(day.totals.kcal ?? 0))}
-          center={t.food.kcal}
+          center={translate('food.kcal')}
           format={(value) => `${num(round(value))} g`}
-          ariaLabel={t.planner.today}
+          ariaLabel={translate('planner.today')}
         />
         {left !== null && (
           <p className={cn('text-subhead font-semibold', left < 0 ? 'text-limit-ink' : 'text-recommended-ink')}>
-            {left < 0 ? t.planner.over.replace('{n}', num(-left)) : t.planner.left.replace('{n}', num(left))}
+            {left < 0 ? translate('planner.over', { n: num(-left) }) : translate('planner.left', { n: num(left) })}
           </p>
         )}
       </div>
@@ -37,7 +37,7 @@ export function DayTotals({ day }: { day: DayLog }) {
           {day.meters.filter((meter) => meter.key !== 'kcal').map((meter) => (
             <li key={meter.key} className="grid gap-1">
               <p className="flex items-baseline justify-between text-footnote">
-                <span className="text-muted-foreground">{t.planner.meters[meter.key]}</span>
+                <span className="text-muted-foreground">{translate(`planner.meters.${meter.key}`)}</span>
                 <span className={cn('tabular-nums', meter.over && 'font-semibold text-limit-ink')}>
                   {num(round(meter.amount))} / {num(round(meter.target))} {meter.unit}
                 </span>

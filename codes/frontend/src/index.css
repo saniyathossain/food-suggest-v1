@@ -20,6 +20,7 @@
 @import './styles/base.css';
 @import './styles/utilities.css';
 @import './styles/motion.css';
+@import './styles/ink.css';
 @import './styles/lens.css';
 @import './styles/type.css';
 @import './styles/glass.css';
@@ -37,3 +38,6 @@
 @import './styles/fasting.css';
 @import './styles/menu.css';
 @import './styles/account.css';
+@import './styles/trend.css';
+@import './styles/dash.css';
+@import './styles/graphs.css';

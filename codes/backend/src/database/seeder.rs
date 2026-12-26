@@ -26,6 +26,7 @@ const RECIPES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/databas
 const POSTS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/posts.sql"));
 const WORDING: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_siyam.sql"));
 const WORDING_SUHOOR: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_suhoor.sql"));
+const WORDING_NATURAL: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_natural.sql"));
 const PLAIN_WORDING: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_plain.sql"));
 const ACCOUNTS_MEDICINES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/accounts_medicines.sql"));
 const RECIPES_MORE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_more.sql"));
@@ -254,6 +255,7 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     transaction.execute_unprepared(PLAIN_WORDING).await?;
     // after every seed that writes words
     transaction.execute_unprepared(WORDING_SUHOOR).await?;
+    transaction.execute_unprepared(WORDING_NATURAL).await?;
     transaction.commit().await?;
     Ok(true)
 }

@@ -2,7 +2,8 @@
 // papaya pane.
 import { Icon } from '@/components/icons';
 import { Lightbulb } from '@/components/icons/page';
-import { Bone, TextBone } from '@/components/kit/bones';
+import { TextBone } from '@/components/kit/bones';
+import { Bone } from '@/components/kit/ink';
 import { useI18n } from '@/lib/i18n';
 import { pickForToday, usePlan } from '@/lib/plan';
 import { usePrefs } from '@/lib/prefs';
@@ -11,7 +12,7 @@ import type { Profile } from '@/lib/types';
 const GENERAL: Profile = { country: 'BD', age: 35, gender: 'female', conditions: [] };
 
 export function Tip() {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const { profile } = usePrefs();
   const { data, error } = usePlan(profile ?? GENERAL, lang);
   if (error) return null;
@@ -23,7 +24,7 @@ export function Tip() {
         {habit ? <Icon name={habit.icon} size={22} /> : <Lightbulb size={22} />}
       </span>
       <div className="grid min-w-0 gap-1.5">
-        <h2 id="tip-title" className="text-footnote font-semibold text-muted-foreground">{t.home.tip}</h2>
+        <h2 id="tip-title" className="text-footnote font-semibold text-muted-foreground">{translate('home.tip')}</h2>
         {!habit && (
           <>
             <Bone className="h-6 w-2/3" />

@@ -9,9 +9,10 @@ import { FilterChip } from '@/components/kit/filterchip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ApiError, send } from '@/lib/api';
+import { send } from '@/lib/api';
 import { feature } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
+import { whyRefused } from '@/lib/refusal';
 import type { FoodTiming, Me, MedicineCard, MedicineDetail, MedicineHit, MedicinePage, Person } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -27,7 +28,7 @@ function asHit(card: MedicineCard): MedicineHit {
 /** Search by brand or generic (anywhere in the name), with common medicines suggested before typing and, always at the end, a row to
     add what was typed as the person's own medicine: nothing is ever "not allowed", and what is not in the library is still kept. */
 function Search({ onPick, onOwn }: { onPick: (hit: MedicineHit) => void; onOwn: (name: string) => void }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const [text, setText] = useState('');
   const [hits, setHits] = useState<MedicineHit[]>([]);
   const [suggested, setSuggested] = useState<MedicineHit[]>([]);
@@ -58,11 +59,11 @@ function Search({ onPick, onOwn }: { onPick: (hit: MedicineHit) => void; onOwn: 
   };
   return (
     <div className="grid gap-2">
-      <Label htmlFor="med-search">{t.meds.search}</Label>
-      <Input id="med-search" placeholder={t.ph.medSearch} value={text} onChange={(event) => setText(event.target.value)} autoComplete="off" maxLength={80} />
+      <Label htmlFor="med-search">{translate('meds.search')}</Label>
+      <Input id="med-search" placeholder={translate('ph.medSearch')} value={text} onChange={(event) => setText(event.target.value)} autoComplete="off" maxLength={80} />
       {typed.length < 2 && suggested.length > 0 && (
-        <div className="grid gap-1.5" role="group" aria-label={t.meds.suggested}>
-          <p className="text-footnote font-bold text-muted-foreground">{t.meds.suggested}</p>
+        <div className="grid gap-1.5" role="group" aria-label={translate('meds.suggested')}>
+          <p className="text-footnote font-bold text-muted-foreground">{translate('meds.suggested')}</p>
           <div className="flex flex-wrap gap-2">
             {suggested.map((hit) => (
               <button key={hit.generic.slug} type="button" className="chip press" onClick={() => choose(hit)}>
@@ -73,7 +74,7 @@ function Search({ onPick, onOwn }: { onPick: (hit: MedicineHit) => void; onOwn: 
         </div>
       )}
       {typed.length >= 2 && (
-        <ul role="listbox" aria-label={t.meds.search} className="grid max-h-80 overflow-y-auto overscroll-contain rounded-xl border bg-card">
+        <ul role="listbox" aria-label={translate('meds.search')} className="grid max-h-80 overflow-y-auto overscroll-contain rounded-xl border bg-card">
           {hits.map((hit) => (
             <li key={`${hit.medicine_id ?? 'g'}-${hit.generic.slug}`}>
               <button type="button" onClick={() => choose(hit)} className="grid w-full gap-0.5 px-3.5 py-2.5 text-start transition-colors hover:bg-accent">
@@ -88,10 +89,10 @@ function Search({ onPick, onOwn }: { onPick: (hit: MedicineHit) => void; onOwn: 
               </button>
             </li>
           ))}
-          {searched && hits.length === 0 && <li className="px-3.5 py-2.5 text-footnote text-muted-foreground">{t.meds.noMatch}</li>}
+          {searched && hits.length === 0 && <li className="px-3.5 py-2.5 text-footnote text-muted-foreground">{translate('meds.noMatch')}</li>}
           <li className="border-t">
             <button type="button" onClick={() => { onOwn(typed); setText(''); }} className="flex w-full items-center gap-2.5 px-3.5 py-3 text-start text-subhead font-semibold text-primary transition-colors hover:bg-accent">
-              <Plus size={16} aria-hidden /> <span className="min-w-0 flex-1 truncate">{t.meds.addOwn.replace('{name}', typed)}</span>
+              <Plus size={16} aria-hidden /> <span className="min-w-0 flex-1 truncate">{translate('meds.addOwn', { name: typed })}</span>
             </button>
           </li>
         </ul>
@@ -101,7 +102,7 @@ function Search({ onPick, onOwn }: { onPick: (hit: MedicineHit) => void; onOwn: 
 }
 
 export function MedicinesPanel({ me, person, preset = '', onChanged }: { me: Me; person: Person; preset?: string; onChanged: () => void }) {
-  const { t, lang } = useI18n();
+  const { translate, words, lang } = useI18n();
   const [picked, setPicked] = useState<MedicineHit | null>(null);
   const [custom, setCustom] = useState('');
   const [dose, setDose] = useState('');
@@ -120,7 +121,7 @@ export function MedicinesPanel({ me, person, preset = '', onChanged }: { me: Me;
       })
       .catch(() => undefined);
   }, [preset, lang]);
-  if (feature(me, 'medicines') === 0) return <UpgradeCard text={t.tiers.limitedMedicines} />;
+  if (feature(me, 'medicines') === 0) return <UpgradeCard text={translate('tiers.limitedMedicines')} />;
   const pick = (hit: MedicineHit) => {
     setPicked(hit);
     setCustom('');
@@ -146,7 +147,7 @@ export function MedicinesPanel({ me, person, preset = '', onChanged }: { me: Me;
       setStarted('');
       onChanged();
     } catch (failure) {
-      setError(failure instanceof ApiError ? Object.values(failure.fields)[0] ?? failure.message : String(failure));
+      setError(whyRefused(failure, translate));
     } finally {
       setBusy(false);
     }
@@ -159,9 +160,9 @@ export function MedicinesPanel({ me, person, preset = '', onChanged }: { me: Me;
   const stopped = person.medicines.filter((item) => item.stopped_on);
   return (
     <div className="grid gap-6">
-      <p className="max-w-[65ch] text-subhead text-muted-foreground">{t.meds.lead}</p>
+      <p className="max-w-[65ch] text-subhead text-muted-foreground">{translate('meds.lead')}</p>
       <ul className="grid gap-3 md:grid-cols-2">
-        {current.length === 0 && <li className="text-subhead text-muted-foreground">{t.meds.empty}</li>}
+        {current.length === 0 && <li className="text-subhead text-muted-foreground">{translate('meds.empty')}</li>}
         {[...current, ...stopped].map((item) => (
           <li key={item.id} className={cn('grid gap-2 rounded-2xl border bg-card p-4', item.stopped_on && 'opacity-60')}>
             <div className="flex items-start gap-3">
@@ -181,66 +182,66 @@ export function MedicinesPanel({ me, person, preset = '', onChanged }: { me: Me;
             <p className="flex flex-wrap gap-1.5 text-caption font-semibold">
               {item.dose_text && <span className="rounded-full bg-muted px-2 py-0.5">{item.dose_text}</span>}
               {item.times.map((time) => (
-                <span key={time} className="rounded-full bg-muted px-2 py-0.5">{t.meds.timeOptions[time as (typeof TIMES)[number]] ?? time}</span>
+                <span key={time} className="rounded-full bg-muted px-2 py-0.5">{words.meds.timeOptions[time as (typeof TIMES)[number]] ?? time}</span>
               ))}
-              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-primary">{t.meds.foodOptions[item.food_timing]}</span>
-              {item.stopped_on && <span className="rounded-full bg-muted px-2 py-0.5">{t.meds.stoppedOn} {item.stopped_on}</span>}
+              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-primary">{translate(`meds.foodOptions.${item.food_timing}`)}</span>
+              {item.stopped_on && <span className="rounded-full bg-muted px-2 py-0.5">{translate('meds.stoppedOn')} {item.stopped_on}</span>}
             </p>
             {item.generic?.how_to_take && (
               <p className="text-footnote text-muted-foreground">
-                <b className="font-semibold text-foreground">{t.meds.label}:</b> {item.generic.how_to_take}
+                <b className="font-semibold text-foreground">{translate('meds.label')}:</b> {item.generic.how_to_take}
               </p>
             )}
             {!item.stopped_on && (
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => void stop(item.id, false)}>{t.meds.stop}</Button>
-                <Button variant="ghost" size="sm" onClick={() => void stop(item.id, true)}>{t.meds.remove}</Button>
+                <Button variant="outline" size="sm" onClick={() => void stop(item.id, false)}>{translate('meds.stop')}</Button>
+                <Button variant="ghost" size="sm" onClick={() => void stop(item.id, true)}>{translate('meds.remove')}</Button>
               </div>
             )}
           </li>
         ))}
       </ul>
       <section className="surface grid gap-4 rounded-2xl p-5">
-        <h3 className="text-headline">{t.meds.add}</h3>
+        <h3 className="text-headline">{translate('meds.add')}</h3>
         {picked || custom ? (
           <p className="flex flex-wrap items-center gap-2 rounded-xl bg-primary-soft p-3 text-subhead">
             <strong>{picked ? (picked.brand ?? picked.generic.name) : custom}</strong> {picked?.strength && `· ${picked.strength}`}
-            <span className="text-muted-foreground">{picked ? picked.generic.group : t.meds.own}</span>
-            <button type="button" className="ms-auto text-footnote font-semibold text-primary" onClick={() => { setPicked(null); setCustom(''); }}>{t.meds.remove}</button>
+            <span className="text-muted-foreground">{picked ? picked.generic.group : translate('meds.own')}</span>
+            <button type="button" className="ms-auto text-footnote font-semibold text-primary" onClick={() => { setPicked(null); setCustom(''); }}>{translate('meds.remove')}</button>
           </p>
         ) : (
           <Search onPick={pick} onOwn={(name) => { setPicked(null); setCustom(name); }} />
         )}
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
-            <Label htmlFor="med-dose">{t.meds.dose}</Label>
-            <Input id="med-dose" placeholder={t.ph.dose} value={dose} onChange={(event) => setDose(event.target.value)} />
+            <Label htmlFor="med-dose">{translate('meds.dose')}</Label>
+            <Input id="med-dose" placeholder={translate('ph.dose')} value={dose} onChange={(event) => setDose(event.target.value)} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="med-start">{t.meds.started}</Label>
-            <DatePicker id="med-start" label={t.meds.started} value={started} max={today()} onChange={setStarted} clearable />
+            <Label htmlFor="med-start">{translate('meds.started')}</Label>
+            <DatePicker id="med-start" label={translate('meds.started')} value={started} max={today()} onChange={setStarted} clearable />
           </div>
         </div>
-        <p className="-mt-2 text-footnote text-muted-foreground">{t.meds.doseHint}</p>
+        <p className="-mt-2 text-footnote text-muted-foreground">{translate('meds.doseHint')}</p>
         <fieldset className="grid gap-2">
-          <legend className="mb-0.5 text-footnote font-bold text-muted-foreground">{t.meds.times}</legend>
+          <legend className="mb-0.5 text-footnote font-bold text-muted-foreground">{translate('meds.times')}</legend>
           <div className="flex flex-wrap gap-2">
             {TIMES.map((time) => (
-              <FilterChip key={time} on={times.includes(time)} onClick={() => setTimes((now) => (now.includes(time) ? now.filter((item) => item !== time) : [...now, time]))} label={t.meds.timeOptions[time]} />
+              <FilterChip key={time} on={times.includes(time)} onClick={() => setTimes((now) => (now.includes(time) ? now.filter((item) => item !== time) : [...now, time]))} label={translate(`meds.timeOptions.${time}`)} />
             ))}
           </div>
         </fieldset>
         <fieldset className="grid gap-2">
-          <legend className="mb-0.5 text-footnote font-bold text-muted-foreground">{t.meds.food}</legend>
-          <div role="radiogroup" aria-label={t.meds.food} className="flex flex-wrap gap-2">
+          <legend className="mb-0.5 text-footnote font-bold text-muted-foreground">{translate('meds.food')}</legend>
+          <div role="radiogroup" aria-label={translate('meds.food')} className="flex flex-wrap gap-2">
             {TIMINGS.map((value) => (
-              <FilterChip key={value} on={timing === value} onClick={() => setTiming(value)} label={t.meds.foodOptions[value]} />
+              <FilterChip key={value} on={timing === value} onClick={() => setTiming(value)} label={translate(`meds.foodOptions.${value}`)} />
             ))}
           </div>
         </fieldset>
         {error && <p role="alert" className="text-footnote text-avoid-ink">{error}</p>}
         <Button onClick={() => void add()} state={busy ? 'busy' : 'idle'} disabled={!picked && !custom.trim()} className="w-fit">
-          {t.meds.add}
+          {translate('meds.add')}
         </Button>
       </section>
     </div>

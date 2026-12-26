@@ -16,9 +16,9 @@ export const plateOf = (treat: TreatDay) => treat.plates[0] ?? treat.lighter[0];
 
 /** "Friday 1 January, Lunch: Kacchi biryani"; null while there is nothing to tell. */
 export function useTreatLine(boot: Bootstrap, treat: TreatDay | null | undefined): string | null {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const plate = treat && plateOf(treat);
   if (!treat?.next || !plate) return null;
-  const day = treat.next.is_today ? t.treat.today : dayWords(treat.next.day, lang, 'long');
-  return t.treat.line.replace('{day}', day).replace('{meal}', mealName(boot, treat.meal)).replace('{dish}', plate.name);
+  const day = treat.next.is_today ? translate('treat.today') : dayWords(treat.next.day, lang, 'long');
+  return translate('treat.line', { day, meal: mealName(boot, treat.meal), dish: plate.name });
 }

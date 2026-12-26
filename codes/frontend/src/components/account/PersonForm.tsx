@@ -6,16 +6,17 @@ import { Button } from '@/components/ui/button';
 import { ApiError, send } from '@/lib/api';
 import { feature } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
+import { whyRefused } from '@/lib/refusal';
 import { bodyOf, draftOf, sameDraft, type PersonDraft } from '@/lib/persondraft';
 import type { Bootstrap, Me, Person } from '@/lib/types';
 
 type Props = { boot: Bootstrap; me: Me; person: Person | null; onSaved: (id: number) => void; onDirty: (dirty: boolean) => void };
 
 export function PersonForm({ boot, me, person, onSaved, onDirty }: Props) {
-  const { t } = useI18n();
+  const { translate, words } = useI18n();
   // id 0 is a draft (from the quick builder on Today): it is created, not updated
   const saved = person && person.id > 0 ? person : null;
-  const [first] = useState(() => draftOf(person, me.name || t.account.me));
+  const [first] = useState(() => draftOf(person, me.name || translate('account.me')));
   const [draft, setDraft] = useState<PersonDraft>(first);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -33,8 +34,8 @@ export function PersonForm({ boot, me, person, onSaved, onDirty }: Props) {
       onSaved(row.id);
     } catch (error) {
       // the server names the field; the words come from the reader's language
-      const fields = error instanceof ApiError ? Object.entries(error.fields).map(([field, words]) => [field, t.account.wrong[field] ?? words]) : [];
-      setErrors(fields.length ? Object.fromEntries(fields) : { form: error instanceof ApiError ? error.message : t.account.saveFailed });
+      const fields = error instanceof ApiError ? Object.entries(error.fields).map(([field, said]) => [field, words.account.wrong[field] ?? said]) : [];
+      setErrors(fields.length ? Object.fromEntries(fields) : { form: whyRefused(error, translate) });
     } finally {
       setBusy(false);
     }
@@ -56,13 +57,13 @@ export function PersonForm({ boot, me, person, onSaved, onDirty }: Props) {
       <BodyPart {...part} />
       {(dirty || !saved) && (
         <div className="save-bar glass glass-dense enter-pop">
-          <p role="status" className={problem ? 'text-avoid-ink' : undefined}>{problem ?? (saved ? t.account.unsaved : t.account.unsavedNew)}</p>
+          <p role="status" className={problem ? 'text-avoid-ink' : undefined}>{problem ?? (saved ? translate('account.unsaved') : translate('account.unsavedNew'))}</p>
           {saved && (
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setDraft(first); setErrors({}); }}>
-              {t.account.undo}
+              {translate('account.undo')}
             </Button>
           )}
-          <Button type="submit" size="sm" state={busy ? 'busy' : 'idle'}>{t.account.save}</Button>
+          <Button type="submit" size="sm" state={busy ? 'busy' : 'idle'}>{translate('account.save')}</Button>
         </div>
       )}
     </form>

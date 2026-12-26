@@ -141,7 +141,7 @@ function frameStyle(mode: Mode, box: Box | null): CSSProperties | undefined {
 }
 
 export function VideoPlayer({ url, title, channel, poster }: { url: string; title: string; channel?: string | null | undefined; poster: string | null | undefined }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const id = youtubeId(url);
   const [playing, setPlaying] = useState(false);
   const [pin, setPin] = useState<Mode | null>(null);
@@ -179,12 +179,12 @@ export function VideoPlayer({ url, title, channel, poster }: { url: string; titl
           <button type="button" onClick={floating ? dockBack : undefined} disabled={!floating} className="absolute inset-0 grid cursor-pointer place-items-center bg-muted text-subhead font-semibold text-muted-foreground disabled:cursor-default">
             {floating && (
               <span className="flex items-center gap-2 rounded-full bg-card px-4 py-2 shadow-[var(--sh-sm)]">
-                <PopOut size={16} /> {t.video.inCorner}
+                <PopOut size={16} /> {translate('video.inCorner')}
               </span>
             )}
           </button>
         ) : (
-          <button type="button" onClick={begin} aria-label={`${t.video.play}: ${title}`} className="promo group absolute inset-0 grid cursor-pointer grid-rows-[1fr_auto] overflow-hidden rounded-xl p-5 text-left sm:p-7">
+          <button type="button" onClick={begin} aria-label={`${translate('video.play')}: ${title}`} className="promo group absolute inset-0 grid cursor-pointer grid-rows-[1fr_auto] overflow-hidden rounded-xl p-5 text-left sm:p-7">
             {poster && <Photo src={poster} alt="" ratio="1 / 1" sizes="320px" className="pointer-events-none !absolute inset-y-0 right-0 h-full w-[46%]" />}
             <span className="relative grid place-items-start content-center">
               <span className="grid size-16 place-items-center main-key rounded-full sm:size-20">
@@ -193,21 +193,21 @@ export function VideoPlayer({ url, title, channel, poster }: { url: string; titl
             </span>
             <span className="relative grid max-w-[50%] gap-1">
               <span className="flex items-center gap-1.5 text-footnote font-semibold text-muted-foreground">
-                <Youtube size={15} /> {t.video.label}
+                <Youtube size={15} /> {translate('video.label')}
               </span>
               <span className="text-title-2 font-extrabold leading-tight">{title}</span>
-              {channel && <span className="text-footnote text-muted-foreground">{t.video.by.replace('{channel}', channel)}</span>}
+              {channel && <span className="text-footnote text-muted-foreground">{translate('video.by', { channel })}</span>}
             </span>
           </button>
         )}
       </div>
       <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 text-footnote text-muted-foreground">
         <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold transition-colors hover:text-foreground">
-          {t.video.openOn} <ExternalLink size={13} />
+          {translate('video.openOn')} <ExternalLink size={13} />
         </a>
         {playing && !floating && (
           <button type="button" onClick={() => setPin('mini')} className="inline-flex cursor-pointer items-center gap-1 font-semibold transition-colors hover:text-foreground">
-            <PopOut size={14} /> {t.video.popOut}
+            <PopOut size={14} /> {translate('video.popOut')}
           </button>
         )}
       </figcaption>
@@ -224,24 +224,24 @@ export function VideoPlayer({ url, title, channel, poster }: { url: string; titl
                   {title}
                 </span>
                 {mode === 'mini' && <span className="shrink-0 text-caption tabular-nums text-muted-foreground">{num(Math.round(fraction * 100))}%</span>}
-                <button type="button" onClick={() => command(isPlaying ? 'pauseVideo' : 'playVideo')} aria-label={isPlaying ? t.video.pause : t.video.play} title={isPlaying ? t.video.pause : t.video.play} className={playButton}>
+                <button type="button" onClick={() => command(isPlaying ? 'pauseVideo' : 'playVideo')} aria-label={isPlaying ? translate('video.pause') : translate('video.play')} title={isPlaying ? translate('video.pause') : translate('video.play')} className={playButton}>
                   {isPlaying ? <Pause size={15} /> : <Play size={15} />}
                 </button>
                 {mode === 'mini' ? (
                   <>
-                    <button type="button" onClick={dockBack} aria-label={t.video.dockBack} title={t.video.dockBack} className={barButton}>
+                    <button type="button" onClick={dockBack} aria-label={translate('video.dockBack')} title={translate('video.dockBack')} className={barButton}>
                       <ChevronUp size={16} />
                     </button>
-                    <button type="button" onClick={() => setPin('pill')} aria-label={t.video.minimize} title={t.video.minimize} className={barButton}>
+                    <button type="button" onClick={() => setPin('pill')} aria-label={translate('video.minimize')} title={translate('video.minimize')} className={barButton}>
                       <ChevronDownSmall size={16} />
                     </button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => setPin('mini')} aria-label={t.video.expand} title={t.video.expand} className={barButton}>
+                  <button type="button" onClick={() => setPin('mini')} aria-label={translate('video.expand')} title={translate('video.expand')} className={barButton}>
                     <ChevronUp size={16} />
                   </button>
                 )}
-                <button type="button" onClick={close} aria-label={t.video.close} title={t.video.close} className={barButton}>
+                <button type="button" onClick={close} aria-label={translate('video.close')} title={translate('video.close')} className={barButton}>
                   <X size={15} />
                 </button>
               </div>

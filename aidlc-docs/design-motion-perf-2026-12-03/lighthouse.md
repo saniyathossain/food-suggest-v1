@@ -86,3 +86,29 @@ Tried and dropped: grouping small files into larger ones (several forms). It mad
 
 Still open: the first visit after a plan is made still moves once (0.07 to 0.19), since no height is remembered yet. `/read` and `/recipes`
 stay at 91 on the slow phone: their words are drawn by the script, so the next step would be drawing them on the server.
+
+# Third pass, 2026-12-26 (loading shapes, motion, smaller first file)
+
+Same instance, same way of measuring: one run per page on a quiet machine, so a point or two is noise.
+
+| Page (phone) | Before: score, LCP | After: score, LCP |
+|---|---|---|
+| `/` | 99, 2.2 s | 99, 2.2 s |
+| `/foods` | 94, 3.2 s | 94, 3.1 s |
+| `/condition/diabetes` | 97, 2.6 s | 97, 2.6 s |
+| `/food/white-rice` | 97, 2.6 s | 98, 2.5 s |
+| `/read` | 91, 3.5 s | 93, 3.2 s |
+| `/recipes` | 91, 3.5 s | 91, 3.5 s |
+
+Desktop: 100 on all six. Accessibility, best practices and SEO are 100, CLS 0 and nothing blocked, on every run.
+
+| Cause | Fix |
+|---|---|
+| An update of the icon pack had put every icon into the first file | `vite.config.ts` (`iconsOnDemand`) reads the pack's new index file, in dev and in the build |
+| Both languages were in the first file | each is its own file; `public/theme.js` asks for the reader's one at once |
+| The status island was in the first file | `components/island/MealLayer.tsx`, after the first screen |
+
+The first file went from 160 to 97 KB (gzip).
+
+Found on the way: on touch screens the skip link stood in the page's flow, so every page began 45 px lower (`base.css`). Without a line, a
+missing part could leave the home page blank; now the part is left out (`lib/extra.ts`) and a page says why it is not here (`ErrorBoundary`).

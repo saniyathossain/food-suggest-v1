@@ -14,8 +14,8 @@ export const verdictColor: Record<Verdict, string> = {
 };
 
 export function VerdictBadge({ verdict }: { verdict: Verdict }) {
-  const { t } = useI18n();
-  return <Badge variant={verdict}>{t.verdict[verdict]}</Badge>;
+  const { translate } = useI18n();
+  return <Badge variant={verdict}>{translate(`verdict.${verdict}`)}</Badge>;
 }
 
 /** A list of verdicts as how many there are of each. */
@@ -39,14 +39,14 @@ export function VerdictMeter({ counts, className }: { counts: Record<Verdict, nu
 
 /** How many conditions have each verdict on a food: a coloured dot, the figure, and with `words` the verdict itself (else it is the title). */
 export function VerdictCounts({ verdicts, words = false }: { verdicts: Verdict[]; words?: boolean }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const shown = VERDICTS.map((verdict) => ({ verdict, count: verdicts.filter((item) => item === verdict).length })).filter((item) => item.count > 0);
   return (
     <span className={words ? 'flex flex-wrap items-center gap-x-3 gap-y-0.5' : 'flex items-center justify-end gap-2.5'}>
       {shown.map(({ verdict, count }) => (
-        <span key={verdict} title={`${t.verdict[verdict]}: ${num(count)}`} className="inline-flex items-center gap-1.5 text-footnote font-medium tabular-nums">
+        <span key={verdict} title={`${translate(`verdict.${verdict}`)}: ${num(count)}`} className="inline-flex items-center gap-1.5 text-footnote font-medium tabular-nums">
           <i className="dot" style={{ background: verdictColor[verdict] }} />
-          <span className={words ? undefined : 'sr-only'}>{t.verdict[verdict]} </span>
+          <span className={words ? undefined : 'sr-only'}>{translate(`verdict.${verdict}`)} </span>
           {num(count)}
         </span>
       ))}

@@ -5,10 +5,10 @@ import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export function WelcomeSteps({ step }: { step: 0 | 1 | 2 }) {
-  const { t, num } = useI18n();
-  const names = [t.journey.welcomeSteps.details, t.journey.welcomeSteps.medicines, t.journey.welcomeSteps.plan];
+  const { translate, num } = useI18n();
+  const names = [translate('journey.welcomeSteps.details'), translate('journey.welcomeSteps.medicines'), translate('journey.welcomeSteps.plan')];
   return (
-    <nav aria-label={t.journey.welcomeStep.replace('{n}', num(step + 1)).replace('{total}', num(3))} className="welcome-steps">
+    <nav aria-label={translate('journey.welcomeStep', { n: num(step + 1), total: num(3) })} className="welcome-steps">
       <ol className="grid grid-cols-3 gap-2">
         {names.map((name, index) => {
           const done = index < step;

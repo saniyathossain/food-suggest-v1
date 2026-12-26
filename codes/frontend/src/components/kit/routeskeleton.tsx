@@ -2,36 +2,13 @@
 // what a page shows while its first data (or the data in a new language) is on the way.
 import { cn } from '@/lib/utils';
 import { BandBones } from '@/components/kit/band';
-import { Bone, CardBone, FoodGridBones, LaneBones, RowBone, ShelfBones, TextBone, TitleBone } from '@/components/kit/bones';
-
-export type PageShape = 'home' | 'condition' | 'plan' | 'foods' | 'food' | 'recipe' | 'article' | 'bmi' | 'admin';
-
-function HomeBones() {
-  return (
-    <>
-      <Bone className="h-[min(72vh,620px)] w-full rounded-none" />
-      <div className="page grid gap-12">
-        <div className="surface grid gap-4 rounded-xl p-6">
-          <TextBone className="h-6 w-60" />
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Bone key={index} className="h-10 w-32 rounded-full" />
-            ))}
-          </div>
-        </div>
-        <div>
-          <TitleBone />
-          <ShelfBones />
-        </div>
-      </div>
-    </>
-  );
-}
+import { Bone, Bones } from '@/components/kit/ink';
+import { LaneBones, RowBone, TextBone, TitleBone } from '@/components/kit/bones';
 
 /** pages/Condition.tsx under its back link: the opening band, the three tabs, the verdict lanes. */
 export function ConditionBones() {
   return (
-    <div aria-busy="true" className="grid gap-8">
+    <Bones className="grid gap-8">
       <BandBones />
       <div className="flex gap-2">
         <Bone className="h-10 w-24 rounded-full" />
@@ -39,7 +16,7 @@ export function ConditionBones() {
         <Bone className="h-10 w-24 rounded-full" />
       </div>
       <LaneBones />
-    </div>
+    </Bones>
   );
 }
 
@@ -93,28 +70,13 @@ function ArticleBones() {
 
 export function FoodBones() {
   return (
-    <div className="grid gap-8">
+    <Bones className="grid gap-8">
       <BandBones />
       <div className="surface grid gap-4 rounded-xl p-6">
         <TitleBone />
         <Bone className="h-40 w-full" />
       </div>
-    </div>
-  );
-}
-
-function PlanBones() {
-  return (
-    <div className="grid gap-8">
-      <Bone className="h-16 w-full rounded-xl" />
-      <TitleBone />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }, (_, index) => (
-          <CardBone key={index} ratio="aspect-[3/2]" />
-        ))}
-      </div>
-      <LaneBones count={3} />
-    </div>
+    </Bones>
   );
 }
 
@@ -131,33 +93,13 @@ function AdminBones() {
   );
 }
 
-function BmiBones() {
-  return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Bone className="h-80 rounded-xl" />
-      <Bone className="h-80 rounded-xl" />
-    </div>
-  );
-}
+const SHAPES = { recipe: RecipeBones, article: ArticleBones, admin: AdminBones } as const;
 
-export function PageBones({ shape }: Readonly<{ shape: PageShape }>) {
-  if (shape === 'home') return <HomeBones />;
+export function PageBones({ shape }: Readonly<{ shape: keyof typeof SHAPES }>) {
+  const Shape = SHAPES[shape];
   return (
-    <main className="page" aria-busy="true">
-      {shape === 'condition' && <ConditionBones />}
-      {shape === 'food' && <FoodBones />}
-      {shape === 'recipe' && <RecipeBones />}
-      {shape === 'article' && <ArticleBones />}
-      {shape === 'plan' && <PlanBones />}
-      {shape === 'admin' && <AdminBones />}
-      {shape === 'bmi' && <BmiBones />}
-      {shape === 'foods' && (
-        <div className="grid gap-6">
-          <TextBone className="h-10 w-72" />
-          <Bone className="h-14 w-full rounded-full" />
-          <FoodGridBones />
-        </div>
-      )}
+    <main className="page">
+      <Bones name="page"><Shape /></Bones>
     </main>
   );
 }

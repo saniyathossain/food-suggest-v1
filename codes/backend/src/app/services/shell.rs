@@ -7,6 +7,11 @@ use crate::app::services::home::{condition_pick, hero_preload, pick_preload, pre
 use crate::app::services::{preparation, CatalogIndex};
 
 const BRAND: &str = "Pathya";
+/// The front page in Bangla; the built index.html has the same in English (frontend: `missing.front` in src/lang).
+const FRONT_BN: (&str, &str) = (
+    "পথ্য: কোন রোগে কী খাবেন",
+    "ডায়াবেটিস, রক্তচাপ, হাঁপানি ও অন্যান্য রোগে কী খাবেন, কখন খাবেন আর কী কমাবেন। বাংলাদেশের খাবার, বাংলা ও ইংরেজিতে।",
+);
 
 /// Addresses without a name in them, and the module that draws each.
 const PLAIN: [(&str, &str); 16] = [
@@ -101,7 +106,8 @@ pub fn page_at(snapshot: &CatalogSnapshot, path: &str, reader: Reader) -> Option
             ("/", false) => pick_preload(snapshot),
             _ => None,
         };
-        return Some(Shell { module, picture, ..Shell::default() });
+        let bangla = (path == "/" && reader.locale == Locale::Bn).then_some(FRONT_BN);
+        return Some(Shell { module, picture, title: bangla.map(|(title, _)| title.to_owned()), description: bangla.map(|(_, text)| text.to_owned()) });
     }
     let index = CatalogIndex::new(snapshot, reader.locale);
     let (section, slug) = path.trim_start_matches('/').split_once('/')?;
@@ -165,6 +171,13 @@ mod tests {
         assert!(at("/food/rice").and_then(|shell| shell.picture).expect("a picture").contains("/media/43?"));
         let bangla = page_at(&data(), "/food/rice", Reader { locale: Locale::Bn, is_member: false, minute: 0 }).expect("a page");
         assert_eq!(bangla.title.as_deref(), Some("ভাত · Pathya"));
+    }
+
+    #[test]
+    fn the_front_page_introduces_itself_in_bangla_when_asked() {
+        let front = |locale| page_at(&data(), "/", Reader { locale, is_member: false, minute: 0 }).expect("a page");
+        assert!(front(Locale::Bn).title.is_some_and(|title| title.starts_with("পথ্য")));
+        assert!(front(Locale::En).title.is_none(), "the built page has it");
     }
 
     #[test]

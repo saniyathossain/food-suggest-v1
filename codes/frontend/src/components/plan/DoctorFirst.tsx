@@ -13,11 +13,11 @@ import type { FastingNotice, FastingReason, PersonalPlan } from '@/lib/types';
 
 /** The first fast as a day in words, and how far off it is. */
 function useWhen(notice: FastingNotice) {
-  const { t, lang, num } = useI18n();
+  const { translate, lang, num } = useI18n();
   const locale = lang === 'bn' ? 'bn-BD' : 'en-GB';
   const day = digits(new Date(`${notice.first_day}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long' }), lang);
-  const starts = (notice.confirmed ? t.fasting.starts : t.fasting.expected).replace('{day}', day);
-  return `${starts} ${t.fasting.left.replace('{n}', num(notice.days_left))}`;
+  const starts = (notice.confirmed ? translate('fasting.starts') : translate('fasting.expected')).replace('{day}', day);
+  return `${starts} ${translate('fasting.left', { n: num(notice.days_left) })}`;
 }
 
 /** Put away on this device for this person and this year. */
@@ -37,15 +37,15 @@ export function Medal() {
 
 /** Only on paper: the list for the doctor, outside the page so that nothing else is printed with it. */
 function DoctorList({ notice, name }: { notice: FastingNotice; name: string }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const when = useWhen(notice);
   const groups = [
-    { title: t.nav.conditions, items: notice.conditions },
-    { title: t.fasting.medicines, items: notice.medicines },
+    { title: translate('nav.conditions'), items: notice.conditions },
+    { title: translate('fasting.medicines'), items: notice.medicines },
   ];
   return createPortal(
     <section className="paper-list" aria-hidden>
-      <h1>{t.fasting.listTitle.replace('{name}', name)}</h1>
+      <h1>{translate('fasting.listTitle', { name })}</h1>
       <p>{when}</p>
       {groups.map((group) => (
         <div key={group.title}>
@@ -57,7 +57,7 @@ function DoctorList({ notice, name }: { notice: FastingNotice; name: string }) {
               ))}
             </ul>
           ) : (
-            <p>{t.fasting.none}</p>
+            <p>{translate('fasting.none')}</p>
           )}
         </div>
       ))}
@@ -91,13 +91,13 @@ export function Reasons({ items }: { items: FastingReason[] }) {
 
 /** On the plan: every reason with its source, and the list to take along. */
 export function DoctorFirst({ plan, name }: { plan: PersonalPlan; name: string }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (!plan.fasting) return null;
-  return <Notice key={plan.profile_id} plan={plan} notice={plan.fasting} name={name || t.fasting.you} />;
+  return <Notice key={plan.profile_id} plan={plan} notice={plan.fasting} name={name || translate('fasting.you')} />;
 }
 
 function Notice({ plan, notice, name }: { plan: PersonalPlan; notice: FastingNotice; name: string }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const when = useWhen(notice);
   const { hidden, canHide, hide } = usePutAway(plan);
   const { printing, print } = usePrint();
@@ -107,14 +107,14 @@ function Notice({ plan, notice, name }: { plan: PersonalPlan; notice: FastingNot
       <header className="flex items-start gap-3.5">
         <Medal />
         <div className="grid gap-1">
-          <h2 id="doctor-first-title" className="text-title-3">{t.fasting.title}</h2>
-          <p className="max-w-[68ch] text-subhead text-muted-foreground">{when} {t.fasting.lead}</p>
+          <h2 id="doctor-first-title" className="text-title-3">{translate('fasting.title')}</h2>
+          <p className="max-w-[68ch] text-subhead text-muted-foreground">{when} {translate('fasting.lead')}</p>
         </div>
       </header>
       <Reasons items={notice.reasons} />
       <div className="flex flex-wrap items-center gap-2">
-        <Button icon={Printer} onClick={print}>{t.fasting.print}</Button>
-        {canHide && <Button variant="ghost" onClick={hide}>{t.fasting.hide}</Button>}
+        <Button icon={Printer} onClick={print}>{translate('fasting.print')}</Button>
+        {canHide && <Button variant="ghost" onClick={hide}>{translate('fasting.hide')}</Button>}
       </div>
       {printing && <DoctorList notice={notice} name={name} />}
     </section>
@@ -128,7 +128,7 @@ export function DoctorFirstBrief({ plan }: { plan: PersonalPlan }) {
 }
 
 function Brief({ plan, notice }: { plan: PersonalPlan; notice: FastingNotice }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const when = useWhen(notice);
   const { hidden, canHide, hide } = usePutAway(plan);
   if (hidden) return null;
@@ -137,15 +137,15 @@ function Brief({ plan, notice }: { plan: PersonalPlan; notice: FastingNotice }) 
       <div className="flex min-w-0 flex-1 basis-80 items-start gap-3.5">
         <Medal />
         <div className="grid min-w-0 gap-0.5">
-          <h2 id="doctor-first-title" className="text-callout font-bold">{t.fasting.title}</h2>
-          <p className="text-subhead text-muted-foreground">{when} {t.fasting.because.replace('{list}', notice.reasons.map((reason) => reason.title).join(', '))}</p>
+          <h2 id="doctor-first-title" className="text-callout font-bold">{translate('fasting.title')}</h2>
+          <p className="text-subhead text-muted-foreground">{when} {translate('fasting.because', { list: notice.reasons.map((reason) => reason.title).join(', ') })}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <a href="/plan" onClick={onLink} className="press main-key inline-flex h-11 items-center gap-2 rounded-full px-5 text-subhead font-bold">
-          {t.fasting.open} <ArrowRight size={17} />
+        <a href="/plan" onClick={onLink} className="press key inline-flex h-11 items-center gap-2 rounded-full px-5 text-subhead font-bold">
+          {translate('fasting.open')} <ArrowRight size={17} />
         </a>
-        {canHide && <Button variant="ghost" onClick={hide}>{t.fasting.hide}</Button>}
+        {canHide && <Button variant="ghost" onClick={hide}>{translate('fasting.hide')}</Button>}
       </div>
     </section>
   );

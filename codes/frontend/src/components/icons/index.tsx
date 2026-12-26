@@ -7,7 +7,7 @@
 //               <Icon>, <CategoryIcon>, <MealIcon>, <VerdictIcon> below hold a same-size blank until it arrives.
 import { useEffect, useState } from 'react';
 import {
-  Alert02Icon, BodyWeightIcon, BookOpen01Icon, UserIcon, Calendar03Icon, Cancel01Icon, ChevronDownIcon, Home01Icon, Key01Icon, LayoutGridIcon, Loading03Icon, Menu01Icon, MonitorIcon, Moon02Icon, Refresh01Icon, RestaurantIcon, Search01Icon, SparklesIcon, Sun01Icon,
+  Alert02Icon, ArrowLeft01Icon, ArrowRight01Icon, CheckListIcon, PillIcon, BodyWeightIcon, BookOpen01Icon, UserIcon, Calendar03Icon, Cancel01Icon, ChevronDownIcon, Home01Icon, Key01Icon, LayoutGridIcon, Loading03Icon, Menu01Icon, MonitorIcon, Moon02Icon, Refresh01Icon, RestaurantIcon, Search01Icon, SparklesIcon, Sun01Icon,
 } from '@hugeicons/core-free-icons';
 import { animated } from '@/components/icons/animated';
 import { STROKE, icon } from '@/components/icons/make';
@@ -33,6 +33,10 @@ export const Scale = /* @__PURE__ */ icon(BodyWeightIcon, 'Scale');
 export const Utensils = /* @__PURE__ */ icon(RestaurantIcon, 'Utensils');
 export const Book = /* @__PURE__ */ icon(BookOpen01Icon, 'Book');
 export const UserRound = /* @__PURE__ */ icon(UserIcon, 'UserRound');
+export const ListChecks = /* @__PURE__ */ animated(CheckListIcon, 'ListChecks', () => import('@animateicons/react/huge/check-list-icon').then((loaded) => loaded.CheckListIcon), STROKE);
+export const ArrowRight = /* @__PURE__ */ icon(ArrowRight01Icon, 'ArrowRight');
+export const Pill = /* @__PURE__ */ icon(PillIcon, 'Pill');
+export const ArrowLeft = /* @__PURE__ */ icon(ArrowLeft01Icon, 'ArrowLeft');
 export const TriangleAlert = /* @__PURE__ */ icon(Alert02Icon, 'TriangleAlert');
 
 type Names = typeof import('@/components/icons/names');

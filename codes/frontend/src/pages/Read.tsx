@@ -10,6 +10,7 @@ import { ArticleListBones } from '@/components/kit/bones';
 import { ArticleCard } from '@/components/ArticleCard';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { endpoints, useResource } from '@/lib/api';
+import { useShuffle } from '@/lib/shuffle';
 import { useI18n } from '@/lib/i18n';
 import { topicName } from '@/lib/tags';
 import { usePersisted } from '@/lib/persisted';
@@ -19,7 +20,7 @@ import type { PostCard } from '@/lib/types';
 const QUICK = 2;
 
 export default function Read() {
-  const { t, lang, num } = useI18n();
+  const { translate, words, lang, num } = useI18n();
   const { data, error } = useResource<PostCard[]>(endpoints.posts(lang));
   const [query, setQuery] = usePersisted('pathya.read.q', '');
   const [tags, setTags] = usePersisted<string[]>('pathya.read.tags', []);
@@ -33,6 +34,7 @@ export default function Read() {
   const shown = data?.filter((post) => matches(post) && (tags.length === 0 || post.tags.some((item) => tags.includes(item)))).sort(postOrder[sort]);
   const filtering = needle !== '' || tags.length > 0;
   const reveal = useReveal(shown, `${needle}${tags.join()}${sort}`, 9);
+  const list = useShuffle<HTMLDivElement>();
   const reset = () => {
     setQuery('');
     setTags([]);
@@ -45,33 +47,33 @@ export default function Read() {
     <main className="page grid gap-6">
       <Stage
         color="var(--tone-iris)"
-        title={t.stage.read}
-        soft={t.stage.readSoft}
-        lead={t.blog.lead}
-        caption={t.stage.readQuick.replace('{n}', num(QUICK))}
+        title={translate('stage.read')}
+        soft={translate('stage.readSoft')}
+        lead={translate('blog.lead')}
+        caption={translate('stage.readQuick', { n: num(QUICK) })}
         part={data?.filter((post) => post.reading_minutes <= QUICK).length}
         total={data?.length ?? 0}
-        rows={[...topics].map((topic) => ({ label: topicName(topic, t), part: data?.filter((post) => post.tags.includes(topic)).length ?? 0 })).sort((first, second) => second.part - first.part).slice(0, 3)}
+        rows={[...topics].map((topic) => ({ label: topicName(topic, words), part: data?.filter((post) => post.tags.includes(topic)).length ?? 0 })).sort((first, second) => second.part - first.part).slice(0, 3)}
         plate={<PlateOfPhoto dish={pictured && { href: `/read/${pictured.slug}`, name: pictured.title, src: pictured.image ?? '' }} />}
       />
       <FilterBar
-        label={t.blog.title}
+        label={translate('blog.title')}
         query={query}
         onQuery={setQuery}
-        placeholder={t.list.articleSearch}
-        fields={[{ key: 'topic', label: t.list.topics, icon: Hash, picked: tags, onSet: setTags, options: topics.map((item) => ({ value: item, label: topicName(item, t), count: counts.get(item) ?? 0 })) }]}
-        sort={{ value: sort, onChange: setSort, options: POST_SORTS.map((item) => ({ value: item, label: t.list.sorts[item] })) }}
-        count={shown ? t.list.results.replace('{n}', num(shown.length)) : ''}
+        placeholder={translate('list.articleSearch')}
+        fields={[{ key: 'topic', label: translate('list.topics'), icon: Hash, picked: tags, onSet: setTags, options: topics.map((item) => ({ value: item, label: topicName(item, words), count: counts.get(item) ?? 0 })) }]}
+        sort={{ value: sort, onChange: setSort, options: POST_SORTS.map((item) => ({ value: item, label: translate(`list.sorts.${item}`) })) }}
+        count={shown ? translate('list.results', { n: num(shown.length) }) : ''}
         busy={!data}
         onReset={reset}
       />
       <div className="grid gap-5">
         {error && <ErrorBox />}
         {!data && !error && <ArticleListBones />}
-        {shown?.length === 0 && <EmptyState icon={BookOpen} title={t.journey.empty.articlesTitle} lead={t.journey.empty.articlesLead} primary={{ label: t.list.reset, onClick: reset }} />}
+        {shown?.length === 0 && <EmptyState icon={BookOpen} title={translate('journey.empty.articlesTitle')} lead={translate('journey.empty.articlesLead')} primary={{ label: translate('list.reset'), onClick: reset }} />}
         {lead && <ArticleCard post={lead} lead />}
         {grid.length > 0 && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={list} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {grid.map((post) => (
               <ArticleCard key={post.slug} post={post} />
             ))}

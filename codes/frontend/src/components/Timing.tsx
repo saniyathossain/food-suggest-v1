@@ -8,18 +8,18 @@ import type { Habit, Timing } from '@/lib/types';
 import { cn, tone } from '@/lib/utils';
 
 export function TimingList({ items, showCondition = false }: { items: Timing[]; showCondition?: boolean }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   return (
     <ol className="relative grid content-start gap-3 before:absolute before:bottom-4 before:left-[19px] before:top-4 before:w-px before:bg-border">
       {items.map((item, index) => {
         const good = item.kind === 'do';
         return (
           <li key={`${item.title}-${index}`} className="relative grid grid-cols-[40px_1fr] gap-3">
-            <span role="img" aria-label={t.timing[item.kind]} className={cn('z-10 grid size-10 place-items-center rounded-full text-white ring-4 ring-background', good ? 'bg-recommended' : 'bg-avoid')}>
+            <span role="img" aria-label={translate(`timing.${item.kind}`)} className={cn('z-10 grid size-10 place-items-center rounded-full text-white ring-4 ring-background', good ? 'bg-recommended' : 'bg-avoid')}>
               {good ? <Check size={18} strokeWidth={2.6} /> : <Close size={18} strokeWidth={2.6} />}
             </span>
             <div className="surface rounded-xl p-4">
-              <p className="text-footnote font-semibold tabular-nums text-muted-foreground">{item.time ? clock(item.time, lang) : t.condition.anyTime}</p>
+              <p className="text-footnote font-semibold tabular-nums text-muted-foreground">{item.time ? clock(item.time, lang) : translate('condition.anyTime')}</p>
               <h3 className="mt-0.5 text-headline">{item.title}</h3>
               <p className="mt-1 text-subhead text-muted-foreground">{item.detail}</p>
               {showCondition && item.condition && (
@@ -49,7 +49,7 @@ function DayRing({ done, total }: { done: number; total: number }) {
 }
 
 export function HabitGrid({ items }: { items: Habit[] }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const log = useHabitLog();
   const keys = items.map((habit, index) => habitKey(habit.condition?.slug, habit.icon, index));
   const done = keys.filter((key) => doneToday(log, key)).length;
@@ -59,10 +59,10 @@ export function HabitGrid({ items }: { items: Habit[] }) {
       <div className="surface flex flex-wrap items-center gap-4 rounded-2xl p-4">
         <DayRing done={done} total={items.length} />
         <div className="min-w-0 flex-1">
-          <p className="text-headline">{done === items.length && items.length > 0 ? t.habitLog.allDone : t.habitLog.today.replace('{0}', num(done)).replace('{1}', num(items.length))}</p>
-          <p className="text-subhead text-muted-foreground">{t.habitLog.lead}</p>
+          <p className="text-headline">{done === items.length && items.length > 0 ? translate('habitLog.allDone') : translate('habitLog.today', { 0: num(done), 1: num(items.length) })}</p>
+          <p className="text-subhead text-muted-foreground">{translate('habitLog.lead')}</p>
         </div>
-        {best > 1 && <span className="chip chip-md"><Fire size={14} /> {t.habitLog.best.replace('{0}', num(best))}</span>}
+        {best > 1 && <span className="chip chip-md"><Fire size={14} /> {translate('habitLog.best', { 0: num(best) })}</span>}
       </div>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((habit, index) => {
@@ -87,11 +87,11 @@ export function HabitGrid({ items }: { items: Habit[] }) {
                 </div>
               </div>
               <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3">
-                <span className="flex items-center gap-1" role="img" aria-label={t.habitLog.week.replace('{0}', num(week.filter(Boolean).length))}>
+                <span className="flex items-center gap-1" role="img" aria-label={translate('habitLog.week', { 0: num(week.filter(Boolean).length) })}>
                   {week.map((on, day) => (
                     <i key={day} className={cn('size-2 rounded-full', on ? 'bg-[var(--brand)]' : 'bg-muted')} />
                   ))}
-                  {streak > 1 && <span className="ms-1.5 text-footnote font-semibold tabular-nums text-muted-foreground">{t.habitLog.streak.replace('{0}', num(streak))}</span>}
+                  {streak > 1 && <span className="ms-1.5 text-footnote font-semibold tabular-nums text-muted-foreground">{translate('habitLog.streak', { 0: num(streak) })}</span>}
                 </span>
                 <button
                   type="button"
@@ -99,7 +99,7 @@ export function HabitGrid({ items }: { items: Habit[] }) {
                   onClick={() => toggleHabit(key)}
                   className="chip chip-md press"
                 >
-                  <Check size={14} strokeWidth={2.6} /> {ticked ? t.habitLog.done : t.habitLog.mark}
+                  <Check size={14} strokeWidth={2.6} /> {ticked ? translate('habitLog.done') : translate('habitLog.mark')}
                 </button>
               </div>
             </li>

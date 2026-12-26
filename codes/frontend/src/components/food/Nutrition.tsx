@@ -11,43 +11,41 @@ import { Compare } from '@/components/food/Compare';
 import { GlycemicPanel } from '@/components/food/Glycemic';
 import { SectionTitle } from '@/components/kit/section';
 import { CountUp } from '@/components/kit/countup';
-import { useI18n } from '@/lib/i18n';
+import { useI18n, type Translate } from '@/lib/i18n';
 import type { FoodVariant, Glycemic, Nutrients } from '@/lib/types';
-
-type Dictionary = ReturnType<typeof useI18n>['t'];
 
 const TINTS = ['var(--tint-mint)', 'var(--tint-butter)', 'var(--tint-blush)', 'var(--tint-sky)'];
 
 const round = (value: number) => (value >= 100 ? Math.round(value) : Math.round(value * 10) / 10);
 
-function Macros({ nutrients, t }: { nutrients: Nutrients; t: Dictionary }) {
+function Macros({ nutrients, translate }: { nutrients: Nutrients; translate: Translate }) {
   const { num } = useI18n();
   const slices = [
-    { key: 'protein', label: t.food.protein, value: nutrients.protein_g, color: 'var(--river)' },
-    { key: 'carbs', label: t.food.carbs, value: nutrients.carb_g, color: 'var(--saffron)' },
-    { key: 'fat', label: t.food.fat, value: nutrients.fat_g, color: 'var(--coral)' },
+    { key: 'protein', label: translate('food.protein'), value: nutrients.protein_g, color: 'var(--river)' },
+    { key: 'carbs', label: translate('food.carbs'), value: nutrients.carb_g, color: 'var(--saffron)' },
+    { key: 'fat', label: translate('food.fat'), value: nutrients.fat_g, color: 'var(--coral)' },
   ].filter((slice): slice is { key: string; label: string; value: number; color: string } => slice.value !== null);
   if (slices.length === 0) return null;
   return (
     <Donut
       data={slices}
       total={nutrients.kcal === null ? '—' : num(Math.round(nutrients.kcal))}
-      center={t.food.kcal}
+      center={translate('food.kcal')}
       format={(value) => `${num(round(value))} g`}
-      ariaLabel={`${t.food.macros} ${t.food.per100}`}
+      ariaLabel={`${translate('food.macros')} ${translate('food.per100')}`}
     />
   );
 }
 
-function Rows({ nutrients, t }: { nutrients: Nutrients; t: Dictionary }) {
+function Rows({ nutrients, translate }: { nutrients: Nutrients; translate: Translate }) {
   const rows: [string, number | null, string][] = [
-    [t.food.fibre, nutrients.fibre_g, 'g'],
-    [t.food.sugar, nutrients.sugar_g, 'g'],
-    [t.food.satFat, nutrients.sat_fat_g, 'g'],
-    [t.food.sodium, nutrients.sodium_mg, 'mg'],
-    [t.food.potassium, nutrients.potassium_mg, 'mg'],
-    [t.food.iron, nutrients.iron_mg, 'mg'],
-    [t.food.calcium, nutrients.calcium_mg, 'mg'],
+    [translate('food.fibre'), nutrients.fibre_g, 'g'],
+    [translate('food.sugar'), nutrients.sugar_g, 'g'],
+    [translate('food.satFat'), nutrients.sat_fat_g, 'g'],
+    [translate('food.sodium'), nutrients.sodium_mg, 'mg'],
+    [translate('food.potassium'), nutrients.potassium_mg, 'mg'],
+    [translate('food.iron'), nutrients.iron_mg, 'mg'],
+    [translate('food.calcium'), nutrients.calcium_mg, 'mg'],
   ];
   // the four that matter most for the conditions as pastel tiles, the minerals as quiet rows under them
   const tiles = rows.slice(0, 4);
@@ -59,7 +57,7 @@ function Rows({ nutrients, t }: { nutrients: Nutrients; t: Dictionary }) {
           <div key={label} className="pastel grid gap-1 p-3.5" style={{ ['--tile' as string]: TINTS[position] }}>
             <dt className="text-caption font-semibold opacity-75">{label}</dt>
             <dd className="text-title-3 font-extrabold tabular-nums">
-              {value === null ? <span className="text-footnote font-normal opacity-70">{t.food.notReported}</span> : <><CountUp value={round(value)} digits={value >= 100 ? 0 : 1} /> <span className="text-footnote font-semibold opacity-70">{unit}</span></>}
+              {value === null ? <span className="text-footnote font-normal opacity-70">{translate('food.notReported')}</span> : <><CountUp value={round(value)} digits={value >= 100 ? 0 : 1} /> <span className="text-footnote font-semibold opacity-70">{unit}</span></>}
             </dd>
           </div>
         ))}
@@ -69,7 +67,7 @@ function Rows({ nutrients, t }: { nutrients: Nutrients; t: Dictionary }) {
           <div key={label} className="flex items-baseline justify-between gap-4 py-2.5 text-subhead">
             <dt className="text-muted-foreground">{label}</dt>
             {value === null ? (
-              <dd className="text-footnote text-faint-foreground">{t.food.notReported}</dd>
+              <dd className="text-footnote text-faint-foreground">{translate('food.notReported')}</dd>
             ) : (
               <dd className="font-semibold tabular-nums">
                 <CountUp value={round(value)} digits={value >= 100 ? 0 : 1} /> {unit}
@@ -83,7 +81,7 @@ function Rows({ nutrients, t }: { nutrients: Nutrients; t: Dictionary }) {
 }
 
 function Panel({ variant }: { variant: FoodVariant }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const energy = variant.per_100g.kcal;
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -95,24 +93,24 @@ function Panel({ variant }: { variant: FoodVariant }) {
             <CountUp value={Math.round(energy)} className="numeral text-[56px] leading-none" />
           )}
           <span className="text-callout text-muted-foreground">
-            {t.food.kcal} · {t.food.per100}
+            {translate('food.kcal')} · {translate('food.per100')}
           </span>
         </p>
-        <Macros nutrients={variant.per_100g} t={t} />
+        <Macros nutrients={variant.per_100g} translate={translate} />
       </div>
       <div className="grid content-start gap-3 self-start">
-        <h3 className="text-headline">{t.food.more}</h3>
-        <Rows nutrients={variant.per_100g} t={t} />
+        <h3 className="text-headline">{translate('food.more')}</h3>
+        <Rows nutrients={variant.per_100g} translate={translate} />
       </div>
     </div>
   );
 }
 
 function SourceLine({ variant }: { variant: FoodVariant }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <p className="flex flex-wrap items-center gap-1.5 border-t pt-4 text-footnote text-muted-foreground">
-      {t.food.source}:
+      {translate('food.source')}:
       {variant.source_url ? (
         <a href={variant.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-1 font-semibold text-primary">
           {variant.source} <ExternalLink size={13} />
@@ -128,7 +126,7 @@ type NutritionProps = { variants: FoodVariant[]; bestWay: string | null; glycemi
 
 /** The chosen variant is held by the page, so the hero's gallery can show the same way of cooking. */
 export function Nutrition({ variants, bestWay, glycemic, chosen, setChosen }: NutritionProps) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const ordered = [...variants].sort((left, right) => Number(right.is_default) - Number(left.is_default));
   const variant = ordered.find((item) => item.slug === chosen) ?? ordered[0];
   // two or more ways of cooking name the picker "ways to cook it"; kinds only (rice varieties, oils) name it "kinds"
@@ -136,10 +134,10 @@ export function Nutrition({ variants, bestWay, glycemic, chosen, setChosen }: Nu
   const several = ordered.length > 1;
   return (
     <section aria-labelledby="nutrition-title" className="surface rounded-2xl p-5 sm:p-7">
-      <SectionTitle icon={Utensils} id="nutrition-title" title={t.food.nutrition} lead={t.food.nutritionLead} accent="saffron" />
+      <SectionTitle icon={Utensils} id="nutrition-title" title={translate('food.nutrition')} lead={translate('food.nutritionLead')} accent="saffron" />
       {!variant && (
         <p className="flex items-center gap-2.5 rounded-lg bg-muted p-4 text-subhead text-muted-foreground">
-          <Info size={18} /> {t.food.coming}
+          <Info size={18} /> {translate('food.coming')}
         </p>
       )}
       {!variant && glycemic && <GlycemicPanel glycemic={glycemic} className="mt-6" />}
@@ -149,7 +147,7 @@ export function Nutrition({ variants, bestWay, glycemic, chosen, setChosen }: Nu
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
               <div className="grid gap-3">
                 <p className="text-subhead text-muted-foreground">
-                  <strong className="text-foreground">{cooking ? t.food.waysToCook : t.food.kindsTitle}.</strong> {cooking ? t.food.waysLead : t.food.kindsLead}
+                  <strong className="text-foreground">{cooking ? translate('food.waysToCook') : translate('food.kindsTitle')}.</strong> {cooking ? translate('food.waysLead') : translate('food.kindsLead')}
                 </p>
                 <CookingPicker variants={ordered} chosen={variant.slug} best={bestWay} onChoose={setChosen} />
               </div>

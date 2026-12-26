@@ -13,18 +13,18 @@ import type { Me } from '@/lib/types';
 const row = 'min-h-11 gap-3 px-3 font-medium [&_svg]:size-[18px] [&_svg]:text-muted-foreground';
 
 export default function AccountMenu({ me }: { me: Me }) {
-  const { t } = useI18n();
+  const { translate, words } = useI18n();
   const path = usePath();
   const places: { href: string; label: string; Glyph: AppIcon }[] = [
-    { href: '/account', label: t.auth.menu.details, Glyph: UserRound },
-    { href: '/account?tab=medicines', label: t.auth.menu.medicines, Glyph: Pill },
-    { href: '/account?tab=history', label: t.auth.menu.history, Glyph: ChartLine },
-    { href: '/account?tab=billing', label: t.auth.menu.billing, Glyph: CreditCard },
-    ...(isStaff(me) ? [{ href: '/admin', label: t.nav.admin, Glyph: KeyRound }] : []),
+    { href: '/account', label: translate('auth.menu.details'), Glyph: UserRound },
+    { href: '/account?tab=medicines', label: translate('auth.menu.medicines'), Glyph: Pill },
+    { href: '/account?tab=history', label: translate('auth.menu.history'), Glyph: ChartLine },
+    { href: '/account?tab=billing', label: translate('auth.menu.billing'), Glyph: CreditCard },
+    ...(isStaff(me) ? [{ href: '/admin', label: translate('nav.admin'), Glyph: KeyRound }] : []),
   ];
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className={avatarKey} aria-label={`${t.auth.account}: ${me.name}`} aria-current={path === '/account' ? 'page' : undefined}>
+      <DropdownMenuTrigger className={avatarKey} aria-label={`${translate('auth.account')}: ${me.name}`} aria-current={path === '/account' ? 'page' : undefined}>
         <Avatar name={me.name} />
       </DropdownMenuTrigger>
       <DropdownMenuContent sideOffset={12} align="end" collisionPadding={12} className="w-72 max-w-[calc(100vw-24px)]">
@@ -42,8 +42,8 @@ export default function AccountMenu({ me }: { me: Me }) {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator className="mx-3" />
-        <DropdownMenuItem className={row} onSelect={() => void leave(t.auth)}>
-          <LogOut size={18} /> {t.auth.signOut}
+        <DropdownMenuItem className={row} onSelect={() => void leave(words.auth)}>
+          <LogOut size={18} /> {translate('auth.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

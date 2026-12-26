@@ -10,7 +10,7 @@ import type { RecipeCard as Card } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 export function RecipeCard({ recipe, mine = [], sizes, eager = false, className }: { recipe: Card; mine?: string[]; sizes: string; /** one of the first pictures of its page */ eager?: boolean; className?: string | undefined }) {
-  const { t, lang, num } = useI18n();
+  const { translate, lang, num } = useI18n();
   const fit = mine.length > 0 ? recipe.fit.filter((entry) => mine.includes(entry.condition.slug)) : recipe.fit;
   const warm = () => prefetch(endpoints.recipe(recipe.slug, lang));
   return (
@@ -19,17 +19,17 @@ export function RecipeCard({ recipe, mine = [], sizes, eager = false, className 
         <Photo src={recipe.image} alt="" ratio="auto" sizes={sizes} zoom melt eager={eager} tone="#e8a33d" className="size-full" />
       </span>
       {recipe.has_video && (
-        <span className="shot-mark" title={t.video.label}>
+        <span className="shot-mark" title={translate('video.label')}>
           <Youtube size={17} />
-          <span className="sr-only">{t.video.label}</span>
+          <span className="sr-only">{translate('video.label')}</span>
         </span>
       )}
       <span className="shot-words">
         <strong className="text-title-3 line-clamp-2 font-semibold">{recipe.title}</strong>
         <span className="shot-line">
-          <span className="inline-flex items-center gap-1"><Clock size={14} /> {num(recipe.minutes)} {t.recipes.minutes}</span>
+          <span className="inline-flex items-center gap-1"><Clock size={14} /> {num(recipe.minutes)} {translate('recipes.minutes')}</span>
           <span className="inline-flex items-center gap-1"><People size={14} /> {num(recipe.servings)}</span>
-          <span>{t.recipes.difficulty[recipe.difficulty]}</span>
+          <span>{translate(`recipes.difficulty.${recipe.difficulty}`)}</span>
         </span>
         {fit.length > 0 && <span className="text-foreground"><VerdictCounts words verdicts={fit.map((entry) => entry.verdict)} /></span>}
       </span>

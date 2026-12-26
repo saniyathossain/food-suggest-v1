@@ -53,7 +53,7 @@ function pagesFor(page: number, last: number): (number | 'gap')[] {
 const csv = (value: string | number): string => `"${String(value).replace(/"/g, '""')}"`;
 
 export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filters, empty, pageSizes = [10, 25, 50, 100], initialSort, exportName, server, onRow }: Props<Row>) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(initialSort ?? null);
   const [size, setSize] = useState(pageSizes[1] ?? 25);
@@ -100,12 +100,12 @@ export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filte
         {(searchText || server) && (
           <label className="field flex h-10 min-w-[14rem] flex-1 items-center gap-2 rounded-full px-4">
             <Search size={17} className="text-muted-foreground" />
-            <span className="sr-only">{t.table.search}</span>
-            <input type="search" value={server ? server.query : query} onChange={(event) => { if (server) { server.onQuery(event.target.value); server.onPage(0); } else { setQuery(event.target.value); setPage(0); } }} placeholder={t.table.search} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
+            <span className="sr-only">{translate('table.search')}</span>
+            <input type="search" value={server ? server.query : query} onChange={(event) => { if (server) { server.onQuery(event.target.value); server.onPage(0); } else { setQuery(event.target.value); setPage(0); } }} placeholder={translate('table.search')} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
           </label>
         )}
         <Popover>
-          <PopoverTrigger className={tool}>{t.table.columns}</PopoverTrigger>
+          <PopoverTrigger className={tool}>{translate('table.columns')}</PopoverTrigger>
           <PopoverContent className="grid w-56 gap-0.5 p-2">
             {columns.map((column) => (
               <label key={column.key} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-subhead hover:bg-accent">
@@ -117,7 +117,7 @@ export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filte
         </Popover>
         {columns.some((column) => column.text) && (
           <button type="button" onClick={download} className={tool}>
-            {t.table.export}
+            {translate('table.export')}
           </button>
         )}
       </div>
@@ -148,18 +148,18 @@ export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filte
         {visible.length === 0 && !server?.loading && <div className="p-6">{empty}</div>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 text-footnote text-muted-foreground">
-        <p aria-live="polite">{t.table.rows.replace('{from}', num(total === 0 ? 0 : at * perPage + 1)).replace('{to}', num(Math.min(total, at * perPage + perPage))).replace('{total}', num(total))}</p>
+        <p aria-live="polite">{translate('table.rows', { from: num(total === 0 ? 0 : at * perPage + 1), to: num(Math.min(total, at * perPage + perPage)), total: num(total) })}</p>
         <div className="flex flex-wrap items-center gap-3">
           {(!server || server.onPerPage) && <label className="flex items-center gap-2">
-            {t.table.perPage}
+            {translate('table.perPage')}
             <Select value={server ? server.perPage : size} onChange={(event) => { const next = Number(event.target.value); if (server) { server.onPerPage?.(next); server.onPage(0); } else { setSize(next); setPage(0); } }} className="field h-9 rounded-full px-3 text-footnote font-semibold">
               {pageSizes.map((item) => (
                 <option key={item} value={item}>{num(item)}</option>
               ))}
             </Select>
           </label>}
-          <nav aria-label={t.table.pages} className="flex items-center gap-1">
-            <button type="button" disabled={at === 0} onClick={() => go(at - 1)} aria-label={t.date.prev} className="press grid size-9 place-items-center rounded-full hover:bg-accent disabled:opacity-35"><ArrowLeft size={16} /></button>
+          <nav aria-label={translate('table.pages')} className="flex items-center gap-1">
+            <button type="button" disabled={at === 0} onClick={() => go(at - 1)} aria-label={translate('date.prev')} className="press grid size-9 place-items-center rounded-full hover:bg-accent disabled:opacity-35"><ArrowLeft size={16} /></button>
             {pagesFor(at, last).map((item, index) =>
               item === 'gap' ? (
                 <span key={`gap-${index}`} aria-hidden className="px-1">…</span>
@@ -169,7 +169,7 @@ export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filte
                 </button>
               ),
             )}
-            <button type="button" disabled={at === last} onClick={() => go(at + 1)} aria-label={t.date.next} className="press grid size-9 place-items-center rounded-full hover:bg-accent disabled:opacity-35"><ChevronRight size={16} /></button>
+            <button type="button" disabled={at === last} onClick={() => go(at + 1)} aria-label={translate('date.next')} className="press grid size-9 place-items-center rounded-full hover:bg-accent disabled:opacity-35"><ChevronRight size={16} /></button>
           </nav>
         </div>
       </div>

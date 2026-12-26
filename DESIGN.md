@@ -81,6 +81,11 @@ piece, the plate turns a little as the page is scrolled, and cards of a sideways
 scrolled in and leans a little away from the pointer (`lib/lean.ts`); the water tile fills as high as has been drunk. Reduced motion: no movement. Reduced transparency or a
 strained device: solid panes.
 
+Motion runs on `transform`, `opacity` and `clip-path`, never on blur or size. Pages slide the way the bar runs: a tab further on comes from
+the right, one before it from the left (`lib/router.ts`, `glass.css`). A graph draws itself the first time it is seen (`lib/inview.ts` on
+`dash-pane`, `graphs.css`): the line from left to right, then its dots; bars and glasses rise; the sun's way is traced. When a filter or a sort
+changes, the cards that stay glide to their new places (`lib/shuffle.ts`). The chosen part of a switch flows to the next one.
+
 Scrolling is the browser's own: no script takes the wheel, so the page stops when the hand does. Sections rise in with
 `animation-timeline: view()` (translate only: a word at the edge of the screen keeps its contrast; no script). The picture on a pressed card travels to the page it opens (`data-shot` on the
 card, `.hero-shot` on the page, `lib/router.ts`).
@@ -95,13 +100,23 @@ card, `.hero-shot` on the page, `lib/router.ts`).
   With `level={2}` it stands inside a page (the treat day on the plan): a second-level heading, and the picture waits until it is near.
 - `Lanes` (`components/Lanes.tsx`): the four verdicts side by side; on a phone one at a time, under a switch with each one's name and count.
 - `Later` (`kit/later.tsx`): holds the place of what lies below the first screens until the reader comes near or first moves.
-- `Kept` (`kit/kept.tsx`): holds the place of a part whose answer is on the way, as tall as it stood on this device last time.
+- `Kept` (`kit/kept.tsx`): holds the place of a part whose answer is on the way, as tall as it stood on this device last time. With `shape` it
+  shows that shape instead of a plain pane.
+- Loading shapes (`kit/ink.tsx`, `kit/shapes.tsx`, `kit/routebones.tsx`): a page on its way shows its own panes, in the classes of the real
+  thing, with words and pictures as soft marks. `Bones` paints all marks as one layer, and one light passes over them together; the light
+  moves by `transform` only. What is known before the data (a headline, the fruit colours) is there at once. Nothing shows for the first
+  150 ms. Change a page's shape together with the page. Reduced motion: the marks breathe; a strained device: they stand still.
 - `useSettled` (`lib/settled.ts`): what is not part of the first screen (moving icons, status island, menu, question and note layers) waits
   until the page has loaded and a second and a half has passed, or until the reader's first move.
 - `juice` (utility, with `data-fruit`): a pane of tinted glass. What lies on it (`surface`) turns to clear glass by itself.
 - `PageHead` (`kit/pagehead.tsx`): coloured sign, headline, one line, actions. The other main pages open with it.
 - `Stage` (`kit/stage.tsx`): the opening pane of foods, recipes and articles: a headline in two inks, one figure with its meter, up to three
   smaller counts, and a plate with dishes from that very list, cut by the pane's edge. Everything is counted from the list.
+- `Trend` (`charts/Trend.tsx`): figures over time as a soft line that never overshoots, 2.25px, with a wash under it when it is alone and a dotted
+  line for the reference, named with its number. A day without a figure stays empty and is crossed faintly. Pointer, touch and arrow keys read
+  a day; a screen reader gets a table. The scale has one axis.
+- `dash-pane` (`components/dash/Pane.tsx`): a part of the member's page: name, one line, one link, one graph. A verdict's colour appears only in
+  the plan's own graph; every other graph takes a chart or tone colour. A limit that was passed is a larger dot, not a red one.
 - `Share` (`charts/Share.tsx`), `Plate` (`charts/Plate.tsx`): a share, and a division. The words beside them carry the numbers.
 - `shot-card` (`shot.css`): one picture, sharp at the top, melting into its own colours at the foot, where the words stand (`Photo melt`). No box on the picture. Recipes and conditions.
 - `PageDock` (`kit/dock.tsx`): the beads, from 1024 px: filled as far as one has read, the present part opened out with its name. Home, plan,
@@ -124,6 +139,6 @@ card, `.hero-shot` on the page, `lib/router.ts`).
 - `PersonForm` parts (`components/account/PersonParts.tsx`, `account.css`): name of the part on the left, its fields on the right. The save bar
   comes up when something has changed and stays in reach above the phone's dock.
 - `Swell` (`kit/swell.tsx`): the hero headline.
-- `surface` pane, `tile` icon square, `TintCard` one-hue card with a chart, `seg` segmented control, `chip`, `data-table`.
+- `surface` pane, `tile` icon square, `seg` segmented control, `chip`, `data-table`.
 
 The admin console sidebar and the External sync page (`sync.css`) are their own small worlds and keep their looks.

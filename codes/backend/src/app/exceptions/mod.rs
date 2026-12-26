@@ -1,4 +1,5 @@
 //! One error type for the whole app. Responses are `{"error", "code"}` (+ `fields` on 422); never internals.
+use crate::app::support::refusals::told;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
@@ -52,8 +53,10 @@ impl AppError {
 
     fn public_message(&self) -> String {
         match self {
-            Self::Database(_) | Self::Internal(_) => "Something went wrong.".to_owned(),
-            other => other.to_string(),
+            Self::Database(_) | Self::Internal(_) => told("Something went wrong on our side. Try again in a moment.").into_owned(),
+            Self::NotFound(_) => told("not found").replace("not found", &self.to_string()),
+            Self::Upgrade(_) => told("this is not part of your plan").into_owned(),
+            other => told(&other.to_string()).into_owned(),
         }
     }
 }
@@ -66,7 +69,7 @@ impl IntoResponse for AppError {
         }
         let mut body = json!({ "error": self.public_message(), "code": code });
         if let Self::Validation(fields) = &self {
-            body["fields"] = json!(fields);
+            body["fields"] = fields.iter().map(|(name, words)| (name.clone(), json!(told(words)))).collect();
         }
         if let Self::Upgrade(feature) = &self {
             body["feature"] = json!(feature);

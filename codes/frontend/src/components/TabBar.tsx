@@ -22,18 +22,18 @@ function Tab({ href, label, Glyph, current }: { href: string; label: string; Gly
 }
 
 export function TabBar() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const path = usePath();
   const section = sectionOf(path);
   const liquid = useLiquid<HTMLDivElement>(section);
   const tabs = [
-    { href: '/', label: t.nav.today, Glyph: Home },
-    { href: '/plan', label: t.nav.plan, Glyph: CalendarDays },
-    { href: '/foods', label: t.nav.foods, Glyph: Search },
-    { href: '/recipes', label: t.nav.recipes, Glyph: Utensils },
+    { href: '/', label: translate('nav.today'), Glyph: Home },
+    { href: '/plan', label: translate('nav.plan'), Glyph: CalendarDays },
+    { href: '/foods', label: translate('nav.foods'), Glyph: Search },
+    { href: '/recipes', label: translate('nav.recipes'), Glyph: Utensils },
   ];
   return (
-    <nav data-chrome aria-label={t.nav.main} className="tabbar fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(8px+env(safe-area-inset-bottom))] lg:hidden">
+    <nav data-chrome aria-label={translate('nav.main')} className="tabbar fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(8px+env(safe-area-inset-bottom))] lg:hidden">
       <div ref={liquid.host} className="liquid-host glass glass-dense mx-auto flex max-w-md items-stretch gap-0.5 rounded-full p-1.5">
         <LiquidPill pill={liquid.pill} />
         {tabs.map((tab) => (
@@ -43,7 +43,7 @@ export function TabBar() {
           <span className="grid h-7 place-items-center">
             <LayoutGrid size={24} />
           </span>
-          <span className="max-w-full truncate">{t.nav.more}</span>
+          <span className="max-w-full truncate">{translate('nav.more')}</span>
         </button>
       </div>
     </nav>

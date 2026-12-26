@@ -160,6 +160,7 @@ export type { MealTotalDto as MealTotal } from '../generated/MealTotalDto';
 export type { DayLogDto as DayLog } from '../generated/DayLogDto';
 export type { DaySummaryDto as DaySummary } from '../generated/DaySummaryDto';
 export type { MealRangeDto as MealRange } from '../generated/MealRangeDto';
+export type { ReferenceDto as Reference } from '../generated/ReferenceDto';
 export type { WeeklyReportDto as WeeklyReport } from '../generated/WeeklyReportDto';
 export type { WeekFoodDto as WeekFood } from '../generated/WeekFoodDto';
 export type { OverDaysDto as OverDays } from '../generated/OverDaysDto';

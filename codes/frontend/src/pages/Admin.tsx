@@ -32,6 +32,7 @@ import { RuleTable } from '@/components/admin/RuleTable';
 import { SyncSources } from '@/components/admin/SyncSources';
 import { Breadcrumb, type Crumb } from '@/components/admin/Breadcrumb';
 import { useAdmin, type Admin as AdminState } from '@/components/admin/useAdmin';
+import { StatusIsland } from '@/components/island/StatusIsland';
 import { PageBones } from '@/components/kit/routeskeleton';
 import { MotionRoot } from '@/components/motion';
 import { Button } from '@/components/ui/button';
@@ -45,7 +46,7 @@ import { usePersisted } from '@/lib/persisted';
 import type { SectionCountsDto, Tier } from '@/lib/types';
 
 function Unlock({ admin }: { admin: AdminState }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [input, setInput] = useState('');
   return (
     <main className="page grid min-h-[70dvh] place-items-center">
@@ -60,16 +61,16 @@ function Unlock({ admin }: { admin: AdminState }) {
           <KeyRound size={28} />
         </span>
         <div>
-          <h1 className="text-title-1">{t.admin.title}</h1>
-          <p className="mt-1 text-subhead text-muted-foreground">{t.admin.lead}</p>
+          <h1 className="text-title-1">{translate('admin.title')}</h1>
+          <p className="mt-1 text-subhead text-muted-foreground">{translate('admin.lead')}</p>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="token">{t.admin.token}</Label>
-          <Input id="token" placeholder={t.ph.token} type="password" autoComplete="off" value={input} aria-invalid={admin.denied || undefined} onChange={(event) => setInput(event.target.value)} />
-          {admin.denied && <p role="alert" className="text-footnote text-avoid-ink">{t.admin.denied}</p>}
+          <Label htmlFor="token">{translate('admin.token')}</Label>
+          <Input id="token" placeholder={translate('ph.token')} type="password" autoComplete="off" value={input} aria-invalid={admin.denied || undefined} onChange={(event) => setInput(event.target.value)} />
+          {admin.denied && <p role="alert" className="text-footnote text-avoid-ink">{translate('admin.denied')}</p>}
         </div>
         <Button type="submit" icon={KeyRound} state={admin.busy ? 'busy' : 'idle'} disabled={!input.trim()} className="w-fit">
-          {t.admin.unlock}
+          {translate('admin.unlock')}
         </Button>
       </form>
     </main>
@@ -79,26 +80,26 @@ function Unlock({ admin }: { admin: AdminState }) {
 type Section = { key: string; label: string; lead: string; Glyph: typeof Lock };
 
 function useSections(): Section[] {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return [
-    { key: 'conditions', label: t.nav.conditions, lead: t.admin.sectionLeads.conditions, Glyph: Stethoscope },
-    { key: 'coverage', label: t.admin.ops.sections.coverage, lead: t.admin.ops.leads.coverage, Glyph: ListChecks },
-    { key: 'links', label: t.admin.ops.sections.links, lead: t.admin.ops.leads.links, Glyph: Hash },
-    { key: 'rulesio', label: t.admin.ops.sections.rulesio, lead: t.admin.ops.leads.rulesio, Glyph: Database },
-    { key: 'foods', label: t.nav.foods, lead: t.admin.sectionLeads.foods, Glyph: Plus },
-    { key: 'accounts', label: t.admin.users, lead: t.admin.usersLead, Glyph: Users },
-    { key: 'tiers', label: t.admin.tiersTitle, lead: t.admin.tiersLead, Glyph: Crown },
-    { key: 'payments', label: t.admin.paymentsTitle, lead: t.admin.paymentsLead, Glyph: CreditCard },
-    { key: 'gateways', label: t.admin.gatewaysTitle, lead: t.admin.gatewaysLead, Glyph: Wallet },
-    { key: 'medicines', label: t.admin.medicinesTitle, lead: t.admin.medicinesLead, Glyph: Pill },
-    { key: 'modes', label: t.admin.modes, lead: t.admin.modesLead, Glyph: Clock },
-    { key: 'recipes', label: t.recipes.title, lead: t.admin.sectionLeads.recipes, Glyph: ChefHat },
-    { key: 'posts', label: t.blog.title, lead: t.admin.sectionLeads.posts, Glyph: BookOpen },
-    { key: 'calendar', label: t.admin.ops.sections.calendar, lead: t.admin.ops.leads.calendar, Glyph: CalendarClock },
-    { key: 'media', label: t.admin.ops.sections.media, lead: t.admin.ops.leads.media, Glyph: HardDrive },
-    { key: 'insights', label: t.admin.ops.sections.insights, lead: t.admin.ops.leads.insights, Glyph: ChartLine },
-    { key: 'audit', label: t.admin.ops.sections.audit, lead: t.admin.ops.leads.audit, Glyph: Server },
-    { key: 'sync', label: t.admin.syncSources.title, lead: t.admin.syncSources.lead, Glyph: Repeat },
+    { key: 'conditions', label: translate('nav.conditions'), lead: translate('admin.sectionLeads.conditions'), Glyph: Stethoscope },
+    { key: 'coverage', label: translate('admin.ops.sections.coverage'), lead: translate('admin.ops.leads.coverage'), Glyph: ListChecks },
+    { key: 'links', label: translate('admin.ops.sections.links'), lead: translate('admin.ops.leads.links'), Glyph: Hash },
+    { key: 'rulesio', label: translate('admin.ops.sections.rulesio'), lead: translate('admin.ops.leads.rulesio'), Glyph: Database },
+    { key: 'foods', label: translate('nav.foods'), lead: translate('admin.sectionLeads.foods'), Glyph: Plus },
+    { key: 'accounts', label: translate('admin.users'), lead: translate('admin.usersLead'), Glyph: Users },
+    { key: 'tiers', label: translate('admin.tiersTitle'), lead: translate('admin.tiersLead'), Glyph: Crown },
+    { key: 'payments', label: translate('admin.paymentsTitle'), lead: translate('admin.paymentsLead'), Glyph: CreditCard },
+    { key: 'gateways', label: translate('admin.gatewaysTitle'), lead: translate('admin.gatewaysLead'), Glyph: Wallet },
+    { key: 'medicines', label: translate('admin.medicinesTitle'), lead: translate('admin.medicinesLead'), Glyph: Pill },
+    { key: 'modes', label: translate('admin.modes'), lead: translate('admin.modesLead'), Glyph: Clock },
+    { key: 'recipes', label: translate('recipes.title'), lead: translate('admin.sectionLeads.recipes'), Glyph: ChefHat },
+    { key: 'posts', label: translate('blog.title'), lead: translate('admin.sectionLeads.posts'), Glyph: BookOpen },
+    { key: 'calendar', label: translate('admin.ops.sections.calendar'), lead: translate('admin.ops.leads.calendar'), Glyph: CalendarClock },
+    { key: 'media', label: translate('admin.ops.sections.media'), lead: translate('admin.ops.leads.media'), Glyph: HardDrive },
+    { key: 'insights', label: translate('admin.ops.sections.insights'), lead: translate('admin.ops.leads.insights'), Glyph: ChartLine },
+    { key: 'audit', label: translate('admin.ops.sections.audit'), lead: translate('admin.ops.leads.audit'), Glyph: Server },
+    { key: 'sync', label: translate('admin.syncSources.title'), lead: translate('admin.syncSources.lead'), Glyph: Repeat },
   ];
 }
 
@@ -123,7 +124,7 @@ function Count({ value, alert }: { value: number | undefined; alert?: boolean })
     children and a row count; the current section is marked and its group stays open. Hidden below 1024 px, where the pills above the
     page do the same job. */
 function Sidebar({ sections, active, counts }: { sections: Section[]; active: string; counts: Record<string, number | undefined> }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [shut, setShut] = usePersisted<string[]>('pathya.admin.nav', []);
   const activeGroup = groupOf(active);
   const isShut = (group: string) => shut.includes(group) && group !== activeGroup;
@@ -143,7 +144,7 @@ function Sidebar({ sections, active, counts }: { sections: Section[]; active: st
     );
   };
   return (
-    <aside aria-label={t.admin.sections} className="console hidden lg:sticky lg:top-24 lg:grid">
+    <aside aria-label={translate('admin.sections')} className="console hidden lg:sticky lg:top-24 lg:grid">
       <div className="console-bar" aria-hidden>
         <i className="bg-[#ff5f57]" />
         <i className="bg-[#febc2e]" />
@@ -155,7 +156,7 @@ function Sidebar({ sections, active, counts }: { sections: Section[]; active: st
         <em />
       </p>
       <nav className="console-body">
-        {entry('', t.admin.groups.home, ChartLine)}
+        {entry('', translate('admin.groups.home'), ChartLine)}
         {GROUPS.map((group) => {
           const items = group.sections.map((key) => sections.find((candidate) => candidate.key === key)).filter((item): item is Section => item !== undefined);
           const closed = isShut(group.key);
@@ -164,7 +165,7 @@ function Sidebar({ sections, active, counts }: { sections: Section[]; active: st
             <div key={group.key} className="grid gap-px">
               <button type="button" onClick={() => toggle(group.key)} aria-expanded={!closed} aria-controls={`nav-${group.key}`} className={cn('console-group press', group.key === activeGroup && 'console-group-on')}>
                 <span aria-hidden className="console-fold">{closed ? '▸' : '▾'}</span>
-                <span className="min-w-0 flex-1 truncate text-start"># {t.admin.groups[group.key]}</span>
+                <span className="min-w-0 flex-1 truncate text-start"># {translate(`admin.groups.${group.key}`)}</span>
                 {closed && waiting && <span className="console-count console-count-alert">!</span>}
                 <span className="console-count console-count-quiet">{items.length}</span>
               </button>
@@ -183,13 +184,13 @@ function Sidebar({ sections, active, counts }: { sections: Section[]; active: st
 
 /** The sections as a scrolling row of pills for phones and tablets (the sidebar takes over from 1024 px); the current one is brought into view. */
 function Pills({ sections, active, counts }: { sections: Section[]; active: string; counts: Record<string, number | undefined> }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const rail = useRef<HTMLElement>(null);
   useEffect(() => {
     rail.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [active]);
   return (
-    <nav ref={rail} aria-label={t.admin.sections} className="max-w-full overflow-x-auto pb-1 lg:hidden">
+    <nav ref={rail} aria-label={translate('admin.sections')} className="max-w-full overflow-x-auto pb-1 lg:hidden">
       <ul className="track flex w-max gap-0.5">
         {sections.map((item) => (
           <li key={item.key}>
@@ -206,7 +207,7 @@ function Pills({ sections, active, counts }: { sections: Section[]; active: stri
 
 /** The conditions as a data table: name, status, review date and rule count, searchable and sortable; a row opens the condition. */
 function ConditionsTable({ conditions, rules }: { conditions: AdminState['snapshot'] extends infer S ? (S extends { conditions: infer C } ? C : never) : never; rules: { condition_id: number }[] }) {
-  const { t, lang, num } = useI18n();
+  const { translate, lang, num } = useI18n();
   const counts = new Map<number, number>();
   rules.forEach((rule) => counts.set(rule.condition_id, (counts.get(rule.condition_id) ?? 0) + 1));
   type Row = (typeof conditions)[number];
@@ -214,7 +215,7 @@ function ConditionsTable({ conditions, rules }: { conditions: AdminState['snapsh
   const columns: Column<Row>[] = [
     {
       key: 'name',
-      label: t.nav.conditions,
+      label: translate('nav.conditions'),
       sort: (first, second) => name(first).localeCompare(name(second)),
       text: name,
       cell: (row) => (
@@ -225,27 +226,27 @@ function ConditionsTable({ conditions, rules }: { conditions: AdminState['snapsh
       ),
     },
     { key: 'slug', label: 'Slug', hideBelow: 'md', sort: (first, second) => first.slug.localeCompare(second.slug), text: (row) => row.slug, cell: (row) => <span className="font-mono text-footnote text-muted-foreground">{row.slug}</span> },
-    { key: 'status', label: t.admin.modeStatus, sort: (first, second) => Number(first.active) - Number(second.active), text: (row) => (row.active ? 'on' : 'off'), cell: (row) => <span className={row.active ? 'rounded-full bg-success-soft px-2.5 py-0.5 text-caption font-bold text-recommended-ink' : 'rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-bold text-limit-ink'}>{row.active ? t.admin.on : t.admin.draft}</span> },
-    { key: 'reviewed', label: t.admin.reviewedOn, hideBelow: 'sm', sort: (first, second) => (first.reviewed_on ?? '').localeCompare(second.reviewed_on ?? ''), text: (row) => row.reviewed_on ?? '', cell: (row) => <span className="text-footnote text-muted-foreground">{row.reviewed_on ?? '—'}</span> },
-    { key: 'rules', label: t.admin.foodsTable.rules, align: 'end', sort: (first, second) => (counts.get(first.id) ?? 0) - (counts.get(second.id) ?? 0), text: (row) => counts.get(row.id) ?? 0, cell: (row) => num(counts.get(row.id) ?? 0) },
+    { key: 'status', label: translate('admin.modeStatus'), sort: (first, second) => Number(first.active) - Number(second.active), text: (row) => (row.active ? 'on' : 'off'), cell: (row) => <span className={row.active ? 'rounded-full bg-success-soft px-2.5 py-0.5 text-caption font-bold text-recommended-ink' : 'rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-bold text-limit-ink'}>{row.active ? translate('admin.on') : translate('admin.draft')}</span> },
+    { key: 'reviewed', label: translate('admin.reviewedOn'), hideBelow: 'sm', sort: (first, second) => (first.reviewed_on ?? '').localeCompare(second.reviewed_on ?? ''), text: (row) => row.reviewed_on ?? '', cell: (row) => <span className="text-footnote text-muted-foreground">{row.reviewed_on ?? '—'}</span> },
+    { key: 'rules', label: translate('admin.foodsTable.rules'), align: 'end', sort: (first, second) => (counts.get(first.id) ?? 0) - (counts.get(second.id) ?? 0), text: (row) => counts.get(row.id) ?? 0, cell: (row) => num(counts.get(row.id) ?? 0) },
     { key: 'open', label: '', align: 'end', cell: (row) => <a href={`/admin/conditions/${row.slug}`} onClick={onLink} className="inline-flex" aria-label={name(row)}><ArrowRight size={16} className="text-faint-foreground" /></a> },
   ];
   return (
     <DataTable
-      label={t.nav.conditions}
+      label={translate('nav.conditions')}
       rows={conditions}
       columns={columns}
       rowKey={(row) => row.slug}
       searchText={(row) => `${name(row)} ${row.slug}`.toLowerCase()}
       initialSort={{ key: 'name', dir: 'asc' }}
       exportName="conditions"
-      empty={<p className="text-center text-subhead text-muted-foreground">{t.table.noRows}</p>}
+      empty={<p className="text-center text-subhead text-muted-foreground">{translate('table.noRows')}</p>}
     />
   );
 }
 
 export default function Admin() {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const path = usePath();
   const admin = useAdmin();
   const sections = useSections();
@@ -281,12 +282,13 @@ export default function Admin() {
   const section = sections.find((item) => item.key === sectionKey);
   const conditions = admin.snapshot.conditions;
   const condition = section?.key === 'conditions' ? conditions.find((item) => item.slug === itemKey) : undefined;
-  const trail: Crumb[] = [{ label: t.admin.title, href: '/admin' }];
+  const trail: Crumb[] = [{ label: translate('admin.title'), href: '/admin' }];
   const group = section ? groupOf(section.key) : undefined;
-  if (section && group) trail.push({ label: t.admin.groups[group] });
+  if (section && group) trail.push({ label: translate(`admin.groups.${group}`) });
   if (section) trail.push({ label: section.label, href: `/admin/${section.key}` });
   if (condition) trail.push({ label: condition.name[lang] || condition.name.en });
   return (
+    <StatusIsland>
     <MotionRoot>
       <div className="page grid gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:items-start lg:gap-10">
         <Sidebar sections={sections} active={section?.key ?? ''} counts={counts} />
@@ -295,11 +297,11 @@ export default function Admin() {
           {section && <Breadcrumb trail={trail} />}
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-large-title">{condition ? condition.name[lang] || condition.name.en : section?.label ?? t.admin.title}</h1>
-              <p className="mt-1 max-w-[70ch] text-subhead text-muted-foreground">{section?.lead ?? t.admin.lead}</p>
+              <h1 className="text-large-title">{condition ? condition.name[lang] || condition.name.en : section?.label ?? translate('admin.title')}</h1>
+              <p className="mt-1 max-w-[70ch] text-subhead text-muted-foreground">{section?.lead ?? translate('admin.lead')}</p>
             </div>
             <Button variant="outline" icon={Lock} onClick={admin.lock}>
-              {t.admin.lock}
+              {translate('admin.lock')}
             </Button>
           </div>
           <Pills sections={sections} active={section?.key ?? ''} counts={counts} />
@@ -350,10 +352,11 @@ export default function Admin() {
         )}
         {section?.key === 'recipes' && <ContentTable admin={admin} kind="recipes" />}
         {section?.key === 'posts' && <ContentTable admin={admin} kind="posts" />}
-        {sectionKey && !section && <p className="surface-soft rounded-xl p-6 text-callout">{t.admin.notFound}</p>}
+        {sectionKey && !section && <p className="surface-soft rounded-xl p-6 text-callout">{translate('admin.notFound')}</p>}
         </div>
         </main>
       </div>
     </MotionRoot>
+    </StatusIsland>
   );
 }

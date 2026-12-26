@@ -11,10 +11,10 @@ import { onLink } from '@/lib/router';
 import type { FoodPair } from '@/lib/types';
 
 export function PairCard({ pair }: { pair: FoodPair }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <li>
-      <a href={`/food/${pair.with.slug}`} onClick={onLink} aria-label={t.pairs.open.replace('{name}', pair.with.name)} className="surface group flex h-full items-start gap-3 rounded-xl p-3.5">
+      <a href={`/food/${pair.with.slug}`} onClick={onLink} aria-label={translate('pairs.open', { name: pair.with.name })} className="surface group flex h-full items-start gap-3 rounded-xl p-3.5">
         <FoodThumb image={pair.with.image} cutout={pair.with.cutout} name={pair.with.name} category={pair.with.category} size="size-14" />
         <span className="grid min-w-0 gap-1.5">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -44,13 +44,13 @@ function Group({ pairs, icon, title, lead, tone }: { pairs: FoodPair[]; icon: ty
 }
 
 export function Pairs({ pairs }: { pairs: FoodPair[] }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   if (pairs.length === 0) return null;
   return (
     <div className="grid gap-10">
-      <Group pairs={pairs.filter((pair) => isGood(pair.relation))} icon={ThumbsUp} title={t.pairs.goodTitle} lead={t.pairs.goodLead} tone="leaf" />
-      <Group pairs={pairs.filter((pair) => !isGood(pair.relation))} icon={Info} title={t.pairs.cautionTitle} lead={t.pairs.cautionLead} tone="saffron" />
-      <p className="-mt-4 text-footnote text-muted-foreground">{t.pairs.note}</p>
+      <Group pairs={pairs.filter((pair) => isGood(pair.relation))} icon={ThumbsUp} title={translate('pairs.goodTitle')} lead={translate('pairs.goodLead')} tone="leaf" />
+      <Group pairs={pairs.filter((pair) => !isGood(pair.relation))} icon={Info} title={translate('pairs.cautionTitle')} lead={translate('pairs.cautionLead')} tone="saffron" />
+      <p className="-mt-4 text-footnote text-muted-foreground">{translate('pairs.note')}</p>
     </div>
   );
 }

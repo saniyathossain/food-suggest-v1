@@ -21,8 +21,7 @@ type Tab = 'sources' | 'runs' | 'platforms';
 type Editing = { source: SyncSource | 'new'; preset: SyncPlatform | null };
 
 export function SyncSources({ admin }: { admin: Admin }) {
-  const { t } = useI18n();
-  const copy = t.admin.syncSources;
+  const { translate } = useI18n();
   const [setup, setSetup] = useState<SyncSetup | null>(null);
   const [tab, setTab] = usePersisted<Tab>('pathya.admin.sync.tab', 'sources');
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -40,18 +39,18 @@ export function SyncSources({ admin }: { admin: Admin }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <SyncTabs
           idPrefix="sync"
-          label={copy.tabsLabel}
+          label={translate('admin.syncSources.tabsLabel')}
           value={current}
           onChange={(key) => setTab(key as Tab)}
           tabs={[
-            { key: 'sources', label: copy.tabs.sources, count: sources.length, icon: <Repeat size={16} /> },
-            { key: 'runs', label: copy.tabs.runs, icon: <Clock size={16} /> },
-            { key: 'platforms', label: copy.tabs.platforms, count: platforms.length, icon: <Globe size={16} /> },
+            { key: 'sources', label: translate('admin.syncSources.tabs.sources'), count: sources.length, icon: <Repeat size={16} /> },
+            { key: 'runs', label: translate('admin.syncSources.tabs.runs'), icon: <Clock size={16} /> },
+            { key: 'platforms', label: translate('admin.syncSources.tabs.platforms'), count: platforms.length, icon: <Globe size={16} /> },
           ]}
         />
-        <Button className="sw-lime" icon={Plus} onClick={() => setEditing({ source: 'new', preset: null })}>{copy.add}</Button>
+        <Button className="sw-lime" icon={Plus} onClick={() => setEditing({ source: 'new', preset: null })}>{translate('admin.syncSources.add')}</Button>
       </div>
-      {setup && !setup.vault_ready && <p role="alert" className="sw-card text-footnote font-semibold [color:light-dark(#991b1b,#fca5a5)]">{copy.vaultMissing}</p>}
+      {setup && !setup.vault_ready && <p role="alert" className="sw-card text-footnote font-semibold [color:light-dark(#991b1b,#fca5a5)]">{translate('admin.syncSources.vaultMissing')}</p>}
       <SyncVitals sources={sources} onFailing={() => { setResult('failed'); setTab('sources'); }} />
       <div role="tabpanel" id={`sync-panel-${current}`} aria-labelledby={`sync-tab-${current}`}>
         {current === 'sources' && <SyncSourcesTable admin={admin} sources={sources} platforms={platforms} result={result} onResult={setResult} onEdit={(source) => setEditing({ source, preset: null })} onChanged={touch} />}

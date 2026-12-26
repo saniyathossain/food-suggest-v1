@@ -9,18 +9,18 @@ import tailwindcss from '@tailwindcss/vite';
 // with that bundle for bandwidth (measured 2026-12-03: LCP of /recipes on mobile went 1.2 s -> 6.6 s under Lighthouse's throttling).
 const API = process.env.API_PROXY ?? 'http://localhost:8100';
 
-// Dev only: the icon pack is one barrel of ~4,000 icons, and Vite's dev server pre-bundles all of it into a 7.6 MB module (20 MB with its map)
-// that every page load downloads and runs, though the app draws about 250 of them (measured 2026-12-04: the page showed only the logo for
-// 2-3 s after a refresh). This rewrites each `import { A, B as C } from '@hugeicons/core-free-icons'` in src/ into one small import per icon
-// file, so the browser fetches only what a page needs. A name the barrel does not list is left on the barrel. Production builds are untouched
-// (Rollup tree-shakes the barrel).
+// The icon pack's own module is one file with all ~4,000 icons in it, though the app draws about 250 of them. In dev the browser would download
+// 7 MB before it shows anything (measured 2026-12-04), and in a build every icon that any page uses would land in the first bundle, since one
+// module goes into one chunk (measured 2026-12-26: 137 KB of them). This rewrites each `import { A, B as C } from '@hugeicons/core-free-icons'`
+// in src/ into one small import per icon file, so an icon goes where it is drawn. The pack lists its files in index.barrel.js; a name that is
+// not there is left on the whole pack, with a warning.
 function iconsOnDemand(): Plugin {
   const pack = path.resolve(import.meta.dirname, 'node_modules/@hugeicons/core-free-icons/dist/esm');
   let files: Map<string, string> | null = null;
   const load = (): Map<string, string> => {
     if (files) return files;
     files = new Map();
-    for (const [, names, file] of readFileSync(path.join(pack, 'index.js'), 'utf8').matchAll(/export \{([^}]+)\} from '\.\/([^']+)\.js';/g)) {
+    for (const [, names, file] of readFileSync(path.join(pack, 'index.barrel.js'), 'utf8').matchAll(/export \{([^}]+)\} from '\.\/([^']+)\.js';/g)) {
       for (const part of (names ?? '').split(',')) {
         const name = part.trim().split(/\s+as\s+/).pop();
         if (name && file) files.set(name, file);
@@ -30,7 +30,6 @@ function iconsOnDemand(): Plugin {
   };
   return {
     name: 'icons-on-demand',
-    apply: 'serve',
     enforce: 'pre',
     transform(code, id) {
       if (!id.includes('/src/') || !code.includes('@hugeicons/core-free-icons')) return null;
@@ -43,12 +42,12 @@ function iconsOnDemand(): Plugin {
           if (!item) continue;
           const [name, local] = item.split(/\s+as\s+/);
           const file = name ? known.get(name) : undefined;
-          if (name && file) lines.push(`import ${local ?? name} from '/node_modules/@hugeicons/core-free-icons/dist/esm/${file}.js';`);
+          if (name && file) lines.push(`import ${local ?? name} from '${pack}/${file}.js';`);
           else rest.push(item);
         }
         if (rest.length > 0) {
           // never silent: one import from the barrel makes the browser fetch all ~4,000 icon files (the 10 s page load of 2026-12-04)
-          this.warn(`icons-on-demand: ${id} imports ${rest.join(', ')} from the barrel; the dev server will serve the whole icon pack`);
+          this.warn(`icons-on-demand: ${id} imports ${rest.join(', ')} from the barrel; the whole icon pack comes with it`);
           lines.push(`import { ${rest.join(', ')} } from '@hugeicons/core-free-icons';`);
         }
         return lines.length > 0 ? lines.join('\n') : whole;

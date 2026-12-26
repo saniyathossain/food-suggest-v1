@@ -42,7 +42,7 @@ export function ToastLayer() {
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[calc(84px+env(safe-area-inset-top))] z-[60] grid justify-items-center gap-2 px-4">
       {list.map((item) => (
         <p key={item.id} className="glass glass-dense enter-pop flex items-center gap-2.5 rounded-full py-2.5 pl-3 pr-5 text-subhead font-semibold">
-          <span className={cn('grid size-6 place-items-center rounded-full text-white', item.tone === 'ok' ? 'bg-recommended' : 'bg-avoid')}>
+          <span className={cn('grid size-6 shrink-0 place-items-center rounded-full text-white', item.tone === 'ok' ? 'bg-recommended' : 'bg-avoid')}>
             {item.tone === 'ok' ? <Check size={14} strokeWidth={2.4} /> : <CircleAlert size={14} />}
           </span>
           {item.text}

@@ -5,6 +5,7 @@ use crate::app::dtos::LocaleQuery;
 use crate::app::enums::Locale;
 use crate::app::http::middleware::session::cookie_token;
 use crate::app::services::shell::{escaped, page_at, Reader, Shell};
+use crate::app::support::bundle::Bundle;
 use crate::app::support::clock::current_minute;
 use crate::bootstrap::AppState;
 use axum::extract::{Query, State};
@@ -24,8 +25,17 @@ fn put_between(html: &str, (open, close): (&str, &str), text: &str) -> String {
     format!("{}{}{}", &html[..start], escaped(text), &html[end..])
 }
 
-fn dressed(html: &str, shell: &Shell, files: &[&str], locale: Locale) -> String {
-    let mut page = html.to_owned();
+/// The file with each language's words, named on `<html>`: the page's first script (public/theme.js) knows which one this device reads and asks
+/// for it beside the app's first file.
+fn words_of(bundle: &Bundle) -> String {
+    [("en", "src/lang/en.ts"), ("bn", "src/lang/bn.ts")]
+        .into_iter()
+        .filter_map(|(lang, module)| bundle.file_of(module).map(|file| format!(r#" data-words-{lang}="/{file}""#)))
+        .collect()
+}
+
+fn dressed(html: &str, shell: &Shell, files: &[&str], words: &str, locale: Locale) -> String {
+    let mut page = html.replacen("<html lang=\"en\"", &format!("<html lang=\"en\"{words}"), 1);
     if let Some(title) = &shell.title {
         page = put_between(&page, TITLE, title);
     }
@@ -53,7 +63,7 @@ pub async fn show(State(state): State<AppState>, Query(query): Query<LocaleQuery
         Err(_) => (StatusCode::OK, Shell::default()),
         Ok(snapshot) => page_at(&snapshot, parts.uri.path(), reader).map_or((StatusCode::NOT_FOUND, Shell::default()), |shell| (StatusCode::OK, shell)),
     };
-    let body = dressed(&html, &shell, &state.bundle.files_of(shell.module), locale);
+    let body = dressed(&html, &shell, &state.bundle.files_of(shell.module), &words_of(&state.bundle), locale);
     (status, [(CONTENT_TYPE, "text/html; charset=utf-8"), (CACHE_CONTROL, "no-cache")], body).into_response()
 }
 
@@ -68,8 +78,8 @@ mod tests {
     #[test]
     fn the_head_says_what_the_page_is() {
         let shell = Shell { title: Some("Rice <b>".to_owned()), description: Some("A \"grain\"".to_owned()), picture: Some("<link rel=\"preload\" />".to_owned()), module: "" };
-        let page = dressed(HTML, &shell, &["assets/Food-1.js"], Locale::Bn);
-        assert!(page.starts_with("<html lang=\"bn\">"));
+        let page = dressed(HTML, &shell, &["assets/Food-1.js"], " data-words-en=\"/assets/en-1.js\"", Locale::Bn);
+        assert!(page.starts_with("<html lang=\"bn\" data-words-en=\"/assets/en-1.js\">"));
         assert!(page.contains("<title>Rice &lt;b&gt;</title>") && page.contains("content=\"A &quot;grain&quot;\""));
         assert!(page.contains("<link rel=\"preload\" />") && page.contains("rel=\"modulepreload\" crossorigin href=\"/assets/Food-1.js\""));
         assert!(page.ends_with("</head><body></body></html>"));
@@ -77,6 +87,6 @@ mod tests {
 
     #[test]
     fn a_page_the_server_knows_nothing_about_stays_as_built() {
-        assert_eq!(dressed(HTML, &Shell::default(), &[], Locale::En), HTML);
+        assert_eq!(dressed(HTML, &Shell::default(), &[], "", Locale::En), HTML);
     }
 }

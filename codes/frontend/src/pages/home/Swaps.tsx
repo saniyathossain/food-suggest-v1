@@ -11,7 +11,7 @@ import { onLink } from '@/lib/router';
 import type { FoodDetail, FoodSearch } from '@/lib/types';
 
 export function Swaps({ foods }: { foods: FoodSearch[] }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const restricted = foods.filter((food) => food.verdicts.some((entry) => entry.verdict === 'avoid' || entry.verdict === 'limit'));
   const food = pickForToday(restricted, 3);
   const { data } = useResource<FoodDetail>(food ? endpoints.food(food.slug, lang) : null);
@@ -19,12 +19,12 @@ export function Swaps({ foods }: { foods: FoodSearch[] }) {
   if (data && data.swaps.length === 0) return null;
   return (
     <section aria-labelledby="swaps-title" data-fruit="melon" className="juice p-5 sm:p-6">
-      <SectionTitle icon={Repeat} id="swaps-title" title={t.home.swapsTitle} lead={t.food.swapsLead} accent="river" />
+      <SectionTitle icon={Repeat} id="swaps-title" title={translate('home.swapsTitle')} lead={translate('food.swapsLead')} accent="river" />
       <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,2fr)]">
         <a href={`/food/${food.slug}`} onClick={onLink} className="surface group flex items-center gap-3 rounded-lg p-2.5">
           <FoodThumb image={food.image} cutout={food.cutout} name={food.name} category={food.category} size="size-12" />
           <span className="grid">
-            <small className="text-footnote text-muted-foreground">{t.home.insteadOf}</small>
+            <small className="text-footnote text-muted-foreground">{translate('home.insteadOf')}</small>
             <strong className="text-headline">{food.name}</strong>
           </span>
         </a>

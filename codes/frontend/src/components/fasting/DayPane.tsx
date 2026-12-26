@@ -24,30 +24,30 @@ type Props = Readonly<{
 
 /** "Iftar in 2 h 14 min" on the day, "In 3 days" before it. */
 function useWhen(day: CalendarDay, zone: string | undefined): string {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const ahead = useAhead(day);
   const timeLeft = useTimeLeft();
   const now = useMinute();
   const today = todayIn(zone, now);
   const away = daysBetween(today, day.day);
-  if (ahead && ahead.days <= 1) return t.fastYear.inProgress.replace('{kind}', t.fastTimes.next[ahead.kind]).replace('{time}', timeLeft(ahead.left, 0));
-  if (away > 1) return t.fastYear.inDays.replace('{n}', digits(String(away), lang));
-  if (away === 1) return t.fastYear.tomorrow;
+  if (ahead && ahead.days <= 1) return translate('fastYear.inProgress', { kind: translate(`fastTimes.next.${ahead.kind}`), time: timeLeft(ahead.left, 0) });
+  if (away > 1) return translate('fastYear.inDays', { n: digits(String(away), lang) });
+  if (away === 1) return translate('fastYear.tomorrow');
   if (day.day !== today) return '';
-  return day.times ? t.fastYear.over : t.fastYear.today;
+  return day.times ? translate('fastYear.over') : translate('fastYear.today');
 }
 
 function Fasts({ day, kinds }: { day: CalendarDay; kinds: Map<string, FastKind> }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const found = day.fasts.map((slug) => kinds.get(slug)).filter((kind): kind is FastKind => kind !== undefined);
   const isClosed = found.some((kind) => kind.stance === 'forbidden');
-  if (!day.lunar) return <p className="text-subhead">{t.fastYear.unknown}</p>;
-  if (found.length === 0) return <p className="text-subhead">{t.fastYear.noFast}</p>;
+  if (!day.lunar) return <p className="text-subhead">{translate('fastYear.unknown')}</p>;
+  if (found.length === 0) return <p className="text-subhead">{translate('fastYear.noFast')}</p>;
   return (
     <div className="grid gap-1.5">
       {isClosed && (
         <p className="flex items-center gap-2 text-callout font-bold">
-          <CircleAlert size={18} /> {t.fastYear.notAllowed}
+          <CircleAlert size={18} /> {translate('fastYear.notAllowed')}
         </p>
       )}
       <ul className="grid gap-1.5">
@@ -63,21 +63,21 @@ function Fasts({ day, kinds }: { day: CalendarDay; kinds: Map<string, FastKind> 
 }
 
 function About({ calendar, times }: { calendar: FastCalendar; times: DayTimes }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const worked = useWorkedOut();
-  if (times.official) return <p className="fast-day-about">{t.fastYear.official}</p>;
+  if (times.official) return <p className="fast-day-about">{translate('fastYear.official')}</p>;
   const { method, place } = calendar;
   if (!method || !place) return null;
   return (
     <div className="fast-day-about grid gap-1.5">
-      {times.night && <p className="font-semibold">{t.places.nightUsed[times.night]}</p>}
+      {times.night && <p className="font-semibold">{translate(`places.nightUsed.${times.night}`)}</p>}
       <p>{worked(method, place)}</p>
     </div>
   );
 }
 
 export function DayPane({ day, calendar, kinds, place, isNext, onPlace, onNext }: Props) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const lunarWords = useLunarWords();
   const isClosed = day.fasts.some((slug) => kinds.get(slug)?.stance === 'forbidden');
   // no sehri or iftar on a day without fasting
@@ -90,7 +90,7 @@ export function DayPane({ day, calendar, kinds, place, isNext, onPlace, onNext }
           {day.lunar && (
             <p className="text-subhead">
               {lunarWords(day.lunar)}
-              {!day.lunar.confirmed && <span className="fast-day-maybe">{t.fastYear.expected}</span>}
+              {!day.lunar.confirmed && <span className="fast-day-maybe">{translate('fastYear.expected')}</span>}
             </p>
           )}
         </div>
@@ -98,21 +98,21 @@ export function DayPane({ day, calendar, kinds, place, isNext, onPlace, onNext }
       </header>
       {when && (
         <p className="fast-day-when">
-          {isNext && <span>{t.fastYear.nextFast}</span>}
+          {isNext && <span>{translate('fastYear.nextFast')}</span>}
           <strong className="numeral" role="timer">{when}</strong>
         </p>
       )}
       {!isClosed && day.times && <DayArc sehri={day.times.sehri_ends} fajr={day.times.fajr} iftar={day.times.iftar} sehriAt={day.times.sehri_at} iftarAt={day.times.iftar_at} />}
-      {!isClosed && !day.times && <p className="max-w-[46ch] text-subhead">{calendar.place ? t.places.noSun : t.fastYear.pickPlace}</p>}
+      {!isClosed && !day.times && <p className="max-w-[46ch] text-subhead">{calendar.place ? translate('places.noSun') : translate('fastYear.pickPlace')}</p>}
       <Fasts day={day} kinds={kinds} />
       <div className="fast-day-foot">
         <div className="grid gap-1.5">
-          <Label htmlFor="fasting-place">{t.fastYear.placeFor}</Label>
+          <Label htmlFor="fasting-place">{translate('fastYear.placeFor')}</Label>
           <PlacePick id="fasting-place" value={place} onChange={onPlace} />
         </div>
         {!isClosed && day.times && <About calendar={calendar} times={day.times} />}
       </div>
-      {onNext && <Button variant="outline" className="w-fit" onClick={onNext}>{t.fastYear.backToNext}</Button>}
+      {onNext && <Button variant="outline" className="w-fit" onClick={onNext}>{translate('fastYear.backToNext')}</Button>}
     </section>
   );
 }

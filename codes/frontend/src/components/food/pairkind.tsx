@@ -16,10 +16,10 @@ export const pairColor: Record<PairKind, string> = {
 export const isGood = (kind: PairKind): boolean => kind === 'pairs_well' || kind === 'boosts_absorption';
 
 export function PairKindPill({ kind }: { kind: PairKind }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <span className="tone-soft inline-flex items-center rounded-full px-2.5 py-0.5 text-caption font-semibold" style={{ '--tone': pairColor[kind] } as CSSProperties}>
-      {t.pairs.kinds[kind]}
+      {translate(`pairs.kinds.${kind}`)}
     </span>
   );
 }

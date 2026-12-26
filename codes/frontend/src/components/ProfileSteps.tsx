@@ -24,30 +24,30 @@ function Field({ icon: Glyph, label, htmlFor, children }: { icon: AppIcon; label
 }
 
 export function WhoStep({ boot, draft, onChange }: StepProps) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <div className="flex flex-wrap gap-x-8 gap-y-5">
-      <Field icon={MapPin} label={t.profile.country}>
-        <Segmented label={t.profile.country} value={draft.country} onChange={(country) => onChange({ ...draft, country })} options={boot.countries.map((country) => ({ value: country.code, label: <span className="inline-flex items-center gap-2"><Flag code={country.code} /> {country.name}</span> }))} />
+      <Field icon={MapPin} label={translate('profile.country')}>
+        <Segmented label={translate('profile.country')} value={draft.country} onChange={(country) => onChange({ ...draft, country })} options={boot.countries.map((country) => ({ value: country.code, label: <span className="inline-flex items-center gap-2"><Flag code={country.code} /> {country.name}</span> }))} />
       </Field>
-      <Field icon={Cake} label={t.profile.age} htmlFor="age">
-        <Counter id="age" label={t.profile.age} value={draft.age} min={1} max={120} onChange={(age) => onChange({ ...draft, age })} />
+      <Field icon={Cake} label={translate('profile.age')} htmlFor="age">
+        <Counter id="age" label={translate('profile.age')} value={draft.age} min={1} max={120} onChange={(age) => onChange({ ...draft, age })} />
       </Field>
-      <Field icon={UserRound} label={t.profile.gender}>
-        <Segmented<Gender> label={t.profile.gender} value={draft.gender} onChange={(gender) => onChange({ ...draft, gender })} options={boot.genders.map((gender) => ({ value: gender, label: t.gender[gender] }))} />
+      <Field icon={UserRound} label={translate('profile.gender')}>
+        <Segmented<Gender> label={translate('profile.gender')} value={draft.gender} onChange={(gender) => onChange({ ...draft, gender })} options={boot.genders.map((gender) => ({ value: gender, label: translate(`gender.${gender}`) }))} />
       </Field>
     </div>
   );
 }
 
 export function ConditionChoices({ boot, draft, onChange }: StepProps) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const toggle = (slug: string) => {
     const has = draft.conditions.includes(slug);
     onChange({ ...draft, conditions: has ? draft.conditions.filter((item) => item !== slug) : [...draft.conditions, slug] });
   };
   return (
-    <Field icon={Stethoscope} label={t.profile.conditions}>
+    <Field icon={Stethoscope} label={translate('profile.conditions')}>
       <div className="flex flex-wrap gap-2">
         {boot.conditions.map((condition) => (
           <button key={condition.slug} type="button" className="chip press cursor-pointer" aria-pressed={draft.conditions.includes(condition.slug)} onClick={() => toggle(condition.slug)} style={QUIET}>
@@ -58,7 +58,7 @@ export function ConditionChoices({ boot, draft, onChange }: StepProps) {
           </button>
         ))}
       </div>
-      <small className="text-footnote text-muted-foreground">{t.profile.conditionsHint}</small>
+      <small className="text-footnote text-muted-foreground">{translate('profile.conditionsHint')}</small>
     </Field>
   );
 }

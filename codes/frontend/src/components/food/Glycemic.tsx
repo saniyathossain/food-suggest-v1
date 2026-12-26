@@ -11,10 +11,10 @@ const BAND_TONE: Record<GlycemicBand, string> = { low: 'var(--leaf)', medium: 'v
 const SCALE_MAX = 110;
 
 function BandChip({ band }: { band: GlycemicBand }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
     <span className="inline-flex w-fit items-center rounded-full px-2 py-0.5 text-caption font-semibold text-[color-mix(in_srgb,var(--tone)_62%,var(--foreground))] [background:color-mix(in_srgb,var(--tone)_16%,transparent)]" style={{ '--tone': BAND_TONE[band] } as React.CSSProperties}>
-      {t.glycemic.band[band]}
+      {translate(`glycemic.band.${band}`)}
     </span>
   );
 }
@@ -49,20 +49,20 @@ function path(scale: number, width: number, height: number, close: boolean) {
 }
 
 function Curve({ gi, band }: { gi: number; band: GlycemicBand }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const width = 320;
   const height = 140;
   const scale = Math.min(gi, SCALE_MAX) / 100;
   return (
     <figure className="m-0 grid gap-2">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-subhead font-semibold">
-        {t.glycemic.curve}
+        {translate('glycemic.curve')}
         <span className="flex items-center gap-3 text-caption font-medium text-muted-foreground">
-          <span className="flex items-center gap-1.5"><i className="inline-block h-0.5 w-4 border-t-2 border-dashed border-muted-foreground" />{t.glycemic.glucose}</span>
-          <span className="flex items-center gap-1.5"><i className="inline-block size-2.5 rounded-full" style={{ background: BAND_TONE[band] }} />{t.glycemic.thisFood}</span>
+          <span className="flex items-center gap-1.5"><i className="inline-block h-0.5 w-4 border-t-2 border-dashed border-muted-foreground" />{translate('glycemic.glucose')}</span>
+          <span className="flex items-center gap-1.5"><i className="inline-block size-2.5 rounded-full" style={{ background: BAND_TONE[band] }} />{translate('glycemic.thisFood')}</span>
         </span>
       </figcaption>
-      <svg viewBox={`0 0 ${width} ${height + 18}`} className="w-full overflow-visible" role="img" aria-label={`${t.glycemic.curve}: ${t.glycemic.gi} ${num(gi)}`}>
+      <svg viewBox={`0 0 ${width} ${height + 18}`} className="w-full overflow-visible" role="img" aria-label={`${translate('glycemic.curve')}: ${translate('glycemic.gi')} ${num(gi)}`}>
         <defs>
           <linearGradient id="glucose-fill" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor={BAND_TONE[band]} stopOpacity="0.38" />
@@ -77,29 +77,29 @@ function Curve({ gi, band }: { gi: number; band: GlycemicBand }) {
         <path d={path(scale, width, height, false)} fill="none" stroke={BAND_TONE[band]} strokeWidth="3" strokeLinecap="round" pathLength={1} className="curve-draw" />
         {[0, 30, 60, 90, 120].map((minute) => (
           <text key={minute} x={(minute / MINUTES) * width} y={height + 15} textAnchor={minute === 0 ? 'start' : minute === MINUTES ? 'end' : 'middle'} className="fill-muted-foreground text-[8px]">
-            {num(minute)} {minute === MINUTES ? t.glycemic.minutes : ''}
+            {num(minute)} {minute === MINUTES ? translate('glycemic.minutes') : ''}
           </text>
         ))}
       </svg>
-      <p className="text-footnote text-muted-foreground">{t.glycemic.curveNote}</p>
+      <p className="text-footnote text-muted-foreground">{translate('glycemic.curveNote')}</p>
     </figure>
   );
 }
 
 export function GlycemicPanel({ glycemic, className }: { glycemic: Glycemic; className?: string | undefined }) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   return (
-    <section aria-label={t.glycemic.title} className={cn('grid gap-6 rounded-2xl border bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10', className)}>
+    <section aria-label={translate('glycemic.title')} className={cn('grid gap-6 rounded-2xl border bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10', className)}>
       <div className="grid content-start gap-6">
         <div>
-          <h3 className="text-headline">{t.glycemic.title}</h3>
-          <p className="mt-1 text-subhead text-muted-foreground">{t.glycemic.lead}</p>
+          <h3 className="text-headline">{translate('glycemic.title')}</h3>
+          <p className="mt-1 text-subhead text-muted-foreground">{translate('glycemic.lead')}</p>
         </div>
         <div>
           <p className="flex flex-wrap items-baseline gap-2">
             <CountUp value={glycemic.gi} className="numeral text-[44px] leading-none" />
             <span className="text-subhead text-muted-foreground">
-              {t.glycemic.gi} · {t.glycemic.giOf}
+              {translate('glycemic.gi')} · {translate('glycemic.giOf')}
             </span>
             <BandChip band={glycemic.band} />
           </p>
@@ -109,7 +109,7 @@ export function GlycemicPanel({ glycemic, className }: { glycemic: Glycemic; cla
           <dl className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-muted p-3.5">
               <dt className="text-footnote text-muted-foreground">
-                {t.glycemic.load} · {t.glycemic.per100}
+                {translate('glycemic.load')} · {translate('glycemic.per100')}
               </dt>
               <dd className="mt-1 flex items-baseline gap-2">
                 <CountUp value={glycemic.load_per_100g} digits={1} className="numeral text-title-2" />
@@ -118,7 +118,7 @@ export function GlycemicPanel({ glycemic, className }: { glycemic: Glycemic; cla
             </div>
             {glycemic.available_carb_g !== null && (
               <div className="rounded-xl bg-muted p-3.5">
-                <dt className="text-footnote text-muted-foreground">{t.glycemic.available}</dt>
+                <dt className="text-footnote text-muted-foreground">{translate('glycemic.available')}</dt>
                 <dd className="mt-1 flex items-baseline gap-1">
                   <CountUp value={glycemic.available_carb_g} digits={1} className="numeral text-title-2" />
                   <span className="text-footnote text-muted-foreground">g</span>

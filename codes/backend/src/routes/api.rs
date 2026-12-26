@@ -265,7 +265,7 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/api/v1/admin/fast-days", "editor", "kinds of fast with what the schools of law say"),
     ("PUT", "/api/v1/admin/fast-days/{slug}", "admin", "create or change a kind of fast"),
     ("PUT", "/api/v1/admin/fast-days/{slug}/notes/{madhab}", "admin", "what a school says; shown only with the scholar's name"),
-    ("POST", "/api/v1/admin/fasting/times/import", "admin", "CSV district,day,sehri_ends,fajr,iftar; all districts or nothing, checked against the sun; dry_run only checks"),
+    ("POST", "/api/v1/admin/fasting/times/import", "admin", "CSV district,day,suhoor_ends,fajr,iftar; all districts or nothing, checked against the sun; dry_run only checks"),
     ("GET", "/readyz", "public", "readiness: database (critical), cache, storage"),
     ("GET", "/robots.txt", "public", "crawler rules + sitemap link"),
     ("GET", "/sitemap.xml", "public", "every page, condition and food with en/bn alternates"),

@@ -47,7 +47,7 @@ type Props = {
 export const CHIP_LIMIT = 5;
 
 export function Select({ value, onChange, children, id, className, disabled, searchable, as = 'auto', trigger, ...rest }: Props) {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const options = useMemo(() => collect(children), [children]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -110,12 +110,12 @@ export function Select({ value, onChange, children, id, className, disabled, sea
         {searching && (
           <label className="menu-find">
             <Search size={15} className="text-muted-foreground" />
-            <span className="sr-only">{t.table.find}</span>
-            <input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} placeholder={t.table.find} />
+            <span className="sr-only">{translate('table.find')}</span>
+            <input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} placeholder={translate('table.find')} />
           </label>
         )}
         <ul ref={list} role="listbox" aria-label={rest['aria-label']} className="grid max-h-72 gap-0.5 overflow-y-auto overscroll-contain">
-          {shown.length === 0 && <li className="px-3 py-3 text-footnote text-muted-foreground">{t.table.noRows}</li>}
+          {shown.length === 0 && <li className="px-3 py-3 text-footnote text-muted-foreground">{translate('table.noRows')}</li>}
           {shown.map((option, index) => {
             const chosen = option.value === String(value ?? '');
             return (

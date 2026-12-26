@@ -6,7 +6,7 @@ import { useId, useRef, useState, type ClipboardEvent, type DragEvent, type Keyb
 import { Loader } from '@/components/icons';
 import { ImageUp as FileUpGlyph, UploadCloud } from '@/components/icons/page';
 import { SwapSlot } from '@/components/motion';
-import { t } from '@/lib/i18n';
+import { translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /** "1.4 MB", "820 KB". */
@@ -30,17 +30,17 @@ export function accepts(accept: string | undefined, file: File): boolean {
 }
 
 function refusal(file: File, accept: string | undefined, maxBytes: number | undefined): string {
-  if (!accepts(accept, file)) return t('kit.dropzone.wrongType', file.name);
-  if (maxBytes && file.size > maxBytes) return t('kit.dropzone.tooBig', file.name, fileSize(maxBytes));
+  if (!accepts(accept, file)) return translate('kit.dropzone.wrongType', file.name);
+  if (maxBytes && file.size > maxBytes) return translate('kit.dropzone.tooBig', file.name, fileSize(maxBytes));
   return '';
 }
 
 type Mood = { busy: boolean; over: boolean; multiple: boolean };
 
 function headline(mood: Mood): string {
-  if (mood.busy) return t('kit.dropzone.busy');
-  if (mood.over) return t('kit.dropzone.release');
-  return mood.multiple ? t('kit.dropzone.titleMany') : t('kit.dropzone.title');
+  if (mood.busy) return translate('kit.dropzone.busy');
+  if (mood.over) return translate('kit.dropzone.release');
+  return mood.multiple ? translate('kit.dropzone.titleMany') : translate('kit.dropzone.title');
 }
 
 function look(mood: Mood): string {

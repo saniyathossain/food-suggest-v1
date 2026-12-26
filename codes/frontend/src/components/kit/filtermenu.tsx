@@ -57,7 +57,7 @@ function Value({ id, hit, isActive, onReach }: { id: string; hit: Hit; isActive:
 }
 
 function Panes({ fields, open, onOpen, count }: { fields: FilterField[]; open: FilterField; onOpen: (key: string) => void; count: string }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const id = useId();
   const [typed, setTyped] = useState('');
   const [active, setActive] = useState(0);
@@ -95,8 +95,8 @@ function Panes({ fields, open, onOpen, count }: { fields: FilterField[]; open: F
           aria-expanded="true"
           aria-controls={id}
           aria-activedescendant={hits[active] ? `${id}-${active}` : undefined}
-          aria-label={t.list.findFilter}
-          placeholder={t.list.findFilter}
+          aria-label={translate('list.findFilter')}
+          placeholder={translate('list.findFilter')}
           maxLength={60}
           value={typed}
           onKeyDown={onKeyDown}
@@ -107,7 +107,7 @@ function Panes({ fields, open, onOpen, count }: { fields: FilterField[]; open: F
         />
       </label>
       <div className="filter-panes">
-        <div className="filter-fields" role="group" aria-label={t.foods.filters}>
+        <div className="filter-fields" role="group" aria-label={translate('foods.filters')}>
           {fields.map((field) => {
             const found = hits.filter((hit) => hit.field === field).length;
             return (
@@ -119,7 +119,7 @@ function Panes({ fields, open, onOpen, count }: { fields: FilterField[]; open: F
             );
           })}
         </div>
-        <ul ref={list} role="listbox" id={id} aria-label={isTyped ? t.foods.filters : open.label} aria-multiselectable className="filter-values">
+        <ul ref={list} role="listbox" id={id} aria-label={isTyped ? translate('foods.filters') : open.label} aria-multiselectable className="filter-values">
           {hits.map((hit, index) => (
             <Fragment key={`${hit.field.key}/${hit.option.value}`}>
               {isTyped && hits[index - 1]?.field !== hit.field && (
@@ -132,7 +132,7 @@ function Panes({ fields, open, onOpen, count }: { fields: FilterField[]; open: F
           ))}
           {hits.length === 0 && (
             <li className="filter-nothing" role="presentation">
-              {t.table.noRows}
+              {translate('table.noRows')}
             </li>
           )}
         </ul>
@@ -145,7 +145,7 @@ function Panes({ fields, open, onOpen, count }: { fields: FilterField[]; open: F
 }
 
 export function FilterMenu({ fields, opened, onOpen, count }: { fields: FilterField[]; opened: string | null; onOpen: (key: string | null) => void; count: string }) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   const first = fields.find((field) => field.picked.length > 0) ?? fields[0];
   if (!first) return null;
   const asked = fields.filter((field) => field.picked.length > 0).length;
@@ -153,7 +153,7 @@ export function FilterMenu({ fields, opened, onOpen, count }: { fields: FilterFi
     <Popover open={opened !== null} onOpenChange={(next) => onOpen(next ? first.key : null)}>
       <PopoverTrigger className="tool-btn cursor-pointer" data-set={asked > 0 ? '' : undefined}>
         <Filter size={17} />
-        <span>{t.foods.filters}</span>
+        <span>{translate('foods.filters')}</span>
         {asked > 0 && (
           <b className="sum">
             <Rolling text={num(asked)} />
@@ -162,7 +162,7 @@ export function FilterMenu({ fields, opened, onOpen, count }: { fields: FilterFi
         <ChevronDown size={14} className="caret" />
       </PopoverTrigger>
       <PopoverContent
-        aria-label={t.foods.filters}
+        aria-label={translate('foods.filters')}
         className="filter-box w-[min(620px,calc(100vw-1.5rem))]"
         onOpenAutoFocus={(event) => {
           // a phone's keyboard would cover the choices: there the box waits for a tap

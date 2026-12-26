@@ -9,9 +9,9 @@ const TONE: Record<SyncStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: SyncStatus | null }) {
-  const { t } = useI18n();
-  if (!status) return <span className="text-footnote text-muted-foreground">{t.admin.syncSources.never}</span>;
-  return <span className={`rounded-full px-2.5 py-0.5 text-caption font-bold ${TONE[status]}`}>{t.admin.syncSources.status[status]}</span>;
+  const { translate } = useI18n();
+  if (!status) return <span className="text-footnote text-muted-foreground">{translate('admin.syncSources.never')}</span>;
+  return <span className={`rounded-full px-2.5 py-0.5 text-caption font-bold ${TONE[status]}`}>{translate(`admin.syncSources.status.${status}`)}</span>;
 }
 
 /** Unix seconds as the reader's local date and time. */

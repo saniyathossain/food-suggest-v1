@@ -8,7 +8,7 @@ import type { Bootstrap, FoodSearch } from '@/lib/types';
 import { ConditionsTile, DayTile, MealTile, picturesOfToday, RecipesTile, SeasonTile, WaterTile } from './tiles';
 
 export default function Bento({ boot }: { boot: Bootstrap }) {
-  const { t, lang } = useI18n();
+  const { translate, lang } = useI18n();
   const group = useLean<HTMLDivElement>('.fruit-tile');
   const { data: foods } = useResource<FoodSearch[]>(endpoints.foods(lang, '', ''));
   const { profile, fasting: saved } = usePrefs();
@@ -17,7 +17,7 @@ export default function Bento({ boot }: { boot: Bootstrap }) {
   const { data: fasting } = useFasting(ask, fasts);
   const pictures = picturesOfToday(foods ?? [], boot.front.pick?.slug);
   return (
-    <div ref={group} className="fruit-grid" role="group" aria-label={t.more.insideTitle}>
+    <div ref={group} className="fruit-grid" role="group" aria-label={translate('more.insideTitle')}>
       <MealTile boot={boot} />
       <SeasonTile boot={boot} foods={foods} food={pictures.season} />
       <RecipesTile boot={boot} food={pictures.recipes} />

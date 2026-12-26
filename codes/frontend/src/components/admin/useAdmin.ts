@@ -25,7 +25,7 @@ function readToken(): string {
 export const refusalText = (error: unknown): string => (error instanceof ApiError ? Object.values(error.fields).join(', ') || error.message : String(error));
 
 export function useAdmin() {
-  const { t } = useI18n();
+  const { translate } = useI18n();
   const [token, setToken] = useState(readToken);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [media, setMedia] = useState<MediaItem[]>([]);
@@ -64,9 +64,9 @@ export function useAdmin() {
 
   const saved = useCallback(() => {
     clearCache();
-    toast(t.admin.saved);
+    toast(translate('admin.saved'));
     void load(token);
-  }, [load, token, t]);
+  }, [load, token, translate]);
 
   const lock = () => {
     sessionStorage.removeItem(TOKEN_KEY);

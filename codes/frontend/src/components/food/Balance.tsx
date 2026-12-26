@@ -19,9 +19,9 @@ const HIGH_SHARE = 0.25;
 const RADAR_FULL = 0.5;
 
 export function Balance({ nutrients }: { nutrients: Nutrients }) {
-  const { t, num } = useI18n();
+  const { translate, words, num } = useI18n();
   const percent = (value: number) => `${num(Math.round(value * 100))}%`;
-  const name = (id: string) => (t.food as unknown as Record<string, string>)[id] ?? id;
+  const name = (id: string) => (words.food as unknown as Record<string, string>)[id] ?? id;
   const brings = GET.flatMap(({ key, id, daily }) => {
     const value = share(nutrients, key, daily);
     return value === null ? [] : [{ id, value }];
@@ -34,39 +34,39 @@ export function Balance({ nutrients }: { nutrients: Nutrients }) {
   if (brings.length < MIN_AXES && watch.length === 0 && energy === null) return null;
 
   const axes: Axis[] = brings.map(({ id, value }) => ({ key: id, label: name(id), value: value / RADAR_FULL }));
-  const rows: LimitRow[] = watch.map(({ id, value }) => ({ key: id, label: name(id), value, display: `${percent(value)} ${t.food.ofLimit}`, over: t.food.overLimit }));
+  const rows: LimitRow[] = watch.map(({ id, value }) => ({ key: id, label: name(id), value, display: `${percent(value)} ${translate('food.ofLimit')}`, over: translate('food.overLimit') }));
   const best = [...brings].sort((first, second) => second.value - first.value)[0];
   const high = [...watch].sort((first, second) => second.value - first.value)[0];
   const parts = [
-    best && best.value >= GOOD_SHARE ? t.food.insightGood.replace('{0}', name(best.id).toLowerCase()).replace('{1}', percent(best.value)) : null,
-    high && high.value >= HIGH_SHARE ? t.food.insightWatch.replace('{0}', name(high.id).toLowerCase()).replace('{1}', percent(high.value)) : null,
+    best && best.value >= GOOD_SHARE ? translate('food.insightGood', { 0: name(best.id).toLowerCase(), 1: percent(best.value) }) : null,
+    high && high.value >= HIGH_SHARE ? translate('food.insightWatch', { 0: name(high.id).toLowerCase(), 1: percent(high.value) }) : null,
   ].filter((part): part is string => part !== null);
 
   return (
     <section aria-labelledby="balance-title" className="grid gap-5 border-t pt-6">
       <div className="grid gap-1">
-        <h3 id="balance-title" className="text-headline">{t.food.balance}</h3>
-        <p className="text-subhead text-muted-foreground">{t.food.balanceLead}</p>
+        <h3 id="balance-title" className="text-headline">{translate('food.balance')}</h3>
+        <p className="text-subhead text-muted-foreground">{translate('food.balanceLead')}</p>
       </div>
       <div className="grid items-center gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)]">
         {energy !== null && (
           <div className="mx-auto grid justify-items-center gap-1">
-            <TickGauge value={energy} color="var(--saffron)" label={t.food.energyShare}>
+            <TickGauge value={energy} color="var(--saffron)" label={translate('food.energyShare')}>
               <span className="numeral text-title-1 font-bold leading-none">{percent(energy)}</span>
-              <span className="mt-1 max-w-[7rem] text-balance text-caption leading-tight text-muted-foreground">{t.food.energyShare}</span>
+              <span className="mt-1 max-w-[7rem] text-balance text-caption leading-tight text-muted-foreground">{translate('food.energyShare')}</span>
             </TickGauge>
           </div>
         )}
         {brings.length >= MIN_AXES && (
           <figure className="grid gap-1.5">
-            <Radar axes={axes} color="var(--river)" ariaLabel={`${t.food.brings}: ${brings.map((item) => `${name(item.id)} ${percent(item.value)}`).join(', ')}`} />
-            <figcaption className="text-center text-caption text-muted-foreground">{t.food.radarScale}</figcaption>
+            <Radar axes={axes} color="var(--river)" ariaLabel={`${translate('food.brings')}: ${brings.map((item) => `${name(item.id)} ${percent(item.value)}`).join(', ')}`} />
+            <figcaption className="text-center text-caption text-muted-foreground">{translate('food.radarScale')}</figcaption>
           </figure>
         )}
         {rows.length > 0 && (
           <div className="grid gap-3">
-            <h4 className="text-subhead font-semibold">{t.food.watch}</h4>
-            <LimitBars rows={rows} limitLabel={t.food.limitNote} />
+            <h4 className="text-subhead font-semibold">{translate('food.watch')}</h4>
+            <LimitBars rows={rows} limitLabel={translate('food.limitNote')} />
           </div>
         )}
       </div>
@@ -76,7 +76,7 @@ export function Balance({ nutrients }: { nutrients: Nutrients }) {
           <span>{parts.join(' ')}</span>
         </p>
       )}
-      <p className="text-caption text-muted-foreground">{t.food.referenceNote}</p>
+      <p className="text-caption text-muted-foreground">{translate('food.referenceNote')}</p>
     </section>
   );
 }

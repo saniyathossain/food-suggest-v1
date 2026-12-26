@@ -59,7 +59,7 @@ export function PlateOfPhoto({ dish }: { dish: StageDish | undefined }) {
 }
 
 export function Stage({ color, title, soft, lead, caption, part, total, rows, plate }: Props) {
-  const { t, num } = useI18n();
+  const { translate, num } = useI18n();
   return (
     <header className="surface stage" style={tone(color)}>
       <h1>
@@ -69,7 +69,7 @@ export function Stage({ color, title, soft, lead, caption, part, total, rows, pl
       <div className="stage-count">
         <p className="stage-figure">
           {part === undefined ? '–' : num(part)}
-          <small>{t.numbers.of.replace('{n}', num(total))}</small>
+          <small>{translate('numbers.of', { n: num(total) })}</small>
         </p>
         <p className="text-subhead text-muted-foreground">{caption}</p>
         <Share share={total > 0 ? (part ?? 0) / total : 0} label={caption} className="mt-2.5" />

@@ -1,26 +1,26 @@
 // Glyphs only lazy pages draw (see index.tsx for the split): importing them from here keeps them out of the first bundle.
 import {
-  AlertCircleIcon, BanIcon, CheckIcon, ArrowLeft01Icon, ArrowRight01Icon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, CheckListIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, PillIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, ChefHatIcon, UserMultipleIcon, ArrowUpDownIcon, FilterHorizontalIcon, ListViewIcon, Logout01Icon,
+  AlertCircleIcon, BanIcon, CheckIcon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, ChefHatIcon, UserMultipleIcon, ArrowUpDownIcon, FilterHorizontalIcon, ListViewIcon, Logout01Icon, SmartphoneIcon,
 } from '@hugeicons/core-free-icons';
 import { animated } from '@/components/icons/animated';
 import { iconly } from '@/components/icons/iconly';
 import { STROKE, icon } from '@/components/icons/make';
 
+export { ArrowLeft, ArrowRight, ListChecks, Pill } from '@/components/icons';
+
 export const Save = /* @__PURE__ */ animated(SaveIcon, 'Save', () => import('@animateicons/react/huge/save-icon').then((loaded) => loaded.SaveIcon), STROKE);
 export const Printer = /* @__PURE__ */ animated(PrinterIcon, 'Printer', () => import('@animateicons/react/huge/printer-icon').then((loaded) => loaded.PrinterIcon), STROKE);
 export const Pencil = /* @__PURE__ */ animated(PencilIcon, 'Pencil', () => import('@animateicons/react/huge/pencil-icon').then((loaded) => loaded.PencilIcon), STROKE);
 export const Clock = /* @__PURE__ */ animated(Clock01Icon, 'Clock', () => import('@animateicons/react/huge/clock-0-1-icon').then((loaded) => loaded.Clock01Icon), STROKE);
-export const ListChecks = /* @__PURE__ */ animated(CheckListIcon, 'ListChecks', () => import('@animateicons/react/huge/check-list-icon').then((loaded) => loaded.CheckListIcon), STROKE);
 export const StickyNote = /* @__PURE__ */ animated(StickyNote01Icon, 'StickyNote', () => import('@animateicons/react/huge/notebook-0-1-icon').then((loaded) => loaded.Notebook01Icon), STROKE);
 export const BookOpen = /* @__PURE__ */ animated(BookOpen01Icon, 'BookOpen', () => import('@animateicons/react/huge/book-open-0-1-icon').then((loaded) => loaded.BookOpen01Icon), STROKE);
 export const Repeat = /* @__PURE__ */ animated(RepeatIcon, 'Repeat', () => import('@animateicons/react/huge/repeat-icon').then((loaded) => loaded.RepeatIcon), STROKE);
 export const Timer = /* @__PURE__ */ animated(Timer01Icon, 'Timer', () => import('@animateicons/react/huge/timer-0-1-icon').then((loaded) => loaded.Timer01Icon), STROKE);
 export const HeartHandshake = /* @__PURE__ */ animated(HeartHandshakeIcon, 'HeartHandshake', () => import('@animateicons/react/huge/heart-icon').then((loaded) => loaded.HeartIcon), STROKE);
 export const ImageUp = /* @__PURE__ */ animated(ImageUploadIcon, 'ImageUp', () => import('@animateicons/react/huge/image-add-0-1-icon').then((loaded) => loaded.ImageAdd01Icon), STROKE);
-export const ArrowRight = /* @__PURE__ */ icon(ArrowRight01Icon, 'ArrowRight');
+export const Smartphone = /* @__PURE__ */ icon(SmartphoneIcon, 'Smartphone');
 export const Leaf = /* @__PURE__ */ icon(Leaf01Icon, 'Leaf');
 export const Fire = /* @__PURE__ */ icon(FireIcon, 'Fire');
-export const Pill = /* @__PURE__ */ icon(PillIcon, 'Pill');
 export const ChartLine = /* @__PURE__ */ icon(ChartLineData01Icon, 'ChartLine');
 export const Play = /* @__PURE__ */ icon(PlayIcon, 'Play');
 export const Pause = /* @__PURE__ */ icon(PauseIcon, 'Pause');
@@ -63,7 +63,6 @@ export const Database = /* @__PURE__ */ animated(Database01Icon, 'Database', () 
 export const Server = /* @__PURE__ */ animated(ServerStack01Icon, 'Server', () => import('@animateicons/react/huge/server-icon').then((loaded) => loaded.ServerIcon), STROKE);
 export const Globe = /* @__PURE__ */ animated(Globe02Icon, 'Globe', () => import('@animateicons/react/huge/globe-0-2-icon').then((loaded) => loaded.Globe02Icon), STROKE);
 export const WifiOff = /* @__PURE__ */ animated(WifiOff01Icon, 'WifiOff', () => import('@animateicons/react/huge/wifi-off-0-1-icon').then((loaded) => loaded.WifiOff01Icon), STROKE);
-export const ArrowLeft = /* @__PURE__ */ icon(ArrowLeft01Icon, 'ArrowLeft');
 export const ChevronRight = /* @__PURE__ */ icon(ChevronRightIcon, 'ChevronRight');
 export const Plus = /* @__PURE__ */ icon(PlusSignIcon, 'Plus');
 export const Minus = /* @__PURE__ */ icon(MinusSignIcon, 'Minus');

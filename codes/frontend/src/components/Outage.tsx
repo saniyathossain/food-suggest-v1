@@ -7,16 +7,16 @@ import { useOutage, type OutageKind } from '@/lib/outage';
 
 const OutageCard = lazy(() => import('@/components/OutageCard'));
 
-function PlainCard({ kind }: { kind: OutageKind }) {
-  const { t } = useI18n();
+export function PlainCard({ kind }: { kind: OutageKind }) {
+  const { translate } = useI18n();
   return (
     <main role="alert" className="surface grid w-full max-w-[520px] gap-3 rounded-2xl p-6">
-      <h1 className="text-title-2">{t.outage[kind].title}</h1>
-      <p className="text-subhead text-muted-foreground">{t.outage[kind].why}</p>
+      <h1 className="text-title-2">{translate(`outage.${kind}.title`)}</h1>
+      <p className="text-subhead text-muted-foreground">{translate(`outage.${kind}.why`)}</p>
       <button type="button" onClick={() => location.reload()} className="press h-11 w-fit cursor-pointer rounded-full bg-primary px-5 text-subhead font-semibold text-primary-foreground">
-        {t.outage.checkNow}
+        {translate('outage.checkNow')}
       </button>
-      <p className="text-footnote text-muted-foreground">{t.outage.safe}</p>
+      <p className="text-footnote text-muted-foreground">{translate('outage.safe')}</p>
     </main>
   );
 }

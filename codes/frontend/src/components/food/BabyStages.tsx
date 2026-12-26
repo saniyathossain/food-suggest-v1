@@ -9,25 +9,25 @@ export const STAGE_AGES = [0, 6, 9, 12] as const;
 const KEYS = ['birth', 'six', 'nine', 'twelve'] as const;
 
 export function BabyStages({ age, onPick }: { age: number | null; onPick: (age: number | null) => void }) {
-  const { t, num } = useI18n();
+  const { translate, words, num } = useI18n();
   return (
     <section aria-labelledby="baby-stages" className="surface grid gap-4 rounded-xl p-5 sm:p-6">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div className="grid gap-0.5">
           <h2 id="baby-stages" className="text-title-3 font-bold">
-            {t.baby.stagesTitle}
+            {translate('baby.stagesTitle')}
           </h2>
-          <p className="max-w-[60ch] text-footnote text-muted-foreground">{t.baby.stagesLead}</p>
+          <p className="max-w-[60ch] text-footnote text-muted-foreground">{translate('baby.stagesLead')}</p>
         </div>
         {age !== null && (
           <button type="button" onClick={() => onPick(null)} className="key press h-8 rounded-full px-3 text-footnote font-semibold">
-            {t.baby.showAll}
+            {translate('baby.showAll')}
           </button>
         )}
       </header>
       <ol className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
         {KEYS.map((key, index) => {
-          const stage = t.baby.stages[key];
+          const stage = words.baby.stages[key];
           const from = STAGE_AGES[index] ?? 0;
           const on = age === from;
           return (
@@ -46,9 +46,9 @@ export function BabyStages({ age, onPick }: { age: number | null; onPick: (age: 
         })}
       </ol>
       <p className="text-caption text-muted-foreground">
-        {t.baby.sources}{' '}
+        {translate('baby.sources')}{' '}
         <a href="/read/starting-solid-foods" onClick={onLink} className="font-semibold text-primary transition-colors hover:text-foreground">
-          {t.baby.readMore}
+          {translate('baby.readMore')}
         </a>
       </p>
     </section>
