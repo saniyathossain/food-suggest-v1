@@ -32,11 +32,10 @@
   --primary-soft: light-dark(rgb(23 24 15 / 0.07), rgb(226 245 56 / 0.14));
   --ring: light-dark(#17180f, #e2f538);
 
-  /* the app's sunny call-to-action button follows the world: lime with dark ink, a neutral lift */
-  --sun: var(--sw-lime);
-  --sun-hover: color-mix(in srgb, var(--sw-lime) 86%, #fff);
-  --sun-ink: var(--sw-lime-ink);
-  --lift-sun: 0 1px 2px rgb(0 0 0 / 0.18);
+  /* the app's main key follows the world: lime with dark ink, a neutral lift */
+  --main-key: var(--sw-lime);
+  --main-key-ink: var(--sw-lime-ink);
+  --main-key-lift: 0 1px 2px rgb(0 0 0 / 0.18);
 }
 
 /* the panel the whole page sits in */

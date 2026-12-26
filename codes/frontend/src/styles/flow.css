@@ -3,11 +3,22 @@
 
 /* the back pill: a flat pane with one hairline (it sits in the flow, not over anything) */
 .crumb-back {
-  background: var(--pane);
-  border: 1px solid var(--pane-rim);
+  background: var(--key) border-box;
+  border: 1px solid var(--input);
+}
+.crumb-track {
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--track);
+}
+.crumb-here {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--chosen);
+  box-shadow: var(--chosen-lift);
 }
 .crumb-back:hover {
-  background: var(--card);
+  border-color: var(--edge-near);
 }
 .crumb-back .app-icon {
   transition: transform 280ms var(--ease-spring);
@@ -27,31 +38,21 @@
   animation: card-rise 320ms var(--ease-out) both;
 }
 
-/* ---- the phone tab bar, iOS style: 24 px glyphs, 10.5 px labels, the chosen tab in the tint colour with a softly filled glyph ---- */
+/* ---- the phone tab bar, iOS style: 24 px glyphs, 10.5 px labels, the chosen tab on a drop of clearer glass ---- */
 .ios-tab {
   -webkit-user-select: none;
   user-select: none;
 }
+.ios-tab .app-icon {
+  opacity: 0.7;
+}
 .ios-tab[aria-current='page'] {
-  font-weight: 700;
+  color: var(--foreground);
+  font-weight: 600;
 }
-.ios-tab[aria-current='page'] svg path,
-.ios-tab[aria-current='page'] svg circle,
-.ios-tab[aria-current='page'] svg rect {
-  fill: color-mix(in srgb, currentColor 22%, transparent);
-  stroke-width: 1.9;
-}
-.ios-tab[aria-current='page'] [data-bead] {
-  transform: translateY(-1px);
-}
-@media (max-width: 1023px) {
-  .tabbar {
-    padding-inline: 10px;
-  }
-  .tabbar .glass {
-    border-radius: 30px;
-    padding: 6px 8px;
-  }
+.ios-tab[aria-current='page'] .app-icon {
+  opacity: 1;
+  color: var(--primary);
 }
 
 /* ---- artwork for a missing picture (components/kit/artwork.tsx) ---- */
@@ -66,6 +67,17 @@
     radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, var(--tone) 34%, var(--card)), transparent 62%),
     radial-gradient(90% 80% at 95% 100%, color-mix(in srgb, var(--tone) 24%, var(--muted)), transparent 70%),
     color-mix(in srgb, var(--tone) 9%, var(--card));
+}
+/* a wisp of steam in the picture's colour */
+.art:not(.art-small)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, var(--tone), color-mix(in oklab, var(--tone) 45%, oklch(0.86 0.1 62)));
+  opacity: 0.5;
+  -webkit-mask: url('./pictures/steam.webp') 60% 40% / 170% auto;
+  mask: url('./pictures/steam.webp') 60% 40% / 170% auto luminance;
 }
 .art-mark {
   position: absolute;

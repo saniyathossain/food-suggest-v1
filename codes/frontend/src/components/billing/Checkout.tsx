@@ -64,7 +64,7 @@ export function Checkout({ tier }: { tier: Tier }) {
   if (gateways && gateways.length === 0) return <p className="rounded-2xl bg-muted p-4 text-footnote text-muted-foreground">{t.billing.noMethods}</p>;
   if (manual) {
     return (
-      <div className="grid gap-4 rounded-3xl bg-[var(--tint-butter)] p-5 text-[var(--tint-ink)]">
+      <div className="grid gap-4 rounded-xl bg-[var(--tint-butter)] p-5 text-[var(--tint-ink)]">
         <p className="flex items-center gap-2 text-headline"><Wallet size={20} /> {t.billing.manualTitle}</p>
         <p className="text-subhead">{manual.gateway.instructions}</p>
         <dl className="grid grid-cols-2 gap-3">

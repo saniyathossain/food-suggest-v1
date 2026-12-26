@@ -1,11 +1,17 @@
 // "How 100 g fits a day": a tick gauge for energy, a radar of what it brings (protein, fibre, iron, calcium, potassium) and bars for
 // what to watch (sugar, saturated fat, sodium) against a daily limit with the overshoot hatched, and one plain sentence about it
 // (worked out from the numbers, never invented). Shares of a typical adult's day (lib/reference.ts): general guidance, not advice.
-import { LimitBars, Orb, Radar, TickGauge, type Axis, type LimitRow } from '@/components/charts';
+import { LimitBars, Plate, Radar, TickGauge, type Axis, type LimitRow } from '@/components/charts';
 import { useI18n } from '@/lib/i18n';
 import { DAILY_KCAL, GET, share, WATCH } from '@/lib/reference';
 import type { Nutrients } from '@/lib/types';
 
+/** where the energy comes from, in the colours of the nutrition ring */
+const ENERGY = [
+  { key: 'protein_g', perGram: 4, color: 'var(--river)' },
+  { key: 'carb_g', perGram: 4, color: 'var(--saffron)' },
+  { key: 'fat_g', perGram: 9, color: 'var(--coral)' },
+] as const;
 const MIN_AXES = 3;
 const GOOD_SHARE = 0.15;
 const HIGH_SHARE = 0.25;
@@ -66,7 +72,7 @@ export function Balance({ nutrients }: { nutrients: Nutrients }) {
       </div>
       {parts.length > 0 && (
         <p className="surface-soft flex items-center gap-3 rounded-2xl p-4 text-subhead">
-          <Orb />
+          <Plate portions={ENERGY.map(({ key, perGram, color }) => ({ value: (nutrients[key] ?? 0) * perGram, color }))} className="size-14" />
           <span>{parts.join(' ')}</span>
         </p>
       )}

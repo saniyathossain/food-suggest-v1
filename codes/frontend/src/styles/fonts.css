@@ -1,0 +1,63 @@
+/* Type: Allo for words, a display cut for large sizes, Potro Sans Bangla for Bangla. All under
+   the SIL Open Font License (the licences lie beside the files in src/fonts). A fallback face is sized to its web font, so the swap moves
+   nothing. A sign no file has (≤, ৳) comes from the next face in line. */
+@font-face {
+  font-family: 'Allo';
+  src: url('../fonts/allo-text-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* drawn for large sizes, with a second axis: how round its corners are */
+@font-face {
+  font-family: 'Allo Display';
+  src: url('../fonts/allo-display-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+}
+@font-face {
+  font-family: 'Allo Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Helvetica Neue'), local('Roboto'),
+    local('Roboto-Regular');
+  size-adjust: 106.3%;
+  ascent-override: 91.1%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Allo Display Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Helvetica Neue Bold'),
+    local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 400 700;
+  size-adjust: 90%;
+  ascent-override: 107.6%;
+  descent-override: 26.8%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
+}
+/* Bengali signs only (unicode-range), and named only on a page in Bangla (base.css): the one Bangla word on an English page wears the
+   device's own face, so an English visit never fetches these files. */
+@font-face {
+  font-family: 'Potro Sans Bangla';
+  src: url('../fonts/potro-sans-bangla-400-bengali.woff2') format('woff2');
+  font-weight: 100 549;
+  font-display: swap;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Potro Sans Bangla';
+  src: url('../fonts/potro-sans-bangla-600-bengali.woff2') format('woff2');
+  font-weight: 550 900;
+  font-display: swap;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}

@@ -25,8 +25,8 @@ export function SectionTitle({ icon: Glyph, title, lead, accent = 'aubergine', l
   return (
     <div data-section-title className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="flex min-w-0 items-center gap-3.5">
-        <span className="tile size-10 rounded-lg" style={{ '--tone': accentColor(accent) } as CSSProperties} aria-hidden>
-          <Glyph size={20} />
+        <span className="tile size-12 rounded-lg" style={{ '--tone': accentColor(accent) } as CSSProperties} aria-hidden>
+          <Glyph size={22} />
         </span>
         <div className="min-w-0">
           <Heading id={id} className={level === 1 ? 'text-large-title' : 'text-title-2 sm:text-title-1'}>

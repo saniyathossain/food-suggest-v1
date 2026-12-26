@@ -5,54 +5,104 @@ two disagree, fix one of them in the same change.
 
 ## World
 
-A calm kitchen table by a window. A cool grey canvas with a still pastel mesh behind it (lilac top left, sea glass right, amber low), white
-panes with one hairline, and food photography as the only strong colour. The chrome that floats (top bar, phone dock, sheets, popovers) is
-frosted glass. Everything in the page is flat.
+Fruit behind glass, on a white ground. The page itself is nearly white (nearly black in dark) and empty: no picture behind it, no haze. On it
+stand low tiles of tinted glass in the soft colour of a fruit's flesh. In each stands a real food, cut out, and its foot runs in behind a plate
+of clear glass that holds the words. Keys are black. The home page opens with a fruit that is in season, a headline of three words and a search
+capsule, low enough that the first row of tiles is seen without scrolling.
+
+Pathya shares its craft with the owner's other apps (Repo Checker, Prep, Shell Console): liquid glass on what floats, the Allo typeface, soft
+motion, the filter bar. It must not be a copy of them. These are Pathya's own:
+
+- **The fruit tiles** (`FruitTile`, `fruit.css`) and the cut-out food on them.
+- **The food of the day**: chosen by the server from what is in season, advised for some condition and never one to avoid; it changes daily.
+- **The plate**, seen from above: a chart whose rim divides like the food (`Plate`), and the opening pane that serves real dishes (`Stage`).
+- **The slim meter** for a share (`Share`), not rainbow tick marks.
+- **The beads** at the foot of a long page, one for each part (`PageDock`).
+- **Water stands only for water**: the glasses a person drinks.
+
+Tried and turned down by the owner on 2026-12-25: a green banana-leaf world with leaf-shaped signs and rice-grain meters. On 2026-12-26 the sky and peach haze
+with steam gave way to this world, chosen by the owner from three samples. Do not bring either back.
+
+Full, flat fruit colours were tried on the same day and turned down as too loud. The new layout is on the home page (visitors and members). The other pages have the new colours and keep their earlier layout.
 
 ## Rules
 
-- **One edge per thing.** A card has a hairline or a tint, never both, and never a box inside a box. `flow.css` drops the frame of a card in a card.
-- **Flat controls.** No gloss, no glow, no sweep, no lift on hover. Only a part that moves (a segment's plate, a switch or slider thumb) has a
-  shadow.
-- **Chosen = tint.** A chosen tab, chip or row is a soft tint of its colour with deep ink of the same hue. No border and no shadow on top.
-- **Shadows fall.** Every shadow is offset and low. Coloured shadows are not used.
-- **Blur belongs to chrome.** `glass` only on what floats over the page. Cards never use `backdrop-filter`; the mesh is still, so a
-  translucent fill looks the same and costs nothing.
+- **A fruit colour is never a verdict.** Tiles say what a thing is about. Avoid, go easy and eat more keep their own colours, always beside the
+  word, and never on a fruit tile.
+- **Food never covers words.** Words lie on the plate, over the food, and keep 4.5:1 with the darkest and the brightest food behind them.
+- **One edge per thing.** A pane is flat, with no shadow. `flow.css` flattens a pane inside a pane; never draw a box in a box.
+- **Glass needs something behind it.** The plate of a tile lies over the food, the search capsule over the fruit, the bars over the page; those
+  blur live. A pane on a flat tint (`juice`) is only translucent, with a lit rim. No hot white streaks, no neon glow.
+- **A chosen thing stands on a drop.** In a row of choices the track is a shallow well and the chosen one lies on a drop of clearer glass that
+  glides to the next choice. In the top bar and the tab bar the drop is black. Outside a track, a chosen chip is a soft tint.
+- **One black key per view** (`main-key`; paper white in dark). Everything else that can be pressed is a white key (`key`).
+- **Live blur belongs to what floats:** the bars, menus and sheets. Panes are translucent without `backdrop-filter`, so any number is free.
 
 ## Colour (`tokens.css`, light and dark in one `light-dark()` each)
 
 | Role | Token | Use |
 |---|---|---|
-| Canvas | `--background`, `--mesh-lilac/sea/amber` | page ground, painted once on `body::before` |
-| Pane | `--pane`, `--pane-rim` | `.surface`, chips, plain bordered boxes |
-| Accent | `--primary` (violet) | links, focus, chosen state |
-| Call to action | `--sun`, ink `--sun-ink` | the main button of a view |
+| Ground | `--background` | one plain colour |
+| Fruit | `--fruit-mango/papaya/lime/water/melon/almond` | `juice` panes: `FruitTile`, the home page's bands; mango also `promo` |
+| Plate | `--plate-face/blur/rim/light` | the clear glass that words lie on, over a food |
+| Pane | `--pane` | `.surface`, flat |
+| Accent | `--primary` (vermilion) | links, focus, the icon of what is chosen, a headline's second half |
+| Call to action | `--main-key`, ink `--main-key-ink` | the main button of a view |
 | Verdicts | `--avoid`, `--limit`, `--ok`, `--recommended` and `-ink` twins | chips, meters, lane heads; always beside the word |
-| Section tones | `--saffron`, `--mango`, `--coral`, `--aubergine`, `--river`, `--leaf` | icon tiles and tinted bands |
+| Kinds | `--tone-leaf/sun/sky/rose/iris/teal`, `--mango`, `--coral` | page signs, icon tiles, meters |
 
-Text on a tint uses the tint's own ink (`tone-soft`, `tile`: 62 to 72 % tone mixed into the text colour), at 4.5:1 or more in both themes.
+Text on a tint uses the tint's own ink, at 4.5:1 or more in both themes.
+
+Set `color-scheme` on `<html>` only. The build lowers `light-dark()` to variables that are worked out where a token is declared, so a part that
+sets its own scheme keeps the page's colours (pale text on yellow in dark). The dev server does not show this: check dark on a built copy.
 
 ## Type
 
-Plus Jakarta Sans for everything Latin, upright; Kohinoor Bangla or Noto Sans Bengali for Bangla. Weights stop at 700 (`font-extrabold` is
-mapped to 700). Tracking: page titles −0.024em, section titles −0.018em, card titles −0.012em, hero −0.028em, body near zero, **Bangla always
-zero**. Bangla headings need line height 1.34, text 1.72 to 1.82. Labels are set as words, never in capitals. Figures are tabular.
+Allo for text and Allo Display for headlines and figures; Potro Sans Bangla for Bangla. All three are self-hosted under the OFL
+(`src/fonts/`, licences beside them). Headlines are 640, figures 580, section titles up to 32 px, small print never under 13 px (14 px in Bangla).
+Tracking goes from +0.006em on small text to -0.026em on the hero;
+**Bangla is always zero** and gets more line height. Labels are words, never capitals. Figures are tabular.
 
 ## Shape and space
 
-Corner roles: small part `sm` 10, control `md` 12, box in a card `lg` 18, card `xl` 24 (28 with a continuous corner where the browser draws
-one), pill `full`. Use the role, not a pixel value. Page gutters 16, then 32 from 1024 px; cards pad 20 to 28; sections sit 56 to 64 apart.
+Corner roles: `sm` 7, `md` 12, `lg` 20, `xl` 28, `pill` full. An icon's tile is 30 % at every size. Use the role, not a pixel value. No
+`corner-shape: squircle`: Chrome draws its shadows slowly, and the home and food pages dropped about twice as many frames with it. Page gutters 16, then 32 from 1024 px. Cards in one row share one height.
 
 ## Motion
 
-Press gives at once (scale 0.97 in 100 ms) and settles in 220 ms without a bounce. Pages arrive in 300 ms and leave in 140. The tab tint
-reaches to the new tab and settles in 380 ms. Lists cascade 30 ms apart, 240 at most. Content fades under the top bar through a scroll-driven
-edge. Reduced motion: no movement. Reduced transparency or a strained device: solid panes.
+Things arrive on a long soft deceleration (`--ease-out`), and a chosen drop travels on the spring `cubic-bezier(0.32, 0.72, 0, 1)`. Press gives
+0.97 at once. Menus open from their key in 110 ms, pages in 320 ms, lists cascade 45 to 60 ms apart. Digits roll. The hero headline swells near
+the pointer. The water card moves when it is poured or
+touched, then rests. A plate's rim and a meter draw themselves once. Food is laid on the plate piece by
+piece, the plate turns a little as the page is scrolled, and cards of a sideways rail settle as they come in. On the home page the food lands, rolls into its tile as it is
+scrolled in and leans a little away from the pointer (`lib/lean.ts`); the water tile fills as high as has been drunk. Reduced motion: no movement. Reduced transparency or a
+strained device: solid panes.
+
+Scrolling is the browser's own: no script takes the wheel, so the page stops when the hand does. Sections rise in with
+`animation-timeline: view()` (opacity and translate, no script). The picture on a pressed card travels to the page it opens (`data-shot` on the
+card, `.hero-shot` on the page, `lib/router.ts`).
 
 ## Parts
 
-`surface` card · `tile` duotone icon square · `tone-ground` tinted band · `TintCard` one-hue card with a small chart in its own ink
-(`kit/tintcard.tsx`) · `SectionTitle` icon tile, title, one line, action · `seg` raised plate on a track, or a gliding tint with
-`data-liquid` · `chip` / `FilterChip` with its count · `promo` one violet card to a page · `data-table`.
+- `FruitTile` (`kit/fruittile.tsx`, `fruit.css`): the tile: food, plate, title that is the link, one line, and a figure or key at the plate's
+  right. The home grids are in `pages/home/tiles.tsx`; every figure on them is counted by the server.
+- `juice` (utility, with `data-fruit`): a pane of tinted glass. What lies on it (`surface`) turns to clear glass by itself.
+- `PageHead` (`kit/pagehead.tsx`): coloured sign, headline, one line, actions. The other main pages open with it.
+- `Stage` (`kit/stage.tsx`): the opening pane of foods, recipes and articles: a headline in two inks, one figure with its meter, up to three
+  smaller counts, and a plate with dishes from that very list, cut by the pane's edge. Everything is counted from the list.
+- `Share` (`charts/Share.tsx`), `Plate` (`charts/Plate.tsx`): a share, and a division. The words beside them carry the numbers.
+- `shot-card` (`shot.css`): one picture, sharp at the top, melting into its own colours at the foot, where the words stand (`Photo melt`). No box on the picture. Recipes and conditions.
+- `PageDock` (`kit/dock.tsx`): the beads, from 1024 px: filled as far as one has read, the present part opened out with its name. Home, plan,
+  food, condition.
+- `Callout` (`kit/callout.tsx`, `lib/callout.ts`, `callout.css`): a note of liquid glass whose neck runs to a bead on the food. The place is read
+  from the picture's own transparency, so it fits any food of the day; the food's colour runs up the neck. It grows out of the bead after the
+  food has landed and swells a little under the pointer. Each shows only where it has room beside the food.
+- `useBend` (`lib/bend.ts`): the rim of a glass pane bends what lies behind it (a displacement map drawn from the pane's outline). Chromium only;
+  elsewhere, on a strained device and for reduced transparency the plain blur stays. For panes with food behind them, nothing else.
+- `FilterBar` (`kit/filterbar.tsx`): the one filter for a list. A glass capsule with search, "Filters", sort, the count and cards or rows. What
+  is chosen stands on a second line as pills that can be removed. From 1024 px it stays under the top bar while the list scrolls.
+- `Fact` (`kit/fact.tsx`): a figure with its share as a meter; `isWater` for real water. Only for real shares.
+- `Swell` (`kit/swell.tsx`): the hero headline.
+- `surface` pane, `tile` icon square, `TintCard` one-hue card with a chart, `seg` segmented control, `chip`, `data-table`.
 
 The admin console sidebar and the External sync page (`sync.css`) are their own small worlds and keep their looks.

@@ -85,8 +85,11 @@ export function feature(me: Me | null, key: Me['tier']['features'][number]['feat
   return me?.tier.features.find((item) => item.feature === key)?.value ?? 0;
 }
 
-/** Where to go after signing in: the page that sent you here, if it is one of ours. */
+/** Where to go after signing in: the page that sent you here, if it is one of ours. The browser's own reading of the address decides:
+ *  `/\host` and `//host` look like paths but lead to another site. */
 export function nextPath(fallback = '/plan'): string {
   const next = new URLSearchParams(location.search).get('next') ?? '';
-  return next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+  if (!next.startsWith('/') || !URL.canParse(next, location.origin)) return fallback;
+  const url = new URL(next, location.origin);
+  return url.origin === location.origin ? url.pathname + url.search + url.hash : fallback;
 }

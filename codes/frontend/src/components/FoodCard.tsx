@@ -6,6 +6,9 @@ import { MacroStrip } from '@/components/food/MacroStrip';
 import { Cutout } from '@/components/kit/cutout';
 import { Artwork } from '@/components/kit/artwork';
 import { Photo } from '@/components/kit/photo';
+import { FoodThumb } from '@/components/FoodRow';
+import { VerdictCounts } from '@/components/Verdict';
+import { endpoints, prefetch } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
 import type { FoodSearch } from '@/lib/types';
@@ -44,12 +47,31 @@ export function FoodBadges({ inSeason, imported, gi = null, age = null }: { inSe
   );
 }
 
-export function FoodCard({ food, category, sizes, ratio = '4 / 3', className, children }: Props) {
+/** The same food as one row of a list: thumbnail, name and group, macros, and how many conditions have which verdict on it. */
+export function FoodLine({ food, category }: { food: FoodSearch; category?: string | undefined }) {
   return (
-    <a href={`/food/${food.slug}`} onClick={onLink} className={cn('surface group flex flex-col gap-1 rounded-xl p-2.5', className)}>
+    <li>
+      <a href={`/food/${food.slug}`} onClick={onLink} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1.2fr)_9.5rem]">
+        <FoodThumb image={food.image} cutout={food.cutout} name={food.name} category={food.category} size="size-14" />
+        <span className="grid min-w-0 gap-0.5">
+          <strong className="truncate text-callout font-semibold transition-colors group-hover:text-primary">{food.name}</strong>
+          <span className="flex items-center gap-1.5 truncate text-footnote text-muted-foreground"><CategoryIcon slug={food.category} size={15} /> {category}</span>
+        </span>
+        <span className="max-md:hidden">{food.macros && <MacroStrip macros={food.macros} />}</span>
+        <VerdictCounts verdicts={food.verdicts.map((entry) => entry.verdict)} />
+      </a>
+    </li>
+  );
+}
+
+export function FoodCard({ food, category, sizes, ratio = '4 / 3', className, children }: Props) {
+  const { lang } = useI18n();
+  const warm = () => prefetch(endpoints.food(food.slug, lang));
+  return (
+    <a href={`/food/${food.slug}`} onClick={onLink} onPointerEnter={warm} onFocus={warm} className={cn('surface group flex flex-col gap-1 rounded-xl p-2.5', className)}>
       <div className="relative overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)]">
         {/* the picture itself, no backdrop: a transparent dish sits on the card and lifts under the pointer; a photo fills the top */}
-        <div className="relative grid" style={{ aspectRatio: ratio }}>
+        <div data-shot className="relative grid" style={{ aspectRatio: ratio }}>
           {food.cutout ? (
             <span className="absolute inset-x-[9%] bottom-[4%] top-[12%]">
               <Cutout src={food.cutout} alt={food.name} category={food.category} ratio="auto" sizes={sizes} zoom className="size-full" />

@@ -1,0 +1,133 @@
+// The home page's tiles: the next meal, what is in season, light recipes, today's water, the conditions and the food of the day. The
+// visitor's page (Bento) and the member's (Dashboard) lay out the same ones. Every figure is real: the catalogue, the clock, this
+// device's water log.
+import { useState, type CSSProperties } from 'react';
+import { Plus } from '@/components/icons/page';
+import { FruitPicture, FruitTile } from '@/components/kit/fruittile';
+import { useMealClock } from '@/components/NextMeal';
+import { useI18n } from '@/lib/i18n';
+import { pickForToday } from '@/lib/plan';
+import { setPrefs, usePrefs } from '@/lib/prefs';
+import type { Bootstrap, FoodSearch } from '@/lib/types';
+
+const GOAL = 8;
+const NAMED = 2;
+/** the member's largest picture, preloaded by the server with exactly these sizes (backend services/home.rs) */
+const MEAL_SIZES = '(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px';
+const FOOD_SIZES = '270px';
+
+const isAdvised = (food: FoodSearch) => food.verdicts.some((entry) => entry.verdict === 'recommended') && !food.verdicts.some((entry) => entry.verdict === 'avoid');
+
+export type TilePictures = Record<'season' | 'recipes' | 'water' | 'conditions' | 'day', FoodSearch | undefined>;
+
+/** Today's food for each tile, from the catalogue: a new one each day, never the same one twice on a page. */
+export function picturesOfToday(foods: FoodSearch[], shown?: string | undefined): TilePictures {
+  const pictured = foods.filter((food) => food.cutout !== null);
+  const used = new Set(shown ? [shown] : []);
+  const take = (group: FoodSearch[], salt: number) => {
+    const food = pickForToday(group.filter((item) => !used.has(item.slug)), salt);
+    if (food) used.add(food.slug);
+    return food;
+  };
+  const advised = pictured.filter(isAdvised);
+  const greens = advised.filter((food) => food.category === 'vegetables');
+  return {
+    water: pictured.find((food) => food.slug === 'water'),
+    season: take(pictured.filter((food) => food.in_season), 1),
+    recipes: take(greens, 2),
+    conditions: take(greens, 5),
+    day: take(advised.filter((food) => food.category === 'fruits' || food.category === 'lentils'), 3),
+  };
+}
+
+export function MealTile({ boot, plate, eager }: { boot: Bootstrap; plate?: string | undefined; eager?: boolean | undefined }) {
+  const { t } = useI18n();
+  const meal = useMealClock(boot);
+  if (!meal) return null;
+  return (
+    <FruitTile
+      name="meal"
+      fruit="mango"
+      title={meal.next.name}
+      href="/plan"
+      note={plate ? `${meal.time}: ${plate}` : t.front.nextMeal.replace('{time}', meal.time)}
+      picture={<FruitPicture cutout={meal.next.cutout} photo={meal.next.image} sizes={MEAL_SIZES} eager={eager} />}
+      aside={
+        <span className="numeral">
+          {!meal.isNow && t.front.etaBefore && <small>{t.front.etaBefore} </small>}
+          {meal.eta}
+          {!meal.isNow && t.front.etaAfter && <small> {t.front.etaAfter}</small>}
+        </span>
+      }
+    />
+  );
+}
+
+export function SeasonTile({ boot, foods, food }: { boot: Bootstrap; foods: FoodSearch[] | undefined; food: FoodSearch | undefined }) {
+  const { t, num } = useI18n();
+  const names = (foods ?? []).filter((item) => item.in_season).slice(0, NAMED).map((item) => item.name).join(', ');
+  return (
+    <FruitTile
+      name="season"
+      fruit="papaya"
+      title={t.foods.inSeason}
+      href="/foods?season=now"
+      note={names && t.front.seasonNote.replace('{n}', num(boot.front.in_season)).replace('{names}', names)}
+      picture={<FruitPicture cutout={food?.cutout} photo={food?.image} sizes={FOOD_SIZES} category={food?.category} />}
+    />
+  );
+}
+
+export function RecipesTile({ boot, food }: { boot: Bootstrap; food: FoodSearch | undefined }) {
+  const { t, num } = useI18n();
+  return (
+    <FruitTile name="recipes" fruit="lime" title={t.front.recipes} href="/recipes" note={t.front.recipesNote.replace('{n}', num(boot.front.recipes))} picture={<FruitPicture cutout={food?.cutout} sizes={FOOD_SIZES} />} />
+  );
+}
+
+export function WaterTile({ food }: { food: FoodSearch | undefined }) {
+  const { t, num } = useI18n();
+  const { water } = usePrefs();
+  const [poured, setPoured] = useState(false);
+  const today = new Date().toDateString();
+  const count = water.day === today ? water.glasses : 0;
+  const pour = () => {
+    setPoured(true);
+    setPrefs({ water: { day: today, glasses: Math.min(GOAL, count + 1) } });
+  };
+  return (
+    <FruitTile
+      name="water"
+      fruit="water"
+      title={t.front.water}
+      note={t.front.waterNote.replace('{n}', num(count)).replace('{goal}', num(GOAL))}
+      picture={
+        <>
+          <span aria-hidden className="fruit-level" data-poured={poured ? '' : undefined} style={{ '--level': count / GOAL } as CSSProperties}><i key={count} /></span>
+          <FruitPicture cutout={food?.cutout} sizes={FOOD_SIZES} />
+        </>
+      }
+      aside={
+        <button type="button" disabled={count >= GOAL} aria-label={t.front.addGlass} title={t.front.addGlass} onClick={pour} className="main-key press grid size-11 cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-40">
+          <Plus size={20} />
+        </button>
+      }
+    />
+  );
+}
+
+export function ConditionsTile({ boot, food }: { boot: Bootstrap; food: FoodSearch | undefined }) {
+  const { t, num } = useI18n();
+  const names = boot.conditions.slice(0, NAMED).map((item) => item.name).join(', ');
+  const rest = Math.max(0, boot.conditions.length - NAMED);
+  return (
+    <FruitTile name="conditions" fruit="melon" title={t.front.conditions} href="#conditions-title" note={t.front.conditionsNote.replace('{names}', names).replace('{n}', num(rest))} picture={<FruitPicture cutout={food?.cutout} sizes={FOOD_SIZES} />} />
+  );
+}
+
+export function DayTile({ food }: { food: FoodSearch | undefined }) {
+  const { t, num } = useI18n();
+  if (!food) return <div className="fruit-tile juice" data-tile="day" data-fruit="almond" aria-busy="true" />;
+  const helps = food.verdicts.filter((entry) => entry.verdict === 'recommended').length;
+  return <FruitTile name="day" fruit="almond" title={food.name} href={`/food/${food.slug}`} note={t.front.dayNote.replace('{n}', num(helps))} picture={<FruitPicture cutout={food.cutout} sizes={FOOD_SIZES} />} />;
+}

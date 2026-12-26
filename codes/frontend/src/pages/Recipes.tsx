@@ -1,37 +1,34 @@
-// Recipes: a filter sidebar on the left (search, then meal type and difficulty as a tree, the chosen
-// item in a yellow pill; "fits my conditions" when a profile is saved), and on the right the violet banner with the collection's
-// counts, a "Recommended" row (dishes none of your conditions avoids) and every recipe as cards. Search works in either language.
+// Recipes: the page's head, one bar of tools (search in either language, meal type, difficulty, time, with a video, fits my conditions
+// when a profile is saved; any order), a shelf of recommended dishes while nothing is filtered, and every recipe as cards.
 import { useDeferredValue } from 'react';
-import { Search } from '@/components/icons';
-import { ChefHat, Clock, Leaf, Youtube } from '@/components/icons/page';
-import { FilterChip } from '@/components/kit/filterchip';
-import { SortSelect } from '@/components/kit/sortselect';
+import { Utensils } from '@/components/icons';
+import { ChefHat, Clock, Leaf, Star, Youtube } from '@/components/icons/page';
+import { FilterBar } from '@/components/kit/filterbar';
+import type { FilterField } from '@/components/kit/filtermenu';
+import { ofToday, PlateOfPhoto, Stage } from '@/components/kit/stage';
 import { RECIPE_SORTS, recipeOrder, type RecipeSort } from '@/lib/sorts';
-import { toggle } from '@/lib/foodfilters';
 import { EmptyState } from '@/components/journey/EmptyState';
 import { RecipeListBones } from '@/components/kit/bones';
 import { Carousel } from '@/components/kit/carousel';
 import { ErrorBox } from '@/components/kit/loaderror';
-import { Photo } from '@/components/kit/photo';
 import { RevealMore, useReveal } from '@/components/kit/reveal';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { endpoints, useResource } from '@/lib/api';
-import { useI18n, useT } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 import { usePersisted } from '@/lib/persisted';
 import { usePrefs } from '@/lib/prefs';
 import type { Difficulty } from '@/generated/Difficulty';
 import type { RecipeCard as Card, RecipeKind } from '@/lib/types';
-import { cn } from '@/lib/utils';
 
 const KINDS: RecipeKind[] = ['main', 'side', 'breakfast', 'snack', 'drink'];
 const LEVELS: Difficulty[] = ['easy', 'medium', 'hard'];
 const SIZES = '(max-width: 640px) 78vw, (max-width: 1280px) 45vw, 320px';
 
 const TIMES = [15, 30, 60];
+const QUICK = 30;
 
 export default function Recipes() {
   const { t, lang, num } = useI18n();
-  const translate = useT();
   const { profile } = usePrefs();
   const mine = profile?.conditions ?? [];
   const { data, error } = useResource<Card[]>(endpoints.recipes(lang));
@@ -68,93 +65,60 @@ export default function Recipes() {
     setVideo(false);
     setForMe(false);
   };
+  const fields: FilterField[] = [
+    { key: 'kind', label: t.recipes.mealType, icon: Utensils, picked: kinds, onSet: (values) => setKinds(values as RecipeKind[]), options: KINDS.map((item) => ({ value: item, label: t.recipes.kinds[item], count: count('kind', (recipe) => recipe.kind === item) })) },
+    { key: 'level', label: t.recipes.difficultyTitle, icon: ChefHat, picked: levels, onSet: (values) => setLevels(values as Difficulty[]), options: LEVELS.map((item) => ({ value: item, label: t.recipes.difficulty[item], count: count('level', (recipe) => recipe.difficulty === item) })) },
+    { key: 'time', label: t.list.time, icon: Clock, single: true, picked: within ? [String(within)] : [], onSet: ([value]) => setWithin(Number(value ?? 0)), options: TIMES.map((minutes) => ({ value: String(minutes), label: t.list.under.replace('{n}', num(minutes)), count: count('time', (recipe) => recipe.minutes <= minutes) })) },
+    {
+      key: 'show',
+      label: t.list.show,
+      icon: Star,
+      picked: [...(video ? ['video'] : []), ...(forMe ? ['mine'] : [])],
+      onSet: (values) => {
+        setVideo(values.includes('video'));
+        setForMe(values.includes('mine'));
+      },
+      options: [
+        { value: 'video', label: t.list.video, count: count('video', (recipe) => recipe.has_video), icon: <Youtube size={17} /> },
+        ...(mine.length > 0 ? [{ value: 'mine', label: t.recipes.forMe, count: count('mine', fits), icon: <Leaf size={17} /> }] : []),
+      ],
+    },
+  ];
+  const served = ofToday(data?.filter((recipe) => recipe.image) ?? []);
   return (
-    <main className="page grid gap-8 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start xl:gap-10">
-      <aside className="surface grid content-start gap-5 rounded-xl p-4 sm:p-5 xl:sticky xl:top-24" aria-label={t.foods.filters}>
-        <label className="field flex h-11 items-center gap-2 rounded-full px-4">
-          <Search size={18} className="text-muted-foreground" />
-          <span className="sr-only">{t.recipes.title}</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.recipes.search} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
-        </label>
-        <SortSelect label={t.list.sort} value={sort} onChange={setSort} options={RECIPE_SORTS.map((item) => ({ value: item, label: t.list.sorts[item] }))} />
-        <div className="grid gap-5 max-xl:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
-          <fieldset className="grid content-start gap-2">
-            <legend className="mb-1 flex items-center gap-2 text-footnote font-bold text-muted-foreground"><ChefHat size={16} /> {t.recipes.mealType}</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {KINDS.map((item) => (
-                <FilterChip key={item} on={kinds.includes(item)} onClick={() => setKinds(toggle(kinds, item) as RecipeKind[])} label={t.recipes.kinds[item]} count={count('kind', (recipe) => recipe.kind === item)} pending={!data} />
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="grid content-start gap-2">
-            <legend className="mb-1 flex items-center gap-2 text-footnote font-bold text-muted-foreground"><ChefHat size={16} /> {t.recipes.difficultyTitle}</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {LEVELS.map((item) => (
-                <FilterChip key={item} on={levels.includes(item)} onClick={() => setLevels(toggle(levels, item) as Difficulty[])} label={t.recipes.difficulty[item]} count={count('level', (recipe) => recipe.difficulty === item)} pending={!data} />
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="grid content-start gap-2">
-            <legend className="mb-1 flex items-center gap-2 text-footnote font-bold text-muted-foreground"><Clock size={16} /> {t.list.time}</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {TIMES.map((minutes) => (
-                <FilterChip key={minutes} on={within === minutes} onClick={() => setWithin(within === minutes ? 0 : minutes)} label={t.list.under.replace('{n}', num(minutes))} count={count('time', (recipe) => recipe.minutes <= minutes)} pending={!data} />
-              ))}
-            </div>
-          </fieldset>
-          <div className="flex flex-wrap gap-1.5">
-            <FilterChip on={video} onClick={() => setVideo(!video)} label={t.list.video} count={count('video', (recipe) => recipe.has_video)} pending={!data}>
-              <Youtube size={16} />
-            </FilterChip>
-            {mine.length > 0 && (
-              <FilterChip on={forMe} onClick={() => setForMe(!forMe)} label={t.recipes.forMe} color="var(--recommended)">
-                <Leaf size={16} />
-              </FilterChip>
-            )}
-          </div>
-        </div>
-        {active > 0 && (
-          <p className="flex flex-wrap items-center gap-3 border-t pt-3 text-footnote text-muted-foreground">
-            <span aria-live="polite">{translate('list.filtersOn', active)}</span>
-            <button type="button" onClick={reset} className="press inline-flex h-8 items-center rounded-full border px-3 font-semibold text-foreground hover:bg-accent">
-              {t.list.reset}
-            </button>
-          </p>
-        )}
-      </aside>
-      <div className="grid min-w-0 gap-12">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <section className="promo relative grid content-center gap-3 overflow-hidden p-6 sm:p-7">
-            <div className="relative grid max-w-[34rem] gap-2">
-              <h1 className="text-[clamp(28px,3.2vw,40px)] leading-[1.02] text-white">{t.recipes.bannerTitle}</h1>
-              <p className="text-subhead text-white/85">{t.recipes.bannerLead}</p>
-              <ul className="mt-1 flex flex-wrap gap-1.5">
-                {t.recipes.bannerTags.split('|').map((tag) => (
-                  <li key={tag} className="rounded-full bg-white/18 px-3 py-1 text-caption font-semibold text-white">{tag}</li>
-                ))}
-              </ul>
-            </div>
-          </section>
-          <section className="surface grid content-between gap-3 rounded-xl p-5" aria-label={t.recipes.collection}>
-            <p className="flex items-center gap-2 text-subhead font-bold"><ChefHat size={17} /> {t.recipes.collection}</p>
-            {!data && <div aria-busy="true" className="flex items-end gap-4"><span className="shimmer block h-12 w-14 rounded-lg" /><span className="shimmer block h-12 w-14 rounded-lg" /></div>}
-            <div className={cn('flex items-end gap-4', !data && 'hidden')}>
-              <p className="grid leading-none"><strong className="text-[34px] font-extrabold tabular-nums">{num(data?.length ?? 0)}</strong><span className="text-caption text-muted-foreground">{t.recipes.recipesWord}</span></p>
-              <p className="grid leading-none"><strong className="flex items-center gap-1 text-[34px] font-extrabold tabular-nums">{num(videos)}</strong><span className="flex items-center gap-1 text-caption text-muted-foreground"><Youtube size={13} /> {t.recipes.videosWord}</span></p>
-            </div>
-            <div className="flex -space-x-2.5">
-              {data?.slice(0, 5).map((recipe) => (
-                <Photo key={recipe.slug} src={recipe.image} alt="" small ratio="1 / 1" sizes="48px" className="size-9 rounded-full ring-2 ring-card" />
-              ))}
-            </div>
-          </section>
-        </div>
+    <main className="page grid gap-6">
+      <Stage
+        color="var(--mango)"
+        title={t.stage.recipes}
+        soft={t.stage.recipesSoft}
+        lead={t.recipes.lead}
+        caption={t.stage.recipesQuick.replace('{n}', num(QUICK))}
+        part={data?.filter((recipe) => recipe.minutes <= QUICK).length}
+        total={data?.length ?? 0}
+        rows={[
+          { label: t.recipes.difficulty.easy, part: data?.filter((recipe) => recipe.difficulty === 'easy').length ?? 0 },
+          { label: t.list.video, part: videos },
+        ]}
+        plate={<PlateOfPhoto dish={served && { href: `/recipe/${served.slug}`, name: served.title, src: served.image ?? '' }} />}
+      />
+      <FilterBar
+        label={t.recipes.title}
+        query={query}
+        onQuery={setQuery}
+        placeholder={t.recipes.search}
+        fields={fields}
+        sort={{ value: sort, onChange: setSort, options: RECIPE_SORTS.map((item) => ({ value: item, label: t.list.sorts[item] })) }}
+        count={shown ? t.recipes.count.replace('{n}', num(shown.length)) : ''}
+        busy={!data}
+        onReset={reset}
+      />
+      <div className="grid min-w-0 gap-10">
         {error && <ErrorBox />}
         {!data && !error && <RecipeListBones />}
         {data && !filtering && recommended.length > 0 && (
           <section aria-labelledby="recommended-title" className="grid gap-3">
-            <h2 id="recommended-title" className="flex items-center gap-2.5 text-callout font-bold">
-              <span className="grid size-8 place-items-center rounded-lg border bg-card"><Leaf size={17} /></span>
+            <h2 id="recommended-title" className="flex items-center gap-2.5 text-title-3 font-bold">
+              <span className="tile size-9 rounded-md [--tone:var(--mango)]"><Leaf size={17} /></span>
               {t.recipes.recommended}
             </h2>
             <Carousel label={t.recipes.recommended} previous={t.common.previous} next={t.common.next}>
@@ -166,10 +130,9 @@ export default function Recipes() {
         )}
         {shown && (
           <section aria-labelledby="all-title" className="grid gap-3">
-            <h2 id="all-title" className="flex items-center gap-2.5 text-callout font-bold">
-              <span className="grid size-8 place-items-center rounded-lg border bg-card"><ChefHat size={17} /></span>
+            <h2 id="all-title" className="flex items-center gap-2.5 text-title-3 font-bold">
+              <span className="tile size-9 rounded-md [--tone:var(--mango)]"><ChefHat size={17} /></span>
               {t.recipes.allRecipes}
-              <span aria-live="polite" className="text-footnote font-medium text-muted-foreground">{t.recipes.count.replace('{n}', num(shown.length))}</span>
             </h2>
             {shown.length === 0 && (
               <EmptyState
@@ -181,7 +144,7 @@ export default function Recipes() {
               />
             )}
             {shown.length > 0 && (
-              <div className="grid gap-6 sm:grid-cols-2 2xl:grid-cols-3 2xl:gap-8">
+              <div className="rise grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {reveal.visible?.map((recipe) => (
                   <RecipeCard key={recipe.slug} recipe={recipe} mine={mine} sizes={SIZES} />
                 ))}

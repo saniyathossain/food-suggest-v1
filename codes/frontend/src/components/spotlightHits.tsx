@@ -98,7 +98,7 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
       { id: 'p-bmi', group: t.spotlight.pages, label: t.bmi.title, icon: <Scale size={19} />, run: go('/tools/bmi') },
       { id: 'p-admin', group: t.spotlight.pages, label: t.nav.admin, icon: <KeyRound size={19} />, run: go('/admin') },
     ];
-    const conditions: Hit[] = (level < 2 ? [] : boot?.conditions ?? []).map((condition) => ({
+    const conditions: Hit[] = (boot?.conditions ?? []).map((condition) => ({
       id: `c-${condition.slug}`,
       group: t.nav.conditions,
       label: condition.name,
@@ -131,7 +131,7 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
       icon: <BookOpen size={18} />,
       run: go(`/read/${post.slug}`),
     }));
-    const recipeHits: Hit[] = !term || level < 2 ? [] : content.recipes.filter((recipe) => matches(recipe.title, recipe.summary)).slice(0, 4).map((recipe) => ({
+    const recipeHits: Hit[] = !term ? [] : content.recipes.filter((recipe) => matches(recipe.title, recipe.summary)).slice(0, 4).map((recipe) => ({
       id: `rc-${recipe.slug}`,
       group: t.spotlight.recipes,
       label: recipe.title,

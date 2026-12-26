@@ -7,4 +7,5 @@ export { DayTrack, minutesOf } from '@/components/charts/DayTrack';
 export { TickGauge } from '@/components/charts/TickGauge';
 export { Radar, type Axis } from '@/components/charts/Radar';
 export { LimitBars, type LimitRow } from '@/components/charts/LimitBars';
-export { Orb } from '@/components/charts/Orb';
+export { Share } from '@/components/charts/Share';
+export { Plate, type Portion } from '@/components/charts/Plate';

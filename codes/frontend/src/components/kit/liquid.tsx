@@ -1,5 +1,5 @@
 // The tab indicator (iOS 26's tab bar): one tint behind a row of tabs that, when the chosen tab changes, reaches across to the new one,
-// lets go of the old one and settles without a bounce. It moves with transform and size on one element
+// lets go of the old one and settles without a bounce. A tab that arrives late (the Conditions menu is its own chunk) is found when it lands. It moves with transform and size on one element
 // (Web Animations, no layout thrash), re-measures on resize without animating, and simply jumps for people who ask for less motion.
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reducedMotion } from '@/lib/utils';
@@ -29,16 +29,16 @@ export function useLiquid<Host extends HTMLElement>(key: unknown, target: string
       bead.style.height = `${box.h}px`;
       bead.style.opacity = '1';
     };
-    const box = measure();
-    if (!box) {
-      bead.style.opacity = '0';
-      last.current = null;
-      return;
-    }
+    const settle = () => {
+      const next = measure();
+      if (next) place(next);
+      else bead.style.opacity = '0';
+      last.current = next;
+    };
     const from = last.current;
-    place(box);
-    last.current = box;
-    if (from && (from.x !== box.x || from.y !== box.y) && !reducedMotion()) {
+    settle();
+    const box = last.current;
+    if (from && box && (from.x !== box.x || from.y !== box.y) && !reducedMotion()) {
       const left = Math.min(from.x, box.x);
       const reach = Math.max(from.x + from.w, box.x + box.w) - left;
       const squash = 0.94;
@@ -51,15 +51,14 @@ export function useLiquid<Host extends HTMLElement>(key: unknown, target: string
         { duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
       );
     }
-    const observer = new ResizeObserver(() => {
-      const next = measure();
-      if (next) {
-        place(next);
-        last.current = next;
-      }
-    });
-    observer.observe(track);
-    return () => observer.disconnect();
+    const resized = new ResizeObserver(settle);
+    resized.observe(track);
+    const arrived = new MutationObserver(settle);
+    arrived.observe(track, { childList: true });
+    return () => {
+      resized.disconnect();
+      arrived.disconnect();
+    };
   }, [key, target]);
   return { host, pill };
 }

@@ -33,11 +33,11 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
   const to = step.key === 'plan' ? '/plan' : '/welcome';
   const finished = steps.filter((item) => item.done).length;
   return (
-    <section aria-labelledby="first-run-title" className="first-run surface grid gap-5 rounded-xl p-5 sm:p-7">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+    <section aria-labelledby="first-run-title" className="first-run surface grid gap-4 rounded-xl p-5 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:items-center xl:gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="grid gap-1">
           <p className="eyebrow">{t.journey.gettingStarted}</p>
-          <h2 id="first-run-title" className="text-title-2 font-bold">
+          <h2 id="first-run-title" className="text-title-3 font-bold">
             {t.journey.firstTitle}
           </h2>
         </div>
@@ -52,7 +52,7 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
             <li
               key={item.key}
               aria-current={now ? 'step' : undefined}
-              className={cn('first-run-step grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl p-3 transition-colors', now ? 'bg-primary-soft' : 'bg-muted/60', item.done && 'text-muted-foreground')}
+              className={cn('first-run-step grid grid-cols-[auto_1fr] items-center gap-2.5 rounded-full p-1.5 pr-3 transition-colors', now ? 'bg-primary-soft' : 'bg-muted/60', item.done && 'text-muted-foreground')}
             >
               <span className={cn('grid size-8 place-items-center rounded-full text-footnote font-bold tabular-nums', item.done ? 'bg-recommended text-white' : now ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}>
                 {item.done ? <Check size={15} strokeWidth={2.6} className="check-pop" /> : num(index + 1)}
@@ -63,7 +63,7 @@ export function FirstRun({ plan, noProfile }: { plan: PersonalPlan | undefined; 
         })}
       </ol>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <p className="min-w-0 max-w-none flex-1 basis-64 text-subhead text-muted-foreground">{copy.lead}</p>
+        <p className="min-w-0 max-w-none flex-1 basis-64 text-subhead text-muted-foreground xl:hidden">{copy.lead}</p>
         <div className="flex items-center gap-2">
           <a
             href={to}

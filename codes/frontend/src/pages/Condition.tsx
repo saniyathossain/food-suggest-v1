@@ -12,12 +12,13 @@ import { Insight } from '@/components/Insight';
 import { Lane, Lanes } from '@/components/Lanes';
 import { ConditionBones } from '@/components/kit/routeskeleton';
 import { ErrorBox } from '@/components/kit/loaderror';
+import { PageDock } from '@/components/kit/dock';
 import { Photo } from '@/components/kit/photo';
 import { FadeIn, MotionRoot } from '@/components/motion';
 import { Fineprint } from '@/components/Sources';
 import { HabitGrid, TimingList } from '@/components/Timing';
 import { Segmented } from '@/components/ui/segmented';
-import { VERDICTS } from '@/components/Verdict';
+import { VERDICTS, verdictColor } from '@/components/Verdict';
 import { endpoints, useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import type { ConditionDetail } from '@/lib/types';
@@ -27,9 +28,9 @@ type Tab = 'foods' | 'timing' | 'habits';
 
 function Cover({ data }: { data: ConditionDetail }) {
   return (
-    <header className="relative isolate overflow-hidden rounded-2xl" style={tone(data.color)}>
+    <header className="hero-shot relative isolate overflow-hidden rounded-2xl" style={tone(data.color)}>
       <Photo src={data.image} tone={data.color} eager ratio="21 / 9" sizes="(max-width: 1440px) 100vw, 1380px" className="min-h-[300px]" />
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_25%,rgb(8_14_10/0.82))]" />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_15%,rgb(8_14_10/0.62)_58%,rgb(8_14_10/0.86))]" />
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-4 p-5 text-white sm:p-8">
         <span className="tile size-16 rounded-xl sm:size-20">
           <Icon name={data.icon} size={36} />
@@ -64,37 +65,47 @@ function Body({ data }: { data: ConditionDetail }) {
           ]}
         />
       </div>
-      <FadeIn id={tab}>
-        {tab === 'foods' && (
-          <div className="grid gap-5">
-            <Insight>
-              {t.insight.condition
-                .replace('{0}', data.name)
-                .replace('{1}', num(data.foods.avoid.length))
-                .replace('{2}', num(data.foods.limit.length))
-                .replace('{3}', num(data.foods.recommended.length))
-                .replace('{4}', data.foods.recommended.slice(0, 3).map((food) => food.name).join(', '))}
-            </Insight>
-          <Lanes>
-            {VERDICTS.map((verdict) => (
-              <Lane key={verdict} verdict={verdict} count={data.foods[verdict].length}>
-                {data.foods[verdict].length === 0 && <li className="py-3 text-subhead text-muted-foreground">—</li>}
-                {data.foods[verdict].map((food) => (
-                  <FoodRow key={food.slug} slug={food.slug} name={food.name} image={food.image} cutout={food.cutout} category={food.category}>
-                    <small className="text-footnote text-muted-foreground">{food.reason}</small>
-                  </FoodRow>
-                ))}
-              </Lane>
-            ))}
-          </Lanes>
-          </div>
-        )}
-        {tab === 'timing' && <TimingList items={data.timing} />}
-        {tab === 'habits' && <HabitGrid items={data.habits} />}
-      </FadeIn>
+      <div id="condition-plan">
+        <FadeIn id={tab}>
+          {tab === 'foods' && (
+            <div className="grid gap-5">
+              <Insight portions={VERDICTS.map((verdict) => ({ value: data.foods[verdict].length, color: verdictColor[verdict] }))}>
+                {t.insight.condition
+                  .replace('{0}', data.name)
+                  .replace('{1}', num(data.foods.avoid.length))
+                  .replace('{2}', num(data.foods.limit.length))
+                  .replace('{3}', num(data.foods.recommended.length))
+                  .replace('{4}', data.foods.recommended.slice(0, 3).map((food) => food.name).join(', '))}
+              </Insight>
+            <Lanes>
+              {VERDICTS.map((verdict) => (
+                <Lane key={verdict} verdict={verdict} count={data.foods[verdict].length}>
+                  {data.foods[verdict].length === 0 && <li className="py-3 text-subhead text-muted-foreground">—</li>}
+                  {data.foods[verdict].map((food) => (
+                    <FoodRow key={food.slug} slug={food.slug} name={food.name} image={food.image} cutout={food.cutout} category={food.category}>
+                      <small className="text-footnote text-muted-foreground">{food.reason}</small>
+                    </FoodRow>
+                  ))}
+                </Lane>
+              ))}
+            </Lanes>
+            </div>
+          )}
+          {tab === 'timing' && <TimingList items={data.timing} />}
+          {tab === 'habits' && <HabitGrid items={data.habits} />}
+        </FadeIn>
+      </div>
       <LinkedWith from={`condition:${data.slug}`} />
       <PlanNext kind="condition" />
       <Fineprint items={data.sources} />
+      <PageDock
+        parts={[
+          { id: 'condition-facts', label: t.dock.about },
+          { id: 'condition-plan', label: t.nav.foods },
+          { id: 'linked-title', label: t.dock.linked },
+          { id: 'sources-title', label: t.dock.sources },
+        ]}
+      />
     </div>
   );
 }

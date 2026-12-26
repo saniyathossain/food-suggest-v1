@@ -119,7 +119,7 @@ export function RemoteSelect({ kind, value, onChange, token, id, placeholder, em
           <span className="sr-only">{t.table.find}</span>
           <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.table.find} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
         </label>
-        <ul ref={list} role="listbox" aria-label={rest['aria-label']} data-lenis-prevent onScroll={onScroll} className="grid max-h-72 gap-0.5 overflow-y-auto overscroll-contain">
+        <ul ref={list} role="listbox" aria-label={rest['aria-label']} onScroll={onScroll} className="grid max-h-72 gap-0.5 overflow-y-auto overscroll-contain">
           {rows.length === 0 && !loading && <li className="px-3 py-3 text-footnote text-muted-foreground">{t.table.noRows}</li>}
           {rows.map((option, index) => {
             const on = (option?.value ?? '') === value;

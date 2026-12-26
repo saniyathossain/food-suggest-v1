@@ -187,16 +187,16 @@ export function VideoPlayer({ url, title, channel, poster }: { url: string; titl
           <button type="button" onClick={begin} aria-label={`${t.video.play}: ${title}`} className="promo group absolute inset-0 grid cursor-pointer grid-rows-[1fr_auto] overflow-hidden rounded-xl p-5 text-left sm:p-7">
             {poster && <Photo src={poster} alt="" ratio="1 / 1" sizes="320px" className="pointer-events-none !absolute inset-y-0 right-0 h-full w-[46%]" />}
             <span className="relative grid place-items-start content-center">
-              <span className="grid size-16 place-items-center rounded-full bg-cta text-cta-ink sm:size-20">
+              <span className="grid size-16 place-items-center main-key rounded-full sm:size-20">
                 <Play size={30} className="translate-x-0.5" />
               </span>
             </span>
             <span className="relative grid max-w-[50%] gap-1">
-              <span className="flex items-center gap-1.5 text-footnote font-semibold text-white/85">
+              <span className="flex items-center gap-1.5 text-footnote font-semibold text-muted-foreground">
                 <Youtube size={15} /> {t.video.label}
               </span>
               <span className="text-title-2 font-extrabold leading-tight">{title}</span>
-              {channel && <span className="text-footnote text-white/80">{t.video.by.replace('{channel}', channel)}</span>}
+              {channel && <span className="text-footnote text-muted-foreground">{t.video.by.replace('{channel}', channel)}</span>}
             </span>
           </button>
         )}

@@ -1,5 +1,6 @@
 // Today's water: eight glasses that fill on a spring when tapped (a toast counts them), kept on this device only.
 import { GlassWater } from '@/components/icons/page';
+import { Water } from '@/components/kit/fact';
 import { toast } from '@/components/kit/toast';
 import { useI18n } from '@/lib/i18n';
 import { setPrefs, usePrefs } from '@/lib/prefs';
@@ -18,13 +19,9 @@ export function WaterWidget({ className }: { className?: string | undefined }) {
     if (glasses > count) toast(`${num(glasses)} / ${num(GOAL)} ${t.widget.glasses}`);
   };
   return (
-    <section aria-labelledby="water-title" className={cn('pastel relative isolate overflow-hidden rounded-xl p-5 [--tile:var(--tint-sky)] [--tone:var(--ok)] sm:p-6', className)}>
-      {/* the tile fills with a slow wave as glasses are logged */}
-      <span aria-hidden className="water-fill absolute inset-x-0 bottom-0 -z-10" style={{ height: `${Math.round((count / GOAL) * 100)}%` }}>
-        <svg viewBox="0 0 400 20" preserveAspectRatio="none" className="water-wave absolute -top-[14px] left-0 h-4 w-[200%]">
-          <path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 T 250 10 T 300 10 T 350 10 T 400 10 V 20 H 0 Z" fill="currentColor" />
-        </svg>
-      </span>
+    <section aria-labelledby="water-title" className={cn('fact !block !p-5 sm:!p-6', className)} style={{ ['--b' as string]: 'var(--tone-sky)' }}>
+      {/* the card fills as glasses are logged; the pointer stirs it */}
+      <Water share={count / GOAL} />
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="water-title" className="flex items-center gap-2 text-headline font-semibold">
           <GlassWater size={20} className="text-[var(--tone-sky)]" /> {t.widget.water}
@@ -42,7 +39,7 @@ export function WaterWidget({ className }: { className?: string | undefined }) {
             aria-label={`${num(index + 1)} ${t.widget.glasses}`}
             aria-pressed={index < count}
             onClick={() => log(index)}
-            className="press group relative h-14 cursor-pointer overflow-hidden rounded-b-xl rounded-t-md border-2 border-[color-mix(in_srgb,var(--tone-sky)_35%,transparent)] bg-card hover:border-[var(--tone-sky)]"
+            className="press group relative h-14 cursor-pointer overflow-hidden rounded-b-xl rounded-t-md border border-[color-mix(in_oklab,var(--tone-sky)_40%,transparent)] bg-[image:var(--tile-face)] hover:border-[var(--tone-sky)]"
           >
             <span
               aria-hidden

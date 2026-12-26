@@ -27,14 +27,14 @@ function HitRow({ hit, index, active, onHover, onChoose }: { hit: Hit; index: nu
       data-index={index}
       onMouseMove={onHover}
       onClick={onChoose}
-      className={cn('flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors', active ? 'bg-ink text-ink-foreground' : 'hover:bg-accent')}
+      className={cn('flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors', active ? 'chosen' : 'hover:bg-accent')}
     >
-      <span className={cn('grid size-9 shrink-0 place-items-center rounded-md', hit.tone ? 'tile' : active ? 'bg-white/20' : 'bg-accent')} style={hit.tone ? tone(hit.tone) : undefined}>
+      <span className={cn('grid size-9 shrink-0 place-items-center rounded-md', hit.tone ? 'tile' : 'bg-accent')} style={hit.tone ? tone(hit.tone) : undefined}>
         {hit.icon}
       </span>
       <span className="grid min-w-0 flex-1">
         <strong className="truncate text-callout font-semibold">{hit.label}</strong>
-        {hit.hint && <small className={cn('truncate text-footnote', active ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{hit.hint}</small>}
+        {hit.hint && <small className="truncate text-footnote text-muted-foreground">{hit.hint}</small>}
       </span>
       {active && <CornerDownLeft size={16} />}
     </button>
@@ -71,7 +71,7 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
   let lastGroup = '';
   return (
     <div data-spotlight className="anim-fade fixed inset-0 z-50 grid items-start justify-items-center bg-black/25 px-3 pt-[12vh]" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={t.spotlight.title} data-lenis-prevent className="glass glass-dense anim-dialog w-full max-w-[640px] overflow-hidden rounded-2xl" onMouseDown={(event) => event.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={t.spotlight.title} className="glass glass-dense anim-dialog w-full max-w-[640px] overflow-hidden rounded-2xl" onMouseDown={(event) => event.stopPropagation()}>
         <label className="flex items-center gap-3 border-b px-5 py-4">
           <Search size={24} className="text-muted-foreground" />
           <input
@@ -93,7 +93,7 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
           <kbd className="rounded-md border bg-card px-2 py-0.5 text-caption font-semibold text-muted-foreground">esc</kbd>
         </label>
         <div id="spotlight-results" ref={list} role="listbox" aria-label={t.spotlight.title} className="max-h-[min(60vh,460px)] overflow-y-auto overscroll-contain p-2">
-          {hits.length === 0 && <p className="px-3 py-8 text-center text-subhead text-muted-foreground">{t.spotlight.none}</p>}
+          {hits.every((hit) => hit.id === 'locked') && <p className="px-3 py-8 text-center text-subhead text-muted-foreground">{t.spotlight.none}</p>}
           {hits.map((hit, index) => {
             const heading = hit.group !== lastGroup ? hit.group : null;
             lastGroup = hit.group;

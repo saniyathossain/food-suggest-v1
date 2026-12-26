@@ -58,7 +58,7 @@ export function Billing({ me }: { me: Me }) {
           </div>
           <Button onClick={() => navigate('/pricing')} className="w-fit">{t.billing.renew}</Button>
         </div>
-        <div className="surface grid content-start gap-2 rounded-3xl p-4 sm:p-5">
+        <div className="surface grid content-start gap-2 rounded-xl p-4 sm:p-5">
           <p className="text-footnote font-semibold text-muted-foreground">{t.billing.history}</p>
           {rows?.length === 0 && <p className="py-4 text-subhead text-muted-foreground">{t.billing.none}</p>}
           <ul className="grid gap-2">

@@ -18,7 +18,7 @@ const FAT_ICON: Record<CookingFat, ReactNode> = { none: <Leaf size={14} />, litt
 export function FatPill({ fat }: { fat: CookingFat }) {
   const { t } = useI18n();
   return (
-    <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--tone)_14%,transparent)] px-2 py-0.5 text-caption font-semibold text-[color-mix(in_srgb,var(--tone)_62%,var(--foreground))]" style={{ '--tone': FAT_TONE[fat] } as React.CSSProperties}>
+    <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--tone)_14%,transparent)] px-2 py-0.5 text-caption font-semibold text-[color-mix(in_srgb,var(--tone)_48%,var(--foreground))]" style={{ '--tone': FAT_TONE[fat] } as React.CSSProperties}>
       {FAT_ICON[fat]} {t.food.fatLevel[fat]}
     </span>
   );

@@ -1,5 +1,5 @@
 // Swaps that help: today's food that conditions restrict, and the better choices from its own group (the food page's swaps), on a
-// river-teal band: "Instead of paratha → ruti, oats".
+// melon pane: "Instead of paratha → ruti, oats".
 import { ArrowRight, Repeat } from '@/components/icons/page';
 import { FoodThumb } from '@/components/FoodRow';
 import { RowBone } from '@/components/kit/bones';
@@ -18,23 +18,23 @@ export function Swaps({ foods }: { foods: FoodSearch[] }) {
   if (!food) return null;
   if (data && data.swaps.length === 0) return null;
   return (
-    <section aria-labelledby="swaps-title" className="tone-ground rounded-2xl p-6 [--tone:var(--river)] sm:p-8">
+    <section aria-labelledby="swaps-title" data-fruit="melon" className="juice p-5 sm:p-6">
       <SectionTitle icon={Repeat} id="swaps-title" title={t.home.swapsTitle} lead={t.food.swapsLead} accent="river" />
-      <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,2fr)]">
-        <a href={`/food/${food.slug}`} onClick={onLink} className="surface group flex items-center gap-3 rounded-xl p-3">
-          <FoodThumb image={food.image} cutout={food.cutout} name={food.name} category={food.category} size="size-16" />
+      <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,2fr)]">
+        <a href={`/food/${food.slug}`} onClick={onLink} className="surface group flex items-center gap-3 rounded-lg p-2.5">
+          <FoodThumb image={food.image} cutout={food.cutout} name={food.name} category={food.category} size="size-12" />
           <span className="grid">
             <small className="text-footnote text-muted-foreground">{t.home.insteadOf}</small>
             <strong className="text-headline">{food.name}</strong>
           </span>
         </a>
-        <ArrowRight size={28} className="mx-auto rotate-90 text-river md:rotate-0" />
+        <ArrowRight size={22} className="mx-auto rotate-90 text-river md:rotate-0" />
         <ul className="grid gap-3 sm:grid-cols-2">
           {!data && [0, 1].map((index) => <li key={index}><RowBone /></li>)}
           {data?.swaps.slice(0, 4).map((swap) => (
             <li key={swap.slug}>
-              <a href={`/food/${swap.slug}`} onClick={onLink} className="surface group flex items-center gap-3 rounded-xl p-3">
-                <FoodThumb image={swap.image} cutout={swap.cutout} name={swap.name} category="" size="size-14" />
+              <a href={`/food/${swap.slug}`} onClick={onLink} className="surface group flex items-center gap-3 rounded-lg p-2.5">
+                <FoodThumb image={swap.image} cutout={swap.cutout} name={swap.name} category="" size="size-11" />
                 <strong className="text-callout">{swap.name}</strong>
               </a>
             </li>

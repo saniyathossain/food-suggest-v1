@@ -12,7 +12,7 @@ function Part({ group, className }: { group: DetailGroup; className?: string }) 
   const { t } = useI18n();
   const Glyph = GLYPH[group.kind];
   return (
-    <section aria-labelledby={`fact-${group.kind}`} className={`surface-soft grid content-start gap-2.5 rounded-xl p-4 ${className ?? ''}`} style={group.kind === 'urgent' ? { background: `color-mix(in srgb, ${TONE.urgent} 9%, var(--card))`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${TONE.urgent} 28%, transparent)` } : undefined}>
+    <section aria-labelledby={`fact-${group.kind}`} className={`surface-soft grid content-start gap-2.5 rounded-xl p-4 ${className ?? ''}`} style={group.kind === 'urgent' ? { background: `color-mix(in srgb, ${TONE.urgent} 9%, var(--card))`, borderColor: `color-mix(in srgb, ${TONE.urgent} 32%, transparent)` } : undefined}>
       <h2 id={`fact-${group.kind}`} className="flex items-center gap-2 text-callout font-semibold">
         <Glyph size={18} style={{ color: TONE[group.kind] }} /> {t.conditionDetails.kinds[group.kind]}
       </h2>
@@ -36,7 +36,7 @@ export function ConditionFacts({ details }: { details: DetailGroup[] }) {
   const columns = (['symptoms', 'causes', 'see_doctor'] as const).map(find).filter((group): group is DetailGroup => group !== undefined);
   const urgent = find('urgent');
   return (
-    <div className="grid gap-3">
+    <div id="condition-facts" className="grid gap-3">
       {about && (
         <div className="surface-soft flex gap-3 rounded-xl p-4 text-subhead leading-snug">
           <Info size={18} className="mt-0.5 shrink-0 text-primary" />
@@ -44,7 +44,7 @@ export function ConditionFacts({ details }: { details: DetailGroup[] }) {
         </div>
       )}
       {columns.length > 0 && (
-        <div className="grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {columns.map((group) => (
             <Part key={group.kind} group={group} />
           ))}

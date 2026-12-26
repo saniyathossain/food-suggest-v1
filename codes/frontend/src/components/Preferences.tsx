@@ -20,21 +20,30 @@ const LANGS: { value: Lang; label: string; name: string }[] = [
   { value: 'bn', label: 'বাং', name: 'বাংলা' },
 ];
 
+const compact = 'key press grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-footnote font-bold';
+
+/** One press to the other language, named in that language. */
+export function LanguageButton({ className }: { className?: string | undefined }) {
+  const { t, lang } = useI18n();
+  const other = LANGS.find((option) => option.value !== lang) ?? LANGS[0]!;
+  return (
+    <button type="button" lang={other.value} className={cn(compact, className)} title={other.name} aria-label={`${t.prefs.language}: ${other.name}`} onClick={() => void switching().then((module) => module.switchLang(other.value))}>
+      {other.label}
+    </button>
+  );
+}
+
 /** The top bar's compact pair: one button switches the language, one cycles the theme (light → dark → auto). */
 export function PreferenceButtons({ className }: { className?: string | undefined }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { theme } = usePrefs();
-  const other = LANGS.find((option) => option.value !== lang) ?? LANGS[0]!;
   const order: ThemeMode[] = ['light', 'dark', 'auto'];
   const next = order[(order.indexOf(theme) + 1) % order.length] ?? 'light';
   const Current = THEMES.find((option) => option.value === theme)?.Glyph ?? Sun;
-  const button = 'press grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-border bg-card text-footnote font-bold text-foreground transition-colors hover:bg-muted';
   return (
     <div className={cn('flex items-center gap-1.5', className)}>
-      <button type="button" lang={other.value} className={button} title={other.name} aria-label={`${t.prefs.language}: ${other.name}`} onClick={() => void switching().then((module) => module.switchLang(other.value))}>
-        {other.label}
-      </button>
-      <button type="button" className={button} title={`${t.prefs.theme}: ${t.theme[theme]}`} aria-label={`${t.prefs.theme}: ${t.theme[theme]} → ${t.theme[next]}`} onClick={(event) => {
+      <LanguageButton />
+      <button type="button" className={compact} title={`${t.prefs.theme}: ${t.theme[theme]}`} aria-label={`${t.prefs.theme}: ${t.theme[theme]} → ${t.theme[next]}`} onClick={(event) => {
         const origin = { currentTarget: event.currentTarget };
         void switching().then((module) => module.switchTheme(next, origin));
       }}>

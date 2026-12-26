@@ -107,7 +107,7 @@ export function RuleTable({ admin, condition }: { admin: Admin; condition: RawCo
       <h2 className="text-title-3">
         {t.admin.rules} · {num(rules.length)}
       </h2>
-      <div className="-mx-5 overflow-x-auto sm:-mx-6" data-lenis-prevent>
+      <div className="-mx-5 overflow-x-auto sm:-mx-6">
         <table className="data-table w-full min-w-[860px] text-subhead">
           <thead>
             <tr className="text-left text-footnote text-muted-foreground">

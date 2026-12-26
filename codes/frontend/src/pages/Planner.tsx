@@ -6,6 +6,7 @@ import { DayTotals } from '@/components/planner/DayTotals';
 import { MealCard } from '@/components/planner/MealCard';
 import { bring, shift, today } from '@/components/planner/portion';
 import { UpgradeCard } from '@/components/account/Upgrade';
+import { PageHead } from '@/components/kit/pagehead';
 import { EmptyState } from '@/components/journey/EmptyState';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageBones } from '@/components/kit/routeskeleton';
@@ -110,13 +111,9 @@ export default function Planner() {
   };
   return (
     <main className="page grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-large-title">{t.planner.title}</h1>
-          <p className="mt-1 max-w-[56ch] text-subhead text-muted-foreground">{t.planner.lead}</p>
-        </div>
+      <PageHead icon={ListChecks} color="var(--mango)" title={t.planner.title} lead={t.planner.lead}>
         <DayBar date={date} onShift={(days) => setDate((now) => shift(now, days))} />
-      </header>
+      </PageHead>
       {people.length === 0 && <EmptyState icon={ListChecks} title={t.planner.noProfile} lead={t.planner.noProfileLead} primary={{ label: t.journey.steps.about.action, href: '/welcome' }} />}
       {people.length > 1 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t.account.profiles}>

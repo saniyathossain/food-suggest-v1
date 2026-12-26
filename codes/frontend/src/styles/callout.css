@@ -1,0 +1,110 @@
+/* A callout of liquid glass (components/kit/callout.tsx, lib/callout.ts): a note whose neck runs to a bead on the food. The outline is one path, set on the
+   glass (clip-path), its rim and its shade together; the script says where, this file says how it looks and moves. */
+
+.callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.callout > * {
+  position: absolute;
+  inset: 0;
+}
+.callout:not([data-shown]) {
+  visibility: hidden;
+}
+.callout-glass {
+  /* the food's own colour runs up the neck into the glass */
+  background:
+    radial-gradient(circle at var(--bead, 0 0), light-dark(rgb(var(--food, 0 0 0) / 0.34), rgb(var(--food, 0 0 0) / 0.24)) 24px, rgb(var(--food, 0 0 0) / 0) 210px),
+    linear-gradient(155deg, light-dark(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.13)), light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.05)) 75%);
+  -webkit-backdrop-filter: blur(3px) saturate(1.5);
+  backdrop-filter: blur(3px) saturate(1.5);
+  transition: clip-path 760ms var(--ease-spring);
+}
+.callout > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.callout path {
+  transition: d 760ms var(--ease-spring);
+}
+/* the rim: a soft band of light and a hairline on it, so the drop reads as thick without a shine */
+.callout-rim path {
+  fill: none;
+  stroke: light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.1));
+  stroke-width: 3.5;
+}
+.callout-rim path + path {
+  stroke: light-dark(rgb(96 66 20 / 0.24), rgb(255 255 255 / 0.3));
+  stroke-width: 0.875;
+}
+.callout-shade g > path {
+  fill: light-dark(rgb(92 62 18 / 0.2), rgb(0 0 0 / 0.5));
+  filter: blur(11px);
+  translate: 0 13px;
+}
+.callout-words {
+  inset: auto;
+  display: grid;
+  width: max-content;
+  max-width: 14.5rem;
+  padding: 0.8125rem 1.25rem 0.9375rem;
+  border-radius: 1.5rem;
+  color: color-mix(in oklab, var(--foreground) 45%, var(--muted-foreground));
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: start;
+  text-wrap: balance;
+  pointer-events: auto;
+}
+.callout-words b {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+html[lang='bn'] .callout-words b {
+  font-family: 'Allo Display', var(--font-sans-bn);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .callout-glass {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .callout[data-shown] > .callout-words {
+    animation: words-in 420ms var(--ease-out) 320ms backwards;
+  }
+  /* the food rolls away as the page is scrolled, so its callouts let go first */
+  @supports (animation-timeline: scroll()) {
+    .callout > :is(svg, .callout-glass) {
+      animation: callout-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 60px 220px;
+    }
+    .callout[data-shown] > .callout-words {
+      animation:
+        words-in 420ms var(--ease-out) 320ms backwards,
+        callout-out linear forwards;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 60px 220px;
+    }
+  }
+}
+@keyframes words-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes callout-out {
+  to {
+    opacity: 0;
+  }
+}

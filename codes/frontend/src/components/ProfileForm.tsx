@@ -41,7 +41,7 @@ function StepDots({ step, onPick }: { step: Step; onPick: (step: Step) => void }
             type="button"
             onClick={() => onPick(name)}
             aria-current={name === step ? 'step' : undefined}
-            className={cn('press inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-footnote font-semibold transition-colors', name === step ? 'bg-ink text-ink-foreground' : index < at ? 'bg-[var(--tint-mint)] text-[var(--tint-ink)]' : 'bg-muted text-muted-foreground hover:text-foreground')}
+            className={cn('press inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-footnote font-semibold transition-colors', name === step ? 'chosen' : index < at ? 'bg-[var(--tint-mint)] text-[var(--tint-ink)]' : 'bg-muted text-muted-foreground hover:text-foreground')}
           >
             <span className="tabular-nums">{num(index + 1)}</span> {t.profile.steps[name]}
           </button>

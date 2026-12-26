@@ -21,7 +21,7 @@ export function MediaPick({ media, value, image, label, onPick }: Props) {
         {media.length === 0 ? (
           <p className="px-1 py-3 text-footnote text-muted-foreground">{t.admin.none}</p>
         ) : (
-          <ul className="grid max-h-64 grid-cols-4 gap-1.5 overflow-y-auto overscroll-contain" data-lenis-prevent>
+          <ul className="grid max-h-64 grid-cols-4 gap-1.5 overflow-y-auto overscroll-contain">
             {media.slice(0, 120).map((item) => (
               <li key={item.id}>
                 <button type="button" aria-pressed={item.id === value} onClick={() => onPick(item.id)} className={cn('press block aspect-square w-full cursor-pointer overflow-hidden rounded-lg', item.id === value && 'ring-2 ring-primary ring-offset-2 ring-offset-card')}>

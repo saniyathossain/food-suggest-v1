@@ -72,7 +72,7 @@ export const DialogContent = React.forwardRef<
           // a phone: a sheet on the bottom edge, clear of the home indicator
           'inset-x-0 bottom-0 max-h-[92dvh] w-full rounded-t-3xl border-b-0 pb-[calc(1.5rem+env(safe-area-inset-bottom))]',
           // from 640px: a card in the middle
-          'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[92vh] sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border-b sm:pb-6',
+          'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[92vh] sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border-b sm:pb-6',
           wide ? 'sm:max-w-3xl' : 'sm:max-w-lg',
           className,
         )}

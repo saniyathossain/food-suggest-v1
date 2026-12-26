@@ -1,0 +1,416 @@
+/* Pathya's own pieces: the opening pane with food on a plate, a share as a slim meter, the plate that divides like the food, the picture
+   card with its glass, the beads at the foot of a long page, and how sections come in as the page is scrolled. */
+
+/* an icon's tile keeps its shape at every size */
+html .tile:not(.rounded-full) {
+  border-radius: 30%;
+}
+
+/* ---- a headline's second ink ---- */
+.soft {
+  color: var(--primary);
+}
+
+/* ---- the opening pane ---- */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 0.75rem;
+  padding: 2.25rem 2.5rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.stage > :not(.stage-plate) {
+  max-width: min(100%, 34rem);
+}
+.stage h1 {
+  font-size: clamp(1.875rem, 3.7vw, 3.25rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.stage-lead {
+  color: var(--muted-foreground);
+}
+.stage-count {
+  margin-top: 0.75rem;
+}
+.stage-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: var(--weight-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-figure);
+  line-height: 1.2;
+}
+.stage-figure small {
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.stage-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-subhead);
+}
+.stage-rows b {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stage-rows span {
+  display: inline-block;
+}
+.stage-rows span::first-letter {
+  text-transform: uppercase;
+}
+/* the plate: a rim, a groove and a well, with real dishes on it; the pane's edge cuts it like the edge of a table */
+.stage-plate {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -2.5rem;
+  width: clamp(20rem, 34vw, 29rem);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--tone) 7%, var(--card)) 70%,
+    color-mix(in oklab, var(--foreground) 13%, var(--card)) 71.5%,
+    var(--card) 74%,
+    color-mix(in oklab, var(--tone) 16%, var(--card)) 96%,
+    color-mix(in oklab, var(--foreground) 10%, var(--card))
+  );
+  box-shadow: 0 1.5rem 2.5rem -1.5rem light-dark(rgb(66 48 22 / 0.42), rgb(0 0 0 / 0.8));
+}
+.stage > .stage-plate {
+  z-index: 0;
+}
+.stage-food {
+  position: absolute;
+  width: 44%;
+  border-radius: 1rem;
+  transition: scale 420ms var(--ease-spring);
+}
+.stage-food:nth-child(1) {
+  left: 11%;
+  top: 28%;
+}
+.stage-food:nth-child(2) {
+  left: 44%;
+  top: 10%;
+}
+.stage-food:nth-child(3) {
+  left: 45%;
+  top: 48%;
+}
+.stage-served {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+}
+@media (hover: hover) {
+  .stage-food:hover {
+    scale: 1.05;
+  }
+}
+/* the food is laid on the plate one after another */
+@keyframes served {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    rotate: -14deg;
+    translate: 24px -30px;
+  }
+}
+.stage-food,
+.stage-served {
+  animation: served 760ms var(--ease-spring) backwards;
+}
+.stage-food:nth-child(2) {
+  animation-delay: 90ms;
+}
+.stage-food:nth-child(3) {
+  animation-delay: 180ms;
+}
+/* narrower: the plate shrinks into the corner beside the figure */
+@media (max-width: 1023px) {
+  .stage > :not(.stage-plate, h1) {
+    max-width: min(100%, 56%);
+  }
+  .stage-plate {
+    top: auto;
+    right: -2rem;
+    bottom: -2.5rem;
+    width: 19rem;
+    translate: none;
+  }
+}
+@media (max-width: 639px) {
+  .stage {
+    gap: 0.375rem;
+    padding: 1.375rem 1.25rem 1.25rem;
+  }
+  .stage-lead,
+  .stage-rows {
+    display: none;
+  }
+  .stage-count {
+    margin-top: 0.375rem;
+  }
+  .stage-plate {
+    right: -2.25rem;
+    bottom: -3rem;
+    width: 11.5rem;
+  }
+}
+
+/* ---- a share as a slim meter ---- */
+.share {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.share-fill {
+  display: block;
+  height: 100%;
+  min-width: 0.5rem;
+  width: calc(100% * var(--share));
+  border-radius: inherit;
+  background: var(--fill, var(--brand));
+  transform-origin: 0 50%;
+  animation: share-fill 1000ms var(--ease-out) backwards;
+}
+@keyframes share-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- the plate that divides like the food ---- */
+.plate {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+.plate > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plate-body {
+  fill: var(--card);
+  stroke: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+.plate-well {
+  fill: color-mix(in oklab, var(--foreground) 4%, var(--card));
+  stroke: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.plate-arc {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+  transition: stroke-dasharray 1000ms var(--ease-out);
+}
+.plate-middle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+@starting-style {
+  .plate-arc {
+    stroke-dasharray: 0 340;
+  }
+}
+
+/* ---- the beads at the foot of a long page: one for each part, filled as far as one has read, the present one opened out ---- */
+.beads {
+  position: fixed;
+  z-index: 26;
+  bottom: 1.25rem;
+  left: 50%;
+  display: none;
+  align-items: center;
+  padding: 0.3125rem;
+  border: 1px solid var(--pane-rim);
+  border-radius: 999px;
+  background: var(--bar-face) border-box;
+  -webkit-backdrop-filter: var(--bar-blur);
+  backdrop-filter: var(--bar-blur);
+  box-shadow: var(--deep), var(--float);
+  translate: -50% calc(100% + 2rem);
+  opacity: 0;
+  transition:
+    translate 420ms var(--ease-spring),
+    opacity 200ms ease-out;
+}
+.beads[data-live] {
+  translate: -50% 0;
+  opacity: 1;
+}
+@media (min-width: 1024px) {
+  .beads {
+    display: flex;
+  }
+}
+.beads nav {
+  display: flex;
+}
+.beads button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 999px;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* the thread between two beads */
+.beads nav button + button::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -0.5rem;
+  width: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+  transition: background 300ms;
+}
+.beads nav button:is([data-read], [aria-current='true'])::before {
+  background: var(--brand);
+}
+.bead {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--foreground) 26%, transparent);
+  transition:
+    background 300ms,
+    scale 300ms var(--ease-spring);
+}
+.beads button:is([data-read], [aria-current='true']) .bead {
+  background: var(--brand);
+}
+.bead-name {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 420ms var(--ease-out),
+    margin 420ms var(--ease-out),
+    opacity 200ms;
+}
+.beads button:is([aria-current='true'], :hover, :focus-visible) .bead-name {
+  max-width: 14rem;
+  margin-inline: 0.5rem 0.875rem;
+  opacity: 1;
+}
+.beads button:is([aria-current='true'], :hover, :focus-visible) .bead {
+  margin-inline-start: 0.875rem;
+}
+.beads button[aria-current='true'] {
+  background: var(--chosen);
+  box-shadow: var(--chosen-lift);
+}
+.beads-top {
+  margin-inline-start: 0.375rem;
+  color: var(--muted-foreground);
+}
+.beads-top:hover {
+  color: var(--foreground);
+}
+/* a part that is jumped to stops clear of the top bar */
+main section,
+main [id] {
+  scroll-margin-top: 6rem;
+}
+
+/* ---- sections come in as the page is scrolled: driven by the scroll, on the compositor ---- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 36px;
+  }
+}
+@keyframes rail-in {
+  from {
+    opacity: 0.35;
+    scale: 0.92;
+  }
+}
+@keyframes plate-turn {
+  to {
+    rotate: 16deg;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not([data-strained]) .page section:not(section section),
+    html:not([data-strained]) .rise > * {
+      animation: rise-in cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 200px;
+    }
+    /* cards of a sideways rail settle as they come in from its edge */
+    html:not([data-strained]) .rail.snap-x > * {
+      animation: rail-in linear both;
+      animation-timeline: view(inline);
+      animation-range: entry 0% entry 70%;
+    }
+    /* the served plate turns a little as the page is scrolled */
+    html:not([data-strained]) .stage-plate {
+      animation: plate-turn linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 640px;
+    }
+  }
+}
+
+/* ---- a picture travels from its card to the page it opens (lib/router.ts) ---- */
+html[data-shot] .hero-shot {
+  view-transition-name: shot;
+}
+::view-transition-group(shot) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(shot),
+::view-transition-new(shot) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-food,
+  .stage-served,
+  .share-fill {
+    animation: none;
+  }
+  .share-fill,
+  .plate-arc,
+  .stage-food,
+  .beads *,
+  .beads {
+    transition: none;
+  }
+}

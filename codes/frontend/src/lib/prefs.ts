@@ -8,7 +8,8 @@ const KEY = 'pathya.prefs';
 const listeners = new Set<() => void>();
 
 function load(): Prefs {
-  const fallback: Prefs = { lang: 'en', theme: 'light', profile: null, water: { day: '', glasses: 0 } };
+  // a first visit speaks the device's language (public/theme.js set it before first paint)
+  const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { day: '', glasses: 0 } };
   try {
     const raw = localStorage.getItem(KEY);
     return raw ? { ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) } : fallback;

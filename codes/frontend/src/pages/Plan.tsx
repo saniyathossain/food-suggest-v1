@@ -8,13 +8,13 @@ import { CalendarClock, Clock, HeartHandshake, ListChecks, Pencil, Pill, Printer
 import { KeyRound, UserRound } from '@/components/icons';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageBones } from '@/components/kit/routeskeleton';
+import { PageDock } from '@/components/kit/dock';
 import { SectionTitle } from '@/components/kit/section';
 import { ModePanel } from '@/components/mode/ModePanel';
 import { ModePicker } from '@/components/mode/ModePicker';
 import { Alternatives } from '@/components/plan/Alternatives';
 import { DayHeader } from '@/components/plan/DayHeader';
 import { Medication } from '@/components/plan/Medication';
-import { Insight } from '@/components/Insight';
 import { PlanFoods, PlanMeals, ProfileBar } from '@/components/PlanParts';
 import { Fineprint } from '@/components/Sources';
 import { HabitGrid, TimingList } from '@/components/Timing';
@@ -30,8 +30,8 @@ function SignInFirst() {
   const { t } = useI18n();
   return (
     <main className="page grid min-h-[60dvh] place-items-center">
-      <section className="surface grid max-w-lg gap-4 rounded-3xl p-7 text-center">
-        <span className="tone-soft mx-auto grid size-14 place-items-center rounded-2xl [--tone:var(--violet)]">
+      <section className="surface grid max-w-lg gap-4 rounded-xl p-7 text-center">
+        <span className="tone-soft mx-auto grid size-14 place-items-center rounded-2xl [--tone:var(--brand)]">
           <KeyRound size={26} />
         </span>
         <h1 className="text-title-1 font-bold">{t.auth.needed}</h1>
@@ -61,6 +61,16 @@ function Body({ boot, data, plan, name, onMode }: { boot: Bootstrap; data: PlanD
   const { t, num } = useI18n();
   const hasConditions = data.profile.conditions.length > 0;
   const mode = data.mode;
+  const insight = hasConditions ? [
+      t.insight.plan
+        .replace('{0}', num(data.foods.avoid.length))
+        .replace('{1}', num(data.foods.limit.length))
+        .replace('{2}', num(data.foods.recommended.length))
+        .replace('{3}', data.foods.recommended.slice(0, 3).map((food) => food.name).join(', ')),
+      data.foods.recommended.concat(data.foods.limit, data.foods.avoid).some((food) => food.conflict) ? t.insight.conflict : '',
+    ]
+      .filter(Boolean)
+      .join(' ') : undefined;
   // a fasting mode has its own meals (sehri, iftar…): the everyday meal cards would contradict it
   const ownMeals = (mode?.slots.length ?? 0) > 0;
   const everyday = data.meals.map((meal) => ({ slug: meal.slug, name: meal.name, time: meal.time, moment: '', note: '' }));
@@ -69,34 +79,20 @@ function Body({ boot, data, plan, name, onMode }: { boot: Bootstrap; data: PlanD
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-12">
       <div className="grid gap-4">
-        <DayHeader name={name} data={data} />
+        <DayHeader name={name} data={data} insight={insight} />
         <ProfileBar boot={boot} data={data} />
-        {hasConditions && (
-          <Insight>
-            {[
-              t.insight.plan
-                .replace('{0}', num(data.foods.avoid.length))
-                .replace('{1}', num(data.foods.limit.length))
-                .replace('{2}', num(data.foods.recommended.length))
-                .replace('{3}', data.foods.recommended.slice(0, 3).map((food) => food.name).join(', ')),
-              data.foods.recommended.concat(data.foods.limit, data.foods.avoid).some((food) => food.conflict) ? t.insight.conflict : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          </Insight>
-        )}
       </div>
       <Limited plan={plan} />
       {mode && (
         <section className="grid gap-5">
-          <SectionTitle icon={Clock} title={t.modes.title} lead={t.modes.lead} accent="aubergine" />
+          <SectionTitle icon={Clock} id="plan-mode" title={t.modes.title} lead={t.modes.lead} accent="aubergine" />
           <ModePicker modes={boot.modes} value={mode.slug} onChange={onMode} />
           <ModePanel mode={mode} everyday={everyday} />
         </section>
       )}
       {!ownMeals && (
         <section className="grid gap-6">
-          <SectionTitle icon={CalendarClock} title={t.plan.day} accent="saffron" />
+          <SectionTitle icon={CalendarClock} id="plan-day" title={t.plan.day} accent="saffron" />
           <PlanMeals data={data} />
           {plan.alternatives.some((row) => row.options.length > 1) && (
             <div className="grid gap-3">
@@ -110,25 +106,25 @@ function Body({ boot, data, plan, name, onMode }: { boot: Bootstrap; data: PlanD
       )}
       {hasConditions && (
         <section>
-          <SectionTitle icon={ListChecks} title={t.plan.foods} accent="leaf" />
+          <SectionTitle icon={ListChecks} id="plan-foods" title={t.plan.foods} accent="leaf" />
           <PlanFoods data={data} />
         </section>
       )}
       {plan.medication && (
         <section>
-          <SectionTitle icon={Pill} title={t.meds.checks} accent="river" />
+          <SectionTitle icon={Pill} id="plan-checks" title={t.meds.checks} accent="river" />
           <Medication report={plan.medication} />
         </section>
       )}
       <section>
-        <SectionTitle icon={Clock} title={t.plan.when} accent="river" />
+        <SectionTitle icon={Clock} id="plan-when" title={t.plan.when} accent="river" />
         <div className="grid gap-6 lg:grid-cols-2">
           <TimingList items={timed(data.timing.do)} showCondition />
           <TimingList items={timed(data.timing.dont)} showCondition />
         </div>
       </section>
       <section>
-        <SectionTitle icon={HeartHandshake} title={t.plan.habits} accent="coral" />
+        <SectionTitle icon={HeartHandshake} id="plan-habits" title={t.plan.habits} accent="coral" />
         <HabitGrid items={data.habits} />
       </section>
       {data.notes.length > 0 && (
@@ -142,6 +138,16 @@ function Body({ boot, data, plan, name, onMode }: { boot: Bootstrap; data: PlanD
         </section>
       )}
       <Fineprint items={data.sources} />
+      <PageDock
+        parts={[
+          { id: 'plan-mode', label: t.modes.title },
+          { id: 'plan-day', label: t.plan.day },
+          { id: 'plan-foods', label: t.plan.foods },
+          { id: 'plan-checks', label: t.meds.checks },
+          { id: 'plan-when', label: t.plan.when },
+          { id: 'plan-habits', label: t.plan.habits },
+        ]}
+      />
     </div>
   );
 }

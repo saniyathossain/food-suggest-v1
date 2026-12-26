@@ -1,35 +1,33 @@
-// Fails the build when a source file uses what the house rules forbid: the browser's own dialogs (window.confirm / alert / prompt), raw
-// HTML injection (dangerouslySetInnerHTML, innerHTML, outerHTML, insertAdjacentHTML, document.write) or eval. Run by `npm run build`.
+// Fails the build when a file that reaches the browser uses what the house rules forbid: the browser's own dialogs (confirm / alert /
+// prompt), raw HTML injection, script addresses or eval. Reads src, public and index.html. Run by `npm run build` and `npm run check`.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+const DIALOG = '(confirm|alert|prompt)';
 const RULES = [
-  [/(^|[^\w.$])(window\.)?(confirm|prompt)\(/, 'native dialog: use confirmDialog() from lib/confirm'],
-  [/window\.alert\(|(^|[\s;{(])alert\(/, 'native alert: use notice() from lib/confirm or toast()'],
-  [/dangerouslySetInnerHTML|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write\(/, 'raw HTML injection (XSS): render text, never markup'],
-  [/(^|[^\w.])eval\(|new Function\(/, 'eval is forbidden'],
+  [new RegExp(String.raw`\b(window|globalThis|self|top|parent)(\.|\?\.)${DIALOG}\b|\b(window|globalThis|self)\[['"\`]${DIALOG}['"\`]\]`), 'native dialog: use confirmDialog() or notice() from lib/confirm'],
+  [/(^|[^\w.$])(confirm|prompt)\(/, 'native dialog: use confirmDialog() from lib/confirm'],
+  [/(^|[\s;{(!&|?:])alert\(/, 'native alert: use notice() from lib/confirm or toast()', /[\\/](islandcn|island)[\\/]/], // the island's own alert()
+  [/dangerouslySetInnerHTML|\.(innerHTML|outerHTML)\s*\+?=[^=]|insertAdjacentHTML|createContextualFragment|document\.write(ln)?\(|srcdoc/i, 'raw HTML injection (XSS): render text, never markup'],
+  [/['"`]\s*javascript:/i, 'script address (XSS): use an event handler'],
+  [/(^|[^\w.])eval\(|new Function\(|set(Timeout|Interval)\(\s*['"`]/, 'running text as code is forbidden'],
+  [/<script(?![^>]*\ssrc=)[^>]*>|\son(click|load|error|submit)="/i, 'inline script: the CSP blocks it'],
 ];
-const SKIP = [/[\\/]components[\\/]islandcn[\\/]/, /[\\/]components[\\/]island[\\/]/, /[\\/]lib[\\/]island[\\/]/, /[\\/]lib[\\/]confirm\.ts$/, /[\\/]main\.tsx$/];
 
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path, out);
-    else if (/\.(ts|tsx)$/.test(name) && !/[\\/]generated[\\/]/.test(path)) out.push(path);
-  }
+function walk(path, out = []) {
+  if (statSync(path).isDirectory()) readdirSync(path).forEach((name) => walk(join(path, name), out));
+  else if (/\.(ts|tsx|js|mjs|html|svg)$/.test(path) && !/[\\/]generated[\\/]/.test(path)) out.push(path);
   return out;
 }
 
 let bad = 0;
-for (const file of walk('src')) {
-  if (SKIP.some((pattern) => pattern.test(file))) continue;
+for (const file of ['src', 'public', 'index.html'].flatMap((path) => walk(path))) {
   readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
     if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
-    for (const [pattern, why] of RULES) {
-      if (pattern.test(line)) {
-        console.error(`${file}:${index + 1}: ${why}\n    ${line.trim()}`);
-        bad += 1;
-      }
+    for (const [pattern, why, except] of RULES) {
+      if (!pattern.test(line) || except?.test(file)) continue;
+      console.error(`${file}:${index + 1}: ${why}\n    ${line.trim().slice(0, 200)}`);
+      bad += 1;
     }
   });
 }

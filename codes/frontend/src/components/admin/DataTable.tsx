@@ -164,7 +164,7 @@ export function DataTable<Row>({ label, rows, columns, rowKey, searchText, filte
               item === 'gap' ? (
                 <span key={`gap-${index}`} aria-hidden className="px-1">…</span>
               ) : (
-                <button key={item} type="button" aria-current={item === at ? 'page' : undefined} onClick={() => go(item)} className={cn('press grid h-9 min-w-9 place-items-center rounded-full px-2 font-semibold tabular-nums', item === at ? 'bg-ink text-ink-foreground' : 'hover:bg-accent')}>
+                <button key={item} type="button" aria-current={item === at ? 'page' : undefined} onClick={() => go(item)} className={cn('press grid h-9 min-w-9 place-items-center rounded-full px-2 font-semibold tabular-nums', item === at ? 'chosen' : 'hover:bg-accent')}>
                   {num(item + 1)}
                 </button>
               ),

@@ -19,33 +19,48 @@ export function useNextSlot(boot: Bootstrap) {
   return { slots, next, current };
 }
 
-/** The next meal as a pill on the hero photo: a ring filling toward it, its name and time, and how long until. */
-export function NextMeal({ boot }: { boot: Bootstrap }) {
+/** The way to the next meal: how much of the gap since the last one has passed (0 to 1), and the time left in words. */
+export function useMealClock(boot: Bootstrap) {
   const { t, lang } = useI18n();
-  const { profile } = usePrefs();
   const { slots, next, current } = useNextSlot(boot);
-  // everyday clock meals only: a fasting mode (Ramadan, 16:8) has its own times, shown on the plan
-  if (!next || (profile?.mode && profile.mode !== 'everyday')) return null;
+  if (!next) return null;
   const previous = slots[slots.indexOf(next) - 1];
   const target = minutesOf(next.time) + (minutesOf(next.time) < current ? 1440 : 0);
   const start = previous ? minutesOf(previous.time) : target - 180;
   const left = target - current;
-  const share = Math.max(4, Math.min(100, ((current - start) / Math.max(1, target - start)) * 100));
-  const eta = left <= 5 ? t.widget.now : left >= 60 ? `${Math.floor(left / 60)}${t.common.h} ${left % 60}${t.common.min}` : `${left} ${t.common.min}`;
+  const share = Math.max(0.04, Math.min(1, (current - start) / Math.max(1, target - start)));
+  const isNow = left <= 5;
+  const hours = Math.floor(left / 60);
+  const eta = (
+    <>
+      {hours > 0 && <>{digits(String(hours), lang)} <small>{t.common.h}</small> </>}
+      {digits(String(left % 60), lang)} <small>{t.common.min}</small>
+    </>
+  );
+  return { next, share, isNow, eta: isNow ? <>{t.widget.now}</> : eta, time: clock(next.time, lang) };
+}
+
+/** The next meal as a pill on the hero photo: a ring filling toward it, its name and time, and how long until. */
+export function NextMeal({ boot }: { boot: Bootstrap }) {
+  const { t } = useI18n();
+  const { profile } = usePrefs();
+  const meal = useMealClock(boot);
+  // everyday clock meals only: a fasting mode (Ramadan, 16:8) has its own times, shown on the plan
+  if (!meal || (profile?.mode && profile.mode !== 'everyday')) return null;
   return (
-    <div role="status" className="flex items-center gap-3 rounded-full border bg-card py-2 pl-2 pr-6 text-foreground">
-      <span className="relative grid size-11 place-items-center rounded-full" style={{ background: `conic-gradient(var(--brand) ${share}%, color-mix(in srgb, var(--foreground) 10%, transparent) 0)` }}>
+    <div role="status" className="surface flex items-center gap-3 rounded-full py-2 pl-2 pr-6">
+      <span className="relative grid size-11 place-items-center rounded-full" style={{ background: `conic-gradient(var(--brand) ${Math.round(meal.share * 100)}%, color-mix(in srgb, var(--foreground) 10%, transparent) 0)` }}>
         <span className="grid size-8 place-items-center rounded-full bg-card">
           <Utensils size={17} />
         </span>
       </span>
       <span className="grid leading-tight">
         <small className="text-footnote text-muted-foreground">
-          {t.widget.nextMeal} · {clock(next.time, lang)}
+          {t.widget.nextMeal} · {meal.time}
         </small>
-        <strong className="text-callout">{next.name}</strong>
+        <strong className="text-callout">{meal.next.name}</strong>
       </span>
-      <span className="ml-auto whitespace-nowrap text-subhead font-bold tabular-nums">{digits(eta, lang)}</span>
+      <span className="ml-auto whitespace-nowrap text-callout font-semibold tabular-nums [&>small]:text-footnote [&>small]:font-normal [&>small]:text-muted-foreground">{meal.eta}</span>
     </div>
   );
 }

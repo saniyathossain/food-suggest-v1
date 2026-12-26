@@ -1,0 +1,595 @@
+/* The list tools (components/kit/filterbar.tsx): one capsule of glass that holds the search, the Filters
+   menu, the order, how many are shown and the view; what is chosen stands under it as pills that can be taken away. From 1024 px the
+   capsule stays under the top bar while the list scrolls; only then does it blur what passes behind it. */
+.filter-bar {
+  position: relative;
+  z-index: 12;
+  isolation: isolate;
+  min-width: 0;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 1.875rem;
+  box-shadow: var(--float);
+}
+@media (min-width: 1024px) {
+  .filter-bar {
+    position: sticky;
+    top: 4.75rem;
+  }
+  .filter-bar::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset-block: -5rem -1.25rem;
+    inset-inline: calc(-1 * 2rem);
+    background: linear-gradient(color-mix(in oklab, var(--background) 88%, transparent) calc(100% - 3.25rem), transparent);
+    opacity: 0;
+    transition: opacity 0.22s;
+    pointer-events: none;
+  }
+  .filter-bar[data-stuck]::after {
+    opacity: 1;
+  }
+}
+.filter-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid var(--pane-rim);
+  border-radius: inherit;
+  background: var(--bar-face) border-box;
+  box-shadow: var(--deep);
+}
+.filter-bar[data-stuck]::before {
+  -webkit-backdrop-filter: var(--bar-blur);
+  backdrop-filter: var(--bar-blur);
+}
+.filtering {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  min-width: 0;
+}
+.filter-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.line-count {
+  margin-inline-start: auto;
+  padding-inline: 0.375rem;
+  color: var(--faint-foreground);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.filtering[aria-busy="true"] .line-count {
+  opacity: 0.5;
+  transition: opacity 0.15s 0.12s;
+}
+.tool-btn,
+.menu-find,
+.search-lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.375rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--input);
+  border-radius: 9999px;
+  background: var(--key) border-box;
+  box-shadow: none;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s,
+    scale 0.1s ease-out;
+}
+.tool-btn {
+  flex: none;
+  justify-content: center;
+  max-width: 100%;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tool-bare {
+  width: 2.375rem;
+  padding: 0;
+}
+.tool-btn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tool-btn > :is(svg, .anim-icon) {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.tool-btn > .caret {
+  margin-inline-start: -0.125rem;
+  color: var(--faint-foreground);
+  transition: rotate 0.18s var(--ease-out);
+}
+.tool-btn[aria-expanded="true"] > .caret {
+  rotate: 180deg;
+}
+.tool-btn:active {
+  scale: 0.97;
+}
+.tool-btn[aria-expanded="true"] {
+  border-color: var(--edge-near);
+}
+.tool-btn[data-set] {
+  border-color: var(--edge-on);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.tool-btn[data-set] > :is(svg, .anim-icon) {
+  color: inherit;
+}
+@media (hover: hover) {
+  .tool-btn:not([data-set]):hover,
+  .menu-find:not(:focus-within):hover,
+  .search-lens:not(:focus-within):hover {
+    border-color: var(--edge-near);
+  }
+}
+:is(.tool-btn, .quiet-btn, .asked-pill > button):focus-visible {
+  outline-offset: -1px;
+}
+.search-lens {
+  position: relative;
+  flex: 1 1 15rem;
+  max-width: 24rem;
+  color: var(--faint-foreground);
+}
+.search-lens > svg,
+.menu-find > svg {
+  flex: none;
+  transition: color 0.15s;
+}
+.search-lens:focus-within,
+.menu-find:focus-within {
+  border-color: var(--edge-on);
+}
+.search-lens:focus-within > svg,
+.menu-find:focus-within > svg {
+  color: var(--primary);
+}
+:is(.search-lens, .menu-find) input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.125rem;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--foreground);
+}
+:is(.search-lens, .menu-find) input::placeholder {
+  color: var(--faint-foreground);
+  opacity: 1;
+}
+:is(.search-lens, .menu-find) input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-lens > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin-inline-end: -0.375rem;
+  border-radius: 9999px;
+  color: var(--faint-foreground);
+}
+.search-lens > button::after {
+  position: absolute;
+  inset: -0.5rem;
+  content: "";
+}
+.search-lens > button:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.quiet-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border-radius: 9999px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    scale 0.1s ease-out;
+}
+.quiet-btn:hover {
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+}
+.quiet-btn:active {
+  scale: 0.97;
+}
+.sum {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.1875rem;
+  height: 1.1875rem;
+  padding-inline: 0.3125rem;
+  border-radius: 0.625rem;
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .filter-bar {
+    border-radius: 1.5rem;
+  }
+  .search-lens {
+    flex: 1 1 calc(100% - 6.5rem);
+    max-width: none;
+  }
+  .filter-line > .search-lens {
+    order: -2;
+  }
+  .filter-line > .search-lens ~ .line-count {
+    order: -1;
+    margin-inline-start: 0;
+    padding-inline: 0.125rem 0.25rem;
+  }
+  .filter-line > .view-switch {
+    margin-inline-start: auto;
+  }
+  .filter-line .sort-key > span,
+  .filter-line .tool-btn > .caret {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .filter-line > .view-switch {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .tool-btn,
+  .menu-find,
+  .search-lens {
+    min-height: 2.75rem;
+  }
+  .tool-bare {
+    width: 2.75rem;
+  }
+  .quiet-btn {
+    min-height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-bar::after,
+  .tool-btn > .caret {
+    transition: none;
+  }
+  .filter-box[data-state="open"] {
+    animation: none !important;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes filter-sheet {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+}
+.filter-box {
+  display: flex;
+  flex-direction: column;
+  height: 28.25rem;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+.menu-find {
+  flex: none;
+  color: var(--faint-foreground);
+}
+.filter-panes {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: 12.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  min-height: 0;
+  margin-top: 0.5rem;
+}
+.filter-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-inline-end: 0.5rem;
+  border-inline-end: 1px solid var(--border);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.filter-fields button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5625rem;
+  min-height: 2.375rem;
+  padding: 0.3125rem 0.5625rem 0.3125rem 0.75rem;
+  border-radius: var(--round-md);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: start;
+  transition:
+    background-color 0.13s,
+    color 0.13s,
+    opacity 0.13s;
+}
+.filter-fields button > span {
+  flex: 1;
+  min-width: 0;
+}
+.filter-fields button > svg {
+  flex: none;
+  color: var(--faint-foreground);
+}
+.filter-fields button > small {
+  color: var(--faint-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.filter-fields button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+.filter-fields button[aria-pressed="true"] > svg {
+  color: var(--primary);
+}
+.filter-fields button[data-off] {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .filter-fields button:not([aria-pressed="true"]):hover {
+    background: color-mix(in oklab, var(--accent) 55%, transparent);
+    color: var(--foreground);
+  }
+}
+.filter-values {
+  position: relative;
+  min-height: 0;
+  padding-inline-end: 0.125rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.filter-values li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--round-md);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: start;
+}
+.filter-values li[role="option"] {
+  cursor: pointer;
+}
+.filter-values li[role="option"]:active {
+  background: color-mix(in oklab, var(--foreground) 11%, transparent);
+}
+.option-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.filter-values li[data-none] > :not(.tick-box) {
+  opacity: 0.55;
+}
+.filter-values li > :is(svg, .anim-icon) {
+  flex: none;
+}
+.filter-values small {
+  min-width: 2ch;
+  color: var(--faint-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.filter-values li[data-active] {
+  background: var(--accent);
+}
+.filter-values .menu-group {
+  min-height: 0;
+  padding: 0.75rem 0.75rem 0.25rem;
+  color: var(--faint-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.filter-values .filter-nothing {
+  color: var(--faint-foreground);
+}
+.tick-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.4375rem;
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  color: var(--primary);
+  transition: background-color 0.13s;
+}
+.tick-box[data-round] {
+  border-radius: 9999px;
+}
+.filter-values li[data-state="in"] > .tick-box {
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+}
+.filter-left {
+  flex: none;
+  padding: 0.5625rem 0.6875rem 0.1875rem;
+  border-top: 1px solid var(--border);
+  color: var(--faint-foreground);
+  font-size: 0.8125rem;
+}
+.asked-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.asked-pills {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.asked-pill {
+  --pill: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2rem;
+  padding-inline-end: 0.1875rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--pill) 10%, var(--card));
+  font-size: 0.8125rem;
+  animation: menu-in 0.18s var(--ease-out);
+}
+.asked-pill > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 9999px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 0.13s,
+    color 0.13s;
+}
+.asked-pill > button:first-child {
+  flex: 0 1 auto;
+  gap: 0.4375rem;
+  width: auto;
+  min-width: 0;
+  height: 2rem;
+  padding: 0 0.4375rem 0 0.75rem;
+}
+.asked-pill > button:first-child > :is(svg, span, em, small) {
+  flex: none;
+}
+.asked-pill > button:first-child > svg {
+  color: var(--pill);
+}
+.asked-pill b {
+  overflow: hidden;
+  color: var(--foreground);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asked-pill > button:not(:first-child):hover {
+  background: color-mix(in oklab, var(--pill) 14%, transparent);
+  color: var(--pill);
+}
+@media (pointer: coarse) {
+  .filter-values li[role="option"],
+  .filter-fields button {
+    min-height: 2.75rem;
+  }
+  .asked-pill {
+    border-radius: 1.375rem;
+  }
+  .asked-pill > button:first-child {
+    height: 2.75rem;
+  }
+  .asked-pill > button:not(:first-child) {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+/* a phone: the menu is a sheet above the tab bar's place, within the thumb's reach, never taller than the screen */
+@media (max-width: 760px) {
+  [data-radix-popper-content-wrapper]:has(> .filter-box) {
+    inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) !important;
+    min-width: 0 !important;
+    transform: none !important;
+  }
+  .filter-box {
+    width: 100%;
+    height: min(29.375rem, calc(100dvh - 6rem));
+    transform-origin: bottom;
+  }
+  .filter-box[data-state="open"] {
+    animation: filter-sheet 0.3s var(--ease-out);
+  }
+  .filter-panes {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .filter-fields {
+    flex-direction: row;
+    gap: 0.375rem;
+    margin-inline: -0.5rem;
+    padding: 0 0.5rem 0.5rem;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+    overflow: auto hidden;
+  }
+  .filter-fields button {
+    padding-inline: 0.8125rem;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--accent) 60%, transparent);
+    white-space: nowrap;
+  }
+  .asked-pills {
+    flex-wrap: nowrap;
+    padding-inline-end: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1rem), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 1rem), transparent);
+  }
+  .asked-pill {
+    position: relative;
+    flex: none;
+    max-width: 86vw;
+  }
+}
+.view-switch > button {
+  width: 2.25rem;
+  min-height: 1.875rem !important;
+  padding: 0 !important;
+}
+@media (pointer: coarse) {
+  .view-switch > button {
+    width: 2.75rem;
+    min-height: 2.25rem !important;
+  }
+}

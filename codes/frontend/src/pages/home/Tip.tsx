@@ -1,5 +1,5 @@
 // Today's tip: one habit from the plan for the saved profile (or general guidance without one), picked by the date, on an
-// aubergine card.
+// papaya pane.
 import { Icon } from '@/components/icons';
 import { Lightbulb } from '@/components/icons/page';
 import { Bone, TextBone } from '@/components/kit/bones';
@@ -18,9 +18,9 @@ export function Tip() {
   const habit = pickForToday(data?.habits ?? []);
   if (data && !habit) return null;
   return (
-    <aside aria-labelledby="tip-title" className="tone-ground flex gap-5 rounded-2xl p-6 [--tone:var(--aubergine)] sm:p-8">
-      <span className="tone-soft grid size-14 shrink-0 place-items-center rounded-xl [--tone:var(--aubergine)]">
-        {habit ? <Icon name={habit.icon} size={28} /> : <Lightbulb size={28} />}
+    <aside aria-labelledby="tip-title" data-fruit="papaya" className="juice grid content-start gap-4 p-5 sm:p-6">
+      <span className="tile size-11 rounded-md [--tone:var(--coral)]">
+        {habit ? <Icon name={habit.icon} size={22} /> : <Lightbulb size={22} />}
       </span>
       <div className="grid min-w-0 gap-1.5">
         <h2 id="tip-title" className="text-footnote font-semibold text-muted-foreground">{t.home.tip}</h2>

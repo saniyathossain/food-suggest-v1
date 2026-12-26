@@ -1,5 +1,5 @@
 // A filter chip: pressed state, an optional icon before the label (a check takes its place when the chip is on) and a count after it.
-// `color` tints the chosen state (a food group's own colour); without it the brand violet is used. Styles: styles/glass.css `.chip`.
+// `color` tints the chosen state (a food group's own colour); without it the accent is used. Styles: styles/glass.css `.chip`.
 import type { CSSProperties, ReactNode } from 'react';
 import { Check } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';

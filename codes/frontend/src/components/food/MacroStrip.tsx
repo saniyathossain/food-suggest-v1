@@ -17,7 +17,7 @@ export function MacroStrip({ macros }: { macros: Macros }) {
   const energy = grams.reduce((sum, part) => sum + part.grams * part.perGram, 0);
   const label = `${num(Math.round(macros.kcal))} ${t.foods.kcalPer} (${macros.form}): ${t.food.protein} ${num(tenth(grams[0]?.grams ?? 0))} g, ${t.food.carbs} ${num(tenth(grams[1]?.grams ?? 0))} g, ${t.food.fat} ${num(tenth(grams[2]?.grams ?? 0))} g`;
   return (
-    <div role="img" aria-label={label} title={macros.form} className="mt-1.5 flex items-center gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] px-3 py-2">
+    <div role="img" aria-label={label} title={macros.form} className="mt-2.5 flex items-center gap-3.5">
       <p className="grid shrink-0 leading-none">
         <strong className="text-[19px] font-extrabold tabular-nums">{num(Math.round(macros.kcal))}</strong>
         <span className="mt-0.5 text-[11px] font-semibold text-muted-foreground">{t.foods.kcalPer}</span>

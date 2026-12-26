@@ -97,7 +97,7 @@ export function PersonForm({ boot, me, person, onSaved }: { boot: Bootstrap; me:
         <div className="min-w-0 max-w-full">
           <Segmented label={t.account.relation.me} value={relation} onChange={(value) => setRelation(value as Kinship)} options={RELATIONS.map((value) => ({ value, label: t.account.relation[value] }))} />
         </div>
-        <Segmented label={t.profile.gender} value={gender} onChange={(value) => setGender(value as Gender)} options={(['female', 'male', 'other'] as Gender[]).map((value) => ({ value, label: t.gender[value] }))} />
+        <Segmented className="w-fit max-w-full" label={t.profile.gender} value={gender} onChange={(value) => setGender(value as Gender)} options={(['female', 'male', 'other'] as Gender[]).map((value) => ({ value, label: t.gender[value] }))} />
         {gender === 'female' && (
           <div className="min-w-0 max-w-full">
             <Segmented label={t.account.pregnancy} value={pregnancy} onChange={(value) => setPregnancy(value as Pregnancy)} options={(['none', 'pregnant', 'breastfeeding'] as Pregnancy[]).map((value) => ({ value, label: t.account.pregnancyOptions[value] }))} />

@@ -116,7 +116,7 @@ export function Dropzone({ onFiles, accept, maxBytes, multiple = false, busy = f
           'data-[over=true]:scale-[1.01] data-[over=true]:border-primary data-[over=true]:bg-primary-soft',
         )}
       >
-        <span aria-hidden className="tone-soft grid size-12 shrink-0 place-items-center rounded-lg [--tone:var(--violet)]">
+        <span aria-hidden className="tone-soft grid size-12 shrink-0 place-items-center rounded-lg [--tone:var(--brand)]">
           <SwapSlot id={look(mood)}>
             <MoodIcon mood={mood} />
           </SwapSlot>

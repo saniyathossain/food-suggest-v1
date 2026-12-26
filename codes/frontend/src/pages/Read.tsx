@@ -1,22 +1,23 @@
-// Articles: short, sourced explainers. The newest leads as a large card; the rest follow as a grid; tags narrow the list.
+// Articles: short, sourced explainers. The newest leads as a large card; the rest follow as a grid; topics narrow the list.
 import { useDeferredValue } from 'react';
-import { Search } from '@/components/icons';
-import { BookOpen } from '@/components/icons/page';
+import { BookOpen, Hash } from '@/components/icons/page';
 import { EmptyState } from '@/components/journey/EmptyState';
 import { RevealMore, useReveal } from '@/components/kit/reveal';
-import { SortSelect } from '@/components/kit/sortselect';
+import { FilterBar } from '@/components/kit/filterbar';
+import { ofToday, PlateOfPhoto, Stage } from '@/components/kit/stage';
 import { POST_SORTS, postOrder, type PostSort } from '@/lib/sorts';
 import { ArticleListBones } from '@/components/kit/bones';
-import { FilterChip } from '@/components/kit/filterchip';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { Photo } from '@/components/kit/photo';
 import { endpoints, useResource } from '@/lib/api';
-import { toggle } from '@/lib/foodfilters';
-import { useI18n, useT } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 import { usePersisted } from '@/lib/persisted';
 import { onLink } from '@/lib/router';
 import type { PostCard } from '@/lib/types';
 import { cn } from '@/lib/utils';
+
+/** a read this short fits a tea break */
+const QUICK = 2;
 
 const label = (tag: string) => tag.replace(/-/g, ' ');
 
@@ -44,8 +45,7 @@ export function ArticleCard({ post, lead = false }: { post: PostCard; lead?: boo
 }
 
 export default function Read() {
-  const { t, lang } = useI18n();
-  const translate = useT();
+  const { t, lang, num } = useI18n();
   const { data, error } = useResource<PostCard[]>(endpoints.posts(lang));
   const [query, setQuery] = usePersisted('pathya.read.q', '');
   const [tags, setTags] = usePersisted<string[]>('pathya.read.tags', []);
@@ -58,44 +58,40 @@ export default function Read() {
   const topics = [...new Set(data?.flatMap((post) => post.tags).filter((item) => (data?.filter((post) => post.tags.includes(item)).length ?? 0) > 1))];
   const shown = data?.filter((post) => matches(post) && (tags.length === 0 || post.tags.some((item) => tags.includes(item)))).sort(postOrder[sort]);
   const filtering = needle !== '' || tags.length > 0;
-  const active = Number(needle !== '') + tags.length;
   const reveal = useReveal(shown, `${needle}${tags.join()}${sort}`, 9);
   const reset = () => {
     setQuery('');
     setTags([]);
   };
   const [first, ...rest] = reveal.visible ?? [];
-  const lead = !filtering && sort === 'newest' ? first : undefined;
+  const lead = !filtering && sort === 'newest' && first?.image ? first : undefined;
   const grid = lead ? rest : reveal.visible ?? [];
+  const pictured = ofToday(data?.filter((post) => post.image) ?? []);
   return (
-    <main className="page">
-      <h1 className="text-large-title">{t.blog.title}</h1>
-      <p className="mt-2 max-w-[60ch] text-callout text-muted-foreground">{t.blog.lead}</p>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <label className="field flex h-11 min-w-[14rem] flex-1 items-center gap-2 rounded-full px-4">
-          <Search size={18} className="text-muted-foreground" />
-          <span className="sr-only">{t.blog.title}</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.list.articleSearch} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
-        </label>
-        <SortSelect label={t.list.sort} value={sort} onChange={setSort} options={POST_SORTS.map((item) => ({ value: item, label: t.list.sorts[item] }))} />
-      </div>
-      {topics.length > 1 && (
-        <div className="rail mt-3 gap-2 pb-1 sm:flex-wrap" role="group" aria-label={t.list.topics}>
-          <FilterChip on={tags.length === 0} onClick={() => setTags([])} label={t.blog.all} count={data?.filter(matches).length} />
-          {topics.map((item) => (
-            <FilterChip key={item} on={tags.includes(item)} onClick={() => setTags(toggle(tags, item))} label={label(item)} count={counts.get(item) ?? 0} />
-          ))}
-        </div>
-      )}
-      {active > 0 && (
-        <p className="mt-3 flex flex-wrap items-center gap-3 text-footnote text-muted-foreground">
-          <span aria-live="polite">{translate('list.filtersOn', active)}</span>
-          <button type="button" onClick={reset} className="press inline-flex h-8 items-center rounded-full border px-3 font-semibold text-foreground hover:bg-accent">
-            {t.list.reset}
-          </button>
-        </p>
-      )}
-      <div className="mt-6 grid gap-5">
+    <main className="page grid gap-6">
+      <Stage
+        color="var(--tone-iris)"
+        title={t.stage.read}
+        soft={t.stage.readSoft}
+        lead={t.blog.lead}
+        caption={t.stage.readQuick.replace('{n}', num(QUICK))}
+        part={data?.filter((post) => post.reading_minutes <= QUICK).length}
+        total={data?.length ?? 0}
+        rows={[...topics].map((topic) => ({ label: label(topic), part: data?.filter((post) => post.tags.includes(topic)).length ?? 0 })).sort((first, second) => second.part - first.part).slice(0, 3)}
+        plate={<PlateOfPhoto dish={pictured && { href: `/read/${pictured.slug}`, name: pictured.title, src: pictured.image ?? '' }} />}
+      />
+      <FilterBar
+        label={t.blog.title}
+        query={query}
+        onQuery={setQuery}
+        placeholder={t.list.articleSearch}
+        fields={[{ key: 'topic', label: t.list.topics, icon: Hash, picked: tags, onSet: setTags, options: topics.map((item) => ({ value: item, label: label(item), count: counts.get(item) ?? 0 })) }]}
+        sort={{ value: sort, onChange: setSort, options: POST_SORTS.map((item) => ({ value: item, label: t.list.sorts[item] })) }}
+        count={shown ? t.list.results.replace('{n}', num(shown.length)) : ''}
+        busy={!data}
+        onReset={reset}
+      />
+      <div className="grid gap-5">
         {error && <ErrorBox />}
         {!data && !error && <ArticleListBones />}
         {shown?.length === 0 && <EmptyState icon={BookOpen} title={t.journey.empty.articlesTitle} lead={t.journey.empty.articlesLead} primary={{ label: t.list.reset, onClick: reset }} />}

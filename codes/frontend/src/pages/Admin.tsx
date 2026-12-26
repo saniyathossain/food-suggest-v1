@@ -138,7 +138,7 @@ function Sidebar({ sections, active, counts }: { sections: Section[]; active: st
     );
   };
   return (
-    <aside aria-label={t.admin.sections} className="console hidden lg:sticky lg:top-24 lg:grid" data-lenis-prevent>
+    <aside aria-label={t.admin.sections} className="console hidden lg:sticky lg:top-24 lg:grid">
       <div className="console-bar" aria-hidden>
         <i className="bg-[#ff5f57]" />
         <i className="bg-[#febc2e]" />
@@ -185,10 +185,10 @@ function Pills({ sections, active, counts }: { sections: Section[]; active: stri
   }, [active]);
   return (
     <nav ref={rail} aria-label={t.admin.sections} className="max-w-full overflow-x-auto pb-1 lg:hidden">
-      <ul className="flex w-max gap-1.5">
+      <ul className="track flex w-max gap-0.5">
         {sections.map((item) => (
           <li key={item.key}>
-            <a href={`/admin/${item.key}`} onClick={onLink} aria-current={item.key === active ? 'page' : undefined} className="press inline-flex h-9 items-center gap-1.5 rounded-full border bg-card/70 px-3.5 text-footnote font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:bg-ink aria-[current=page]:text-ink-foreground">
+            <a href={`/admin/${item.key}`} onClick={onLink} aria-current={item.key === active ? 'page' : undefined} className="press nav-link inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-footnote font-medium">
               <item.Glyph size={15} /> {item.label}
               <Count value={counts[item.key]} alert={item.key === 'payments'} />
             </a>

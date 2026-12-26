@@ -1,6 +1,6 @@
 // Glyphs only lazy pages draw (see index.tsx for the split): importing them from here keeps them out of the first bundle.
 import {
-  AlertCircleIcon, CheckIcon, ArrowLeft01Icon, ArrowRight01Icon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, CheckListIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, PillIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, ChefHatIcon, UserMultipleIcon, ArrowUpDownIcon,
+  AlertCircleIcon, BanIcon, CheckIcon, ArrowLeft01Icon, ArrowRight01Icon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, CheckListIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, PillIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, ChefHatIcon, UserMultipleIcon, ArrowUpDownIcon, FilterHorizontalIcon, ListViewIcon,
 } from '@hugeicons/core-free-icons';
 import { animated } from '@/components/icons/animated';
 import { iconly } from '@/components/icons/iconly';
@@ -30,6 +30,8 @@ export const X = /* @__PURE__ */ icon(Cancel01Icon, 'X');
 export const PopOut = /* @__PURE__ */ icon(PictureInPictureOnIcon, 'PopOut');
 export const Youtube = /* @__PURE__ */ icon(YoutubeIcon, 'Youtube');
 export const ArrowUpDown = /* @__PURE__ */ icon(ArrowUpDownIcon, 'ArrowUpDown');
+export const Filter = /* @__PURE__ */ icon(FilterHorizontalIcon, 'Filter');
+export const ListRows = /* @__PURE__ */ icon(ListViewIcon, 'ListRows');
 export const ChefHat = /* @__PURE__ */ icon(ChefHatIcon, 'ChefHat');
 export const People = /* @__PURE__ */ icon(UserMultipleIcon, 'People');
 export const Wallet = /* @__PURE__ */ icon(Wallet02Icon, 'Wallet');
@@ -41,6 +43,7 @@ export const Droplet = /* @__PURE__ */ icon(DropletIcon, 'Droplet');
 export const CookingPot = /* @__PURE__ */ icon(CookingPotIcon, 'CookingPot');
 export const Lightbulb = /* @__PURE__ */ icon(BulbIcon, 'Lightbulb');
 export const Star = /* @__PURE__ */ icon(StarIcon, 'Star');
+export const Ban = /* @__PURE__ */ icon(BanIcon, 'Ban');
 export const ThumbsUp = /* @__PURE__ */ icon(ThumbsUpIcon, 'ThumbsUp');
 export const ExternalLink = /* @__PURE__ */ icon(ExternalLinkIcon, 'ExternalLink');
 export const Ruler = /* @__PURE__ */ icon(RulerIcon, 'Ruler');

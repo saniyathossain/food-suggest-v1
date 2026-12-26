@@ -11,7 +11,7 @@ export function UpgradeCard({ text, className }: { text?: string | undefined; cl
       <p className="flex items-center gap-2 text-subhead font-semibold">
         <Sparkles size={18} /> {text ?? t.tiers.upgradeNeeded}
       </p>
-      <a href="/pricing" onClick={onLink} className="press rounded-full bg-cta px-4 py-2 text-subhead font-semibold text-cta-ink">
+      <a href="/pricing" onClick={onLink} className="press main-key rounded-full px-4 py-2 text-subhead font-semibold">
         {t.tiers.upgrade}
       </a>
     </div>

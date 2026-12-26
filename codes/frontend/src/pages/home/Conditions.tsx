@@ -1,74 +1,63 @@
-// Explore by condition: a feature card for the first condition (big photo beside its words) and a shelf for the rest, each with its
-// verdict split and counts that count up once when they come into view.
+// Explore by condition: one shelf, each condition with its photo, its name and its two telling figures.
 import { Icon, LayoutGrid } from '@/components/icons';
-import { ChevronRight } from '@/components/icons/page';
 import { Carousel } from '@/components/kit/carousel';
-import { CountUp } from '@/components/kit/countup';
 import { Photo } from '@/components/kit/photo';
 import { SectionTitle } from '@/components/kit/section';
-import { VERDICTS, VerdictMeter } from '@/components/Verdict';
+import { verdictColor } from '@/components/Verdict';
 import { endpoints, prefetch } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
-import type { Bootstrap, ConditionSummary } from '@/lib/types';
-import { cn, tone } from '@/lib/utils';
+import type { Bootstrap, ConditionSummary, Verdict } from '@/lib/types';
+import { tone } from '@/lib/utils';
 
-function Counts({ condition }: { condition: ConditionSummary }) {
-  const { t } = useI18n();
+/** The two figures worth knowing before opening a condition: how much is good to eat and how much is not. A condition with nothing to eat more
+ *  of or nothing to avoid shows the next step of the scale instead. */
+function Counts({ condition: { counts } }: { condition: ConditionSummary }) {
+  const { t, num } = useI18n();
+  const shown: Verdict[] = [counts.recommended > 0 ? 'recommended' : 'ok', counts.avoid > 0 ? 'avoid' : 'limit'];
   return (
-    <dl className="mt-3 grid grid-cols-4 gap-2">
-      {VERDICTS.map((verdict) => (
-        <div key={verdict} className="grid">
-          <dt className="order-2 text-caption text-muted-foreground">{t.verdict[verdict]}</dt>
-          <dd className="numeral text-title-3 font-bold">
-            <CountUp value={condition.counts[verdict]} />
-          </dd>
-        </div>
+    <span className="shot-line">
+      {shown.map((verdict) => (
+        <span key={verdict} className="inline-flex items-center gap-1.5">
+          <i className="dot" style={{ background: verdictColor[verdict] }} />
+          <b className="font-semibold tabular-nums text-foreground">{num(counts[verdict])}</b> {t.verdict[verdict]}
+        </span>
       ))}
-    </dl>
+    </span>
   );
 }
 
-function ConditionCard({ condition, feature = false }: { condition: ConditionSummary; feature?: boolean }) {
+/** A condition on the shelf: its photo with its sign in the corner (no photo yet: the sign alone, large); its name and two figures stand where the photo melts away. */
+function ConditionShot({ condition }: { condition: ConditionSummary }) {
   const { lang } = useI18n();
   const warm = () => prefetch(endpoints.condition(condition.slug, lang));
   return (
-    <a
-      href={`/condition/${condition.slug}`}
-      onClick={onLink}
-      onMouseEnter={warm}
-      onFocus={warm}
-      style={tone(condition.color)}
-      className={cn('surface group grid overflow-hidden rounded-2xl', feature ? 'md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]' : 'w-[min(80vw,300px)]')}
-    >
-      <Photo src={condition.image} tone={condition.color} ratio={feature ? '16 / 10' : '4 / 3'} sizes={feature ? '(max-width: 768px) 100vw, 60vw' : '(max-width: 640px) 80vw, 300px'} zoom className={feature ? 'md:aspect-auto! md:h-full' : ''} />
-      <div className={cn('relative grid content-start gap-2', feature ? 'p-6 sm:p-8' : 'p-5')}>
-        <span className={cn('tile rounded-lg', feature ? 'size-14' : 'absolute -top-7 left-5 size-12 ring-4 ring-card')}>
-          <Icon name={condition.icon} size={feature ? 28 : 24} />
-        </span>
-        <h3 className={cn('flex items-center justify-between gap-2', feature ? 'mt-2 text-title-1' : 'mt-5 text-title-3')}>
-          {condition.name}
-          <ChevronRight size={20} className="text-muted-foreground transition-transform group-hover:translate-x-1" />
-        </h3>
-        <p className={cn('text-subhead text-muted-foreground', !feature && 'line-clamp-2')}>{condition.summary}</p>
-        <VerdictMeter counts={condition.counts} className="mt-2" />
+    <a href={`/condition/${condition.slug}`} onClick={onLink} onPointerEnter={warm} onFocus={warm} title={condition.summary} className="shot-card group w-[min(78vw,290px)]">
+      <span data-shot className="shot-picture">
+        {condition.image ? (
+          <Photo src={condition.image} tone={condition.color} ratio="auto" sizes="(max-width: 640px) 78vw, 290px" zoom melt className="size-full" />
+        ) : (
+          <span className="shot-plain" style={tone(condition.color)}><Icon name={condition.icon} size={84} /></span>
+        )}
+      </span>
+      {condition.image && <span className="shot-mark"><Icon name={condition.icon} size={19} /></span>}
+      <span className="shot-words">
+        <strong className="text-title-2 line-clamp-2 font-semibold">{condition.name}</strong>
         <Counts condition={condition} />
-      </div>
+      </span>
     </a>
   );
 }
 
 export function Conditions({ boot }: { boot: Bootstrap }) {
   const { t } = useI18n();
-  const [first, ...rest] = boot.conditions;
-  if (!first) return null;
+  if (boot.conditions.length === 0) return null;
   return (
     <section aria-labelledby="conditions-title">
       <SectionTitle icon={LayoutGrid} id="conditions-title" title={t.home.conditionsTitle} lead={t.home.conditionsLead} accent="leaf" />
-      <ConditionCard condition={first} feature />
-      <Carousel label={t.home.conditionsTitle} previous={t.common.previous} next={t.common.next} className="mt-6">
-        {rest.map((condition) => (
-          <ConditionCard key={condition.slug} condition={condition} />
+      <Carousel label={t.home.conditionsTitle} previous={t.common.previous} next={t.common.next}>
+        {boot.conditions.map((condition) => (
+          <ConditionShot key={condition.slug} condition={condition} />
         ))}
       </Carousel>
     </section>

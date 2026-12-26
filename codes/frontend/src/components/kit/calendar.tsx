@@ -97,7 +97,7 @@ export function Calendar({ from, to = '', min, max, onPick }: Props) {
                 className={cn(
                   'press grid size-9 place-items-center rounded-full text-subhead font-semibold tabular-nums transition-colors disabled:pointer-events-none disabled:opacity-30',
                   outside && !edge && 'text-faint-foreground',
-                  edge ? 'bg-primary text-primary-foreground shadow-[var(--lift)]' : 'hover:bg-accent',
+                  edge ? 'main-key' : 'hover:bg-accent',
                   value === todayIso && !edge && 'ring-1 ring-inset ring-primary/50',
                 )}
               >

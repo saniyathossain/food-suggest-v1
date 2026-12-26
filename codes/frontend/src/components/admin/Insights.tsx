@@ -94,7 +94,7 @@ export function Insights({ admin }: { admin: Admin }) {
   const stats: { label: string; value: string; note?: string | undefined; alert?: boolean }[] = [
     { label: t.admin.ops.accountsTotal, value: num(mix.data?.accounts ?? counts.data?.accounts ?? 0) },
     { label: t.admin.ops.traffic, value: num(traffic.data?.total ?? 0) },
-    { label: t.admin.ops.revenue, value: thisMonth ? `৳${num(thisMonth.paid_bdt)}` : '৳0', note: thisMonth?.month },
+    { label: t.admin.ops.revenue, value: thisMonth ? `৳${num(thisMonth.paid_bdt)}` : `৳${num(0)}`, note: thisMonth?.month },
     { label: t.admin.paymentsTitle, value: num(counts.data?.payments_review ?? 0), alert: (counts.data?.payments_review ?? 0) > 0 },
   ];
   return (

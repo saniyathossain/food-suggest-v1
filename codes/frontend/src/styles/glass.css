@@ -1,14 +1,13 @@
-/* The finishing layer (Pathya). utilities.css gives every floating layer (top bar, dock, menu sheet, popovers, dialogs, Spotlight,
-   toasts) the frosted pane, lens.css bends what is behind the two smallest ones. This file holds the rest of the material's rules:
+/* The finishing layer (Pathya). utilities.css gives every floating layer its glass. This file holds the rest of the material's rules:
 
      1. the scroll edge: content dissolves under the top bar instead of being cut by it,
      2. direction-aware page transitions (lib/router.ts sets <html data-nav>): deeper pages arrive from the right, going back from the
         left, sibling tabs rise; the outgoing page leaves faster than the new one arrives,
      3. button states (busy, done, error) as colour and motion, not only an icon swap,
-     4. chips, segmented controls, fields and outline buttons: flat, one hairline, a tint when chosen.
+     4. the parts of a chip, and the plain boxes inside pages.
 
-   No gloss, no glow, no lift on hover: only a moving part (a segment's plate, a switch's thumb) carries a shadow. Cards never blur what
-   is behind them. <html data-hidden> pauses every animation. */
+   Glass by layers: the page's light, a pane on it (no blur), a bar over it (one light blur), a menu over all (denser). Never two live
+   blurs on top of each other. <html data-hidden> pauses every animation. */
 
 :root {
   --vt-out: 0px;
@@ -16,8 +15,9 @@
   --vt-rise: 10px;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--glass-dense);
+  :root {
+    --bar-face: color-mix(in oklab, var(--card) 95%, transparent);
+    --menu-body: var(--popover);
   }
 }
 
@@ -26,11 +26,11 @@
 header[data-chrome]::before {
   content: '';
   position: absolute;
-  inset: 0 0 -14px;
+  inset: 0 0 -20px;
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(to bottom, var(--background) 35%, transparent);
+  background: linear-gradient(color-mix(in oklab, var(--background) 88%, transparent) calc(100% - 52px), transparent);
 }
 @supports (animation-timeline: scroll()) {
   header[data-chrome]::before {
@@ -41,7 +41,7 @@ header[data-chrome]::before {
 }
 @keyframes scroll-edge {
   to {
-    opacity: 0.92;
+    opacity: 1;
   }
 }
 
@@ -143,70 +143,39 @@ html[data-hidden] *::after {
   }
 }
 
-/* ---- 4: chips: one design for every filter, choice and tag -----------------------------------------------------------------------
-   A quiet pill with a single hairline; chosen is the tint itself, with a check that swaps in for the icon. Each food group passes its own
-   colour as --chip-fg; without one the brand violet is used. */
-.chip {
-  --fg: var(--chip-fg, var(--primary));
-  min-height: 2.25rem;
-  gap: 0.4rem;
-  padding: 0.25rem 0.8rem;
-  border: 1px solid var(--pane-rim);
-  background: var(--pane);
-  font-size: 14px;
-  color: color-mix(in srgb, var(--foreground) 86%, transparent);
-}
+/* ---- 4: the parts of a chip ---------------------------------------------------------------------- */
 /* an icon or a picture in front sits nearer the edge than a word does */
 .chip:has(> :is(svg, img, .anim-icon, .chip-tick, .tile, .thumb-tile):first-child) {
-  padding-inline-start: 0.5rem;
+  padding-inline-start: 0.6875rem;
+}
+.chip:has(> :is(img, .thumb-tile):first-child) {
+  padding-inline-start: 0.3125rem;
 }
 @media (pointer: coarse) {
   .chip {
     min-height: 2.5rem;
   }
 }
-.chip:is(button, a):hover:not(:is([aria-pressed='true'], [data-on='true'])) {
-  border-color: color-mix(in srgb, var(--foreground) 16%, transparent);
-  background: var(--card);
-  color: var(--foreground);
-}
-.chip:is([aria-pressed='true'], [data-on='true']) {
-  color: color-mix(in srgb, var(--fg) 62%, var(--foreground));
-  border-color: transparent;
-  background: color-mix(in srgb, var(--fg) 15%, var(--card));
-}
-.chip:focus-visible {
-  outline-offset: 2px;
-}
-/* the count after a label, and its chosen state */
 .chip-count {
-  min-width: 1.5rem;
-  padding: 0 0.4rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--foreground) 6%, transparent);
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5rem;
+  min-width: 1.1875rem;
+  color: var(--faint-foreground);
+  font-size: 12.5px;
+  font-weight: 500;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  transition: background-color 200ms ease, color 200ms ease;
 }
 .chip-count-pending {
   color: transparent;
 }
 .chip:is([aria-pressed='true'], [data-on='true']) .chip-count {
-  background: color-mix(in srgb, var(--fg) 16%, transparent);
   color: inherit;
 }
 .chip-tick {
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 999px;
-  color: var(--primary-foreground);
-  background: var(--fg);
+  width: 1.0625rem;
+  height: 1.0625rem;
+  color: var(--fg);
   animation: check-pop 220ms var(--ease-out) both;
 }
 /* a row of chips on a phone scrolls sideways: the right edge fades so the next chip is a hint, not a cut */
@@ -218,47 +187,14 @@ html[data-hidden] *::after {
   }
 }
 
-/* a stage card that is chosen */
-.chip.chip-on-card,
-.chip[aria-pressed='true'].chip-on-card {
-  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
-  background: color-mix(in srgb, var(--primary) 9%, var(--card));
-}
-
-/* fields: a quiet well with one hairline; focus is the accent on that hairline and a soft ring */
-.field {
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  border-color: color-mix(in srgb, var(--foreground) 12%, transparent);
-}
-.field:is(input, textarea, select):focus,
-.field:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
-}
-html[data-strained] .field {
-  background: var(--card);
-}
-
-/* the iOS switch: the thumb moves, so it carries a small shadow */
+/* the iOS switch: the thumb moves, so it carries a small shadow, and widens while it is held */
 [role='switch'] > span {
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+  box-shadow: 0 1px 2px rgb(66 48 22 / 0.2), 0 3px 8px -2px rgb(66 48 22 / 0.34);
 }
 
-/* the outline button: a real edge, so it is visible on a pale card, a photo and the dark page alike */
-.btn-outline {
-  border-color: color-mix(in srgb, var(--foreground) 18%, transparent);
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-}
-.btn-outline:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--foreground) 30%, transparent);
-  background: var(--card);
-}
-
-/* the plain bordered boxes inside pages (a tip, a rule, a timeline) are the same pane as a card, without its fall */
+/* the plain bordered boxes inside pages (a tip, a rule, a timeline) are the same tile as a well */
 [class~='bg-card'][class~='border']:not(input, textarea, select, button, label, [role='switch']) {
-  background-color: color-mix(in srgb, var(--card) 72%, transparent);
-  border-color: var(--pane-rim);
-}
-html[data-strained] [class~='bg-card'][class~='border'] {
-  background-color: var(--card);
+  background: var(--tile-face) border-box;
+  border-color: var(--border);
+  box-shadow: var(--tile-lift);
 }

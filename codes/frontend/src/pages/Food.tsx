@@ -12,6 +12,7 @@ import { Pairs } from '@/components/food/Pairs';
 import { FoodThumb } from '@/components/FoodRow';
 import { FoodBones } from '@/components/kit/routeskeleton';
 import { ErrorBox } from '@/components/kit/loaderror';
+import { PageDock } from '@/components/kit/dock';
 import { SectionTitle } from '@/components/kit/section';
 import { MotionRoot } from '@/components/motion';
 import { RecipeCard } from '@/components/recipe/RecipeCard';
@@ -29,7 +30,7 @@ function ByCondition({ data }: { data: FoodDetail }) {
   if (data.verdicts.length === 0) return null;
   return (
     <section>
-      <SectionTitle icon={Stethoscope} title={t.food.byCondition} accent="leaf" />
+      <SectionTitle icon={Stethoscope} id="food-conditions" title={t.food.byCondition} accent="leaf" />
       <ul className="grid gap-3 md:grid-cols-2">
         {data.verdicts.map((entry) => (
           <li key={entry.condition.slug}>
@@ -78,7 +79,7 @@ function SwapList({ data }: { data: FoodDetail }) {
   if (data.swaps.length === 0) return null;
   return (
     <section className="tone-ground rounded-2xl p-5 [--tone:var(--river)] sm:p-7">
-      <SectionTitle icon={Repeat} title={t.food.swaps} lead={t.food.swapsLead} accent="river" />
+      <SectionTitle icon={Repeat} id="food-swaps" title={t.food.swaps} lead={t.food.swapsLead} accent="river" />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.swaps.map((swap) => (
           <li key={swap.slug}>
@@ -128,7 +129,7 @@ export default function Food({ slug }: { slug: string }) {
             <SwapList data={data} />
             {data.recipes.length > 0 && (
               <section className="grid gap-4">
-                <SectionTitle icon={Utensils} title={t.recipes.withFood} accent="saffron" className="mb-0" />
+                <SectionTitle icon={Utensils} id="food-recipes" title={t.recipes.withFood} accent="saffron" className="mb-0" />
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {data.recipes.map((recipe) => (
                     <RecipeCard key={recipe.slug} recipe={recipe} mine={profile?.conditions ?? []} sizes="(max-width: 640px) 100vw, 440px" />
@@ -139,6 +140,15 @@ export default function Food({ slug }: { slug: string }) {
             <LinkedWith from={`food:${data.slug}`} />
             <PlanNext kind="food" />
             <Fineprint items={data.sources} />
+            <PageDock
+              parts={[
+                { id: 'nutrition-title', label: t.dock.nutrition },
+                { id: 'food-conditions', label: t.nav.conditions },
+                { id: 'food-swaps', label: t.dock.swaps },
+                { id: 'food-recipes', label: t.nav.recipes },
+                { id: 'sources-title', label: t.dock.sources },
+              ]}
+            />
           </div>
         )}
       </main>

@@ -40,11 +40,13 @@ type Props = {
   'aria-label'?: string | undefined;
   searchable?: boolean | undefined;
   as?: 'auto' | 'menu' | undefined;
+  /** replaces the trigger's look (a list's sort key) and puts this before its words */
+  trigger?: { className: string; icon: ReactNode } | undefined;
 };
 
 export const CHIP_LIMIT = 5;
 
-export function Select({ value, onChange, children, id, className, disabled, searchable, as = 'auto', ...rest }: Props) {
+export function Select({ value, onChange, children, id, className, disabled, searchable, as = 'auto', trigger, ...rest }: Props) {
   const { t } = useI18n();
   const options = useMemo(() => collect(children), [children]);
   const [open, setOpen] = useState(false);
@@ -97,25 +99,26 @@ export function Select({ value, onChange, children, id, className, disabled, sea
         disabled={disabled}
         aria-label={rest['aria-label']}
         aria-haspopup="listbox"
-        className={cn('field press flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 text-start text-subhead disabled:cursor-not-allowed disabled:opacity-50', className)}
+        className={trigger ? cn(trigger.className, className) : cn('field press flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-4 text-start text-subhead disabled:cursor-not-allowed disabled:opacity-50', className)}
       >
-        <span className={cn('min-w-0 flex-1 truncate', !current && 'text-faint-foreground')}>{current?.label ?? '—'}</span>
-        <ChevronDown size={16} className={cn('shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-180')} />
+        {trigger?.icon}
+        <span className={trigger ? undefined : cn('min-w-0 flex-1 truncate', !current && 'text-faint-foreground')}>{current?.label ?? '—'}</span>
+        <ChevronDown size={16} className={trigger ? 'caret' : cn('shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-180')} />
       </PopoverTrigger>
       <PopoverContent align="start" className="grid w-[max(var(--radix-popover-trigger-width),12rem)] gap-1 p-1.5" onKeyDown={key}>
         {searching && (
-          <label className="flex h-10 items-center gap-2 rounded-xl border bg-background/60 px-3">
+          <label className="menu-find">
             <Search size={15} className="text-muted-foreground" />
             <span className="sr-only">{t.table.find}</span>
-            <input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} placeholder={t.table.find} className="min-w-0 flex-1 bg-transparent text-subhead outline-none placeholder:text-faint-foreground" />
+            <input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} placeholder={t.table.find} />
           </label>
         )}
-        <ul ref={list} role="listbox" aria-label={rest['aria-label']} data-lenis-prevent className="grid max-h-72 gap-0.5 overflow-y-auto overscroll-contain">
+        <ul ref={list} role="listbox" aria-label={rest['aria-label']} className="grid max-h-72 gap-0.5 overflow-y-auto overscroll-contain">
           {shown.length === 0 && <li className="px-3 py-3 text-footnote text-muted-foreground">{t.table.noRows}</li>}
           {shown.map((option, index) => {
             const chosen = option.value === String(value ?? '');
             return (
-              <li key={option.value} role="option" aria-selected={chosen} data-active={index === active} onPointerEnter={() => setActive(index)} onClick={() => pick(option)} className={cn('flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-subhead transition-colors', index === active && 'bg-accent', chosen && 'font-semibold', option.disabled && 'pointer-events-none opacity-45')}>
+              <li key={option.value} role="option" aria-selected={chosen} data-active={index === active} onPointerEnter={() => setActive(index)} onClick={() => pick(option)} className={cn('flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-subhead transition-colors', index === active && 'bg-accent', chosen && 'font-semibold', option.disabled && 'pointer-events-none opacity-45')}>
                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
                 {chosen && <Check size={15} strokeWidth={2.6} className="shrink-0 text-primary" />}
               </li>

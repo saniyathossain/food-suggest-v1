@@ -53,6 +53,8 @@ type Props = {
   ratio?: string | undefined;
   eager?: boolean | undefined;
   zoom?: boolean | undefined;
+  /** the foot of the picture melts into its own colours, for words to stand on (styles/shot.css) */
+  melt?: boolean | undefined;
   /** the food group (or nothing) the artwork stands in with when there is no picture */
   category?: string | undefined;
   /** a thumbnail under about 64 px: the stand-in artwork shrinks to a bare icon bead */
@@ -60,7 +62,7 @@ type Props = {
   className?: string | undefined;
 };
 
-export function Photo({ src, alt = '', tone = '#16a34a', sizes, ratio = '16 / 9', eager = false, zoom = false, category, small = false, className }: Props) {
+export function Photo({ src, alt = '', tone = '#16a34a', sizes, ratio = '16 / 9', eager = false, zoom = false, melt = false, category, small = false, className }: Props) {
   const { ref, near } = useNearViewport<HTMLDivElement>();
   const [loaded, setLoaded] = useState(false);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -94,6 +96,7 @@ export function Photo({ src, alt = '', tone = '#16a34a', sizes, ratio = '16 / 9'
           />
         </span>
       )}
+      {melt && show && src && <span className="photo-melt" style={{ backgroundImage: `url("${sized(src, 32)}")` }} />}
     </div>
   );
 }

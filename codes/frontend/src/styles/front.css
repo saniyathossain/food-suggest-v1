@@ -1,0 +1,142 @@
+/* The first screen of the home page: one headline, today's food under it, two callouts of glass that point at it (callout.css) and a
+   capsule of glass with the search. Low enough that the first tiles are seen without scrolling. Then the top bar, which turns to glass once the page moves. */
+
+.front {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.front-title {
+  max-width: 100%;
+  font-size: clamp(2.875rem, 6.4vw, 5.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+html[lang='bn'] .front-title {
+  line-height: 1.25;
+}
+.front-food {
+  display: block;
+  width: min(33rem, 96%);
+  margin-block: 0.25rem 2.5rem;
+  animation: food-lands 1000ms var(--ease-spring) backwards;
+}
+.front-food img {
+  filter: drop-shadow(0 30px 26px light-dark(rgb(110 66 6 / 0.24), rgb(0 0 0 / 0.55)));
+}
+@keyframes food-lands {
+  from {
+    transform: translateY(-3rem) rotate(-12deg) scale(0.9);
+  }
+}
+/* the search and the plan key on one capsule of glass that lies over the food */
+.front-find {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 36rem);
+  padding: 0.4375rem;
+  border-color: var(--plate-rim);
+  border-radius: 999px;
+  background: var(--plate-face) border-box;
+  -webkit-backdrop-filter: var(--plate-blur);
+  backdrop-filter: var(--plate-blur);
+  box-shadow: var(--plate-light), var(--float);
+  translate: -50% 0;
+}
+.front-find > button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 1.125rem 0.5rem;
+  border-radius: 999px;
+  color: color-mix(in oklab, var(--foreground) 45%, var(--muted-foreground));
+  font-size: 1rem;
+  text-align: start;
+  cursor: text;
+}
+.front-find > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .front-find > button {
+    padding-inline-start: 0.875rem;
+  }
+}
+/* the food rolls away a little as the first screen is left, on the compositor */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    html:not([data-strained]) .front-food > div {
+      animation: food-rolls linear both;
+      animation-timeline: scroll(root);
+      animation-range: 90px 720px;
+    }
+  }
+}
+@keyframes food-rolls {
+  to {
+    transform: translateY(2.5rem) rotate(14deg);
+  }
+}
+
+/* ---- the home page is set closer than the reading pages ---- */
+.home [data-section-title] {
+  margin-bottom: 1rem;
+}
+.home [data-section-title] h2 {
+  font-size: 1.5rem;
+}
+.home [data-section-title] .tile {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--round-md);
+}
+.home .tint-card {
+  min-height: 0;
+  padding: 1.25rem 1.375rem;
+  gap: 0.75rem;
+}
+.home .tint-card-chart {
+  height: 4rem;
+}
+
+/* ---- the top bar lies open on the page; its glass comes in once the page moves under it ---- */
+.open-bar {
+  position: relative;
+  isolation: isolate;
+}
+.open-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--pane-rim);
+  border-radius: 999px;
+  background: var(--bar-face) border-box;
+  -webkit-backdrop-filter: var(--bar-blur);
+  backdrop-filter: var(--bar-blur);
+  box-shadow: var(--deep), var(--float);
+}
+@supports (animation-timeline: scroll()) {
+  .open-bar::before {
+    animation: bar-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 90px;
+  }
+}
+@keyframes bar-in {
+  from {
+    opacity: 0;
+  }
+}

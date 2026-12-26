@@ -40,11 +40,11 @@ export default function Pricing() {
             const mine = me?.tier.slug === tier.slug;
             const featured = position === 1;
             return (
-              <section key={tier.slug} className={cn('grid content-start gap-5 p-6', featured ? 'promo [&_.text-muted-foreground]:text-white/85 [&_.text-faint-foreground]:text-white/75' : 'surface rounded-xl')}>
+              <section key={tier.slug} className={cn('grid content-start gap-5 p-6', featured ? 'promo' : 'surface rounded-xl')}>
                 <div className="grid content-start gap-1 md:min-h-[5.25rem]">
                   <p className="flex items-center gap-2 text-title-3 font-bold">
-                    {featured && <Crown size={18} className="text-cta" />} {tier.name}
-                    {mine && <span className="rounded-full bg-cta px-2 py-0.5 text-caption text-cta-ink">{t.tiers.current}</span>}
+                    {featured && <Crown size={18} className="text-primary" />} {tier.name}
+                    {mine && <span className="main-key rounded-full px-2 py-0.5 text-caption">{t.tiers.current}</span>}
                   </p>
                   <p className="text-subhead text-muted-foreground">{tier.summary}</p>
                 </div>

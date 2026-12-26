@@ -67,7 +67,7 @@ function Ingredients({ data }: { data: RecipeData }) {
     <section aria-labelledby="ingredients-title" className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 id="ingredients-title" className="flex items-center gap-2.5 text-title-2">
-          <span className="tile size-9 rounded-md [--tone:var(--violet)]"><ListChecks size={18} /></span>
+          <span className="tile size-9 rounded-md [--tone:var(--brand)]"><ListChecks size={18} /></span>
           {t.recipes.ingredients}
         </h2>
         <p className="text-footnote font-semibold text-muted-foreground" aria-live="polite">
@@ -106,7 +106,7 @@ function Steps({ data }: { data: RecipeData }) {
   return (
     <section aria-labelledby="steps-title" className="grid gap-4">
       <h2 id="steps-title" className="flex items-center gap-2.5 text-title-2">
-        <span className="tile size-9 rounded-md [--tone:var(--violet)]"><Utensils size={18} /></span>
+        <span className="tile size-9 rounded-md [--tone:var(--brand)]"><Utensils size={18} /></span>
         {t.recipes.steps}
       </h2>
       <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -133,7 +133,7 @@ export default function Recipe({ slug }: { slug: string }) {
     <main className="page grid grid-cols-[minmax(0,1fr)] gap-10">
       <Crumbs trail={[{ href: '/recipes', label: t.nav.recipes }]} here={data.title} />
       <header className="surface grid gap-6 rounded-xl p-3 sm:p-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
-        <Photo src={data.image} alt={data.title} eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 620px" tone="#e8a33d" className="rounded-xl" />
+        <Photo src={data.image} alt={data.title} eager ratio="4 / 3" sizes="(max-width: 1024px) 100vw, 620px" tone="#e8a33d" className="hero-shot rounded-xl" />
         <div className="grid content-center gap-5 px-2 pb-3 lg:px-0 lg:py-4 lg:pr-6">
           <h1 className="text-display">{data.title}</h1>
           <div className="flex flex-wrap gap-1.5">
@@ -156,7 +156,7 @@ export default function Recipe({ slug }: { slug: string }) {
           <VideoPlayer url={data.video_url} title={data.title} channel={data.video_channel} poster={data.image} />
           <div className="order-first grid content-start gap-2 lg:order-none lg:gap-3 lg:pt-2">
             <h2 id="video-title" className="flex items-center gap-2.5 text-title-2">
-              <span className="tile size-9 rounded-md [--tone:var(--violet)]"><Youtube size={18} /></span>
+              <span className="tile size-9 rounded-md [--tone:var(--brand)]"><Youtube size={18} /></span>
               {t.video.label}
             </h2>
             <p className="text-subhead text-muted-foreground">{t.video.note}</p>

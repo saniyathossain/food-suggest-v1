@@ -1,11 +1,11 @@
-// The floating top bar: one row of liquid glass on every screen size (no bottom dock; on a phone the links fold into a sheet that drops
-// from the bar). Brand, the main links, the Conditions menu (Radix, its own chunk, loaded after first paint), Spotlight, the clock,
+// The top bar: one row that lies open on the page and turns to liquid glass once the page moves under it (styles/fruit.css). On a phone
+// the links fold into a sheet that drops from the bar. Brand, the main links, the Conditions menu (Radix, its own chunk, loaded after first paint), Spotlight, the clock,
 // language and theme.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ListChecks, Pill } from '@/components/icons/page';
 import { Book, CalendarDays, ChevronDown, Home, KeyRound, LayoutGrid, Menu, Close, Scale, Search, UserRound, Utensils, type AppIcon } from '@/components/icons';
 import { LiquidPill, useLiquid } from '@/components/kit/liquid';
-import { PreferenceButtons } from '@/components/Preferences';
+import { LanguageButton, PreferenceButtons } from '@/components/Preferences';
 import { iconButtonClass } from '@/components/ui/button-styles';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
@@ -40,13 +40,14 @@ export function useLinks(): NavLink[] {
 }
 
 export const navItem =
-  'nav-link press inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3 text-subhead font-medium text-foreground/72 [&_svg]:opacity-85';
+  'nav-link press inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[14.5px] font-medium';
 
 /** Static twin of the Radix menu trigger, shown until the menu's chunk arrives (keeps Radix off the first paint). */
 export function ConditionsTrigger() {
   const { t } = useI18n();
+  const path = usePath();
   return (
-    <button type="button" className={navItem}>
+    <button type="button" className={navItem} aria-current={path.startsWith('/condition/') ? 'page' : undefined}>
       <LayoutGrid size={17} className="@max-[1359px]/bar:hidden" /> {t.nav.conditions} <ChevronDown size={14} />
     </button>
   );
@@ -75,12 +76,12 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
   }, []);
   return (
     <header data-chrome className="gutter @container/bar sticky top-0 z-40 pt-[calc(10px+env(safe-area-inset-top))]">
-      <div className="glass flex h-[60px] min-w-0 items-center gap-2 rounded-xl pl-3.5 pr-2">
+      <div className="open-bar flex h-14 min-w-0 items-center gap-2 rounded-full pl-3 pr-2">
         <a href="/" onClick={onLink} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1 text-title-3 font-bold tracking-[-0.018em]">
           <img src="/favicon.svg" alt="" width="32" height="32" />
           <span>{t.app.name}</span>
         </a>
-        <nav ref={liquid.host} aria-label={t.nav.main} className="liquid-host ml-3 hidden min-w-0 items-center gap-1 overflow-x-clip xl:flex">
+        <nav ref={liquid.host} aria-label={t.nav.main} className="liquid-host ml-4 hidden min-w-0 items-center gap-0.5 xl:flex">
           <LiquidPill pill={liquid.pill} />
           {links.filter((link) => !link.menuOnly).map((link) => (
             <a key={link.href} href={link.href} onClick={onLink} className={navItem} aria-current={section === link.href ? 'page' : undefined}>
@@ -92,11 +93,12 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           </Suspense>
         </nav>
         <span className="flex-1" />
-        <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-subhead text-muted-foreground hover:bg-accent hover:text-foreground @min-[1480px]/bar:bg-accent @min-[1480px]/bar:px-3 @min-[1480px]/bar:pr-2">
+        <button type="button" onClick={openSpotlight} aria-label={t.spotlight.button} className="key press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1360px]/bar:min-w-44 @min-[1360px]/bar:justify-start @min-[1360px]/bar:px-3.5 @min-[1360px]/bar:pr-2">
           <Search size={18} />
-          <span className="hidden @min-[1480px]/bar:inline">{t.spotlight.button}</span>
-          <kbd className="hidden rounded-md border bg-card px-1.5 text-caption font-semibold @min-[1480px]/bar:inline">⌘K</kbd>
+          <span className="hidden flex-1 text-start @min-[1360px]/bar:inline">{t.spotlight.button}</span>
+          <kbd className="hidden rounded-full bg-[var(--track)] px-2 py-0.5 text-caption font-medium @min-[1360px]/bar:inline">⌘K</kbd>
         </button>
+        <LanguageButton className="hidden @min-[320px]/bar:max-xl:grid" />
         <PreferenceButtons className="max-xl:hidden" />
         {auth.me && ['super_admin', 'admin', 'editor', 'medical_reviewer'].includes(auth.me.role) && (
           <a href="/admin" onClick={onLink} aria-label={t.nav.admin} title={t.nav.admin} aria-current={path.startsWith('/admin') ? 'page' : undefined} className={cn(iconButtonClass('md', 'ghost'), 'max-xl:hidden aria-[current=page]:text-primary')}>
@@ -105,12 +107,12 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
         )}
         {auth.status === 'in' ? (
           <a href="/account" onClick={onLink} aria-label={t.auth.account} title={auth.me?.name ?? t.auth.account} aria-current={path === '/account' ? 'page' : undefined} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1">
-            <span className="grid size-10 place-items-center rounded-full bg-cta text-subhead font-bold text-cta-ink">
+            <span className="grid size-10 place-items-center main-key rounded-full text-subhead font-bold">
               {(auth.me?.name ?? '?').trim().charAt(0).toUpperCase() || <UserRound size={18} />}
             </span>
           </a>
         ) : (
-          <a href={`/login?next=${encodeURIComponent(path)}`} onClick={onLink} className="press inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-cta px-4 text-subhead font-semibold text-cta-ink hover:bg-cta-hover">
+          <a href={`/login?next=${encodeURIComponent(path)}`} onClick={onLink} className="press inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap main-key rounded-full px-4 text-subhead font-semibold">
             {t.auth.signIn}
           </a>
         )}

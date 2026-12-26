@@ -1,5 +1,5 @@
 // The one place the confirm and notice dialogs are drawn: a frosted card (a bottom sheet on a phone) with a round icon in the tone of
-// the question, the title, the explaining line, and two buttons, the safe one first and focused. Mounted once in App.
+// the question, the title, the explaining line, and two buttons of one width, the safe one focused. Mounted once in App.
 import { CircleAlert, Info } from '@/components/icons/page';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
@@ -14,7 +14,7 @@ export function ConfirmHost() {
   return (
     <Dialog open={open !== null} onOpenChange={(next) => !next && answer(false)}>
       {open && (
-        <DialogContent className="sm:max-w-sm" onOpenAutoFocus={(event) => {
+        <DialogContent role="alertdialog" className="sm:max-w-sm" onOpenAutoFocus={(event) => {
           // the safe button gets focus, never the destructive one
           event.preventDefault();
           (event.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-safe]')?.focus();
@@ -28,7 +28,7 @@ export function ConfirmHost() {
             {!open.body && <DialogDescription className="sr-only">{open.title}</DialogDescription>}
             {danger && <p className="text-footnote text-faint-foreground">{t.ask.cannotUndo}</p>}
           </div>
-          <DialogFooter className="sm:justify-center">
+          <DialogFooter className="sm:grid sm:auto-cols-fr sm:grid-flow-col">
             {open.notice ? (
               <Button data-safe onClick={() => answer(true)}>{open.action ?? t.ask.ok}</Button>
             ) : (

@@ -14,7 +14,7 @@
 @media (max-width: 40rem) {
   body {
     font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.55;
   }
   h1.text-large-title,
   .text-large-title {
@@ -23,13 +23,15 @@
   /* the hero title on a phone: four lines at most, so the call to action under it is in the first screen (journey: the first step is
      visible without scrolling) */
   :is(.text-display, h1.text-display) {
-    font-size: clamp(31px, 8.8vw, 38px);
-    line-height: 1.12;
+    font-size: clamp(34px, 10vw, 44px);
+    line-height: 1.04;
   }
 }
 /* the hero title: a touch tighter again at the biggest size */
 :is(.text-display, h1.text-display) {
-  letter-spacing: -0.028em;
+  font-weight: 640;
+  letter-spacing: var(--track-display);
+  line-height: 1.02;
 }
 /* figures: one width in anything that counts or lines up; the big numeral also keeps its zero plain */
 :is(.numeral, .tabular, [data-figure], output, time, td, dd.numeral, [class*='tabular-nums']) {
@@ -76,21 +78,26 @@ html[lang='bn'] body {
   }
 }
 html[lang='bn'] :is(h1, h2, .text-display, .text-large-title, .text-title-1) {
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.32;
   text-wrap: balance;
   padding-block: 0.04em;
 }
 html[lang='bn'] h3 {
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.42;
+}
+/* a figure card's label and note */
+html[lang='bn'] :is(.fact-label, .fact-note, .fact-figure > small) {
+  font-size: 14px;
+  line-height: 1.45;
 }
 html[lang='bn'] :is(p, li, dd) {
   line-height: 1.82;
 }
 /* small text: Bengali glyphs read smaller than Latin ones on the same em, so the smallest sizes are lifted a little */
 html[lang='bn'] :is(.text-caption, .text-footnote) {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
   font-weight: 500;
 }
@@ -103,7 +110,7 @@ html[lang='bn'] :is(.eyebrow, [class*='uppercase']) {
   text-transform: none;
   letter-spacing: 0;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
 }
 html[lang='bn'] :is(i, em, [class*='italic']) {
   font-style: normal;

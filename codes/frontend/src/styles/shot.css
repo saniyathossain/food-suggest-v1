@@ -1,0 +1,111 @@
+/* ---- a picture card: one picture, sharp at the top; toward its foot it melts into its own colours, and the words stand on that. There is no
+   box on the picture and no live blur: the melt is the photo's 32 px preview, softened once, so a shelf of cards scrolls freely ---- */
+.shot-card {
+  --foot: light-dark(#fffdfa, #12100d);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  aspect-ratio: 4 / 4.7;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--muted);
+  box-shadow: var(--rest);
+  transition:
+    box-shadow 300ms var(--ease-out),
+    translate 420ms var(--ease-spring),
+    scale 120ms ease-out;
+}
+.shot-picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.photo-melt {
+  position: absolute;
+  inset: -1.5rem;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) saturate(1.5);
+  mask-image: linear-gradient(to top, #000 32%, rgb(0 0 0 / 0.82) 39%, rgb(0 0 0 / 0.34) 46%, transparent 54%);
+}
+.shot-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--foot) 74%, transparent),
+    color-mix(in srgb, var(--foot) 64%, transparent) 30%,
+    color-mix(in srgb, var(--foot) 26%, transparent) 41%,
+    transparent 52%
+  );
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .shot-picture::after {
+    background: linear-gradient(to top, var(--foot) 34%, transparent 46%);
+  }
+}
+.shot-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px light-dark(rgb(70 50 24 / 0.08), rgb(255 255 255 / 0.1));
+}
+.shot-words {
+  display: grid;
+  gap: 0.3125rem;
+  min-width: 0;
+  padding: 1rem 1.25rem 1.1875rem;
+}
+html[lang='bn'] .shot-line b {
+  font-size: 1.1em;
+}
+/* the quiet line under the name: the page's grey would sink into a coloured foot */
+.shot-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.875rem;
+  color: color-mix(in oklab, var(--foreground) 72%, var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+/* no photo: a quiet wash of the subject's colour with its sign, where the picture would be sharp */
+.shot-plain {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-bottom: 34%;
+  background: linear-gradient(150deg, color-mix(in oklab, var(--tone) 26%, var(--card)), color-mix(in oklab, var(--tone) 12%, var(--muted)));
+  color: color-mix(in oklab, var(--tone) 55%, var(--foreground));
+}
+.shot-mark {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.14));
+  background: var(--badge-glass);
+  color: var(--badge-ink);
+}
+@media (hover: hover) {
+  .shot-card:hover {
+    translate: 0 -4px;
+    box-shadow: var(--raised);
+  }
+}
+.shot-card:active {
+  scale: 0.985;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot-card {
+    transition: none;
+  }
+}

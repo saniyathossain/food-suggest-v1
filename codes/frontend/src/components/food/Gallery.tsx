@@ -29,7 +29,7 @@ export function Gallery({ photos, name, category, variant }: Props) {
   }
   return (
     <div className="grid gap-3">
-      <div key={current.url} className="anim-fade">
+      <div key={current.url} className="hero-shot anim-fade">
         {current.transparent ? (
           <Cutout src={current.url} alt={name} category={category} eager ratio="1 / 1" sizes="(max-width: 768px) 100vw, 420px" className="max-md:max-h-[320px]" />
         ) : (

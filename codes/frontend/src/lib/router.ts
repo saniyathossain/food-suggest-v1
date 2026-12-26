@@ -14,7 +14,7 @@ export function depthOf(path: string): number {
 
 let previous = location.pathname;
 let inApp = false;
-const doc = document as Document & { startViewTransition?: (callback: () => void) => unknown };
+const doc = document as Document & { startViewTransition?: (callback: () => void | Promise<void>) => { finished: Promise<void> } };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function direction(from: string, to: string): 'deeper' | 'shallower' | 'peer' {
@@ -23,12 +23,38 @@ function direction(from: string, to: string): 'deeper' | 'shallower' | 'peer' {
   return b > a ? 'deeper' : b < a ? 'shallower' : 'peer';
 }
 
+const ARRIVE_MS = 260;
+
+/** Settles once the new page has drawn its picture; a page that takes longer opens without waiting for it. */
+async function arrived(): Promise<void> {
+  const limit = performance.now() + ARRIVE_MS;
+  while (!document.querySelector('.hero-shot') && performance.now() < limit) await new Promise((resolve) => window.setTimeout(resolve, 16));
+}
+
+/** The picture of the card that was pressed travels to the page it opens: only the card carries the name before the change, only the new
+ * page's `.hero-shot` after it (styles/stage.css), so the two never meet. */
+function carry(shot: HTMLElement | null, change: () => void): { change: () => void | Promise<void>; done: () => void } {
+  if (!shot) return { change, done: () => undefined };
+  const root = document.documentElement;
+  shot.style.viewTransitionName = 'shot';
+  return {
+    change: () => {
+      shot.style.viewTransitionName = '';
+      root.dataset.shot = '';
+      change();
+      return arrived();
+    },
+    done: () => delete root.dataset.shot,
+  };
+}
+
 /** Run a route change inside a view transition, tagged with its direction. */
-function transition(to: string, change: () => void): void {
+function transition(to: string, change: () => void, shot: HTMLElement | null = null): void {
   document.documentElement.dataset.nav = direction(previous, to);
   previous = to.split(/[?#]/)[0] ?? to;
   if (doc.startViewTransition && !calm()) {
-    doc.startViewTransition(change);
+    const carried = carry(shot, change);
+    void doc.startViewTransition(carried.change).finished.finally(carried.done);
     return;
   }
   change();
@@ -37,15 +63,17 @@ function transition(to: string, change: () => void): void {
 // back and forward: the browser puts the scroll back where it was (history.scrollRestoration 'auto'); a new page starts at the top
 window.addEventListener('popstate', () => transition(location.pathname, notify));
 
-export function navigate(to: string): void {
+export function navigate(to: string, shot: HTMLElement | null = null): void {
   if (to === location.pathname + location.search) return;
   inApp = true;
+  // where the reader stood goes with the entry they leave: a long list puts them back there (components/kit/reveal.tsx)
+  history.replaceState({ ...(history.state as object | null), top: window.scrollY }, '');
   transition(to, () => {
     history.pushState(null, '', to);
     notify();
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     window.dispatchEvent(new Event('pathya:navigate'));
-  });
+  }, shot);
 }
 
 /** Back where the reader came from when that was inside the app; otherwise up to `parent` (a deep link has no history to go back to). */
@@ -79,5 +107,5 @@ export function match(pattern: string, path: string): Record<string, string> | n
 export function onLink(event: React.MouseEvent<HTMLAnchorElement>): void {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
   event.preventDefault();
-  navigate(event.currentTarget.getAttribute('href') ?? '/');
+  navigate(event.currentTarget.getAttribute('href') ?? '/', event.currentTarget.querySelector<HTMLElement>('[data-shot]'));
 }

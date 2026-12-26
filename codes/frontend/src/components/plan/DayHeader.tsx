@@ -1,8 +1,10 @@
-// The top of My plan: a big greeting with the person's name, this week as round date pills (today in sunny
-// yellow), and the day at a glance as pastel tiles: the meals on a day track (5 am to midnight, now marked), and eat more / go
-// easy / avoid each with a gauge of its share of the food rules. Numbers come from the
+// The top of My plan: a big greeting with the person's name, this week as round date pills (today in
+// main-key) and what the plan says in one line beside a plate divided the same way; then the meals on a day track (5 am to midnight, now marked),
+// and eat more / go easy / avoid each with its share of the foods as a meter. Numbers come from the
 // plan itself; nothing is invented.
-import { DayTrack, Gauge } from '@/components/charts';
+import { Ban, CircleAlert, ThumbsUp } from '@/components/icons/page';
+import { DayTrack, Plate } from '@/components/charts';
+import { Fact } from '@/components/kit/fact';
 import { CountUp } from '@/components/kit/countup';
 import { digits, useI18n } from '@/lib/i18n';
 import type { Plan } from '@/lib/types';
@@ -18,8 +20,8 @@ function week(today: Date): Date[] {
   });
 }
 
-export function DayHeader({ name, data }: { name: string; data: Plan }) {
-  const { t, lang } = useI18n();
+export function DayHeader({ name, data, insight }: { name: string; data: Plan; insight?: string | undefined }) {
+  const { t, lang, num } = useI18n();
   const today = new Date();
   const locale = lang === 'bn' ? 'bn-BD' : 'en-GB';
   const ownSlots = (data.mode?.slots ?? []).filter((slot) => slot.time !== null).map((slot) => ({ name: slot.name, time: slot.time ?? '' }));
@@ -27,22 +29,29 @@ export function DayHeader({ name, data }: { name: string; data: Plan }) {
   const meals = (data.mode?.slots.length ?? 0) > 0 ? (data.mode?.slots.length ?? 0) : data.meals.length;
   const total = data.foods.recommended.length + data.foods.limit.length + data.foods.avoid.length || 1;
   const lists = [
-    { label: t.verdict.recommended, value: data.foods.recommended.length, tile: 'var(--tint-mint)', color: 'var(--recommended)' },
-    { label: t.verdict.limit, value: data.foods.limit.length, tile: 'var(--tint-butter)', color: 'var(--limit)' },
-    { label: t.verdict.avoid, value: data.foods.avoid.length, tile: 'var(--tint-blush)', color: 'var(--avoid)' },
+    { label: t.verdict.recommended, value: data.foods.recommended.length, icon: ThumbsUp, color: 'var(--recommended)' },
+    { label: t.verdict.limit, value: data.foods.limit.length, icon: CircleAlert, color: 'var(--limit)' },
+    { label: t.verdict.avoid, value: data.foods.avoid.length, icon: Ban, color: 'var(--avoid)' },
   ];
   return (
     <section className="surface grid min-w-0 gap-6 rounded-xl p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
       <div className="grid min-w-0 gap-4">
-        <div>
-          <p className="text-subhead font-semibold text-muted-foreground">{today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <p className="text-display leading-none">{t.dayHeader.hello.replace('{name}', name)}</p>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3">
+          <div className="grid gap-1.5">
+            <p className="text-subhead text-muted-foreground">{today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p className="text-display leading-none">{t.dayHeader.hello.replace('{name}', name)}</p>
+          </div>
+          <Plate portions={lists.map(({ value, color }) => ({ value, color }))} className="size-24 sm:size-36">
+            <b className="numeral text-title-2 leading-none sm:text-large-title">{num(total)}</b>
+            <small className="text-caption text-muted-foreground">{t.dayHeader.foods}</small>
+          </Plate>
+          {insight && <p className="col-span-2 max-w-[52ch] text-callout text-muted-foreground">{insight}</p>}
         </div>
         <ol className="grid max-w-md grid-cols-7 gap-1 sm:gap-2" aria-label={t.dayHeader.week}>
           {week(today).map((day) => {
             const isToday = day.toDateString() === today.toDateString();
             return (
-              <li key={day.toISOString()} aria-current={isToday ? 'date' : undefined} className={cn('grid min-w-0 justify-items-center gap-0.5 rounded-full py-2.5', isToday ? 'bg-cta text-cta-ink shadow-[var(--lift-sun)]' : 'bg-muted text-muted-foreground')}>
+              <li key={day.toISOString()} aria-current={isToday ? 'date' : undefined} className={cn('grid min-w-0 justify-items-center gap-0.5 rounded-full py-2.5', isToday ? 'main-key' : 'bg-muted text-muted-foreground')}>
                 <span className="text-callout font-extrabold leading-none sm:text-title-3">{digits(String(day.getDate()), lang)}</span>
                 <span className="text-[11px] sm:text-caption">{day.toLocaleDateString(locale, { weekday: 'short' })}</span>
               </li>
@@ -61,15 +70,7 @@ export function DayHeader({ name, data }: { name: string; data: Plan }) {
           <DayTrack meals={track} label={t.dayHeader.track} />
         </div>
         {lists.map((item) => (
-          <div key={item.label} className="pastel grid content-between justify-items-start gap-2 p-3 sm:p-4" style={{ ['--tile' as string]: item.tile }}>
-            <p className="text-footnote font-semibold sm:text-subhead">{item.label}</p>
-            <div className="grid w-full justify-items-center">
-              <Gauge value={item.value / total} color={item.color} label={`${item.label}: ${Math.round((item.value / total) * 100)}%`} className="w-full max-w-[110px]" />
-              <span className="-mt-6 text-[26px] font-extrabold leading-none tracking-tight tabular-nums sm:-mt-7 sm:text-[30px]">
-                <CountUp value={item.value} />
-              </span>
-            </div>
-          </div>
+          <Fact key={item.label} icon={item.icon} color={item.color} label={item.label} figure={<CountUp value={item.value} />} note={t.dayHeader.foods} share={item.value / total} />
         ))}
       </div>
     </section>

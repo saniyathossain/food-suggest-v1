@@ -1,8 +1,5 @@
-// The rest of Today, in its own chunk (after first paint): in season now (mango shelf), conditions (feature + shelf), food of the day
-// (saffron feature split), eat more of these (chip row), swaps that help (river band), today's tip (aubergine card).
-import { Season } from './Season';
+// The rest of Today, in its own chunk (after first paint): conditions (feature + shelf), swaps that help (river band), today's tip.
 import { Conditions } from './Conditions';
-import { FoodOfDay } from './FoodOfDay';
 import { Swaps } from './Swaps';
 import { Tip } from './Tip';
 import { ShelfBones, TitleBone } from '@/components/kit/bones';
@@ -15,7 +12,6 @@ export default function HomeMore({ boot }: { boot: Bootstrap }) {
   const { data: foods } = useResource<FoodSearch[]>(endpoints.foods(lang, '', ''));
   return (
     <>
-      <Season boot={boot} />
       <Conditions boot={boot} />
       {!foods && (
         <div>
@@ -23,9 +19,10 @@ export default function HomeMore({ boot }: { boot: Bootstrap }) {
           <ShelfBones count={3} />
         </div>
       )}
-      {foods && <FoodOfDay boot={boot} foods={foods} />}
-      {foods && <Swaps foods={foods} />}
-      <Tip />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:has-[>:only-child]:grid-cols-1">
+        {foods && <Swaps foods={foods} />}
+        <Tip />
+      </div>
     </>
   );
 }

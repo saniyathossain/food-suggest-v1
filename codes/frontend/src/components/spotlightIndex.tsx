@@ -11,7 +11,7 @@ import { navigate } from '@/lib/router';
 import type { Habit, Role } from '@/lib/types';
 
 interface SearchIndex {
-  /** how far this tier reaches: 1 pages and foods, 2 adds conditions, habits, recipes, articles, 3 adds medicines (the server decides) */
+  /** how far this tier reaches: 1 pages, foods, conditions and recipes, 2 adds habits and articles, 3 adds medicines (the server decides) */
   level: number;
   habits: Habit[];
   medicines: { slug: string; name: string; group: string }[];

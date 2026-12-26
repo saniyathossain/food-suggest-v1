@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BmiGauge } from '@/components/BmiGauge';
 import { Scale, Sparkles, type AppIcon } from '@/components/icons';
 import { Info, Ruler } from '@/components/icons/page';
+import { PageHead } from '@/components/kit/pagehead';
 import { Rolling } from '@/components/kit/rolling';
 import { Sources } from '@/components/Sources';
 import { Button } from '@/components/ui/button';
@@ -41,7 +42,7 @@ function Inputs({ heightCm, weightKg, setHeightCm, setWeightKg }: { heightCm: nu
   const fromFeet = (value: number) => Math.round((Math.floor(value) * 12 + Math.round((value % 1) * 10)) * 2.54);
   return (
     <section aria-label={t.bmi.inputs} className="surface grid content-start gap-7 rounded-2xl p-5 sm:p-7">
-      <Segmented<Unit> label={t.bmi.units} value={unit} onChange={setUnit} options={[{ value: 'metric', label: 'cm · kg' }, { value: 'imperial', label: 'ft · lb' }]} />
+      <Segmented<Unit> label={t.bmi.units} value={unit} onChange={setUnit} className="w-fit" options={[{ value: 'metric', label: 'cm · kg' }, { value: 'imperial', label: 'ft · lb' }]} />
       <Slider label={t.bmi.height} icon={Ruler} value={metric ? heightCm : Number(`${feet}.${inches}`)} min={metric ? 120 : 4} max={metric ? 210 : 7} step={metric ? 1 : 0.1} unit={metric ? 'cm' : `ft (${digits(`${feet}′${inches}″`, lang)})`} onChange={(value) => setHeightCm(metric ? value : fromFeet(value))} />
       <Slider label={t.bmi.weight} icon={Scale} value={metric ? weightKg : Math.round(weightKg * 2.20462)} min={metric ? 30 : 66} max={metric ? 160 : 350} step={1} unit={metric ? 'kg' : 'lb'} onChange={(value) => setWeightKg(metric ? value : Math.round(value / 2.20462))} />
       <p className="flex items-center gap-2 text-footnote text-muted-foreground">
@@ -97,11 +98,8 @@ export default function Bmi() {
   const [weightKg, setWeightKg] = useState(62);
   return (
     <main className="page grid gap-10">
-      <div>
-        <h1 className="text-large-title">{t.bmi.title}</h1>
-        <p className="mt-2 max-w-[60ch] text-callout text-muted-foreground">{t.bmi.lead}</p>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <PageHead icon={Scale} color="var(--tone-sky)" title={t.bmi.title} lead={t.bmi.lead} />
+      <div className="grid gap-6 lg:grid-cols-2">
         <Inputs heightCm={heightCm} weightKg={weightKg} setHeightCm={setHeightCm} setWeightKg={setWeightKg} />
         <Result heightCm={heightCm} weightKg={weightKg} />
       </div>

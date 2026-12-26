@@ -5,12 +5,12 @@ export const BUTTON_BASE =
   'press group/btn inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
 export const BUTTON_VARIANT = {
-  // the sunny call to action: butter yellow, dark ink, flat; green is kept for verdicts
-  default: 'bg-cta text-cta-ink shadow-[var(--lift-sun)] hover:bg-cta-hover',
-  brand: 'bg-primary text-primary-foreground shadow-[var(--lift)] hover:bg-primary/92',
+  // the page's main key: ink on white, paper on dark; green is kept for verdicts
+  default: 'main-key',
+  brand: 'main-key',
   destructive: 'bg-avoid text-white shadow-sm hover:bg-avoid/90',
-  // its own visible fill and edge, so it reads on any ground; the look is .btn-outline in glass.css
-  outline: 'btn-outline border text-foreground',
+  // any other key: white glass with one hairline
+  outline: 'key',
   secondary: 'bg-muted text-foreground hover:bg-accent',
   ghost: 'text-muted-foreground hover:bg-accent hover:text-foreground',
   link: 'text-primary underline-offset-4 hover:underline',

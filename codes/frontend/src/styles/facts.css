@@ -1,0 +1,271 @@
+/* A figure on a card (components/kit/fact.tsx). The water card stands as full as its share says, the surface moves
+   when it is poured or touched (lib/water.ts) and rests by itself. --b is the card's colour. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.facts > * {
+  flex: 1 1 11.25rem;
+  min-width: 0;
+}
+.facts > *:is(:first-child:nth-last-child(4), :first-child:nth-last-child(4) ~ *) {
+  flex-basis: clamp(0px, (47.25rem - 100%) * 999, 40%);
+}
+.facts > *:is(:first-child:nth-last-child(5), :first-child:nth-last-child(5) ~ *) {
+  flex-basis: clamp(0px, (59.25rem - 100%) * 999, 30%);
+}
+.facts > *:is(:first-child:nth-last-child(6), :first-child:nth-last-child(6) ~ *) {
+  flex-basis: clamp(0px, (71.25rem - 100%) * 999, 30%);
+}
+.facts[data-snug] > li {
+  flex-basis: 7.5rem;
+}
+.facts > * > .fact {
+  height: 100%;
+}
+.fact {
+  --b: var(--brand);
+  --deep: var(--b);
+  --shine: 1;
+  --floor: 17%;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.125rem;
+  min-width: 0;
+  min-height: 8.25rem;
+  padding: 0.875rem 1rem 0.9375rem;
+  border: 1px solid color-mix(in oklab, var(--b) 13%, var(--pane-rim));
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 86% at 50% 124%, color-mix(in oklab, var(--b) var(--floor), transparent), transparent 74%) border-box,
+    var(--pane) border-box;
+  box-shadow: var(--lens), var(--rest);
+}
+@supports (color: oklch(from red l c h)) {
+  .fact {
+    --deep: oklch(from var(--b) calc(l - 0.04) c calc(h + clamp(-18, (h - 120) * 9, 18)));
+  }
+}
+.fact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(158deg, oklch(1 0 0 / calc(0.34 * var(--shine))), transparent 42%);
+  pointer-events: none;
+}
+a.fact {
+  transition:
+    translate 0.45s var(--spring, cubic-bezier(0.32, 0.72, 0, 1)),
+    box-shadow 0.3s ease;
+}
+a.fact:hover {
+  translate: 0 -3px;
+  box-shadow: var(--lens), var(--raised);
+}
+a.fact:focus-visible {
+  outline: 1px solid var(--primary);
+  outline-offset: 0;
+}
+.fact-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 1.875rem;
+  color: var(--muted-foreground);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.fact-label > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fact-icon {
+  display: inline-grid;
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--b) 27%, transparent), color-mix(in oklab, var(--b) 13%, transparent));
+  color: color-mix(in oklab, var(--b) 72%, var(--foreground));
+}
+.fact-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin-top: 0.375rem;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 15cqi, 2rem);
+  font-weight: var(--weight-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-figure);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.fact-figure > small {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+}
+/* the meter takes the card's colour and lies on its floor */
+.fact-share {
+  --fill: var(--b);
+  align-self: end;
+  margin-top: 0.625rem;
+}
+.fact-note {
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: 0.84375rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.fact[data-full] {
+  --halo: color-mix(in oklab, var(--b) 14%, var(--card));
+}
+.fact[data-full] > :is(.fact-label, .fact-note) {
+  color: var(--foreground);
+}
+.fact[data-full] > :is(.fact-label, .fact-figure, .fact-note) {
+  text-shadow:
+    0 0 1px var(--halo),
+    0 0 3px var(--halo),
+    0 0 7px var(--halo);
+}
+.water {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.water [data-paint="far"] {
+  color: color-mix(in oklab, var(--b) 17%, transparent);
+}
+.water [data-paint="light"] {
+  color: oklch(1 0 0 / 0.48);
+}
+.water [data-paint="clear"] {
+  color: oklch(1 0 0 / 0);
+}
+.water [data-paint="skin"] {
+  color: color-mix(in oklab, color-mix(in oklab, var(--b) 62%, white) 42%, transparent);
+}
+.water [data-paint="body"] {
+  color: color-mix(in oklab, var(--b) 31%, transparent);
+}
+.water [data-paint="deep"] {
+  color: color-mix(in oklab, var(--deep) 44%, transparent);
+}
+.water [data-paint="rim"] {
+  color: color-mix(in oklab, color-mix(in oklab, var(--b) 54%, white) 90%, transparent);
+}
+@media (max-width: 640px) {
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .facts > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .fact {
+    min-height: 7rem;
+    padding: 0.75rem 0.8125rem;
+  }
+  .fact-figure {
+    font-size: 1.625rem;
+    letter-spacing: var(--track-title);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.fact {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .water {
+    display: none;
+  }
+}
+html[data-theme="dark"] .fact {
+  --shine: 0.1;
+  --floor: 9%;
+}
+html[data-theme="dark"] .fact[data-full] {
+  --halo: color-mix(in oklab, var(--b) 14%, transparent);
+}
+html[data-theme="dark"] .water [data-paint="far"] {
+  color: color-mix(in oklab, var(--b) 21%, transparent);
+}
+html[data-theme="dark"] .water [data-paint="light"] {
+  color: oklch(1 0 0 / 0.07);
+}
+html[data-theme="dark"] .water [data-paint="skin"] {
+  color: color-mix(in oklab, color-mix(in oklab, var(--b) 80%, white) 34%, transparent);
+}
+html[data-theme="dark"] .water [data-paint="body"] {
+  color: color-mix(in oklab, var(--b) 26%, transparent);
+}
+html[data-theme="dark"] .water [data-paint="deep"] {
+  color: color-mix(in oklab, var(--deep) 30%, transparent);
+}
+html[data-theme="dark"] .water [data-paint="rim"] {
+  color: color-mix(in oklab, color-mix(in oklab, var(--b) 72%, white) 84%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .fact {
+    --shine: 0.1;
+    --floor: 9%;
+  }
+  html[data-theme="auto"] .fact[data-full] {
+    --halo: color-mix(in oklab, var(--b) 14%, transparent);
+  }
+  html[data-theme="auto"] .water [data-paint="far"] {
+    color: color-mix(in oklab, var(--b) 21%, transparent);
+  }
+  html[data-theme="auto"] .water [data-paint="light"] {
+    color: oklch(1 0 0 / 0.07);
+  }
+  html[data-theme="auto"] .water [data-paint="skin"] {
+    color: color-mix(in oklab, color-mix(in oklab, var(--b) 80%, white) 34%, transparent);
+  }
+  html[data-theme="auto"] .water [data-paint="body"] {
+    color: color-mix(in oklab, var(--b) 26%, transparent);
+  }
+  html[data-theme="auto"] .water [data-paint="deep"] {
+    color: color-mix(in oklab, var(--deep) 30%, transparent);
+  }
+  html[data-theme="auto"] .water [data-paint="rim"] {
+    color: color-mix(in oklab, color-mix(in oklab, var(--b) 72%, white) 84%, transparent);
+  }
+}
+/* a narrow card, two to a row on a phone: a long time in Bangla still fits */
+@container (max-width: 10rem) {
+  .fact-figure {
+    font-size: clamp(0.9375rem, 13cqi, 1.25rem);
+  }
+}
+/* three side by side on a phone: the words need the room more than the sign */
+@container (max-width: 7rem) {
+  .fact-icon {
+    display: none;
+  }
+}

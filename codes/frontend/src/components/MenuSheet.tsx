@@ -1,5 +1,5 @@
-// The phone and tablet menu: a glass sheet that drops from the top bar (opened by its button, or the tab bar's More). The links, every condition, language,
-// theme and admin. Esc and a tap outside close it.
+// The phone and tablet menu: a glass sheet that drops from the top bar (opened by its button, or the tab bar's More). Language and theme, the links, every
+// condition and admin. Esc and a tap outside close it.
 import { useEffect } from 'react';
 import { Icon, KeyRound } from '@/components/icons';
 import type { NavLink } from '@/components/MenuBar';
@@ -32,7 +32,8 @@ export function MenuSheet({ boot, links, onClose }: { boot: Bootstrap | undefine
   }, [onClose]);
   const auth = useAuth();
   return (
-    <div id="menu-sheet" role="dialog" aria-label={t.nav.menu} data-lenis-prevent className="glass glass-dense anim-drop mt-2 max-h-[calc(100dvh-96px-96px)] lg:max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain rounded-2xl p-3 xl:hidden">
+    <div id="menu-sheet" role="dialog" aria-label={t.nav.menu} className="glass glass-dense anim-drop mt-2 max-h-[calc(100dvh-96px-96px)] lg:max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain rounded-2xl p-3 xl:hidden">
+      <Preferences className="mb-3 justify-between border-b px-1 pb-3" />
       <nav aria-label={t.nav.main} className="grid gap-1 sm:grid-cols-2">
         {links.map((link) => (
           <a key={link.href} href={link.href} onClick={onLink} className={row} aria-current={sectionOf(path) === link.href ? 'page' : undefined}>
@@ -66,8 +67,7 @@ export function MenuSheet({ boot, links, onClose }: { boot: Bootstrap | undefine
           </a>
         ))}
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t px-1 pt-3">
-        <Preferences />
+      <div className="mt-4 border-t px-1 pt-3">
         <a href="/admin" onClick={onLink} className="press inline-flex h-10 items-center gap-2 rounded-full px-3 text-subhead font-semibold text-muted-foreground hover:bg-accent hover:text-foreground">
           <KeyRound size={18} /> {t.nav.admin}
         </a>

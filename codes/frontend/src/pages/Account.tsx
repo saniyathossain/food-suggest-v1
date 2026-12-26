@@ -1,6 +1,7 @@
 // My account: everyone on the account (self and family, as many as the tier allows) and, for the chosen person, tabs for
 // About & conditions, Medicines and History; then the plan and payments. Right after signing up it opens as the welcome steps: details first, then
 // medicines, then the plan.
+import { PageHead } from '@/components/kit/pagehead';
 import { useCallback, useEffect, useState } from 'react';
 import { Billing } from '@/components/account/Billing';
 import { BloodPressureCard } from '@/components/account/BloodPressureCard';
@@ -72,11 +73,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
   ];
   return (
     <main className="page grid gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-large-title">{welcome ? t.account.welcome : t.account.title}</h1>
-          <p className="mt-1 text-subhead text-muted-foreground">{welcome ? t.account.welcomeLead : `${me.email} · ${me.tier.name}`}</p>
-        </div>
+      <PageHead icon={UserRound} color="var(--tone-iris)" title={welcome ? t.account.welcome : t.account.title} lead={welcome ? t.account.welcomeLead : `${me.email} · ${me.tier.name}`}>
         <div className="flex flex-wrap gap-2">
           {people.length > 0 && <Button onClick={() => navigate('/plan')}>{t.account.finish}</Button>}
           {!welcome && (
@@ -85,7 +82,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
             </Button>
           )}
         </div>
-      </header>
+      </PageHead>
       {welcome && <WelcomeSteps step={people.length === 0 ? 0 : tab === 'medicines' ? 1 : tab === 'history' ? 2 : 0} />}
       <section className="grid gap-3">
         <h2 className="flex items-center gap-2 text-headline">
@@ -93,11 +90,11 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
         </h2>
         <div className="flex flex-wrap gap-2">
           {people.map((row) => (
-            <button key={row.id} type="button" aria-pressed={chosen === row.id} onClick={() => setChosen(row.id)} className="chip press gap-2 py-2 pl-2 pr-3.5">
-              <span className="grid size-7 place-items-center rounded-full bg-primary-soft text-primary">
+            <button key={row.id} type="button" aria-pressed={chosen === row.id} onClick={() => setChosen(row.id)} className="chip press max-w-full gap-2 py-2 pl-2 pr-3.5">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
                 <UserRound size={15} />
               </span>
-              {row.name} <span className="text-caption text-muted-foreground">{t.account.relation[row.relation]}</span>
+              <span className="min-w-0 truncate">{row.name}</span> <span className="shrink-0 text-caption text-muted-foreground">{t.account.relation[row.relation]}</span>
             </button>
           ))}
           <button type="button" disabled={full} aria-pressed={chosen === 'new'} onClick={() => { setChosen('new'); setTab('about'); }} className={cn('chip press gap-1.5', full && 'opacity-50')}>

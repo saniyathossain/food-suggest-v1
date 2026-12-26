@@ -29,7 +29,8 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
   );
 }
 
-export default function Auth({ mode }: { mode: AuthMode }) {
+/** `canMail`: whether this server can send the reset link; when it cannot, the page says so instead of asking for an email. */
+export default function Auth({ mode, canMail = true }: { mode: AuthMode; canMail?: boolean }) {
   const { t, lang } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -40,7 +41,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
   const titles: Record<AuthMode, [string, string]> = {
     login: [t.auth.signIn, t.auth.signInLead],
     register: [t.auth.signUp, t.auth.signUpLead],
-    forgot: [t.auth.forgotTitle, t.auth.forgotLead],
+    forgot: [t.auth.forgotTitle, canMail ? t.auth.forgotLead : ''],
     reset: [t.auth.resetTitle, ''],
   };
   const submit = async (event: FormEvent) => {
@@ -82,6 +83,7 @@ export default function Auth({ mode }: { mode: AuthMode }) {
       }
     } catch (error) {
       if (error instanceof ApiError && error.status === 429) setErrors({ email: t.auth.tooMany });
+      else if (error instanceof ApiError && error.status === 503 && mode === 'forgot') setErrors({ email: t.auth.forgotOff });
       else if (error instanceof ApiError && Object.keys(error.fields).length > 0) setErrors(error.fields);
       else setErrors({ email: error instanceof Error ? error.message : String(error) });
     } finally {
@@ -91,15 +93,17 @@ export default function Auth({ mode }: { mode: AuthMode }) {
   const [title, lead] = titles[mode];
   return (
     <main className="page grid min-h-[72dvh] place-items-center">
-      <form onSubmit={(event) => void submit(event)} className="surface grid w-full max-w-md gap-5 rounded-3xl p-6 sm:p-8" noValidate>
-        <span className="tone-soft grid size-14 place-items-center rounded-2xl [--tone:var(--violet)]">
+      <form onSubmit={(event) => void submit(event)} className="surface grid w-full max-w-md gap-5 rounded-xl p-6 sm:p-8" noValidate>
+        <span className="tone-soft grid size-14 place-items-center rounded-2xl [--tone:var(--brand)]">
           <KeyRound size={26} />
         </span>
         <div>
           <h1 className="text-title-1 font-bold">{title}</h1>
           {lead && <p className="mt-1 text-subhead text-muted-foreground">{lead}</p>}
         </div>
-        {done ? (
+        {mode === 'forgot' && !canMail ? (
+          <p className="rounded-xl bg-muted p-4 text-subhead">{t.auth.forgotOff}</p>
+        ) : done ? (
           <p role="status" className="rounded-xl bg-primary-soft p-4 text-subhead">
             {mode === 'forgot' ? t.auth.forgotSent : t.auth.resetDone}
           </p>

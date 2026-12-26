@@ -73,7 +73,7 @@ function Search({ onPick, onOwn }: { onPick: (hit: MedicineHit) => void; onOwn: 
         </div>
       )}
       {typed.length >= 2 && (
-        <ul role="listbox" aria-label={t.meds.search} className="grid max-h-80 overflow-y-auto overscroll-contain rounded-xl border bg-card" data-lenis-prevent>
+        <ul role="listbox" aria-label={t.meds.search} className="grid max-h-80 overflow-y-auto overscroll-contain rounded-xl border bg-card">
           {hits.map((hit) => (
             <li key={`${hit.medicine_id ?? 'g'}-${hit.generic.slug}`}>
               <button type="button" onClick={() => choose(hit)} className="grid w-full gap-0.5 px-3.5 py-2.5 text-start transition-colors hover:bg-accent">

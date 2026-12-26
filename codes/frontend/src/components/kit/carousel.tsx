@@ -1,5 +1,5 @@
 // A horizontal shelf: native scroll-snap (swipe on a phone, the trackpad on a laptop), drag with a mouse, and two round buttons that
-// page it by a card. Cheap on CPU: the browser scrolls it; the drag only writes scrollLeft. Lenis leaves it alone (.rail).
+// page it by a card. Cheap on CPU: the browser scrolls it; the drag only writes scrollLeft.
 import { useRef, type ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from '@/components/icons/page';
 import { cn } from '@/lib/utils';
@@ -66,7 +66,7 @@ function RailButton({ label, onClick, icon }: Readonly<{ label: string; onClick:
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="press pointer-events-auto grid size-10 cursor-pointer place-items-center rounded-full border bg-card text-foreground opacity-0 shadow-md transition-opacity group-hover/rail:opacity-100 focus-visible:opacity-100 hover:bg-muted"
+      className="press pointer-events-auto grid size-10 cursor-pointer place-items-center key rounded-full opacity-0 shadow-md transition-opacity group-hover/rail:opacity-100 focus-visible:opacity-100"
     >
       {icon}
     </button>

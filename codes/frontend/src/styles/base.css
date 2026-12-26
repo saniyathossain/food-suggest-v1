@@ -18,12 +18,6 @@
   html[data-theme='auto'] {
     color-scheme: light dark;
   }
-  /* corners are continuous, as Apple draws them, where the browser can */
-  @supports (corner-shape: squircle) {
-    [class*='rounded-']:not([class*='rounded-full']) {
-      corner-shape: superellipse(1.4);
-    }
-  }
   /* an icon keeps its size beside text that runs out of room */
   svg.app-icon {
     flex-shrink: 0;
@@ -42,8 +36,8 @@
   body {
     @apply bg-background font-sans text-body text-foreground antialiased;
     min-height: 100dvh;
-    letter-spacing: -0.006em;
-    line-height: 1.6;
+    letter-spacing: var(--track-text);
+    line-height: 1.55;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
     caret-color: var(--primary);
@@ -52,11 +46,14 @@
     font-kerning: normal;
     text-rendering: optimizeLegibility;
   }
-  /* Bangla reads best a little looser and with the Bangla face first */
+  /* Bangla reads best a little looser and with the Bangla face right after the Latin one (it holds Bengali signs only) */
+  html[lang='bn'] {
+    --font-sans-bn: 'Allo', var(--font-bangla), 'Allo Fallback', -apple-system, system-ui, sans-serif;
+  }
   html[lang='bn'] body {
-    font-family: var(--font-sans), var(--font-bangla);
+    font-family: var(--font-sans-bn);
     letter-spacing: 0;
-    line-height: 1.72;
+    line-height: 1.68;
   }
   h1,
   h2,
@@ -64,30 +61,41 @@
   .text-display,
   .text-large-title,
   .text-title-1 {
-    font-weight: 700;
-    letter-spacing: -0.018em;
-    line-height: 1.16;
+    font-weight: 600;
+    letter-spacing: var(--track-title);
+    line-height: 1.22;
     text-wrap: balance;
   }
-  /* page titles tighten a little further than section titles; card titles a little less */
-  h1 {
-    letter-spacing: -0.024em;
+  /* the large sizes wear the face that is drawn for them, with its corners all round */
+  h1,
+  h2,
+  .text-display,
+  .text-large-title,
+  .text-title-1,
+  .text-title-2 {
+    font-family: var(--font-display);
+    font-variation-settings: 'ROND' 100;
+    letter-spacing: var(--track-figure);
+    word-spacing: 0.06em;
   }
-  h3 {
-    letter-spacing: -0.012em;
+  h1,
+  .text-large-title {
+    font-weight: 640;
+    letter-spacing: var(--track-display);
+  }
+  html[lang='bn'] :is(h1, h2, .text-display, .text-large-title, .text-title-1, .text-title-2) {
+    font-family: 'Allo Display', var(--font-sans-bn);
   }
   /* lead and body copy: a comfortable measure, figures that line up in lists and tables */
   :where(p) {
     max-width: 66ch;
   }
-  /* small print stays readable: never lighter than medium, a touch of air between letters */
+  /* small print: a touch of air between letters */
   :where(.text-caption, .text-footnote) {
-    font-weight: 500;
-    letter-spacing: 0.002em;
+    letter-spacing: var(--track-small);
   }
-  /* card and list titles in the UI face: firm, slightly tight */
-  :where(strong, b, .font-semibold, .font-bold) {
-    letter-spacing: -0.01em;
+  :where(strong, b) {
+    font-weight: 600;
   }
   :where(td, dd, time, [data-figure]) {
     font-variant-numeric: tabular-nums;
@@ -112,8 +120,8 @@
   }
   /* one ring, drawn on the element's own edge (no gap, so it never reads as a second border) */
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 0;
+    outline: 1.5px solid var(--ring);
+    outline-offset: 1px;
   }
   :where(.field):focus-visible {
     outline: none;
@@ -149,7 +157,7 @@
   justify-items: center;
   gap: 12px;
   color: var(--muted-foreground);
-  font-weight: 600;
+  font-weight: 500;
 }
 .boot img {
   animation: breathe 1.6s ease-in-out infinite;
@@ -210,11 +218,11 @@
   bottom: calc(1rem + env(safe-area-inset-bottom));
   z-index: 45;
   border-radius: 22px;
-  background: var(--glass-dense);
-  border: 1px solid var(--glass-edge);
-  box-shadow: 0 1px 2px var(--shade), 0 24px 48px -20px var(--shade-deep);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
+  background: var(--menu-body) border-box;
+  border: 1px solid var(--pane-rim);
+  box-shadow: var(--menu-glow), var(--raised);
+  -webkit-backdrop-filter: var(--menu-blur);
+  backdrop-filter: var(--menu-blur);
   animation: video-dock-in 420ms var(--ease-spring);
 }
 .video-frame[data-mode='mini'] {
@@ -292,28 +300,8 @@
   }
 }
 
-/* ---- the ground ------------------------------------------------------------------------------------------------------------------
-   A still pastel mesh over the grey canvas, painted once on a fixed layer and never moved, so it costs nothing while scrolling. Gone in
-   print and for people who ask for less transparency. */
 body {
   isolation: isolate;
-}
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  transform: translateZ(0);
-  background:
-    radial-gradient(62% 52% at 4% -6%, var(--mesh-lilac), transparent 72%),
-    radial-gradient(48% 46% at 102% 16%, var(--mesh-sea), transparent 72%),
-    radial-gradient(70% 42% at 58% 110%, var(--mesh-amber), transparent 72%);
-}
-@media print, (prefers-reduced-transparency: reduce) {
-  body::before {
-    display: none;
-  }
 }
 
 /* a gauge's arc sweeps in once, from empty to its share */
@@ -326,28 +314,9 @@ body::before {
   }
 }
 
-/* the water tile's fill: rises with each glass, its wave drifts sideways (still for reduced motion) */
-.water-fill {
-  color: color-mix(in srgb, var(--tone-sky) 26%, transparent);
-  background: currentColor;
-  transition: height 700ms var(--ease-out);
-}
-.water-wave {
-  animation: water-drift 6s linear infinite;
-}
-@keyframes water-drift {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .water-wave {
-    animation: none;
-  }
-}
-
-/* ---- the tab indicator (components/kit/liquid.tsx) ------------------------------------------------------------------------------
-   One soft tint of the accent that glides to the chosen tab. Positioned by transform; the tabs above it stay readable. */
+/* ---- the chosen drop (components/kit/liquid.tsx) --------------------------------------------------------------------------------
+   One choice in a track: the track is a shallow well, the chosen one stands on a drop of clearer glass that flows to the next choice,
+   thins while it travels and settles without a bounce. Positioned by transform; the choices above it stay readable. */
 .liquid-pill {
   position: absolute;
   top: 0;
@@ -357,33 +326,41 @@ body::before {
   pointer-events: none;
   border-radius: 999px;
   will-change: transform, width;
+  background: var(--chosen);
+  box-shadow: var(--chosen-lift);
 }
-.liquid-pill,
+/* the page one is on wears the main key's ink */
+[data-chrome] .liquid-pill {
+  background: var(--main-key);
+  box-shadow: none;
+}
+[data-chrome] .liquid-host :is(.nav-link, .ios-tab)[aria-current='page'],
+[data-chrome] .liquid-host :is(.nav-link, .ios-tab)[aria-current='page'] :is(svg, .anim-icon) {
+  color: var(--main-key-ink);
+}
 .chip-on {
   background: var(--chip-on-bg);
-}
-.chip-on {
   color: var(--chip-on-ink);
 }
-/* a nav link: plain until hovered, focused or chosen */
+.track {
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--track);
+}
 .nav-link {
+  color: var(--muted-foreground);
   transition:
-    transform 200ms var(--ease-out),
-    color 200ms ease,
-    background-color 200ms ease;
+    color 150ms,
+    background-color 150ms,
+    transform 100ms ease-out;
 }
 .nav-link:hover,
-.nav-link[data-state='open'] {
-  background: var(--chip-hover-bg);
+.nav-link[data-state='open'],
+.nav-link[aria-current='page'] {
   color: var(--foreground);
 }
-.nav-link[aria-current='page'] {
-  color: var(--chip-on-ink);
-  font-weight: 650;
-}
-.liquid-host .nav-link[aria-current='page'],
-.liquid-host .nav-link[aria-current='page']:hover {
-  background: transparent;
+.nav-link[aria-current='page'] > :is(svg, .anim-icon) {
+  color: var(--primary);
 }
 .liquid-host {
   position: relative;
@@ -393,16 +370,46 @@ body::before {
   position: relative;
   z-index: 1;
 }
-/* a segmented control with the bead: the chosen button is just its label, the bead behind it is the thumb */
 .seg[data-liquid] > button[aria-pressed='true'] {
   background: transparent;
   box-shadow: none;
-  color: var(--chip-on-ink);
+  color: var(--foreground);
+}
+.seg > button[aria-pressed='true'] > :is(svg, .anim-icon) {
+  color: var(--primary);
+}
+/* the menu sheet's chosen row: the same drop, still */
+.nav-link:not(.liquid-host .nav-link):is(:hover, [data-state='open']) {
+  background: var(--chip-hover-bg);
+}
+.chosen,
+.nav-link[aria-current='page']:not(.liquid-host .nav-link) {
+  background: var(--chosen);
+  box-shadow: var(--chosen-lift);
 }
 
-/* the menu sheet's chosen row wears the same tint */
-.nav-link[aria-current='page']:not(.liquid-host .nav-link) {
-  background: var(--chip-on-bg);
+/* icons in a menu answer: a small turn under the pointer, and they settle when their page opens */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav-link:hover > .app-icon,
+  .ios-tab:hover .app-icon {
+    transform: translateY(-1px) rotate(-7deg) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.nav-link, .ios-tab)[aria-current='page'] .app-icon {
+    animation: icon-settle 0.55s var(--ease-spring) backwards;
+  }
+}
+@keyframes icon-settle {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 /* a flag: soft corners and a hairline edge */
@@ -414,19 +421,6 @@ body::before {
   box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.18);
   overflow: hidden;
 }
-/* a segmented control with the gliding tint: no grey track behind it. It keeps room above, below and at the ends, or its scroll box
-   clips the focus ring. */
-.seg[data-liquid] {
-  padding: 14px 10px;
-  margin-inline: -10px;
-  /* the room at the ends sits outside the parent's edges, so the box may be that much wider than its parent */
-  max-width: calc(100% + 20px);
-  gap: 0.25rem;
-}
-.seg[data-liquid]::before {
-  display: none;
-}
-
 /* a badge over a photo: frosted, near-solid so its words read on any picture, one hairline, a coloured dot for its meaning.
    The blur is only on these small pills, so it costs next to nothing. */
 .photo-badge {
@@ -437,7 +431,7 @@ body::before {
   padding: 0 0.625rem 0 0.5rem;
   border-radius: 999px;
   font-size: var(--text-caption);
-  font-weight: 650;
+  font-weight: 500;
   white-space: nowrap;
   color: var(--badge-ink);
   background: var(--badge-glass);
@@ -463,33 +457,33 @@ html[lang='bn'] :is(p, li, dd, label) {
 }
 
 /* ---- tint card (components/kit/tintcard.tsx) -----------------------------------------------------------------------------------
-   A quiet card in one hue: a soft tint of its colour, its own deep ink, a chart drawn in that same ink. */
+   A flat card in a pale wash of one colour, and a chart drawn in that colour. */
 .tint-card {
-  --ink-tone: color-mix(in srgb, var(--tone) 46%, var(--foreground));
+  --ink-tone: color-mix(in oklab, var(--tone) 50%, var(--foreground));
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 1.25rem;
   min-height: 19rem;
-  padding: 1.5rem;
+  padding: 1.75rem;
   border-radius: var(--radius);
-  color: var(--ink-tone);
-  background: color-mix(in srgb, var(--tone) 13%, var(--card));
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--tone) 17%, var(--pane));
 }
-@supports (corner-shape: squircle) {
-  .tint-card {
-    corner-shape: superellipse(1.4);
-  }
+.tint-card-chart {
+  color: var(--ink-tone);
 }
 .tint-card-word {
+  font-family: var(--font-display);
   font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: var(--weight-figure);
+  letter-spacing: var(--track-figure);
   line-height: 1.15;
 }
 .tint-card-mark {
   display: inline-block;
   white-space: nowrap;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }

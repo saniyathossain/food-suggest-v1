@@ -1,44 +1,40 @@
-// Today's opening, split: the headline, lead and two ways in (build a plan, look a food up) on a white panel, and the next
-// meal as a transparent cut-out sitting straight on the band (no photo box), floating gently, with its countdown pill under it.
-// Without a cut-out it falls back to the photo. Phones see the food first. It is the LCP image: eager, fetchPriority high.
-import { Search, Sparkles } from '@/components/icons';
+// The visitor's first screen: one giant headline (its letters swell near the pointer), today's food as a huge cut-out under it, two callouts
+// of glass that point at it (./Callouts, after the first paint), and one capsule of glass with the search and the plan key. The food is
+// chosen by the server (boot.front.pick: in season, advised, avoided nowhere) and is the page's largest paint: eager, preloaded with
+// exactly these sizes (backend services/home.rs).
+import { lazy, Suspense, useRef } from 'react';
+import { Search } from '@/components/icons';
 import { Cutout } from '@/components/kit/cutout';
-import { Photo } from '@/components/kit/photo';
-import { NextMeal, useNextSlot } from '@/components/NextMeal';
+import { Swell } from '@/components/kit/swell';
 import { buttonClass } from '@/components/ui/button-styles';
 import { useI18n } from '@/lib/i18n';
+import { onLink } from '@/lib/router';
 import type { Bootstrap } from '@/lib/types';
 
+const Callouts = lazy(() => import('./Callouts'));
+const PICK_SIZES = '(max-width: 640px) 400px, 530px';
+
 export function Hero({ boot }: { boot: Bootstrap }) {
-  const { t } = useI18n();
-  const { next } = useNextSlot(boot);
+  const { t, lang } = useI18n();
+  const { pick } = boot.front;
+  const find = useRef<HTMLDivElement>(null);
   return (
-    <section aria-labelledby="hero-title" className="surface rounded-xl">
-      <div className="grid items-center gap-4 p-4 sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10 lg:p-10">
-        <div className="order-2 grid gap-4 max-lg:pt-1 lg:order-1 lg:gap-5">
-          <h1 id="hero-title" className="page-in whitespace-pre-line text-display">
-            {t.home.title}
-          </h1>
-          <p className="max-w-[52ch] text-callout text-muted-foreground sm:text-body">{t.home.lead}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <a href="#builder" className={buttonClass('default', 'lg')}>
-              <Sparkles size={20} /> {t.home.build}
-            </a>
-            <button type="button" className={buttonClass('outline', 'lg')} onClick={() => window.dispatchEvent(new Event('spotlight:open'))}>
-              <Search size={20} /> {t.home.lookUp}
-            </button>
-          </div>
-        </div>
-        <figure className="relative order-1 m-0 grid gap-3 lg:order-2">
-          {next?.cutout ? (
-            <Cutout src={next.cutout} alt={next.name} eager float ratio="4 / 3" sizes="(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px" className="mx-auto w-full max-w-[560px] max-lg:max-h-[min(22svh,172px)]" />
-          ) : (
-            <Photo src={next?.image} alt={next?.name ?? ''} tone="#16a34a" eager ratio="4 / 3" sizes="(max-width: 1024px) calc(100vw - 64px), 600px" className="w-full rounded-lg max-lg:!aspect-[2/1]" />
-          )}
-          <figcaption className="mx-auto w-full max-w-[460px]">
-            <NextMeal boot={boot} />
-          </figcaption>
-        </figure>
+    <section aria-labelledby="hero-title" className="front">
+      <Swell id="hero-title" text={t.front.title} lang={lang} className="front-title" />
+      {pick && (
+        <a href={`/food/${pick.slug}`} onClick={onLink} className="front-food" tabIndex={-1} aria-hidden>
+          <Cutout src={pick.cutout} eager shadow={false} ratio="5 / 3" sizes={PICK_SIZES} />
+        </a>
+      )}
+      <Suspense fallback={null}>
+        <Callouts front={boot.front} find={find} />
+      </Suspense>
+      <div ref={find} className="front-find glass">
+        <button type="button" onClick={() => window.dispatchEvent(new Event('spotlight:open'))}>
+          <Search size={20} />
+          <span>{t.home.find}</span>
+        </button>
+        <a href="#builder" className={buttonClass('default', 'lg')}>{t.front.plan}</a>
       </div>
     </section>
   );

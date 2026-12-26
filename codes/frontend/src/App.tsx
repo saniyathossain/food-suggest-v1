@@ -62,11 +62,10 @@ const chunks = [
   loadIconNames,
 ];
 
-/** Fetch every page's code once the first page is up, and start the smooth scroll. */
+/** Fetch every page's code once the first page is up. */
 function whenIdle(): void {
   const run = () => {
     chunks.forEach((load) => void load().catch(() => undefined));
-    void import('@/lib/smooth').then((module) => module.installSmoothScroll());
   };
   // After the page's own load plus a breath: a hundred chunk requests at first paint compete with the hero image and the first data call.
   const later = () => window.setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 4000 }) : run()), 2500);
@@ -98,7 +97,7 @@ function Screen({ boot, path }: { boot: Bootstrap; path: string }) {
   if (path === '/recipes') return <Recipes />;
   if (path === '/login') return <Auth mode="login" />;
   if (path === '/register') return <Auth mode="register" />;
-  if (path === '/forgot') return <Auth mode="forgot" />;
+  if (path === '/forgot') return <Auth mode="forgot" canMail={boot.can_mail} />;
   if (path === '/reset') return <Auth mode="reset" />;
   if (path === '/pricing') return <Pricing />;
   if (path === '/account' || path === '/welcome') return <Signed next={path}><Account boot={boot} welcome={path === '/welcome'} /></Signed>;

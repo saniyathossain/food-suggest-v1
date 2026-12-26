@@ -1,5 +1,5 @@
 // The food lookup's filters as one object that survives a reload and a visit elsewhere (localStorage, per device): the search words,
-// the food groups and kinds picked (several at once), the in-season and low-GI switches. A link with ?q= wins for the search words.
+// the food groups and kinds picked (several at once), the in-season and low-GI switches. A link with ?q= or ?season=now wins for that filter.
 import { useEffect, useState } from 'react';
 import { FOOD_SORTS, type FoodSort } from '@/lib/sorts';
 
@@ -31,8 +31,9 @@ function read(): FoodFilters {
 export function useFoodFilters(): [FoodFilters, (patch: Partial<FoodFilters>) => void, () => void] {
   const [filters, setFilters] = useState<FoodFilters>(() => {
     const saved = read();
-    const q = new URLSearchParams(location.search).get('q');
-    return q === null ? saved : { ...saved, q };
+    const asked = new URLSearchParams(location.search);
+    const q = asked.get('q');
+    return { ...saved, ...(q !== null && { q }), ...(asked.get('season') === 'now' && { inSeason: true }) };
   });
   useEffect(() => {
     try {

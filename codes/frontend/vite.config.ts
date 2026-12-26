@@ -82,7 +82,6 @@ export default defineConfig({
       'class-variance-authority',
       'motion',
       'motion/react',
-      'lenis',
       'recharts',
       'get-nonce',
       '@hugeicons/react',

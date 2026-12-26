@@ -4,7 +4,6 @@
 // Every line is general guidance from the pages named under it; a doctor or health worker knows the baby.
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
-import { cn } from '@/lib/utils';
 
 export const STAGE_AGES = [0, 6, 9, 12] as const;
 const KEYS = ['birth', 'six', 'nine', 'twelve'] as const;
@@ -21,7 +20,7 @@ export function BabyStages({ age, onPick }: { age: number | null; onPick: (age: 
           <p className="max-w-[60ch] text-footnote text-muted-foreground">{t.baby.stagesLead}</p>
         </div>
         {age !== null && (
-          <button type="button" onClick={() => onPick(null)} className="press h-8 rounded-full border px-3 text-footnote font-semibold hover:bg-accent">
+          <button type="button" onClick={() => onPick(null)} className="key press h-8 rounded-full px-3 text-footnote font-semibold">
             {t.baby.showAll}
           </button>
         )}
@@ -33,7 +32,7 @@ export function BabyStages({ age, onPick }: { age: number | null; onPick: (age: 
           const on = age === from;
           return (
             <li key={key}>
-              <button type="button" aria-pressed={on} onClick={() => onPick(on ? null : from)} className={cn('chip press !grid h-full w-full !min-h-0 content-start justify-items-start gap-1.5 !rounded-2xl !p-3.5 text-start !whitespace-normal', on && 'chip-on-card')}>
+              <button type="button" aria-pressed={on} onClick={() => onPick(on ? null : from)} className="well press grid h-full w-full cursor-pointer content-start justify-items-start gap-1.5 p-3.5 text-start">
                 <span className="flex items-center gap-2 text-footnote font-bold text-primary">
                   <span className="grid size-6 place-items-center rounded-full bg-primary-soft tabular-nums">{num(index + 1)}</span>
                   {stage.age}

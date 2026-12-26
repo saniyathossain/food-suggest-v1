@@ -46,7 +46,7 @@ function GatewayCard({ admin, gateway, onSaved }: { admin: Admin; gateway: Gatew
   };
   const id = (name: string) => `gw-${gateway.slug}-${name}`;
   return (
-    <article className="grid gap-4 rounded-3xl border bg-card p-5">
+    <article className="grid gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-wrap items-center gap-3">
         <span className="pastel grid size-11 place-items-center [--tile:var(--tint-butter)]"><Wallet size={20} /></span>
         <div className="grid">

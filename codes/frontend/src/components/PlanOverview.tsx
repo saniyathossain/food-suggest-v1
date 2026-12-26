@@ -77,19 +77,19 @@ export function PlanOverview({ draft }: { draft: Profile }) {
       </div>
       <div className="promo grid gap-4 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="grid gap-2">
-          <p className="flex items-center gap-2 text-title-3 font-bold text-white"><Lock size={18} /> {t.overview.fullTitle}</p>
-          <ul className="grid gap-1 text-subhead text-white/90 sm:grid-cols-2">
+          <p className="flex items-center gap-2 text-title-3 font-bold"><Lock size={18} /> {t.overview.fullTitle}</p>
+          <ul className="grid gap-1 text-subhead text-muted-foreground sm:grid-cols-2">
             {t.overview.fullList.split('|').map((line) => (
               <li key={line} className="flex gap-2"><Check size={16} className="mt-1 shrink-0" /> {line}</li>
             ))}
           </ul>
-          <p className="text-footnote text-white/80">{t.overview.kept}</p>
+          <p className="text-footnote text-muted-foreground">{t.overview.kept}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <a href="/register?next=/plan" onClick={onLink} className={buttonClass('default', 'lg')}>
             <Sparkles size={18} /> {t.overview.signUp}
           </a>
-          <a href="/login?next=/plan" onClick={onLink} className="press inline-flex h-12 items-center rounded-full border border-white/70 px-5 text-callout font-semibold text-white hover:bg-white/10">
+          <a href="/login?next=/plan" onClick={onLink} className="press inline-flex h-12 items-center key rounded-full px-5 text-callout font-semibold">
             {t.auth.signIn}
           </a>
         </div>

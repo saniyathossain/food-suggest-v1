@@ -31,7 +31,7 @@ export function FoodPicker({ foods, verdicts, onAdd, onClose }: Props) {
         </button>
       </div>
       {!chosen && (
-        <ul className="grid max-h-80 gap-1 overflow-y-auto overscroll-contain sm:grid-cols-2" data-lenis-prevent>
+        <ul className="grid max-h-80 gap-1 overflow-y-auto overscroll-contain sm:grid-cols-2">
           {shown.map((food) => (
             <li key={food.slug}>
               <button type="button" onClick={() => setChosen(food)} className="press flex w-full items-center gap-3 rounded-xl p-2 text-start hover:bg-accent">
