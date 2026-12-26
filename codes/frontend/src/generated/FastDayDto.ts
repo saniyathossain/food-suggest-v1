@@ -20,4 +20,9 @@ sehri_ends: string | null, fajr: string | null, iftar: string | null,
 /**
  * the same moments with their offset
  */
-sehri_at: string | null, iftar_at: string | null, };
+sehri_at: string | null, iftar_at: string | null, 
+/**
+ * when the water count of the night before this fast ends: with sehri, or at noon where its time is not known.
+ * Without an offset ("2027-02-09T12:00:00") it is by the device's own clock, as no place was chosen
+ */
+water_ends: string, };

@@ -77,7 +77,18 @@ Built 2026-12-26, with these changes to the list below:
 - Needs new content: only 4 snack and 6 drink recipes exist. Add about 8: chola without deep frying, doi-chira, fruit chaat, dal soup, egg and vegetable sehri, oats sehri, sugar-free lebu pani, light khichuri.
 - `fried-snacks`, `jilapi`, `rooh-afza` and sweet sherbet appear only under "now and then", each with a swap.
 
-## Step 4: water and meal log
+## Step 4: water and meal log (built 2026-12-26)
+Built as below, on the private instance (port 8110). What differs or was added:
+- The server names the moment a night's count ends, for every day of the fast: `FastDayDto.water_ends` (end of suhoor; noon where that time is not known;
+  without a place noon has no offset and means the device's own clock). `lib/glasses.ts` keeps the count with that moment, so it also holds offline and
+  on a page left open. The day before the first fast runs on until its suhoor ends; after the last suhoor a day ends at midnight again.
+- "District" is any place of the world by now, and its own clock counts, not the device's.
+- The caution about kidney and heart disease stands beside the goal all year, for everybody, not only in Ramadan.
+- My meals: on a day of the fast suhoor, iftar and dinner, with the other three one press away for someone who does not fast that day; on any other
+  day the usual four, with suhoor and iftar one press away (voluntary fasts). A meal that has something logged always shows.
+- Migration 0080. `PersonalPlanDto` carries `place`, `time_method` and `night`.
+- Not built: the count of water for the night before a voluntary fast (it still ends at midnight). Water is on the device only, as before.
+
 - While Ramadan mode is on and a district is known, the water day turns over at the end of sehri, not at midnight. Without a district it turns over at noon.
 - Goal stays 8 for now. WHO's regional page says at least 10 glasses; the reviewer decides. Beside it: "Kidney or heart disease? Follow your doctor's limit."
 - `meal_logs.meal` CHECK and its enum gain `sehri` and `iftar`.

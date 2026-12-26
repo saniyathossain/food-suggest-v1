@@ -1,4 +1,4 @@
-// My meals: a day's own plan. Four meals, each with foods added by search or taken from what the plan suggests, a portion in grams,
+// My meals: a day's own plan. Four meals (suhoor, iftar and dinner on a day of the fast the plan follows), each with foods added by search or taken from what the plan suggests, a portion in grams,
 // and the calories and nutrients adding up live against the day's reference (the meal log API; tier feature meal_log). A food the
 // person's conditions say to avoid carries its red dot in the picker. Nothing here is advice: the reference is a typical adult's.
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -11,15 +11,28 @@ import { EmptyState } from '@/components/journey/EmptyState';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageBones } from '@/components/kit/routeskeleton';
 import { toast } from '@/components/kit/toast';
-import { ArrowLeft, ChevronRight, ListChecks } from '@/components/icons/page';
+import { ArrowLeft, ChevronRight, ListChecks, Plus } from '@/components/icons/page';
 import { endpoints, send, useResource } from '@/lib/api';
 import { feature, useAuth } from '@/lib/auth';
+import { usePlanFasting } from '@/lib/fasting';
 import { useI18n } from '@/lib/i18n';
 import { navigate } from '@/lib/router';
 import type { DayLog, FoodSearch, MealTime, Person, PersonalPlan, Verdict } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-const MEALS: MealTime[] = ['breakfast', 'lunch', 'snack', 'dinner'];
+const MEALS: MealTime[] = ['sehri', 'breakfast', 'lunch', 'snack', 'iftar', 'dinner'];
+const USUAL: MealTime[] = ['breakfast', 'lunch', 'snack', 'dinner'];
+const FASTING: MealTime[] = ['sehri', 'iftar', 'dinner'];
+
+/** The meals of a day: a fast's own or the usual ones; the others join once something is logged there or they are asked for. */
+function useMeals(plan: PersonalPlan | undefined, day: DayLog | null, date: string) {
+  const { data: fasting, loading } = usePlanFasting(plan);
+  const [opened, setOpened] = useState<string | null>(null);
+  const fasts = fasting?.days.some((row) => row.day === date) ?? false;
+  const own = fasts ? FASTING : USUAL;
+  const meals = MEALS.filter((meal) => own.includes(meal) || opened === date || day?.entries.some((entry) => entry.meal === meal));
+  return { meals, fasts, loading, more: meals.length < MEALS.length ? () => setOpened(date) : null };
+}
 
 function useDay(profile: number | null, date: string) {
   const { lang } = useI18n();
@@ -77,8 +90,10 @@ export default function Planner() {
       .catch(() => setPeople([]));
   }, [auth.status, lang]);
   const { data: foods } = useResource<FoodSearch[]>(endpoints.foods(lang, '', ''));
-  const { data: plan } = useResource<PersonalPlan>(chosen !== null ? `/api/v1/me/plan?profile=${chosen}&lang=${lang}` : null);
+  const { data: plan, loading: planning } = useResource<PersonalPlan>(chosen !== null ? `/api/v1/me/plan?profile=${chosen}&lang=${lang}` : null);
   const { day, failed, load } = useDay(allowed ? chosen : null, date);
+  const { meals, fasts, loading, more } = useMeals(plan, day, date);
+  const ready = day !== null && !planning && !loading;
   const bySlug = useMemo(() => new Map((foods ?? []).map((food) => [food.slug, food])), [foods]);
   const verdicts = useMemo(() => {
     const map = new Map<string, Verdict>();
@@ -126,14 +141,19 @@ export default function Planner() {
       )}
       {people.length > 0 && !allowed && <UpgradeCard text={t.planner.upgrade} />}
       {allowed && failed && <ErrorBox />}
-      {allowed && chosen !== null && !day && !failed && <PageBones shape="plan" />}
-      {allowed && day && (
+      {allowed && chosen !== null && !ready && !failed && <PageBones shape="plan" />}
+      {allowed && ready && (
         <>
           <DayTotals day={day} />
           <div className="grid items-start gap-5 lg:grid-cols-2">
-            {MEALS.map((meal, index) => (
+            {meals.map((meal, index) => (
               <MealCard key={meal} meal={meal} entries={day.entries.filter((entry) => entry.meal === meal)} foods={foods ?? []} verdicts={verdicts} suggestions={suggest(index)} onAdd={add} onRemove={remove} />
             ))}
+            {more && (
+              <button type="button" onClick={more} className="press inline-flex min-h-11 w-fit items-center gap-2 rounded-2xl px-4 py-2 text-start text-subhead font-semibold text-primary hover:bg-primary-soft">
+                <Plus size={17} className="shrink-0" /> {fasts ? t.planner.notFasting : t.planner.alsoFasting}
+              </button>
+            )}
           </div>
         </>
       )}

@@ -3,7 +3,7 @@
 import { endpoints, useResource } from '@/lib/api';
 import { useMinute } from '@/lib/countdown';
 import { digits, useI18n } from '@/lib/i18n';
-import type { FastEvent, Fasting, Lang, NightRule } from '@/lib/types';
+import type { FastEvent, Fasting, Lang, NightRule, PersonalPlan } from '@/lib/types';
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -11,11 +11,17 @@ const DAY = 86_400_000;
 const HOME = 'Asia/Dhaka';
 
 export type PlaceRules = Readonly<{ place: string; method: string | null; night: NightRule | null }>;
-export const NOWHERE: PlaceRules = { place: '', method: null, night: null };
+const NOWHERE: PlaceRules = { place: '', method: null, night: null };
 
 export function useFasting(ask: PlaceRules, wanted: boolean) {
   const { lang } = useI18n();
   return useResource<Fasting | null>(wanted ? endpoints.fasting(lang, ask) : null);
+}
+
+/** The fast a person's plan follows, for their own place; nothing is asked for while the plan follows none. */
+export function usePlanFasting(plan: PersonalPlan | undefined) {
+  const ask = plan ? { place: plan.place ?? '', method: plan.time_method, night: plan.night } : NOWHERE;
+  return useFasting(ask, plan?.plan.mode?.kind === 'religious_fast');
 }
 
 /** Minutes a moment such as "2027-02-09T05:18:00-05:00" is ahead of UTC. */

@@ -2,20 +2,17 @@
 import { GlassWater } from '@/components/icons/page';
 import { Water } from '@/components/kit/fact';
 import { toast } from '@/components/kit/toast';
+import { GOAL, useGlasses } from '@/lib/glasses';
 import { useI18n } from '@/lib/i18n';
-import { setPrefs, usePrefs } from '@/lib/prefs';
+import type { Fasting } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-const GOAL = 8;
-
-export function WaterWidget({ className }: { className?: string | undefined }) {
+export function WaterWidget({ className, fasting }: { className?: string | undefined; fasting: Fasting | null | undefined }) {
   const { t, num } = useI18n();
-  const { water } = usePrefs();
-  const today = new Date().toDateString();
-  const count = water.day === today ? water.glasses : 0;
+  const { count, keep } = useGlasses(fasting);
   const log = (index: number) => {
     const glasses = index + 1 === count ? index : index + 1;
-    setPrefs({ water: { day: today, glasses } });
+    keep(glasses);
     if (glasses > count) toast(`${num(glasses)} / ${num(GOAL)} ${t.widget.glasses}`);
   };
   return (

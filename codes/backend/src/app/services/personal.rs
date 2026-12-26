@@ -239,5 +239,15 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
     };
     let country = place.map_or(person.profile.country.as_str(), |item| item.country_code.as_str());
     let fasting = fasting::notice(&index, country, &facts, taking_names(&index, person, brands), &today());
-    Ok(PersonalPlanDto { profile_id: person.profile.id, plan, alternatives, medication, limited, fasting })
+    Ok(PersonalPlanDto {
+        profile_id: person.profile.id,
+        plan,
+        alternatives,
+        medication,
+        limited,
+        fasting,
+        place: person.profile.place.clone(),
+        time_method: person.profile.time_method.clone(),
+        night: person.profile.night_rule,
+    })
 }

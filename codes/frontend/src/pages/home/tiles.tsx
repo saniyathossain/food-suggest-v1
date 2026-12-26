@@ -5,12 +5,11 @@ import { useState, type CSSProperties } from 'react';
 import { Plus } from '@/components/icons/page';
 import { FruitPicture, FruitTile } from '@/components/kit/fruittile';
 import { useMealClock } from '@/components/NextMeal';
+import { GOAL, useGlasses } from '@/lib/glasses';
 import { useI18n } from '@/lib/i18n';
 import { pickForToday } from '@/lib/plan';
-import { setPrefs, usePrefs } from '@/lib/prefs';
-import type { Bootstrap, FoodSearch } from '@/lib/types';
+import type { Bootstrap, Fasting, FoodSearch } from '@/lib/types';
 
-const GOAL = 8;
 const NAMED = 2;
 /** the member's largest picture, preloaded by the server with exactly these sizes (backend services/home.rs) */
 const MEAL_SIZES = '(max-width: 640px) 270px, (max-width: 1024px) calc(100vw - 64px), 600px';
@@ -100,22 +99,22 @@ export function RecipesTile({ boot, food }: { boot: Bootstrap; food: FoodSearch 
   );
 }
 
-export function WaterTile({ food }: { food: FoodSearch | undefined }) {
+/** `fasting`: the fast the plan follows, null without one, undefined while it is not known. */
+export function WaterTile({ food, fasting }: { food: FoodSearch | undefined; fasting: Fasting | null | undefined }) {
   const { t, num } = useI18n();
-  const { water } = usePrefs();
+  const { count, keep, night } = useGlasses(fasting);
   const [poured, setPoured] = useState(false);
-  const today = new Date().toDateString();
-  const count = water.day === today ? water.glasses : 0;
   const pour = () => {
     setPoured(true);
-    setPrefs({ water: { day: today, glasses: Math.min(GOAL, count + 1) } });
+    keep(count + 1);
   };
   return (
     <FruitTile
       name="water"
       fruit="water"
-      title={t.front.water}
-      note={t.front.waterNote.replace('{n}', num(count)).replace('{goal}', num(GOAL))}
+      title={night ? t.front.waterNight : t.front.water}
+      note={(night ? t.front.waterNightNote : t.front.waterNote).replace('{n}', num(count)).replace('{goal}', num(GOAL))}
+      care={t.front.waterLimit}
       picture={
         <>
           <span aria-hidden className="fruit-level" data-poured={poured ? '' : undefined} style={{ '--level': count / GOAL } as CSSProperties}><i key={count} /></span>

@@ -12,6 +12,8 @@ use crate::app::support::zone::Zone;
 
 /// How far one correction may move the first day: the moon moves it by a day, so more than this is a typing mistake.
 const MOST_DAYS_MOVED: i64 = 3;
+/// A night's water count ends here when the end of sehri is not known: nobody who fasts drinks around noon.
+const NOON: &str = "12:00";
 
 /// A season with the mode it belongs to and its last day.
 #[derive(Debug, Clone)]
@@ -68,6 +70,12 @@ pub fn current<'snapshot>(index: &CatalogIndex<'snapshot>, country: &str, today:
         .min_by(|left, right| left.season.first_day.cmp(&right.season.first_day))
 }
 
+/// The moment the water of the night before a fast is counted up to. Midnight would cut that night in two.
+fn water_ends(day: &str, place: Option<&FastPlace<'_>>, sehri_at: Option<&str>) -> String {
+    let noon = || place.and_then(|item| item.zone.unix(day, NOON).map(|at| item.zone.wall(at).at));
+    sehri_at.map(str::to_owned).or_else(noon).unwrap_or_else(|| format!("{day}T{NOON}:00"))
+}
+
 /// Every day of the season with its times, where there are any.
 fn days(season: &Season<'_>, place: Option<&FastPlace<'_>>, table: &Table) -> Vec<(FastDayDto, Option<DayTimes>)> {
     (0..season.season.days)
@@ -81,6 +89,7 @@ fn days(season: &Season<'_>, place: Option<&FastPlace<'_>>, table: &Table) -> Ve
                 fajr: shown.as_ref().map(|row| row.fajr.clone()),
                 iftar: shown.as_ref().map(|row| row.iftar.clone()),
                 sehri_at: shown.as_ref().map(|row| row.sehri_at.clone()),
+                water_ends: water_ends(&day, place, shown.as_ref().map(|row| row.sehri_at.as_str())),
                 iftar_at: shown.map(|row| row.iftar_at),
                 day,
             };

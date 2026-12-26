@@ -653,18 +653,25 @@ impl LabKind {
 #[sea_orm(rs_type = "String", db_type = "Text")]
 #[serde(rename_all = "snake_case")]
 pub enum MealTime {
+    /// the meal before a fast
+    #[sea_orm(string_value = "sehri")]
+    Sehri,
     #[sea_orm(string_value = "breakfast")]
     Breakfast,
     #[sea_orm(string_value = "lunch")]
     Lunch,
     #[sea_orm(string_value = "snack")]
     Snack,
+    /// the meal that ends a fast
+    #[sea_orm(string_value = "iftar")]
+    Iftar,
     #[sea_orm(string_value = "dinner")]
     Dinner,
 }
 
 impl MealTime {
-    pub const ALL: [Self; 4] = [Self::Breakfast, Self::Lunch, Self::Snack, Self::Dinner];
+    /// in the order of a day
+    pub const ALL: [Self; 6] = [Self::Sehri, Self::Breakfast, Self::Lunch, Self::Snack, Self::Iftar, Self::Dinner];
 }
 
 /// A number a day is measured by: energy and three nutrients to stay under, five to reach.

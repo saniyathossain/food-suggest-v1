@@ -333,6 +333,10 @@ pub struct PersonalPlanDto {
     pub limited: LimitedDto,
     /// a fast is near and this person should see a doctor first; None = nothing to say
     pub fasting: Option<crate::app::dtos::mode::FastingNoticeDto>,
+    /// what this person's fasting times are asked for by, as in `PersonDto`
+    pub place: Option<String>,
+    pub time_method: Option<String>,
+    pub night: Option<NightRule>,
 }
 
 // ---- admin ----------------------------------------------------------------------------------------------------------

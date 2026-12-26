@@ -3,10 +3,15 @@ import type { FastingNoticeDto } from "./FastingNoticeDto";
 import type { LimitedDto } from "./LimitedDto";
 import type { MealOptionsDto } from "./MealOptionsDto";
 import type { MedicationReportDto } from "./MedicationReportDto";
+import type { NightRule } from "./NightRule";
 import type { PlanDto } from "./PlanDto";
 
 export type PersonalPlanDto = { profile_id: number, plan: PlanDto, alternatives: Array<MealOptionsDto>, medication: MedicationReportDto | null, limited: LimitedDto, 
 /**
  * a fast is near and this person should see a doctor first; None = nothing to say
  */
-fasting: FastingNoticeDto | null, };
+fasting: FastingNoticeDto | null, 
+/**
+ * what this person's fasting times are asked for by, as in `PersonDto`
+ */
+place: string | null, time_method: string | null, night: NightRule | null, };

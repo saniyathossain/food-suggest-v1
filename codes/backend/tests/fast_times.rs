@@ -84,6 +84,23 @@ fn the_view_numbers_the_days_and_leaves_an_unpublished_one_empty() {
 }
 
 #[test]
+fn a_nights_water_ends_with_sehri_and_not_at_midnight() {
+    let data = snapshot(2);
+    let index = CatalogIndex::new(&data, Locale::En);
+    let season = fast_times::current(&index, "BD", "2027-02-09").expect("season");
+    let row = dhaka();
+    let place = FastPlace::new(&index, &row, &Wish::default());
+    let ends = |place: Option<&FastPlace<'_>>| -> Vec<String> {
+        let times = table(&[time("2027-02-09", "05:18", "17:52")]);
+        fast_times::view(&index, &season, place, &times, &now("2027-02-09", 0)).days.into_iter().map(|day| day.water_ends).collect()
+    };
+    // the second day has no published time, so noon of the place stands in for it
+    assert_eq!(ends(place.as_ref()), ["2027-02-09T05:18:00+06:00", "2027-02-10T12:00:00+06:00"]);
+    // without a place: noon by the device's own clock
+    assert_eq!(ends(None), ["2027-02-09T12:00:00", "2027-02-10T12:00:00"]);
+}
+
+#[test]
 fn the_modes_meals_take_the_next_times() {
     let data = snapshot(3);
     let index = CatalogIndex::new(&data, Locale::En);

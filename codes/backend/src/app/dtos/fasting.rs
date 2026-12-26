@@ -37,6 +37,9 @@ pub struct FastDayDto {
     /// the same moments with their offset
     pub sehri_at: Option<String>,
     pub iftar_at: Option<String>,
+    /// when the water count of the night before this fast ends: with sehri, or at noon where its time is not known.
+    /// Without an offset ("2027-02-09T12:00:00") it is by the device's own clock, as no place was chosen
+    pub water_ends: String,
 }
 
 /// A sehri or iftar still to come.

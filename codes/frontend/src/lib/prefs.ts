@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { FastingChoiceInput, Lang, Profile, ThemeMode } from './types';
 
-export interface Prefs { lang: Lang; theme: ThemeMode; profile: Profile | null; water: { day: string; glasses: number }; fasting: FastingChoiceInput }
+export interface Prefs { lang: Lang; theme: ThemeMode; profile: Profile | null; water: { until: number; glasses: number }; fasting: FastingChoiceInput }
 
 const KEY = 'pathya.prefs';
 export const NO_FASTING: FastingChoiceInput = { place: null, method: null, night: null, madhab: null, fasts: [] };
@@ -17,12 +17,19 @@ function withPlace(saved: Prefs): Prefs {
   return { ...saved, fasting: { ...NO_FASTING, ...moved(saved.fasting) }, profile: saved.profile && moved(saved.profile) };
 }
 
+/** A count of water used to be saved with its day; now it carries the moment it ends. */
+function withWaterEnd(saved: Prefs): Prefs {
+  const { day, until, glasses } = saved.water as Prefs['water'] & { day?: string };
+  if (day === undefined) return saved;
+  return { ...saved, water: { until: until ?? (day === new Date().toDateString() ? new Date().setHours(24, 0, 0, 0) : 0), glasses } };
+}
+
 function load(): Prefs {
   // a first visit speaks the device's language (public/theme.js set it before first paint)
-  const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { day: '', glasses: 0 }, fasting: NO_FASTING };
+  const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { until: 0, glasses: 0 }, fasting: NO_FASTING };
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? withPlace({ ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) }) : fallback;
+    return raw ? withWaterEnd(withPlace({ ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) })) : fallback;
   } catch {
     return fallback;
   }

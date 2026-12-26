@@ -15,7 +15,7 @@ import { FoodThumb } from '@/components/FoodRow';
 import { ownMeals, useNextSlot } from '@/components/NextMeal';
 import { endpoints, useResource } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { NOWHERE, useFasting } from '@/lib/fasting';
+import { usePlanFasting } from '@/lib/fasting';
 import { nextMealOf } from '@/lib/fastmenu';
 import { clock, digits, useI18n } from '@/lib/i18n';
 import { useLean } from '@/lib/lean';
@@ -287,8 +287,9 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
     const dish = nextMealOf(plan?.plan.menu, slot.slug)?.dishes.find((item) => item.part !== 'drink' && (item.cutout ?? item.image) !== null);
     return dish ? { ...slot, image: dish.image, cutout: dish.cutout } : slot;
   });
+  const { data: fasting } = usePlanFasting(plan);
+  const noFast = Boolean(planError) || (plan !== undefined && plan.plan.mode?.kind !== 'religious_fast');
   // during the fast without a place there are no meal times to show, and the everyday ones would be wrong
-  const { data: fasting } = useFasting(NOWHERE, plan?.plan.mode?.kind === 'religious_fast' && own.length === 0);
   const needsPlace = typeof fasting?.today === 'number' && own.length === 0;
   const meals = plan ? (own.length > 0 ? own : plan.plan.meals.map((meal) => ({ slug: meal.slug, name: meal.name, time: meal.time }))) : undefined;
   const mine = plan?.plan.foods.recommended;
@@ -308,7 +309,7 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
       <div ref={tiles} className="fruit-grid" data-for="member" role="group" aria-label={t.dash.report}>
         {needsPlace ? <PlaceTile picture={next} /> : <MealTile boot={boot} own={own} plate={plate} eager />}
         <SeasonTile boot={boot} foods={foods} food={pictures.season} />
-        <WaterTile food={pictures.water} />
+        <WaterTile food={pictures.water} fasting={noFast ? null : fasting} />
         <DayTile food={pictures.day} />
       </div>
       {plan && <PlanTrio boot={boot} plan={plan} />}

@@ -3,4 +3,4 @@
 /**
  * Which meal of the day a logged food belongs to.
  */
-export type MealTime = "breakfast" | "lunch" | "snack" | "dinner";
+export type MealTime = "sehri" | "breakfast" | "lunch" | "snack" | "iftar" | "dinner";

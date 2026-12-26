@@ -92,6 +92,17 @@ fn totals_meals_and_meters_add_up() {
 }
 
 #[test]
+fn a_fasting_days_meals_are_counted_in_their_place() {
+    let data = snapshot();
+    let index = CatalogIndex::new(&data, Locale::En);
+    let day = meals::day(&index, 1, "2027-02-09", &[log(1, 1, None, "2027-02-09", MealTime::Iftar, 200), log(2, 1, None, "2027-02-09", MealTime::Sehri, 100)]);
+    let eaten: Vec<(MealTime, f32)> = day.meals.iter().filter(|item| item.entries > 0).map(|item| (item.meal, item.kcal)).collect();
+    assert_eq!(eaten, [(MealTime::Sehri, 130.0), (MealTime::Iftar, 260.0)]);
+    assert_eq!((day.meals.len(), day.totals.kcal), (6, Some(390.0)));
+    assert_eq!(serde_json::to_value(MealTime::ALL).expect("json"), json!(["sehri", "breakfast", "lunch", "snack", "iftar", "dinner"]));
+}
+
+#[test]
 fn a_passed_limit_is_flagged() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
