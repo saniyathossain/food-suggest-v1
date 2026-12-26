@@ -1,6 +1,6 @@
 // Glyphs only lazy pages draw (see index.tsx for the split): importing them from here keeps them out of the first bundle.
 import {
-  AlertCircleIcon, BanIcon, CheckIcon, ArrowLeft01Icon, ArrowRight01Icon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, CheckListIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, PillIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, ChefHatIcon, UserMultipleIcon, ArrowUpDownIcon, FilterHorizontalIcon, ListViewIcon,
+  AlertCircleIcon, BanIcon, CheckIcon, ArrowLeft01Icon, ArrowRight01Icon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, CheckListIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, PillIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, ChefHatIcon, UserMultipleIcon, ArrowUpDownIcon, FilterHorizontalIcon, ListViewIcon, Logout01Icon,
 } from '@hugeicons/core-free-icons';
 import { animated } from '@/components/icons/animated';
 import { iconly } from '@/components/icons/iconly';
@@ -35,6 +35,7 @@ export const ListRows = /* @__PURE__ */ icon(ListViewIcon, 'ListRows');
 export const ChefHat = /* @__PURE__ */ icon(ChefHatIcon, 'ChefHat');
 export const People = /* @__PURE__ */ icon(UserMultipleIcon, 'People');
 export const Wallet = /* @__PURE__ */ icon(Wallet02Icon, 'Wallet');
+export const LogOut = /* @__PURE__ */ icon(Logout01Icon, 'LogOut');
 export const CreditCard = /* @__PURE__ */ icon(CreditCardIcon, 'CreditCard');
 export const ShieldKey = /* @__PURE__ */ icon(ShieldKeyIcon, 'ShieldKey');
 export const Users = /* @__PURE__ */ icon(UserGroupIcon, 'Users');

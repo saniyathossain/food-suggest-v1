@@ -42,7 +42,7 @@ export function Billing({ me }: { me: Me }) {
   }, [result]);
   const message = result === 'review' ? t.billing.submitted : result ? t.billing.result[result] : '';
   return (
-    <section className="grid gap-4" aria-labelledby="billing-title">
+    <section id="billing" className="grid gap-4" aria-labelledby="billing-title">
       <h2 id="billing-title" className="flex items-center gap-2 text-headline"><Wallet size={18} /> {t.billing.title}</h2>
       {message && (
         <p role="status" className={cn('pastel p-4 text-subhead font-semibold', result === 'paid' ? '[--tile:var(--tint-mint)]' : result === 'failed' ? '[--tile:var(--tint-blush)]' : '[--tile:var(--tint-butter)]')}>
@@ -56,7 +56,7 @@ export function Billing({ me }: { me: Me }) {
             <p className="text-title-1 font-extrabold tracking-tight">{me.tier.name}</p>
             {me.tier_expires_on && <p className="text-subhead opacity-80">{t.billing.until.replace('{day}', digits(me.tier_expires_on, lang))}</p>}
           </div>
-          <Button onClick={() => navigate('/pricing')} className="w-fit">{t.billing.renew}</Button>
+          <Button onClick={() => navigate('/pricing')} className="w-fit">{me.tier.is_default ? t.tiers.upgrade : t.billing.renew}</Button>
         </div>
         <div className="surface grid content-start gap-2 rounded-xl p-4 sm:p-5">
           <p className="text-footnote font-semibold text-muted-foreground">{t.billing.history}</p>

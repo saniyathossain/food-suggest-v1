@@ -107,6 +107,10 @@ card, `.hero-shot` on the page, `lib/router.ts`).
   the arc in the plan's header.
 - `FastMenu`, `MenuMealColumn` (`components/plan/`, `menu.css`): three meals on one pane, parted by a hairline, their rows level with each other. A
   dish is its picture and its name; under it what to go light on and what else would do.
+- `AccountMenu` (`components/AccountMenu.tsx`): the menu under the round picture, on every width: who is signed in, each part of the account by its
+  own link (`/account?tab=medicines|history|billing`), Admin for staff, Sign out last. Signing out never needs another page.
+- `PersonForm` parts (`components/account/PersonParts.tsx`, `account.css`): name of the part on the left, its fields on the right. The save bar
+  comes up when something has changed and stays in reach above the phone's dock.
 - `Swell` (`kit/swell.tsx`): the hero headline.
 - `surface` pane, `tile` icon square, `TintCard` one-hue card with a chart, `seg` segmented control, `chip`, `data-table`.
 

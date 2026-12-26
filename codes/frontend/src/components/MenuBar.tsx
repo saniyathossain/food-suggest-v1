@@ -1,9 +1,10 @@
 // The top bar: one row that lies open on the page and turns to liquid glass once the page moves under it (styles/fruit.css). On a phone
 // the links fold into a sheet that drops from the bar. Brand, the main links, the Conditions menu (Radix, its own chunk, loaded after first paint), Spotlight, the clock,
-// language and theme.
+// language and theme, and the account menu under the round picture.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ListChecks, Pill } from '@/components/icons/page';
-import { Book, CalendarDays, ChevronDown, Home, KeyRound, LayoutGrid, Menu, Moon, Close, Scale, Search, UserRound, Utensils, type AppIcon } from '@/components/icons';
+import { Book, CalendarDays, ChevronDown, Home, LayoutGrid, Menu, Moon, Close, Scale, Search, Utensils, type AppIcon } from '@/components/icons';
+import { AccountLink } from '@/components/AccountLink';
 import { LiquidPill, useLiquid } from '@/components/kit/liquid';
 import { LanguageButton, PreferenceButtons } from '@/components/Preferences';
 import { iconButtonClass } from '@/components/ui/button-styles';
@@ -14,6 +15,7 @@ import { sectionOf } from '@/lib/section';
 import type { Bootstrap } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+const AccountMenu = lazy(() => import('@/components/AccountMenu'));
 const ConditionsMenu = lazy(() => import('@/components/ConditionsMenu'));
 const MenuSheet = lazy(() => import('@/components/MenuSheet').then((module) => ({ default: module.MenuSheet })));
 
@@ -101,17 +103,10 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
         </button>
         <LanguageButton className="hidden @min-[320px]/bar:max-xl:grid" />
         <PreferenceButtons className="max-xl:hidden" />
-        {auth.me && ['super_admin', 'admin', 'editor', 'medical_reviewer'].includes(auth.me.role) && (
-          <a href="/admin" onClick={onLink} aria-label={t.nav.admin} title={t.nav.admin} aria-current={path.startsWith('/admin') ? 'page' : undefined} className={cn(iconButtonClass('md', 'ghost'), 'max-xl:hidden aria-[current=page]:text-primary')}>
-            <KeyRound size={19} />
-          </a>
-        )}
-        {auth.status === 'in' ? (
-          <a href="/account" onClick={onLink} aria-label={t.auth.account} title={auth.me?.name ?? t.auth.account} aria-current={path === '/account' ? 'page' : undefined} className="press flex shrink-0 items-center gap-2.5 rounded-full pr-1">
-            <span className="grid size-10 place-items-center main-key rounded-full text-subhead font-bold">
-              {(auth.me?.name ?? '?').trim().charAt(0).toUpperCase() || <UserRound size={18} />}
-            </span>
-          </a>
+        {auth.me ? (
+          <Suspense fallback={<AccountLink name={auth.me.name} />}>
+            <AccountMenu me={auth.me} />
+          </Suspense>
         ) : (
           <a href={`/login?next=${encodeURIComponent(path)}`} onClick={onLink} className="press inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap main-key rounded-full px-4 text-subhead font-semibold">
             {t.auth.signIn}

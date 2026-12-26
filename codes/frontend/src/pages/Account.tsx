@@ -2,7 +2,7 @@
 // About & conditions, Medicines and History; then the plan and payments. Right after signing up it opens as the welcome steps: details first, then
 // medicines, then the plan.
 import { PageHead } from '@/components/kit/pagehead';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Billing } from '@/components/account/Billing';
 import { BloodPressureCard } from '@/components/account/BloodPressureCard';
 import { LabsPanel } from '@/components/account/LabsPanel';
@@ -12,29 +12,56 @@ import { UpgradeCard } from '@/components/account/Upgrade';
 import { WelcomeSteps } from '@/components/journey/WelcomeSteps';
 import { PageBones } from '@/components/kit/routeskeleton';
 import { toast } from '@/components/kit/toast';
-import { ChartLine, Pill, Plus, Users } from '@/components/icons/page';
+import { ChartLine, Lock, LogOut, Pill, Plus, Users } from '@/components/icons/page';
 import { UserRound } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { send } from '@/lib/api';
 import { confirmDialog } from '@/lib/confirm';
-import { feature, signOut, useAuth } from '@/lib/auth';
+import { feature, useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import { navigate } from '@/lib/router';
+import { leave } from '@/lib/signout';
 import type { Bootstrap, Person } from '@/lib/types';
-import { cn } from '@/lib/utils';
 
 type Tab = 'about' | 'medicines' | 'history';
+const TABS: Tab[] = ['about', 'medicines', 'history'];
+
+/** The part of the page the address asks for: ?tab=medicines, ?tab=history, ?tab=billing. */
+const asked = () => new URLSearchParams(window.location.search).get('tab');
+const tabOf = (word: string | null): Tab => TABS.find((item) => item === word) ?? 'about';
+const remember = (tab: Tab) => window.history.replaceState(window.history.state, '', tab === 'about' ? window.location.pathname : `${window.location.pathname}?tab=${tab}`);
+
+/** Follows the account menu's links while the page is already open, and brings the plan and payments into view when they are asked for. */
+function useAskedPart(ready: boolean, open: (tab: Tab) => void) {
+  useEffect(() => {
+    if (!ready) return;
+    const follow = () => {
+      if (asked() !== 'billing') return open(tabOf(asked()));
+      document.getElementById('billing')?.scrollIntoView({ block: 'start' });
+      remember('about');
+    };
+    if (asked()) follow();
+    window.addEventListener('pathya:navigate', follow);
+    return () => window.removeEventListener('pathya:navigate', follow);
+  }, [ready, open]);
+}
 
 export default function Account({ boot, welcome = false }: { boot: Bootstrap; welcome?: boolean }) {
-  const { t, lang } = useI18n();
+  const { t, lang, num } = useI18n();
   const { me } = useAuth();
   const prefs = usePrefs();
   const [people, setPeople] = useState<Person[] | null>(null);
   const [chosen, setChosen] = useState<number | 'new' | null>(null);
   const wanted = new URLSearchParams(window.location.search).get('medicine') ?? '';
-  const [tab, setTab] = useState<Tab>(wanted ? 'medicines' : 'about');
+  const [tab, setTab] = useState<Tab>(wanted ? 'medicines' : tabOf(asked()));
+  const [version, setVersion] = useState(0);
+  const dirty = useRef(false);
+  const onDirty = useCallback((now: boolean) => {
+    dirty.current = now;
+  }, []);
+  useAskedPart(Boolean(me && people) && !welcome, setTab);
   const load = useCallback(async () => {
     const rows = await send<Person[]>(`/api/v1/me/profiles?lang=${lang}`, 'GET');
     setPeople(rows);
@@ -58,6 +85,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
     toast(t.account.saved);
     await load();
     setChosen(id);
+    setVersion((now) => now + 1);
     if (welcome) setTab('medicines');
   };
   const remove = async () => {
@@ -65,6 +93,13 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
     await send(`/api/v1/me/profiles/${person.id}`, 'DELETE');
     setChosen(null);
     await load();
+  };
+  /** Another person's form opens in place of this one: what was typed and not saved would be lost. */
+  const choose = async (next: number | 'new') => {
+    if (next === chosen) return;
+    if (dirty.current && !(await confirmDialog({ title: t.account.leaveTitle, body: t.account.leaveBody, action: t.account.leaveAction }))) return;
+    setChosen(next);
+    if (next === 'new') setTab('about');
   };
   const tabs: { value: Tab; label: string }[] = [
     { value: 'about', label: t.account.about },
@@ -77,8 +112,8 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
         <div className="flex flex-wrap gap-2">
           {people.length > 0 && <Button onClick={() => navigate('/plan')}>{t.account.finish}</Button>}
           {!welcome && (
-            <Button variant="outline" onClick={() => void signOut().then(() => navigate('/'))}>
-              {t.auth.signOut}
+            <Button variant="outline" onClick={() => void leave(t.auth)}>
+              <LogOut size={18} /> {t.auth.signOut}
             </Button>
           )}
         </div>
@@ -90,29 +125,30 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
         </h2>
         <div className="flex flex-wrap gap-2">
           {people.map((row) => (
-            <button key={row.id} type="button" aria-pressed={chosen === row.id} onClick={() => setChosen(row.id)} className="chip press max-w-full gap-2 py-2 pl-2 pr-3.5">
+            <button key={row.id} type="button" aria-pressed={chosen === row.id} onClick={() => void choose(row.id)} className="chip press max-w-full gap-2 py-2 pl-2 pr-3.5">
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
                 <UserRound size={15} />
               </span>
               <span className="min-w-0 truncate">{row.name}</span> <span className="shrink-0 text-caption text-muted-foreground">{t.account.relation[row.relation]}</span>
             </button>
           ))}
-          <button type="button" disabled={full} aria-pressed={chosen === 'new'} onClick={() => { setChosen('new'); setTab('about'); }} className={cn('chip press gap-1.5', full && 'opacity-50')}>
-            <Plus size={15} /> {t.account.addPerson}
+          <button type="button" aria-pressed={chosen === 'new'} onClick={() => void choose('new')} className="chip press gap-1.5">
+            {full ? <Lock size={15} /> : <Plus size={15} />} {t.account.addPerson}
           </button>
         </div>
-        {full && chosen === 'new' && <UpgradeCard />}
+        {full && chosen === 'new' && <UpgradeCard text={t.account.familyFull.replace('{n}', num(cap))} />}
       </section>
-      {(person || chosen === 'new' || people.length === 0) && (
+      {(person || (chosen === 'new' && !full) || people.length === 0) && (
         <section className="surface grid grid-cols-[minmax(0,1fr)] gap-6 rounded-xl p-5 sm:p-7">
           {person && (
             <div className="min-w-0 max-w-full">
-              <Segmented label={t.account.profiles} value={tab} onChange={(value) => setTab(value as Tab)} options={tabs} />
+              <Segmented label={t.account.profiles} value={tab} onChange={(value) => { setTab(value); if (!welcome) remember(value); }} options={tabs} />
             </div>
           )}
-          {(tab === 'about' || !person) && (
-            <PersonForm key={person?.id ?? 'new'} boot={boot} me={me} person={chosen === 'new' ? null : seed} onSaved={(id) => void saved(id)} />
-          )}
+          {/* stays in the page behind the other tabs, so a look at the medicines does not lose what was typed */}
+          <div hidden={tab !== 'about' && person !== null}>
+            <PersonForm key={`${person?.id ?? 'new'}-${version}`} boot={boot} me={me} person={chosen === 'new' && people.length > 0 ? null : seed} onSaved={(id) => void saved(id)} onDirty={onDirty} />
+          </div>
           {person && tab === 'medicines' && (
             <>
               <h2 className="flex items-center gap-2 text-title-3 font-bold"><Pill size={20} /> {t.meds.title}</h2>

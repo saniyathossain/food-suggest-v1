@@ -74,10 +74,21 @@ export async function signUp(name: string, email: string, password: string, loca
   return me;
 }
 
-export async function signOut(): Promise<void> {
-  await send('/api/v1/auth/logout', 'POST').catch(() => undefined);
+/** False when the server could not end the session: it is still open, so the page must not say otherwise. */
+export async function signOut(): Promise<boolean> {
+  try {
+    await send('/api/v1/auth/logout', 'POST');
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 401)) return false;
+  }
   clearCache();
   set({ status: 'out', me: null });
+  return true;
+}
+
+/** Who sees the way to the admin pages (the server checks every admin request itself). */
+export function isStaff(me: Me | null): boolean {
+  return me !== null && ['super_admin', 'admin', 'editor', 'medical_reviewer'].includes(me.role);
 }
 
 /** A tier feature's value for the signed-in account: a count (-1 unlimited) or 1 / 0. */

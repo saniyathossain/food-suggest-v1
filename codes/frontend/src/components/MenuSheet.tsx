@@ -2,17 +2,21 @@
 // condition and admin. Esc and a tap outside close it.
 import { useEffect } from 'react';
 import { Icon, KeyRound } from '@/components/icons';
+import { LogOut } from '@/components/icons/page';
 import type { NavLink } from '@/components/MenuBar';
 import { Sparkles, UserRound } from '@/components/icons';
 import { Preferences } from '@/components/Preferences';
-import { useAuth } from '@/lib/auth';
+import { isStaff, useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { onLink, usePath } from '@/lib/router';
+import { leave } from '@/lib/signout';
 import { sectionOf } from '@/lib/section';
 import type { Bootstrap } from '@/lib/types';
 import { tone } from '@/lib/utils';
 
 const row = 'press flex min-h-12 items-center gap-3 rounded-lg px-3 text-callout font-semibold transition-colors nav-link';
+
+const foot = 'press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-subhead font-semibold text-muted-foreground hover:bg-accent hover:text-foreground';
 
 export function MenuSheet({ boot, links, onClose }: { boot: Bootstrap | undefined; links: NavLink[]; onClose: () => void }) {
   const { t } = useI18n();
@@ -67,11 +71,18 @@ export function MenuSheet({ boot, links, onClose }: { boot: Bootstrap | undefine
           </a>
         ))}
       </div>
-      <div className="mt-4 border-t px-1 pt-3">
-        <a href="/admin" onClick={onLink} className="press inline-flex h-10 items-center gap-2 rounded-full px-3 text-subhead font-semibold text-muted-foreground hover:bg-accent hover:text-foreground">
-          <KeyRound size={18} /> {t.nav.admin}
-        </a>
-      </div>
+      {auth.me && (
+        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t px-1 pt-3">
+          <button type="button" onClick={() => { onClose(); void leave(t.auth); }} className={foot}>
+            <LogOut size={18} /> {t.auth.signOut}
+          </button>
+          {isStaff(auth.me) && (
+            <a href="/admin" onClick={onLink} className={foot}>
+              <KeyRound size={18} /> {t.nav.admin}
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }
