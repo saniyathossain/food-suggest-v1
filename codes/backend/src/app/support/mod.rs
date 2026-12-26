@@ -6,6 +6,7 @@ pub mod traffic;
 pub mod i18n;
 pub mod page;
 pub mod storage;
+pub mod throttle;
 pub mod validate;
 pub mod secrets;
 pub mod vault;

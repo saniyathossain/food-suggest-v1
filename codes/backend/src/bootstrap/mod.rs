@@ -37,8 +37,8 @@ pub struct AppState {
     pub sync: Arc<crate::app::services::sync::SyncService>,
     pub billing: Arc<crate::app::repositories::BillingRepository>,
     pub mailer: Arc<dyn crate::app::contracts::Mailer>,
-    /// failed sign-ins per email in the last 15 minutes (memory; resets on restart)
-    pub throttle: Arc<std::sync::Mutex<std::collections::HashMap<String, (u32, i64)>>>,
+    /// sign-in tries of the last 15 minutes (memory; resets on restart)
+    pub throttle: Arc<crate::app::support::throttle::Throttle>,
 }
 
 pub async fn container(config: AppConfig) -> Result<AppState, String> {
@@ -57,8 +57,8 @@ pub async fn container(config: AppConfig) -> Result<AppState, String> {
     let billing = Arc::new(crate::app::repositories::BillingRepository::new(db.clone()));
     let sync_repo = Arc::new(crate::app::repositories::SyncRepository::new(db.clone()));
     let sync = Arc::new(crate::app::services::sync::SyncService::new(sync_repo.clone(), medicines.clone(), catalog.clone(), config.auth.app_key, config.app.sync_allow_private));
-    let mailer = providers::mail::make(&config.auth.mail_driver);
-    let throttle = Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
+    let mailer = providers::mail::make(&config.mail).map_err(|error| format!("mail: {error}"))?;
+    let throttle = Arc::new(crate::app::support::throttle::Throttle::default());
     Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, sync_repo, sync, billing, mailer, throttle })
 }
 

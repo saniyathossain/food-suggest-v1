@@ -377,7 +377,7 @@ pub enum FeatureKey {
     /// download your own data
     #[sea_orm(string_value = "data_export")]
     DataExport,
-    /// how far the search (⌘K) reaches: 1 pages and foods; 2 adds conditions, habits, recipes and articles; 3 (or unlimited) adds medicines
+    /// how far the search (⌘K) reaches: 1 pages, foods, conditions and recipes; 2 adds habits and articles; 3 (or unlimited) adds medicines
     #[sea_orm(string_value = "spotlight")]
     Spotlight,
 }

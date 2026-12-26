@@ -5,6 +5,7 @@ import type { CategoryDto } from "./CategoryDto";
 import type { ConditionSummaryDto } from "./ConditionSummaryDto";
 import type { CountryDto } from "./CountryDto";
 import type { DietModeBriefDto } from "./DietModeBriefDto";
+import type { FrontDto } from "./FrontDto";
 import type { Gender } from "./Gender";
 import type { Locale } from "./Locale";
 import type { MealSlotBriefDto } from "./MealSlotBriefDto";
@@ -23,4 +24,12 @@ subcategories: Array<SubcategoryDto>, age_groups: [AgeGroup, AgeGroup, AgeGroup,
 /**
  * the allergens a person may name (a closed list; foods carry them through links)
  */
-allergens: [Allergen, Allergen, Allergen, Allergen, Allergen, Allergen, Allergen, Allergen, Allergen], };
+allergens: [Allergen, Allergen, Allergen, Allergen, Allergen, Allergen, Allergen, Allergen, Allergen], 
+/**
+ * what the home page opens with
+ */
+front: FrontDto, 
+/**
+ * whether a forgotten password can be reset by email here
+ */
+can_mail: boolean, };

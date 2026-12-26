@@ -22,10 +22,12 @@ pub trait StorageDisk: Send + Sync {
     fn driver(&self) -> &'static str;
 }
 
-/// Outgoing mail (password resets). `log` writes the message to the log (dev); an SMTP driver plugs in here later.
+/// Outgoing mail (password resets): `log` sends nothing, `smtp` sends.
 #[async_trait]
 pub trait Mailer: Send + Sync {
     async fn send(&self, to: &str, subject: &str, body: &str) -> Result<(), AppError>;
+    /// Whether a mail really leaves: pages must not promise one otherwise.
+    fn delivers(&self) -> bool;
     fn driver(&self) -> &'static str;
 }
 

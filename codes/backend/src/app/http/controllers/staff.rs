@@ -1,5 +1,5 @@
 //! Admin API for accounts, tiers and medicines. Roles: editors and admins see; admins change a user's tier and status;
-//! only the super admin changes roles and tier limits. Every change is written to the audit log.
+//! only the super admin changes roles, tier limits, and the accounts of admins (services/staff.rs). Every change is written to the audit log.
 use crate::app::dtos::account::{FeatureValueDto, GenericAdminDto, ImportResultDto, LabelSyncDto, MedicineAdminDto, MedicineImportDto, MedicineQuery, PageDto, TierDto, TierPatchDto, UserAdminDto, UserPatchDto, UserQuery};
 use crate::app::dtos::admin::SavedDto;
 use crate::app::enums::{Locale, MedicineForm, Role};
@@ -7,6 +7,7 @@ use crate::app::exceptions::AppError;
 use crate::app::http::middleware::AdminActor;
 use crate::app::models::{tier, tier_feature};
 use crate::app::repositories::{ImportRow, UserFilter};
+use crate::app::services::staff::{may_change, AccountChange};
 use crate::app::services::{entitlements, CatalogIndex};
 use crate::app::support::csv::cells;
 use crate::bootstrap::AppState;
@@ -39,6 +40,8 @@ pub async fn update_user(State(state): State<AppState>, Extension(actor): Extens
             return Err(AppError::field("role", "you cannot change your own role"));
         }
     }
+    let target = state.accounts.by_id(id).await?.ok_or(AppError::NotFound("user"))?;
+    may_change(actor.user_id, actor.role, &target, AccountChange { role: input.role, active: input.active }, state.accounts.count_super_admins().await?)?;
     let snapshot = state.catalog.snapshot().await?;
     let tier = match &input.tier {
         Some(Some(slug)) => Some(Some(snapshot.tiers.iter().find(|item| &item.slug == slug).ok_or_else(|| AppError::field("tier", "unknown tier"))?.id)),

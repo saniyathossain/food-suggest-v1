@@ -30,13 +30,13 @@ paths:
   /api/v1/auth/register:
     post: { summary: Create an account and sign in (HttpOnly session cookie), requestBody: { content: { application/json: { schema: { type: object, required: [email, password, name], properties: { email: { type: string }, password: { type: string, minLength: 8, maxLength: 128 }, name: { type: string }, locale: { type: string, enum: [en, bn] } } } } } }, responses: { '201': { description: Me }, '422': { description: Field errors } } }
   /api/v1/auth/login:
-    post: { summary: 'Sign in; 5 failures per email per 15 minutes, then 429', requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string }, password: { type: string } } } } } }, responses: { '200': { description: Me (sets cookie) }, '422': { description: Wrong email or password }, '429': { description: Too many attempts } } }
+    post: { summary: 'Sign in; 5 tries per 15 minutes for one device or address, then 429. A device that signed in before (pathya_device cookie) has its own count', requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string }, password: { type: string } } } } } }, responses: { '200': { description: Me (sets cookie) }, '422': { description: Wrong email or password }, '429': { description: Too many attempts } } }
   /api/v1/auth/logout:
     post: { summary: Sign out (clears cookie), responses: { '204': { description: Done } } }
   /api/v1/auth/me:
     get: { summary: The signed-in account with its tier and features, or null, responses: { '200': { description: Me or null } } }
   /api/v1/auth/forgot:
-    post: { summary: Mail a one-hour reset link (always 204), responses: { '204': { description: Done } } }
+    post: { summary: 'Mail a one-hour reset link (204 whether or not the email exists)', responses: { '204': { description: Done }, '503': { description: 'no_mail: no mail account is set up (bootstrap.can_mail is false)' } } }
   /api/v1/auth/reset:
     post: { summary: Set a new password with the link's token (ends all sessions), responses: { '204': { description: Done }, '422': { description: Expired token or bad password } } }
   /api/v1/me/profiles:
@@ -718,6 +718,18 @@ components:
         age_groups: { type: array, items: { $ref: '#/components/schemas/AgeGroup' } }
         genders: { type: array, items: { $ref: '#/components/schemas/Gender' } }
         verdicts: { type: array, items: { $ref: '#/components/schemas/Verdict' } }
+        can_mail: { type: boolean, description: 'whether a forgotten password can be reset by email here' }
+        front:
+          type: object
+          description: What the home page opens with
+          properties:
+            foods: { type: integer }
+            recipes: { type: integer }
+            in_season: { type: integer, description: 'foods in season this month (Dhaka time)' }
+            pick:
+              type: [object, 'null']
+              description: 'One food a day, the same for everyone: in season, with a transparent picture, advised for at least one condition, to be avoided in none'
+              properties: { slug: { type: string }, name: { type: string }, cutout: { type: string, example: /media/322 }, helps: { type: integer, description: 'for how many conditions it is advised' } }
     FoodItem:
       type: object
       properties: { slug: { type: string }, name: { type: string }, image: { type: [string, 'null'], description: 'Own photo, else category cover' }, category: { type: string }, reason: { type: string } }

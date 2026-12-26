@@ -8,6 +8,6 @@ import type { SearchMedicineDto } from "./SearchMedicineDto";
  */
 export type SearchIndexDto = { 
 /**
- * how far this viewer's tier lets the search reach (1 pages and foods, 2 adds habits, 3 adds medicines)
+ * how far this viewer's tier lets the search reach (1 pages, foods, conditions and recipes, 2 adds habits and articles, 3 adds medicines)
  */
 level: number, habits: Array<HabitDto>, medicines: Array<SearchMedicineDto>, };

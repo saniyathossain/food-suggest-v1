@@ -19,6 +19,9 @@ pub enum AppError {
     Upgrade(&'static str),
     #[error("too many attempts")]
     TooMany,
+    /// nothing is set up to send mail (MAIL_DRIVER)
+    #[error("email is not set up yet")]
+    NoMail,
     #[error("validation failed")]
     Validation(BTreeMap<String, String>),
     #[error("database: {0}")]
@@ -41,6 +44,7 @@ impl AppError {
             Self::Forbidden => (StatusCode::FORBIDDEN, "forbidden"),
             Self::Upgrade(_) => (StatusCode::PAYMENT_REQUIRED, "upgrade_required"),
             Self::TooMany => (StatusCode::TOO_MANY_REQUESTS, "too_many_attempts"),
+            Self::NoMail => (StatusCode::SERVICE_UNAVAILABLE, "no_mail"),
             Self::Validation(_) => (StatusCode::UNPROCESSABLE_ENTITY, "validation_failed"),
             Self::Database(_) | Self::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "server_error"),
         }

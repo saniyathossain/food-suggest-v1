@@ -7,20 +7,26 @@ use crate::bootstrap::AppState;
 use axum::extract::FromRequestParts;
 use axum::http::header::COOKIE;
 use axum::http::request::Parts;
+use axum::http::HeaderMap;
 
 pub const COOKIE_NAME: &str = "pathya_session";
 
-pub fn cookie_token(parts: &Parts) -> Option<String> {
-    parts
-        .headers
+/// Set after a good sign-in and kept through sign-out: this device has been in before (services/signin.rs).
+pub const DEVICE_COOKIE: &str = "pathya_device";
+
+pub fn cookie(headers: &HeaderMap, wanted: &str) -> Option<String> {
+    headers
         .get_all(COOKIE)
         .iter()
         .filter_map(|value| value.to_str().ok())
         .flat_map(|header| header.split(';'))
         .filter_map(|pair| pair.trim().split_once('='))
-        .find(|(name, _)| *name == COOKIE_NAME)
+        .find(|(name, _)| *name == wanted)
         .map(|(_, value)| value.to_owned())
-        .filter(|value| value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit()))
+}
+
+pub fn cookie_token(parts: &Parts) -> Option<String> {
+    cookie(&parts.headers, COOKIE_NAME).filter(|value| value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit()))
 }
 
 /// The signed-in user (401 otherwise).

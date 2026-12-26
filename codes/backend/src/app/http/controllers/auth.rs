@@ -1,13 +1,14 @@
 //! Sign up, sign in, sign out, who am I, and password reset by email. Passwords: 8-128 characters, Argon2id. Sign-in
-//! failures are throttled per email (5 per 15 minutes). Unknown emails get the same answers as known ones.
+//! tries are limited per device or address (services/signin.rs). Unknown emails get the same answers as known ones.
 use crate::app::dtos::account::{ForgotDto, LoginDto, MeDto, RegisterDto, ResetDto};
 use crate::app::enums::Locale;
 use crate::app::exceptions::AppError;
-use crate::app::http::middleware::session::{cookie_token, COOKIE_NAME};
-use crate::app::http::middleware::MaybeViewer;
+use crate::app::http::middleware::session::{cookie, cookie_token, COOKIE_NAME, DEVICE_COOKIE};
+use crate::app::http::middleware::{ClientAddress, MaybeViewer};
 use crate::app::models::user;
+use crate::app::services::signin::{device_seal, SignInTry};
 use crate::app::services::{entitlements, CatalogIndex};
-use crate::app::support::secrets::{hash_password, new_token, now, token_hash, verify_password};
+use crate::app::support::secrets::{hash_password, new_token, token_hash, verify_password};
 use crate::bootstrap::AppState;
 use axum::extract::{Request, State};
 use axum::http::header::{SET_COOKIE, USER_AGENT};
@@ -15,8 +16,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 
-const WINDOW_SECONDS: i64 = 15 * 60;
-const MAX_FAILURES: u32 = 5;
+const DEVICE_TTL_SECONDS: i64 = 180 * 86_400;
 const RESET_TTL_SECONDS: i64 = 60 * 60;
 
 fn valid_email(email: &str) -> bool {
@@ -32,9 +32,9 @@ fn check_password(password: &str) -> Result<(), AppError> {
     Ok(())
 }
 
-fn session_cookie(state: &AppState, token: &str, max_age: i64) -> HeaderValue {
+fn set_cookie(state: &AppState, name: &str, value: &str, max_age: i64) -> HeaderValue {
     let secure = if state.config.auth.cookie_secure { "; Secure" } else { "" };
-    HeaderValue::from_str(&format!("{COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{secure}")).unwrap_or_else(|_| HeaderValue::from_static(""))
+    HeaderValue::from_str(&format!("{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{secure}")).unwrap_or_else(|_| HeaderValue::from_static(""))
 }
 
 pub fn me_dto(state: &AppState, snapshot: &crate::app::repositories::CatalogSnapshot, found: &user::Model) -> MeDto {
@@ -49,7 +49,10 @@ async fn sign_in(state: &AppState, found: &user::Model, headers: &HeaderMap) -> 
     state.accounts.start_session(found.id, token_hash(&token), ttl, agent).await?;
     let snapshot = state.catalog.snapshot().await?;
     let mut response = Json(me_dto(state, &snapshot, found)).into_response();
-    response.headers_mut().insert(SET_COOKIE, session_cookie(state, &token, ttl));
+    response.headers_mut().insert(SET_COOKIE, set_cookie(state, COOKIE_NAME, &token, ttl));
+    if let Some(seal) = device_seal(state.config.auth.app_key, found.id) {
+        response.headers_mut().append(SET_COOKIE, set_cookie(state, DEVICE_COOKIE, &seal, DEVICE_TTL_SECONDS));
+    }
     Ok(response)
 }
 
@@ -74,27 +77,14 @@ pub async fn register(State(state): State<AppState>, headers: HeaderMap, Json(in
     Ok(response)
 }
 
-fn throttled(state: &AppState, key: &str) -> bool {
-    let table = state.throttle.lock().map(|guard| guard.get(key).copied());
-    matches!(table, Ok(Some((count, since))) if count >= MAX_FAILURES && now() - since < WINDOW_SECONDS)
-}
-
-fn failed(state: &AppState, key: &str) {
-    if let Ok(mut table) = state.throttle.lock() {
-        let entry = table.entry(key.to_owned()).or_insert((0, now()));
-        if now() - entry.1 >= WINDOW_SECONDS {
-            *entry = (0, now());
-        }
-        entry.0 += 1;
-    }
-}
-
-pub async fn login(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<LoginDto>) -> Result<Response, AppError> {
-    let key = input.email.trim().to_lowercase();
-    if throttled(&state, &key) {
+pub async fn login(State(state): State<AppState>, ClientAddress(address): ClientAddress, headers: HeaderMap, Json(input): Json<LoginDto>) -> Result<Response, AppError> {
+    let email = input.email.trim().to_lowercase();
+    let found = state.accounts.by_email(&email).await?.filter(|user| user.active);
+    let seal = cookie(&headers, DEVICE_COOKIE);
+    let attempt = SignInTry { email: &email, address: &address, seal: seal.as_deref(), user_id: found.as_ref().map(|user| user.id) };
+    if !attempt.take(&state.throttle, state.config.auth.app_key) {
         return Err(AppError::TooMany);
     }
-    let found = state.accounts.by_email(&key).await?.filter(|user| user.active);
     // the same answer, and an Argon2 run either way, whether or not the email exists
     let ok = match &found {
         Some(user) => verify_password(&input.password, &user.password_hash),
@@ -104,13 +94,12 @@ pub async fn login(State(state): State<AppState>, headers: HeaderMap, Json(input
             false
         }
     };
+    if ok {
+        attempt.clear(&state.throttle, state.config.auth.app_key);
+    }
     let Some(user) = found.filter(|_| ok) else {
-        failed(&state, &key);
         return Err(AppError::field("email", "email or password is not right"));
     };
-    if let Ok(mut table) = state.throttle.lock() {
-        table.remove(&key);
-    }
     sign_in(&state, &user, &headers).await
 }
 
@@ -120,7 +109,7 @@ pub async fn logout(State(state): State<AppState>, request: Request) -> Result<R
         state.accounts.end_session(&token_hash(&token)).await?;
     }
     let mut response = StatusCode::NO_CONTENT.into_response();
-    response.headers_mut().insert(SET_COOKIE, session_cookie(&state, "", 0));
+    response.headers_mut().insert(SET_COOKIE, set_cookie(&state, COOKIE_NAME, "", 0));
     Ok(response)
 }
 
@@ -131,16 +120,37 @@ pub async fn me(State(state): State<AppState>, MaybeViewer(found): MaybeViewer) 
     Ok(Json(Some(me_dto(&state, &snapshot, &found))))
 }
 
-/// Always 204: whether the email exists is not revealed. A live account gets a one-hour, one-time link by mail.
+/// 204 whether or not the email exists. A live account gets a one-hour, one-time link by mail, sent after the answer so the time it
+/// takes says nothing. 503 for everybody while no mail account is set up.
 pub async fn forgot(State(state): State<AppState>, Json(input): Json<ForgotDto>) -> Result<StatusCode, AppError> {
+    if !state.mailer.delivers() {
+        return Err(AppError::NoMail);
+    }
     if let Some(found) = state.accounts.by_email(&input.email).await?.filter(|user| user.active) {
-        let token = new_token();
-        state.accounts.create_reset(found.id, token_hash(&token), RESET_TTL_SECONDS).await?;
-        let link = format!("{}/reset?token={token}", state.config.app.url);
-        let body = format!("Reset your Pathya password within an hour: {link}\nIf you did not ask for this, ignore this email.");
-        state.mailer.send(&found.email, "Reset your Pathya password", &body).await?;
+        tokio::spawn(async move {
+            if let Err(error) = send_reset(&state, &found).await {
+                tracing::error!(what = "mail.failed", user = found.id, why = %error);
+            }
+        });
     }
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// A fresh one-hour, one-time reset link for an account.
+pub async fn reset_link(state: &AppState, user_id: i32) -> Result<String, AppError> {
+    let token = new_token();
+    state.accounts.create_reset(user_id, token_hash(&token), RESET_TTL_SECONDS).await?;
+    Ok(format!("{}/reset?token={token}", state.config.app.url))
+}
+
+async fn send_reset(state: &AppState, found: &user::Model) -> Result<(), AppError> {
+    let link = reset_link(state, found.id).await?;
+    let (subject, body) = if found.locale == "bn" {
+        ("পথ্যর পাসওয়ার্ড বদলান", format!("এক ঘণ্টার মধ্যে এই লিংকে গিয়ে নতুন পাসওয়ার্ড দিন: {link}\nআপনি না চেয়ে থাকলে এই ইমেইল বাদ দিন।"))
+    } else {
+        ("Reset your Pathya password", format!("Reset your Pathya password within an hour: {link}\nIf you did not ask for this, ignore this email."))
+    };
+    state.mailer.send(&found.email, subject, &body).await
 }
 
 pub async fn reset(State(state): State<AppState>, Json(input): Json<ResetDto>) -> Result<StatusCode, AppError> {

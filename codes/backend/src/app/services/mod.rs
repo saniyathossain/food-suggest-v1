@@ -19,6 +19,8 @@ pub mod personal;
 mod plan;
 pub mod preparation;
 pub mod review;
+pub mod signin;
+pub mod staff;
 pub mod sync;
 
 pub use catalog::CatalogService;

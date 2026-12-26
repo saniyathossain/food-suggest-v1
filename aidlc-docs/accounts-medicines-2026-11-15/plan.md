@@ -7,8 +7,8 @@ Decisions: `accounts-medicines-questions.md` (owner: "use the defaults", 2026-11
 - Email + password (Argon2id). Session = random 32-byte token in an HttpOnly, SameSite=Lax, Secure cookie; only its
   SHA-256 is stored (`sessions`), 30 days (`SESSION_DAYS`).
 - Sign-in failures throttled per email: 5 per 15 minutes. Unknown emails get the same answer and the same Argon2 work.
-- Forgot password: always 204; a live account gets a one-hour, one-time link. Mail driver `MAIL_DRIVER=log` writes it to
-  the app log; an SMTP driver plugs into the `Mailer` contract.
+- Forgot password: always 204; a live account gets a one-hour, one-time link. `MAIL_DRIVER=smtp` mails it; with
+  `log` nothing is sent or logged and the call answers 503 `no_mail` (2026-12-26).
 - Roles: super_admin, admin, editor, user. First super admin: `food user:role you@example.com super_admin` (console).
   The admin API accepts a staff session or the old `ADMIN_TOKEN` (treated as super admin).
 - `food seed --force` refuses while accounts exist (it would empty their profiles through CASCADE).
@@ -45,6 +45,6 @@ Decisions: `accounts-medicines-questions.md` (owner: "use the defaults", 2026-11
 ## Still open
 
 - Payments: done, see `../payments-2026-11-15/plan.md`.
-- SMTP mail driver (reset links are logged until then).
+- SMTP mail driver: built 2026-12-26, needs the owner's mail account in `app.env`.
 - Editing medicine facts and conflicts in the admin panel (data model ready; seeded from NHS for now).
 - Reports (the feature switch exists; no report screen yet).

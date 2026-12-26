@@ -6,14 +6,14 @@ use crate::app::dtos::catalog::{
 use crate::app::enums::{AgeGroup, Allergen, DetailKind, Gender, Locale, Verdict};
 use crate::app::exceptions::AppError;
 use crate::app::repositories::CatalogSnapshot;
-use crate::app::services::{content, diet_mode, pairs, preparation, CatalogIndex};
+use crate::app::services::{content, diet_mode, home, pairs, preparation, CatalogIndex};
 use crate::app::support::clock::current_month;
 use crate::app::support::i18n::matches;
 
 pub struct CatalogService;
 
 /// Months (1-12) a food is typically in season; empty when not seasonal.
-fn season_of(food: &crate::app::models::food::Model) -> Vec<u8> {
+pub fn season_of(food: &crate::app::models::food::Model) -> Vec<u8> {
     food.season
         .as_ref()
         .and_then(|value| value.as_array())
@@ -31,9 +31,10 @@ const SEARCH_LIMIT: usize = 400;
 
 impl CatalogService {
     /// The first call of the web app: everything the home screen needs, nothing more.
-    pub fn bootstrap(snapshot: &CatalogSnapshot, locale: Locale) -> BootstrapDto {
+    pub fn bootstrap(snapshot: &CatalogSnapshot, locale: Locale, can_mail: bool) -> BootstrapDto {
         let index = CatalogIndex::new(snapshot, locale);
         BootstrapDto {
+            can_mail,
             locale,
             countries: snapshot
                 .countries
@@ -75,6 +76,7 @@ impl CatalogService {
             genders: Gender::ALL,
             verdicts: Verdict::ALL,
             allergens: Allergen::ALL,
+            front: home::front(&index),
         }
     }
 

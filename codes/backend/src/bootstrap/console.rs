@@ -17,6 +17,7 @@ pub async fn run(arguments: &[String]) -> Result<(), String> {
         "fresh" => fresh(&config).await,
         "media:import" => import_media(config).await,
         "user:role" => user_role(config, arguments.get(1), arguments.get(2)).await,
+        "user:reset-link" => user_reset_link(config, arguments.get(1)).await,
         "sessions:prune" => prune_sessions(config).await,
         "migrate:status" => migrate_status(&config).await,
         "cache:clear" => cache_clear(config).await,
@@ -41,6 +42,7 @@ fn about(config: &AppConfig) {
     println!("env      {}", config.app.env.as_str());
     println!("cache    {}", config.cache.driver.as_str());
     println!("log      {} / {}", config.log.channel.as_str(), config.log.format.as_str());
+    println!("mail     {}", config.mail.driver.as_str());
     println!("storage  {}", config.storage.disk.as_str());
     if config.storage.disk == crate::app::enums::StorageDriver::S3 {
         println!("s3       {} / {}", config.storage.s3.endpoint, config.storage.s3.bucket);
@@ -79,6 +81,7 @@ const COMMANDS: &[(&str, &str)] = &[
     ("fresh", "drop the schema, migrate, seed (local only)"),
     ("media:import", "copy pending media-library items into storage"),
     ("user:role <email> <role>", "set a role: super_admin | admin | editor | user"),
+    ("user:reset-link <email>", "print a one-hour password link to hand over yourself (while no mail is set up)"),
     ("sessions:prune", "delete expired sign-in sessions"),
     ("cache:clear", "forget the catalog snapshot"),
     ("route:list", "print every HTTP route"),
@@ -89,7 +92,7 @@ const COMMANDS: &[(&str, &str)] = &[
 fn command_list() {
     println!("food <command>\n");
     for (name, about) in COMMANDS {
-        println!("  {name:<18} {about}");
+        println!("  {name:<26} {about}");
     }
 }
 
@@ -135,6 +138,17 @@ async fn user_role(config: AppConfig, email: Option<&String>, role: Option<&Stri
     Ok(())
 }
 
+/// `food user:reset-link you@example.com`: the way back in while no mail account is set up. Printed here only, never logged.
+async fn user_reset_link(config: AppConfig, email: Option<&String>) -> Result<(), String> {
+    let email = email.ok_or_else(|| "usage: food user:reset-link <email>".to_owned())?;
+    let state = bootstrap::container(config).await?;
+    let found = state.accounts.by_email(email).await.map_err(|error| error.to_string())?.filter(|user| user.active).ok_or_else(|| "no working account with that email".to_owned())?;
+    let link = crate::app::http::controllers::auth::reset_link(&state, found.id).await.map_err(|error| error.to_string())?;
+    state.accounts.audit(None, "user.reset_link_console", &found.email, serde_json::json!({})).await;
+    println!("{link}");
+    Ok(())
+}
+
 async fn prune_sessions(config: AppConfig) -> Result<(), String> {
     let state = bootstrap::container(config).await?;
     let removed = state.accounts.prune_sessions().await.map_err(|error| error.to_string())?;
@@ -162,7 +176,7 @@ async fn serve(config: AppConfig) -> Result<(), String> {
     crate::app::services::sync::spawn_scheduler(state.sync.clone());
     let listener = TcpListener::bind(&address).await.map_err(|error| format!("bind {address}: {error}"))?;
     tracing::info!(what = "http.listening", address = %address, cache = state.cache.driver());
-    axum::serve(listener, bootstrap::app(state))
+    axum::serve(listener, bootstrap::app(state).into_make_service_with_connect_info::<std::net::SocketAddr>())
         .with_graceful_shutdown(shutdown())
         .await
         .map_err(|error| error.to_string())

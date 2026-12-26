@@ -15,27 +15,32 @@ fn is_script_url(text: &str) -> bool {
     lowered.starts_with("javascript:") || lowered.starts_with("vbscript:") || lowered.starts_with("data:text/html")
 }
 
+/// Direction overrides and the byte-order mark: invisible, and able to make a text read as something else.
+fn is_hidden(character: char) -> bool {
+    (character.is_control() && !matches!(character, '\n' | '\r' | '\t')) || matches!(character, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}')
+}
+
 /// Plain text out of anything: no tags, no control characters (newline, return and tab stay), no script URL.
+/// A tag is recognised on what has been kept so far, not on the raw text, so cutting one out can never join its neighbours into another
+/// (`<<b>script>`), and the script URL is looked for last (`<b>javascript:`). One pass, whatever the input.
 pub fn clean(text: &str) -> String {
-    if is_script_url(text) {
-        return String::new();
-    }
     let mut out = String::with_capacity(text.len());
-    let mut chars = text.chars().peekable();
+    let mut chars = text.chars();
     while let Some(character) = chars.next() {
-        if character == '<' && chars.peek().is_some_and(|next| next.is_ascii_alphabetic() || matches!(next, '/' | '!' | '?')) {
-            // a tag or comment: drop up to and including its '>' (or the rest when it never closes)
-            for inner in chars.by_ref() {
-                if inner == '>' {
-                    break;
-                }
-            }
+        if is_hidden(character) {
             continue;
         }
-        let drop = (character.is_control() && !matches!(character, '\n' | '\r' | '\t')) || matches!(character, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}');
-        if !drop {
+        let opens_tag = out.ends_with('<') && (character.is_ascii_alphabetic() || matches!(character, '/' | '!' | '?'));
+        if !opens_tag {
             out.push(character);
+            continue;
         }
+        // a tag or comment: drop up to and including its '>' (or the rest when it never closes)
+        out.pop();
+        chars.by_ref().find(|inner| *inner == '>');
+    }
+    if is_script_url(&out) {
+        return String::new();
     }
     out
 }
@@ -92,6 +97,18 @@ mod tests {
         assert_eq!(clean("  JaVa\tScript:alert(1)"), "");
         assert_eq!(clean("data:text/html;base64,PHNjcmlwdD4="), "");
         assert_eq!(clean("https://example.com/javascript:"), "https://example.com/javascript:");
+    }
+
+    #[test]
+    fn a_tag_hidden_inside_another_does_not_survive() {
+        for tricky in ["<<b>script>alert(1)</script>", "<<b>img src=x onerror=alert(1)>", "<<<i>b>img src=x onerror=alert(1)>", "<\u{0}img src=x>", "<\u{202E}svg/onload=alert(1)>", "<<!-- -->iframe src=x>"] {
+            let cleaned = clean(tricky);
+            let has_tag = cleaned.as_bytes().windows(2).any(|pair| pair[0] == b'<' && (pair[1].is_ascii_alphabetic() || b"/!?".contains(&pair[1])));
+            assert!(!has_tag, "{tricky:?} became {cleaned:?}");
+            assert_eq!(clean(&cleaned), cleaned);
+        }
+        assert_eq!(clean("<b>javascript:alert(1)"), "");
+        assert_eq!(clean("\u{202E}java\u{0}script:alert(1)"), "");
     }
 
     #[test]

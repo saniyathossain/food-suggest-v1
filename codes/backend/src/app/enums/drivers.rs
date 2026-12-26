@@ -27,3 +27,5 @@ string_enum!(CacheDriver { Memory => "memory", Redis => "redis", Null => "null" 
 string_enum!(LogChannel { Stdout => "stdout", File => "file", Stack => "stack" });
 string_enum!(LogFormat { Json => "json", Pretty => "pretty" });
 string_enum!(StorageDriver { Local => "local", S3 => "s3" });
+string_enum!(MailDriver { Log => "log", Smtp => "smtp" });
+string_enum!(MailEncryption { Tls => "tls", Starttls => "starttls", None => "none" });

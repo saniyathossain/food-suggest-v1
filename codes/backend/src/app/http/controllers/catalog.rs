@@ -23,7 +23,7 @@ fn cached<Body>(body: Body) -> Cached<Body> {
 
 pub async fn bootstrap(State(state): State<AppState>, Query(query): Query<LocaleQuery>) -> Result<Cached<BootstrapDto>, AppError> {
     let snapshot = state.catalog.snapshot().await?;
-    Ok(cached(CatalogService::bootstrap(&snapshot, query.locale(state.config.app.locale))))
+    Ok(cached(CatalogService::bootstrap(&snapshot, query.locale(state.config.app.locale), state.mailer.delivers())))
 }
 
 /// Habits and medicine generics for the in-app search, one language, cacheable.

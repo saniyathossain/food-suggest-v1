@@ -1,8 +1,10 @@
+mod address;
 mod admin;
 mod request_log;
 mod sanitize;
 pub mod session;
 
+pub use address::ClientAddress;
 pub use admin::{require_admin, AdminActor};
 pub use session::{MaybeViewer, Viewer};
 pub use request_log::request_log;

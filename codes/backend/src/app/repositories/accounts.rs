@@ -39,6 +39,11 @@ impl AccountRepository {
         Ok(user::Entity::find_by_id(id).one(&self.db).await?)
     }
 
+    /// Super admins who can sign in now.
+    pub async fn count_super_admins(&self) -> Result<u64, AppError> {
+        Ok(user::Entity::find().filter(user::Column::Role.eq(Role::SuperAdmin)).filter(user::Column::Active.eq(true)).count(&self.db).await?)
+    }
+
     pub async fn create(&self, email: &str, password_hash: String, name: &str, locale: &str) -> Result<user::Model, AppError> {
         Ok(user::ActiveModel {
             id: NotSet,

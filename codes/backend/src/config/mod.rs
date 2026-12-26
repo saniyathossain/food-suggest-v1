@@ -1,5 +1,5 @@
 //! Reads env once at boot. Every tunable has a safe default and is documented in docker/.envs/app.env.example.
-use crate::app::enums::{AppEnv, CacheDriver, Locale, LogChannel, LogFormat, StorageDriver};
+use crate::app::enums::{AppEnv, CacheDriver, Locale, LogChannel, LogFormat, MailDriver, MailEncryption, StorageDriver};
 use std::env;
 use std::str::FromStr;
 
@@ -12,6 +12,7 @@ pub struct AppConfig {
     pub storage: StorageSection,
     pub admin: AdminSection,
     pub auth: AuthSection,
+    pub mail: MailSection,
 }
 
 #[derive(Debug, Clone)]
@@ -27,6 +28,8 @@ pub struct AppSection {
     pub url: String,
     /// SYNC_ALLOW_PRIVATE_HOSTS: lets the external sync reach loopback / private addresses (a local mock endpoint). Development only.
     pub sync_allow_private: bool,
+    /// TRUSTED_PROXIES: how many reverse proxies stand in front (0 = none; X-Forwarded-For is then ignored)
+    pub trusted_proxies: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -79,15 +82,33 @@ pub struct AdminSection {
     pub token: String,
 }
 
-/// Sign-in: session length, cookie flags, mail driver for password resets.
+/// Sign-in: session length and cookie flags.
 #[derive(Debug, Clone)]
 pub struct AuthSection {
     pub session_days: i64,
     /// Secure cookie flag (browsers accept it on localhost too)
     pub cookie_secure: bool,
-    pub mail_driver: String,
     /// APP_KEY: seals payment-gateway secrets; without it gateways with keys cannot be set up
     pub app_key: Option<crate::app::support::vault::SecretKey>,
+}
+
+/// Outgoing mail (password resets).
+#[derive(Clone)]
+pub struct MailSection {
+    pub driver: MailDriver,
+    pub host: String,
+    pub port: u16,
+    pub encryption: MailEncryption,
+    pub username: String,
+    pub password: String,
+    pub from: String,
+}
+
+/// Debug never prints the password.
+impl std::fmt::Debug for MailSection {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("MailSection").field("driver", &self.driver).field("host", &self.host).field("port", &self.port).finish_non_exhaustive()
+    }
 }
 
 impl AppConfig {
@@ -103,6 +124,7 @@ impl AppConfig {
                 web_root: text("WEB_ROOT", "/app/public"),
                 url: text("APP_URL", "http://127.0.0.1:8100").trim_end_matches('/').to_owned(),
                 sync_allow_private: flag("SYNC_ALLOW_PRIVATE_HOSTS", false),
+                trusted_proxies: parsed("TRUSTED_PROXIES", 0)?,
             },
             database: DatabaseSection {
                 url: database_url(),
@@ -137,7 +159,16 @@ impl AppConfig {
                 },
             },
             admin: AdminSection { token: text("ADMIN_TOKEN", "") },
-            auth: AuthSection { session_days: parsed("SESSION_DAYS", 30)?, cookie_secure: flag("COOKIE_SECURE", true), mail_driver: text("MAIL_DRIVER", "log"), app_key: crate::app::support::vault::key_from_hex(&text("APP_KEY", "")).map(crate::app::support::vault::SecretKey) },
+            auth: AuthSection { session_days: parsed("SESSION_DAYS", 30)?, cookie_secure: flag("COOKIE_SECURE", true), app_key: crate::app::support::vault::key_from_hex(&text("APP_KEY", "")).map(crate::app::support::vault::SecretKey) },
+            mail: MailSection {
+                driver: parsed("MAIL_DRIVER", MailDriver::Log)?,
+                host: text("MAIL_HOST", ""),
+                port: parsed("MAIL_PORT", 587)?,
+                encryption: parsed("MAIL_ENCRYPTION", MailEncryption::Starttls)?,
+                username: text("MAIL_USERNAME", ""),
+                password: text("MAIL_PASSWORD", ""),
+                from: text("MAIL_FROM", ""),
+            },
         })
     }
 }

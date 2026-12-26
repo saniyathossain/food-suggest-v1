@@ -66,6 +66,12 @@ pub fn today() -> String {
     civil_from_days((i64::try_from(now).unwrap_or_default() + DHAKA_OFFSET_SECONDS).div_euclid(86_400))
 }
 
+/// Today in Dhaka as whole days since 1970-01-01, for picks that change once a day and are the same for everyone.
+pub fn day_number() -> i64 {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or_default();
+    (i64::try_from(now).unwrap_or_default() + DHAKA_OFFSET_SECONDS).div_euclid(86_400)
+}
+
 /// An ISO date plus some days (None for a malformed date).
 pub fn add_days(iso: &str, days: i64) -> Option<String> {
     let mut parts = iso.split('-').map(|part| part.parse::<i64>().ok());

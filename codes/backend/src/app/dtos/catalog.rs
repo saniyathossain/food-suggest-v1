@@ -19,6 +19,31 @@ pub struct BootstrapDto {
     pub verdicts: [Verdict; 4],
     /// the allergens a person may name (a closed list; foods carry them through links)
     pub allergens: [Allergen; 9],
+    /// what the home page opens with
+    pub front: FrontDto,
+    /// whether a forgotten password can be reset by email here
+    pub can_mail: bool,
+}
+
+/// The first screen of the home page: how much there is to look up, and today's food.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct FrontDto {
+    pub foods: usize,
+    pub recipes: usize,
+    pub in_season: usize,
+    /// one food a day, the same for everyone: in season, pictured without a background, advised somewhere, to be avoided nowhere
+    pub pick: Option<FrontPickDto>,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct FrontPickDto {
+    pub slug: String,
+    pub name: String,
+    pub cutout: String,
+    /// for how many conditions it is advised
+    pub helps: usize,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -133,7 +158,7 @@ pub struct HabitDto {
 #[derive(Debug, Serialize, TS)]
 #[ts(export)]
 pub struct SearchIndexDto {
-    /// how far this viewer's tier lets the search reach (1 pages and foods, 2 adds habits, 3 adds medicines)
+    /// how far this viewer's tier lets the search reach (1 pages, foods, conditions and recipes, 2 adds habits and articles, 3 adds medicines)
     pub level: i32,
     pub habits: Vec<HabitDto>,
     pub medicines: Vec<SearchMedicineDto>,

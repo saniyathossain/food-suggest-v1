@@ -119,16 +119,20 @@ impl PlanService {
         blocked: &BTreeMap<i32, Allergen>,
     ) -> MealDto {
         let slugs: Vec<&str> = slot.items.as_array().map(|items| items.iter().filter_map(|item| item.as_str()).collect()).unwrap_or_default();
-        let chosen: Vec<(i32, MealItemDto)> = slugs
+        let mut chosen: Vec<(i32, MealItemDto)> = slugs
             .into_iter()
             .filter_map(|slug| index.food_by_slug(slug))
             .filter(|food| !blocked.contains_key(&food.id))
             .map(|food| (food.id, MealItemDto { slug: food.slug.clone(), name: index.text(&food.name), verdict: Self::verdict_of(verdicts, food.id) }))
             .filter(|(_, item)| item.verdict != Verdict::Avoid)
             .collect();
+        // a suggested plate holds what suits every chosen condition; "go easy" foods stay in their own list, unless a meal has nothing else
+        let suits = |item: &MealItemDto| item.verdict != Verdict::Limit;
+        if chosen.iter().any(|(_, item)| suits(item)) {
+            chosen.retain(|(_, item)| suits(item));
+        }
         let food_ids: Vec<i32> = chosen.iter().map(|(id, _)| *id).collect();
-        let mut items: Vec<MealItemDto> = chosen.into_iter().map(|(_, item)| item).collect();
-        items.sort_by_key(|item| item.verdict.strictness() == 2);
+        let items: Vec<MealItemDto> = chosen.into_iter().map(|(_, item)| item).collect();
         MealDto {
             slug: slot.slug.clone(),
             name: index.text(&slot.name),

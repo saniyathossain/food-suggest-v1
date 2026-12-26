@@ -1,7 +1,7 @@
 //! Business rules of the plan merge, over an in-memory snapshot (no database).
 use food_api::app::dtos::plan::PlanRequest;
 use food_api::app::enums::{CookingMethod, FoodOrigin, Gender, Locale, Verdict};
-use food_api::app::models::{condition, country, food, food_category, food_rule, food_variant, food_variant_rule};
+use food_api::app::models::{condition, country, food, food_category, food_rule, food_variant, food_variant_rule, meal_slot};
 use food_api::app::repositories::CatalogSnapshot;
 use food_api::app::services::{preparation, CatalogIndex, PlanService};
 use serde_json::json;
@@ -108,6 +108,37 @@ fn unknown_condition_is_a_validation_error() {
 fn bangla_text_is_resolved() {
     let plan = PlanService::build(&snapshot(), &request(&["insomnia"]), Locale::Bn).expect("plan");
     assert_eq!(plan.foods.recommended[0].name, "Milk-bn");
+}
+
+fn slot(items: &[&str]) -> meal_slot::Model {
+    meal_slot::Model { id: 1, country_code: "BD".to_owned(), slug: "lunch".to_owned(), name: text("Lunch"), time_hint: "13:30".to_owned(), media_id: None, cutout_media_id: None, items: json!(items), sort: 0 }
+}
+
+fn plate(data: &CatalogSnapshot, conditions: &[&str]) -> Vec<String> {
+    let plan = PlanService::build(data, &request(conditions), Locale::En).expect("plan");
+    plan.meals[0].items.iter().map(|item| item.slug.clone()).collect()
+}
+
+#[test]
+fn a_suggested_plate_leaves_out_what_a_condition_limits() {
+    let mut data = snapshot();
+    let mut rice = data.foods[0].clone();
+    rice.id = 3;
+    rice.slug = "red-rice".to_owned();
+    data.foods.push(rice);
+    data.meal_slots = vec![slot(&["milk", "red-rice", "cola"])];
+    // diabetes limits milk and avoids cola: the plate keeps the rice only, and milk stays in the "go easy" list
+    assert_eq!(plate(&data, &["diabetes"]), ["red-rice"]);
+    assert_eq!(plate(&data, &["insomnia"]), ["milk", "red-rice", "cola"]);
+    // strictest wins across conditions
+    assert_eq!(plate(&data, &["insomnia", "diabetes"]), ["red-rice"]);
+}
+
+#[test]
+fn a_meal_with_nothing_better_keeps_its_go_easy_food() {
+    let mut data = snapshot();
+    data.meal_slots = vec![slot(&["milk", "cola"])];
+    assert_eq!(plate(&data, &["diabetes"]), ["milk"]);
 }
 
 fn variant(id: i32, slug: &str, method: CookingMethod, kcal: f32) -> food_variant::Model {
