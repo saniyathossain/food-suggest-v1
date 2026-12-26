@@ -94,7 +94,7 @@ pub fn app(state: AppState) -> Router {
         .layer(header(X_CONTENT_TYPE_OPTIONS, "nosniff"))
         .layer(header(X_FRAME_OPTIONS, "DENY"))
         .layer(header(REFERRER_POLICY, "strict-origin-when-cross-origin"))
-        .layer(header(HeaderName::from_static("permissions-policy"), "camera=(), microphone=(), geolocation=(), payment=()"))
+        .layer(header(HeaderName::from_static("permissions-policy"), "camera=(), microphone=(), geolocation=(self), payment=()"))
         .layer(header(HeaderName::from_static("cross-origin-opener-policy"), "same-origin"))
 }
 

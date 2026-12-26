@@ -5,12 +5,13 @@ import { useMemo, useState } from 'react';
 import { ClosedList, KeepList } from '@/components/fasting/FastList';
 import { DayPane } from '@/components/fasting/DayPane';
 import { gridStart, MonthGrid, monthOf } from '@/components/fasting/MonthGrid';
+import { TimeRules } from '@/components/fasting/TimeRules';
 import { Moon, UserRound } from '@/components/icons';
 import { Stethoscope } from '@/components/icons/page';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageHead } from '@/components/kit/pagehead';
 import { Reasons } from '@/components/plan/DoctorFirst';
-import { dhakaToday } from '@/lib/fasting';
+import { todayIn } from '@/lib/fasting';
 import { useFastCalendar, useFastingChoice } from '@/lib/fastyear';
 import { useI18n } from '@/lib/i18n';
 import type { FastingReason, FastKind, Madhab } from '@/lib/types';
@@ -63,7 +64,7 @@ function Schools({ value, hasNote, onChange }: { value: Madhab | null; hasNote: 
 export default function Fasting() {
   const { t, lang } = useI18n();
   const { choice, change, doctorFirst, people, person, setPerson } = useFastingChoice();
-  const [month, setMonth] = useState(() => monthOf(dhakaToday()));
+  const [month, setMonth] = useState(() => monthOf(todayIn()));
   const [chosen, setChosen] = useState<string | null>(null);
   const { data, error, isStale } = useFastCalendar(choice, gridStart(month, lang));
   const kinds = useMemo(() => new Map((data?.fasts ?? []).map((kind) => [kind.slug, kind])), [data]);
@@ -96,7 +97,7 @@ export default function Fasting() {
       {data && choice && day && (
         <>
           <div className="fast-top">
-            <DayPane day={day} calendar={data} kinds={kinds} district={choice.district ?? ''} isNext={day.day === next?.day} onDistrict={(code) => void change({ district: code || null })} onNext={showNext} />
+            <DayPane day={day} calendar={data} kinds={kinds} place={choice.place ?? ''} isNext={day.day === next?.day} onPlace={(code) => void change({ place: code || null, method: null })} onNext={showNext} />
             <MonthGrid calendar={data} kinds={kinds} kept={choice.fasts} month={month} chosen={day.day} isStale={isStale} onPick={pick} onMonth={turnTo} />
           </div>
           <DoctorNote reasons={doctorFirst} />
@@ -109,6 +110,7 @@ export default function Fasting() {
               <KeepList kinds={sunnah} kept={choice.fasts} onKeep={(fasts) => void change({ fasts })} />
             </section>
             <div className="grid content-start gap-10">
+              <TimeRules calendar={data} choice={choice} onChange={(patch) => void change(patch)} />
               <Schools value={choice.madhab} hasNote={sunnah.some((kind) => kind.note !== null)} onChange={(madhab) => void change({ madhab })} />
               <section aria-labelledby="fasting-closed" className="grid gap-4">
                 <h2 id="fasting-closed" className="text-title-2">{t.fastYear.closedTitle}</h2>

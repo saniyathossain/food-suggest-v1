@@ -12,7 +12,7 @@ use sea_orm::{ConnectionTrait, ActiveModelTrait, ColumnTrait, DatabaseConnection
 use std::sync::Arc;
 use std::time::Duration;
 
-const SNAPSHOT_KEY: &str = "catalog:snapshot:v20";
+const SNAPSHOT_KEY: &str = "catalog:snapshot:v21";
 
 pub struct CatalogRepository {
     pub(super) db: DatabaseConnection,

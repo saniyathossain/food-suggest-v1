@@ -4,7 +4,11 @@ import type { FastMoment } from "./FastMoment";
 /**
  * A sehri or iftar still to come.
  */
-export type FastEventDto = { kind: FastMoment, number: number, day: string, time: string, 
+export type FastEventDto = { kind: FastMoment, number: number, 
+/**
+ * the day of the fast; far north an iftar can come after midnight, and `at` has the real date
+ */
+day: string, time: string, 
 /**
  * the same moment with its offset ("2027-02-09T05:18:00+06:00"), to count down on a device in any time zone
  */

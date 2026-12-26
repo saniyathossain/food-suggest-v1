@@ -15,6 +15,7 @@ const PASSES: usize = 4;
 pub enum SunEvent {
     /// first light (sehri ends, Fajr begins): the sun this many degrees below the horizon
     FirstLight(f64),
+    Sunrise,
     Sunset,
 }
 
@@ -48,11 +49,12 @@ fn sun_at(julian_day: f64) -> Sun {
     Sun { declination: (tilt.sin() * apparent.sin()).asin(), equation: 4.0 * equation.to_degrees() }
 }
 
-/// Minutes after local midnight of a sun event on a day (counted from 1970-01-01), on a clock this many minutes ahead of UTC.
-/// None where the sun never gets there that day.
-pub fn minute_of(event: SunEvent, day: i64, spot: Spot, offset_minutes: f64) -> Option<f64> {
+/// Minutes from midnight UTC of a day (counted from 1970-01-01) to a sun event around that day's noon at the spot. Far from Greenwich it
+/// can be below 0 or beyond a whole day. None where the sun never gets there that day.
+pub fn minutes_utc(event: SunEvent, day: i64, spot: Spot) -> Option<f64> {
     let (angle, side) = match event {
         SunEvent::FirstLight(angle) => (angle, 1.0),
+        SunEvent::Sunrise => (SUNSET_ANGLE, 1.0),
         SunEvent::Sunset => (SUNSET_ANGLE, -1.0),
     };
     #[allow(clippy::cast_precision_loss)]
@@ -67,7 +69,12 @@ pub fn minute_of(event: SunEvent, day: i64, spot: Spot, offset_minutes: f64) -> 
         }
         minutes = 720.0 - 4.0 * (spot.longitude + side * cos_hour.acos().to_degrees()) - sun.equation;
     }
-    Some((minutes + offset_minutes).rem_euclid(DAY_MINUTES))
+    Some(minutes)
+}
+
+/// The same on a clock this many minutes ahead of UTC, as minutes after its midnight.
+pub fn minute_of(event: SunEvent, day: i64, spot: Spot, offset_minutes: f64) -> Option<f64> {
+    minutes_utc(event, day, spot).map(|minutes| (minutes + offset_minutes).rem_euclid(DAY_MINUTES))
 }
 
 #[cfg(test)]

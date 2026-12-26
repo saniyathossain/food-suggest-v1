@@ -35,7 +35,7 @@ fn snapshot() -> CatalogSnapshot {
         reviewed_on: None,
     };
     CatalogSnapshot {
-        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0, time_method: None }],
+        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0, time_method: None, moon: "BD".to_owned() }],
         conditions: vec![condition(1, "diabetes"), condition(2, "insomnia")],
         categories: vec![food_category::Model { id: 1, slug: "drinks".to_owned(), name: text("Drinks"), sort: 0, media_id: None }],
         foods: vec![
@@ -58,7 +58,9 @@ fn request(conditions: &[&str]) -> PlanRequest {
         gender: Gender::Female,
         conditions: conditions.iter().map(|slug| (*slug).to_owned()).collect(),
         mode: None,
-        district: None,
+        place: None,
+        time_method: None,
+        night: None,
         criteria: None,
     }
 }

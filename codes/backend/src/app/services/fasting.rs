@@ -4,6 +4,7 @@ use crate::app::dtos::mode::{FastingNoticeDto, FastingReasonDto};
 use crate::app::enums::{CautionBasis, ModeStance, SeasonStatus};
 use crate::app::models::{diet_mode, fast_season};
 use crate::app::services::diet_mode::{self as modes, Facts};
+use crate::app::services::fast_place::moon;
 use crate::app::services::CatalogIndex;
 use crate::app::support::clock::days_between;
 
@@ -12,11 +13,12 @@ const NOTICE_DAYS: i32 = 60;
 
 /// The next season of an active mode in a country that starts after `today` and is close enough to speak of.
 fn upcoming<'snapshot>(index: &CatalogIndex<'snapshot>, country: &str, today: &str) -> Option<(&'snapshot diet_mode::Model, &'snapshot fast_season::Model, i32)> {
+    let moon = moon(index, country);
     index
         .snapshot
         .fast_seasons
         .iter()
-        .filter(|season| season.country_code == country)
+        .filter(|season| season.country_code == moon.country)
         .filter_map(|season| {
             let mode = index.snapshot.modes.iter().find(|mode| mode.active && mode.id == season.mode_id)?;
             let left = i32::try_from(days_between(today, &season.first_day)?).ok()?;
@@ -62,7 +64,7 @@ pub fn notice(index: &CatalogIndex<'_>, country: &str, facts: &Facts<'_>, medici
         name: index.text(&mode.name),
         hijri_year: season.hijri_year,
         first_day: season.first_day.clone(),
-        confirmed: season.status == SeasonStatus::Confirmed,
+        confirmed: moon(index, country).is_own && season.status == SeasonStatus::Confirmed,
         days_left,
         reasons,
         conditions: health_list(index, mode, facts),

@@ -25,7 +25,7 @@ import { HabitGrid, TimingList } from '@/components/Timing';
 import { Button } from '@/components/ui/button';
 import { ApiError, clearCache, send } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useFasting } from '@/lib/fasting';
+import { type PlaceRules, useFasting } from '@/lib/fasting';
 import { markPlanSeen } from '@/lib/firstrun';
 import { useI18n } from '@/lib/i18n';
 import { readPrefs, setPrefs } from '@/lib/prefs';
@@ -64,12 +64,12 @@ function Limited({ plan }: { plan: PersonalPlan }) {
   return <UpgradeCard text={`${t.tiers.limited}: ${lines.join(' ')}`} />;
 }
 
-type BodyProps = { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; district: string; saving: boolean; onChange: (patch: Partial<PersonInput>) => void };
+type BodyProps = { boot: Bootstrap; data: PlanData; plan: PersonalPlan; fullName: string; ask: PlaceRules; saving: boolean; onChange: (patch: Partial<PersonInput>) => void };
 
-function Body({ boot, data, plan, fullName, district, saving, onChange }: BodyProps) {
+function Body({ boot, data, plan, fullName, ask, saving, onChange }: BodyProps) {
   const { t, num } = useI18n();
   const fasts = data.mode?.kind === 'religious_fast';
-  const { data: fasting, error: timesError } = useFasting(district, fasts);
+  const { data: fasting, error: timesError } = useFasting(ask, fasts);
   const hasConditions = data.profile.conditions.length > 0;
   const mode = data.mode;
   const insight = hasConditions ? [
@@ -95,7 +95,7 @@ function Body({ boot, data, plan, fullName, district, saving, onChange }: BodyPr
       </div>
       <DoctorFirst plan={plan} name={fullName} />
       <Limited plan={plan} />
-      {fasts && <FastTimes fasting={fasting} failed={timesError !== undefined} district={district} saving={saving} onDistrict={(code) => onChange({ district: code })} />}
+      {fasts && <FastTimes fasting={fasting} failed={timesError !== undefined} place={ask.place} saving={saving} onPlace={(code) => onChange({ place: code })} />}
       {mode && data.menu && <FastMenu key={plan.profile_id} menu={data.menu} mode={mode} fasting={fasting} />}
       {mode && (
         <section className="grid gap-5">
@@ -244,7 +244,7 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
       </div>
       {error && <ErrorBox message={error.message} />}
       {!plan && !error && <PageBones shape="plan" />}
-      {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} district={person?.district ?? ''} saving={saving} onChange={(patch) => void change(patch)} />}
+      {plan && <Body boot={boot} data={plan.plan} plan={plan} fullName={person?.name ?? auth.me?.name ?? ''} ask={{ place: person?.place ?? '', method: person?.time_method ?? null, night: person?.night ?? null }} saving={saving} onChange={(patch) => void change(patch)} />}
     </main>
   );
 }

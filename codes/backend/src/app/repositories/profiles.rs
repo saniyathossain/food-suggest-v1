@@ -1,11 +1,11 @@
 //! Profiles on an account (self and family) with their conditions, medicines and lab history. Loading an account's
 //! profiles is five queries in total (profiles, then conditions / medicines / labs / fasts for all of them with IN), never one per
 //! profile. Every write checks the profile belongs to the account.
-use crate::app::enums::{Activity, Allergen, Budget, FoodTiming, Gender, Kinship, LabKind, Madhab, Pregnancy};
+use crate::app::enums::{Activity, Allergen, Budget, FoodTiming, Gender, Kinship, LabKind, Madhab, NightRule, Pregnancy};
 use crate::app::exceptions::AppError;
 use crate::app::models::{lab_result, profile, profile_condition, profile_fast, profile_medicine};
 use sea_orm::ActiveValue::{NotSet, Set};
-use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, TransactionTrait};
+use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, TransactionTrait};
 use serde_json::{json, Value};
 
 pub struct ProfileRepository {
@@ -43,7 +43,18 @@ pub struct ProfileFields {
     pub sleep_hours: Option<f32>,
     pub budget: Option<Budget>,
     pub allergens: Vec<Allergen>,
-    pub district: Option<String>,
+    pub place: Option<String>,
+}
+
+/// Where and what a person fasts.
+#[derive(Debug, Clone)]
+pub struct FastingFields {
+    pub place: Option<String>,
+    /// None = as the country does
+    pub method: Option<String>,
+    pub night: Option<NightRule>,
+    pub madhab: Option<Madhab>,
+    pub fasts: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -56,6 +67,11 @@ pub struct MedicineFields {
     pub food_timing: FoodTiming,
     pub started_on: Option<String>,
     pub note: String,
+}
+
+/// Whether a saved person now lives somewhere else; a new person has not moved.
+fn has_moved(before: &ActiveValue<Option<String>>, after: Option<&String>) -> bool {
+    before.try_as_ref().is_some_and(|before| before.as_ref() != after)
 }
 
 impl ProfileRepository {
@@ -132,7 +148,11 @@ impl ProfileRepository {
         let mut kinds = fields.allergens.clone();
         kinds.dedup();
         model.allergens = Set(json!(kinds));
-        model.district = Set(fields.district.clone());
+        // a method chosen for one place does not follow somebody to another
+        if has_moved(&model.place, fields.place.as_ref()) {
+            model.time_method = Set(None);
+        }
+        model.place = Set(fields.place.clone());
         let saved = model.save(&transaction).await?;
         let id = match saved.id {
             sea_orm::ActiveValue::Set(id) | sea_orm::ActiveValue::Unchanged(id) => id,
@@ -148,16 +168,18 @@ impl ProfileRepository {
     }
 
     /// Where a person fasts, their school of law and the voluntary fasts they keep.
-    pub async fn save_fasting(&self, user_id: i32, profile_id: i32, district: Option<String>, madhab: Option<Madhab>, fasts: &[String]) -> Result<(), AppError> {
+    pub async fn save_fasting(&self, user_id: i32, profile_id: i32, fields: FastingFields) -> Result<(), AppError> {
         let transaction = self.db.begin().await?;
         let found = profile::Entity::find_by_id(profile_id).filter(profile::Column::UserId.eq(user_id)).one(&transaction).await?.ok_or(AppError::NotFound("profile"))?;
         let mut model: profile::ActiveModel = found.into();
-        model.district = Set(district);
-        model.madhab = Set(madhab);
+        model.place = Set(fields.place);
+        model.time_method = Set(fields.method);
+        model.night_rule = Set(fields.night);
+        model.madhab = Set(fields.madhab);
         model.update(&transaction).await?;
         profile_fast::Entity::delete_many().filter(profile_fast::Column::ProfileId.eq(profile_id)).exec(&transaction).await?;
-        if !fasts.is_empty() {
-            let rows = fasts.iter().map(|slug| profile_fast::ActiveModel { profile_id: Set(profile_id), fast_slug: Set(slug.clone()) });
+        if !fields.fasts.is_empty() {
+            let rows = fields.fasts.iter().map(|slug| profile_fast::ActiveModel { profile_id: Set(profile_id), fast_slug: Set(slug.clone()) });
             profile_fast::Entity::insert_many(rows).exec_without_returning(&transaction).await?;
         }
         transaction.commit().await?;
@@ -217,5 +239,19 @@ impl ProfileRepository {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_saved_person_can_move() {
+        let (dhaka, london) = ("dhaka".to_owned(), "gb-london".to_owned());
+        assert!(!has_moved(&ActiveValue::NotSet, Some(&london)));
+        assert!(!has_moved(&ActiveValue::Unchanged(Some(dhaka.clone())), Some(&dhaka)));
+        assert!(has_moved(&ActiveValue::Unchanged(Some(dhaka.clone())), Some(&london)));
+        assert!(has_moved(&ActiveValue::Unchanged(Some(dhaka)), None));
     }
 }

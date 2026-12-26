@@ -1,4 +1,4 @@
-// Fasting all year: what a person chose (district, school of law, the sunnah fasts they keep) and the calendar the server makes of it.
+// Fasting all year: what a person chose (place, method, school of law, the sunnah fasts they keep) and the calendar the server makes of it.
 // A guest's choice stays on this device; a signed-in person's is saved with the profile.
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from '@/components/kit/toast';
@@ -7,8 +7,8 @@ import { useAuth } from '@/lib/auth';
 import { useMinute } from '@/lib/countdown';
 import { untilMoment } from '@/lib/fasting';
 import { digits, useI18n } from '@/lib/i18n';
-import { setPrefs, usePrefs } from '@/lib/prefs';
-import type { CalendarDay, FastCalendar, FastingChoice, FastingChoiceInput, FastKind, LunarDate, Person } from '@/lib/types';
+import { NO_FASTING, setPrefs, usePrefs } from '@/lib/prefs';
+import type { CalendarDay, FastCalendar, FastingChoice, FastingChoiceInput, FastKind, LunarDate, Person, Place, TimeMethod } from '@/lib/types';
 
 export type Mark = 'must' | 'kept' | 'open' | 'closed';
 
@@ -27,6 +27,18 @@ export function useLunarWords(): (lunar: LunarDate) => string {
   return (lunar) => digits(t.fastYear.lunar.replace('{day}', String(lunar.day)).replace('{month}', t.fastYear.months[lunar.month - 1] ?? '').replace('{year}', String(lunar.year)), lang);
 }
 
+/** How times outside the official table were worked out, in words. */
+export function useWorkedOut(): (method: TimeMethod, place: Place) => string {
+  const { t, num } = useI18n();
+  return (method, place) =>
+    (place.has_table ? t.fastYear.calculated : t.places.calculated)
+      .replace('{name}', method.name)
+      .replace('{country}', place.country)
+      .replace('{angle}', num(method.fajr_angle))
+      .replace('{sehri}', num(method.sehri_care))
+      .replace('{iftar}', num(method.iftar_care));
+}
+
 /** The sehri or iftar of this day that is still ahead. */
 export function useAhead(day: CalendarDay | null): { kind: 'sehri' | 'iftar'; left: number; days: number } | null {
   const now = useMinute();
@@ -38,8 +50,6 @@ export function useAhead(day: CalendarDay | null): { kind: 'sehri' | 'iftar'; le
   const next = moments.find((moment) => Date.parse(moment.at) > now);
   return next ? { kind: next.kind, ...untilMoment(next.at, now) } : null;
 }
-
-const NOTHING: FastingChoiceInput = { district: null, madhab: null, fasts: [] };
 
 /** The choice of the person on screen; `choice` is null until it is known. */
 export function useFastingChoice() {
@@ -56,7 +66,7 @@ export function useFastingChoice() {
     let live = true;
     send<FastingChoice>(`/api/v1/me/profiles/${personId}/fasting?lang=${lang}`, 'GET')
       .then((choice) => live && setSaved({ id: personId, choice }))
-      .catch(() => live && setSaved({ id: personId, choice: { ...NOTHING, doctor_first: [] } }));
+      .catch(() => live && setSaved({ id: personId, choice: { ...NO_FASTING, doctor_first: [] } }));
     return () => {
       live = false;
     };
@@ -71,8 +81,8 @@ export function useFastingChoice() {
       const next = { ...own, ...patch };
       setSaved({ id: personId, choice: next });
       try {
-        await send(`/api/v1/me/profiles/${personId}/fasting`, 'PUT', { district: next.district, madhab: next.madhab, fasts: next.fasts });
-        // the plan shows this district's times too
+        await send(`/api/v1/me/profiles/${personId}/fasting`, 'PUT', { place: next.place, method: next.method, night: next.night, madhab: next.madhab, fasts: next.fasts });
+        // the plan shows this place's times too
         clearCache();
       } catch {
         setSaved({ id: personId, choice: own });

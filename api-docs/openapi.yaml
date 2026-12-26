@@ -40,7 +40,7 @@ paths:
   /api/v1/auth/reset:
     post: { summary: Set a new password with the link's token (ends all sessions), responses: { '204': { description: Done }, '422': { description: Expired token or bad password } } }
   /api/v1/me/profiles:
-    get: { summary: 'Profiles (self and family) with conditions, allergies, allergens (closed list), surgeries, pregnancy, height_cm, waist_cm, activity, sleep_hours, budget, district (for suhoor and iftar times), medicines, lab history', security: [{ session: [] }], responses: { '200': { description: Profiles } } }
+    get: { summary: 'Profiles (self and family) with conditions, allergies, allergens (closed list), surgeries, pregnancy, height_cm, waist_cm, activity, sleep_hours, budget, place (for suhoor and iftar times; saving another place forgets the chosen time_method), medicines, lab history', security: [{ session: [] }], responses: { '200': { description: Profiles } } }
     post: { summary: 'Add a profile (402 upgrade_required when the tier''s profile count is used)', security: [{ session: [] }], responses: { '201': { description: Saved }, '402': { description: Upgrade required } } }
   /api/v1/me/profiles/{id}:
     put: { summary: Save a profile and its conditions, security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { '200': { description: Saved } } }
@@ -367,35 +367,54 @@ paths:
         - { name: kind, in: path, required: true, schema: { type: string, enum: [condition, caution] } }
         - { name: id, in: path, required: true, schema: { type: integer } }
       responses: { '200': { description: ReviewDto }, '403': { description: Role may not review }, '404': { description: Unknown note }, '422': { description: No source } }
-  /api/v1/districts:
+  /api/v1/places:
     get:
-      summary: 'Districts suhoor and iftar times are published for: { code, name, division } in one language'
-      parameters: [{ $ref: '#/components/parameters/Lang' }]
-      responses: { '200': { description: DistrictDto rows } }
+      summary: 'Places to fast in, searched: the districts of Bangladesh and the cities of the world over 15,000 people'
+      description: 'Every word typed must be in the name (own spelling, plain letters or Bangla). Names that start with it come first, then Bangladesh, then the biggest. Cities: GeoNames, CC BY 4.0'
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: value, in: query, description: 'Code of one place, to read its name back', schema: { type: string, example: gb-london } }
+        - { name: cursor, in: query, description: next_cursor of the page before, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { $ref: '#/components/parameters/Lang' }
+      responses: { '200': { description: 'OptionsPageDto (value = code of the place, hint = region and country)' } }
+  /api/v1/places/dots:
+    get:
+      summary: 'Bare positions, [[code, latitude, longitude], ...], for finding the nearest place on the device itself. The person''s own position is never sent'
+      parameters: [{ name: zone, in: query, description: 'Only places on this clock; all of them when absent', schema: { type: string, example: Europe/London } }]
+      responses: { '200': { description: Rows } }
   /api/v1/fasting:
     get:
-      summary: The fast that is on or comes next, with one district's official suhoor and iftar times
+      summary: The fast that is on or comes next, with the suhoor and iftar times of one place
       description: >-
-        FastingDto, or null when no season is known. `days` holds every day of the fast; a time is null when none was published for
-        that day (it is never calculated). `upcoming` holds every suhoor and iftar still ahead, the next one first, each with `at` as an
+        FastingDto, or null when no season is known. `days` holds every day of the fast; in Bangladesh they come
+        from the official table only, and a time is null when none was published for that day; elsewhere they are worked out from the sun by
+        `method` (null = official table), and a time is null when the sun does not set or rise. `season` dates follow the lunar months the
+        place's country goes by. `upcoming` holds every suhoor and iftar still ahead, the next one first, each with `at` as an
         instant with its offset (2027-02-09T05:18:00+06:00), so a device in any time zone can count down. `today` is the number of today's
-        fast (null before the first). Without `district` there are no times. `confirmed` is false until the moon is seen.
+        fast (null before the first). Without `place` there are no times. `confirmed` is false until the moon is seen.
       parameters:
-        - { name: district, in: query, schema: { type: string, example: dhaka } }
+        - { name: place, in: query, schema: { type: string, example: gb-london } }
+        - { name: method, in: query, description: 'Slug of a method; the country''s own when absent', schema: { type: string, example: world-league } }
+        - { name: night, in: query, description: 'Far north only', schema: { type: string, enum: [middle, seventh] } }
         - { $ref: '#/components/parameters/Lang' }
       responses: { '200': { description: FastingDto or null }, '404': { $ref: '#/components/responses/Error' } }
   /api/v1/fasting/calendar:
     get:
-      summary: Fasting all year, day by day - lunar date, fasts and one district's suhoor and iftar
+      summary: Fasting all year, day by day - lunar date, fasts and one place's suhoor and iftar
       description: >-
         FastCalendarDto. Each of `days` has its `lunar` date (`confirmed` is false while it depends on the moon; null beyond the known
         months, and then no fast is named either), the slugs of its `fasts` (what forbids fasting stands alone, and so does Ramadan) and its
         `times`. A time is `official` when a published table has it, otherwise it is worked out from the sun by the country's `method`, with
-        minutes of care: suhoor early, iftar late. Without `district` there are no times. `fasts` lists every kind with its reason, source and
+        minutes of care: suhoor early, iftar late. `methods` lists what a person may choose instead (empty where an official table exists). Far north
+        `night` is the rule for nights without a true first light, and `times.night` says when it was used; `times` is null when the sun does not set
+        or rise. `today` is the date on the place's own clock. Without `place` there are no times. `fasts` lists every kind with its reason, source and
         next days; `note` is what the chosen school of law says, only once a scholar has read it. `next` is the next day of a fast in `keep`,
         or of Ramadan, whose iftar is still ahead.
       parameters:
-        - { name: district, in: query, schema: { type: string, example: dhaka } }
+        - { name: place, in: query, schema: { type: string, example: gb-london } }
+        - { name: method, in: query, description: 'Slug of a method; the country''s own when absent', schema: { type: string, example: world-league } }
+        - { name: night, in: query, description: 'Far north only', schema: { type: string, enum: [middle, seventh] } }
         - { name: from, in: query, description: 'First day, today when absent; within three years of today', schema: { type: string, format: date } }
         - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 62, default: 31 } }
         - { name: keep, in: query, description: 'Slugs of the voluntary fasts kept, with commas between', schema: { type: string, example: 'monday,thursday' } }
@@ -405,14 +424,14 @@ paths:
   /api/v1/me/profiles/{id}/fasting:
     parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
     get:
-      summary: 'Where and what this person fasts: district, school of law, voluntary fasts kept; `doctor_first` says why to see a doctor before fasting'
+      summary: 'Where and what this person fasts: place, method, night rule, school of law, voluntary fasts kept; `doctor_first` says why to see a doctor before fasting'
       security: [{ session: [] }]
       parameters: [{ $ref: '#/components/parameters/Lang' }]
       responses: { '200': { description: FastingChoiceDto }, '404': { $ref: '#/components/responses/Error' } }
     put:
-      summary: Save district, school of law and the voluntary fasts kept (the whole choice)
+      summary: Save place, method, night rule, school of law and the voluntary fasts kept (the whole choice)
       security: [{ session: [] }]
-      requestBody: { content: { application/json: { schema: { type: object, required: [fasts], properties: { district: { type: string, nullable: true }, madhab: { type: string, nullable: true, enum: [hanafi, shafii, maliki, hanbali] }, fasts: { type: array, items: { type: string } } } } } } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [fasts], properties: { place: { type: string, nullable: true }, method: { type: string, nullable: true }, night: { type: string, nullable: true, enum: [middle, seventh] }, madhab: { type: string, nullable: true, enum: [hanafi, shafii, maliki, hanbali] }, fasts: { type: array, items: { type: string } } } } } } }
       responses: { '204': { description: Saved }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
   /api/v1/admin/fasting/months:
     get:
@@ -426,6 +445,30 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
       requestBody: { content: { application/json: { schema: { type: object, required: [first_day, status], properties: { first_day: { type: string, format: date }, status: { type: string, enum: [expected, confirmed] } } } } } }
       responses: { '200': { description: HijriMonthDto rows }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/fasting/methods:
+    get:
+      summary: 'Methods suhoor and iftar are worked out by, with how many countries use each (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      responses: { '200': { description: TimeMethodAdminDto rows } }
+  /api/v1/admin/fasting/methods/{slug}:
+    put:
+      summary: Name, angle and minutes of care of a method (admin)
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [name, fajr_angle, sehri_care, fajr_care, iftar_care], properties: { name: { type: object, properties: { en: { type: string }, bn: { type: string } } }, fajr_angle: { type: number, minimum: 10, maximum: 20 }, sehri_care: { type: integer }, fajr_care: { type: integer }, iftar_care: { type: integer } } } } } }
+      responses: { '204': { description: Saved }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /api/v1/admin/fasting/countries:
+    get:
+      summary: 'Which method each country goes by, and whose lunar months it follows (editor)'
+      security: [{ admin: [] }, { session: [] }]
+      responses: { '200': { description: CountryTimesDto rows } }
+  /api/v1/admin/fasting/countries/{code}:
+    put:
+      summary: Method and lunar months of a country (admin)
+      security: [{ admin: [] }, { session: [] }]
+      parameters: [{ name: code, in: path, required: true, schema: { type: string, example: GB } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [method, moon], properties: { method: { type: string }, moon: { type: string, enum: [BD, SA] } } } } } }
+      responses: { '204': { description: Saved }, '404': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
   /api/v1/admin/fast-days:
     get:
       summary: 'Kinds of fast in both languages, with what each school of law says (editor)'
@@ -943,7 +986,9 @@ components:
         gender: { $ref: '#/components/schemas/Gender' }
         conditions: { type: array, maxItems: 6, items: { type: string }, example: [diabetes, insomnia] }
         mode: { type: string, description: 'Diet mode slug; unknown or switched off = everyday' }
-        district: { type: string, description: 'District code: a fasting mode then carries the next suhoor and iftar of that district' }
+        place: { type: string, description: 'Code of a place: a fasting mode then carries the next suhoor and iftar there' }
+        time_method: { type: string, description: 'Slug of the method to work the times out by; the country''s own when absent' }
+        night: { type: string, enum: [middle, seventh] }
         criteria: { $ref: '#/components/schemas/Criteria' }
     PlanFood:
       type: object

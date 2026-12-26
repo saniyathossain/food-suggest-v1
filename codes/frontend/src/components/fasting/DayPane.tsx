@@ -1,34 +1,35 @@
 // One day of the fasting calendar: its date and the moon's, how long until the next sehri or iftar, the way of the sun between them, and
-// which fasts fall on it. A time says whether it is official or worked out. Without a district there is no time.
+// which fasts fall on it. A time says whether it is official or worked out. Without a place there is no time.
 import { CircleAlert, Check } from '@/components/icons/page';
 import { DayArc } from '@/components/fasting/DayArc';
 import { MoonFace } from '@/components/fasting/MoonFace';
-import { DistrictPick } from '@/components/plan/DistrictPick';
+import { PlacePick } from '@/components/plan/PlacePick';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useMinute } from '@/lib/countdown';
-import { dayWords, untilMoment, useTimeLeft } from '@/lib/fasting';
-import { useAhead, useLunarWords } from '@/lib/fastyear';
+import { dayWords, daysBetween, todayIn, useTimeLeft } from '@/lib/fasting';
+import { useAhead, useLunarWords, useWorkedOut } from '@/lib/fastyear';
 import { digits, useI18n } from '@/lib/i18n';
-import type { CalendarDay, FastCalendar, FastKind } from '@/lib/types';
+import type { CalendarDay, DayTimes, FastCalendar, FastKind } from '@/lib/types';
 
 type Props = Readonly<{
   day: CalendarDay;
   calendar: FastCalendar;
   kinds: Map<string, FastKind>;
-  district: string;
+  place: string;
   isNext: boolean;
-  onDistrict: (code: string) => void;
+  onPlace: (code: string) => void;
   onNext: (() => void) | undefined;
 }>;
 
 /** "Iftar in 2 h 14 min" on the day, "In 3 days" before it. */
-function useWhen(day: CalendarDay, today: string): string {
+function useWhen(day: CalendarDay, zone: string | undefined): string {
   const { t, lang } = useI18n();
   const ahead = useAhead(day);
   const timeLeft = useTimeLeft();
   const now = useMinute();
-  const away = untilMoment(`${day.day}T00:00:00+06:00`, now).days;
+  const today = todayIn(zone, now);
+  const away = daysBetween(today, day.day);
   if (ahead && ahead.days <= 1) return t.fastYear.inProgress.replace('{kind}', t.fastTimes.next[ahead.kind]).replace('{time}', timeLeft(ahead.left, 0));
   if (away > 1) return t.fastYear.inDays.replace('{n}', digits(String(away), lang));
   if (away === 1) return t.fastYear.tomorrow;
@@ -61,20 +62,26 @@ function Fasts({ day, kinds }: { day: CalendarDay; kinds: Map<string, FastKind> 
   );
 }
 
-function About({ calendar, isOfficial }: { calendar: FastCalendar; isOfficial: boolean }) {
-  const { t, num } = useI18n();
-  if (isOfficial) return <p className="fast-day-about">{t.fastYear.official}</p>;
-  const { method } = calendar;
-  if (!method) return null;
-  return <p className="fast-day-about">{t.fastYear.calculated.replace('{angle}', num(method.fajr_angle)).replace('{sehri}', num(method.sehri_care)).replace('{iftar}', num(method.iftar_care))}</p>;
+function About({ calendar, times }: { calendar: FastCalendar; times: DayTimes }) {
+  const { t } = useI18n();
+  const worked = useWorkedOut();
+  if (times.official) return <p className="fast-day-about">{t.fastYear.official}</p>;
+  const { method, place } = calendar;
+  if (!method || !place) return null;
+  return (
+    <div className="fast-day-about grid gap-1.5">
+      {times.night && <p className="font-semibold">{t.places.nightUsed[times.night]}</p>}
+      <p>{worked(method, place)}</p>
+    </div>
+  );
 }
 
-export function DayPane({ day, calendar, kinds, district, isNext, onDistrict, onNext }: Props) {
+export function DayPane({ day, calendar, kinds, place, isNext, onPlace, onNext }: Props) {
   const { t, lang } = useI18n();
   const lunarWords = useLunarWords();
   const isClosed = day.fasts.some((slug) => kinds.get(slug)?.stance === 'forbidden');
   // no sehri or iftar on a day without fasting
-  const when = useWhen(isClosed ? { ...day, times: null } : day, calendar.today);
+  const when = useWhen(isClosed ? { ...day, times: null } : day, calendar.place?.timezone);
   return (
     <section aria-labelledby="fast-day-title" data-fruit={isClosed ? 'almond' : 'mango'} className="fast-day juice">
       <header className="fast-day-head">
@@ -95,15 +102,15 @@ export function DayPane({ day, calendar, kinds, district, isNext, onDistrict, on
           <strong className="numeral" role="timer">{when}</strong>
         </p>
       )}
-      {!isClosed && day.times && <DayArc sehri={day.times.sehri_ends} fajr={day.times.fajr} iftar={day.times.iftar} isToday={day.day === calendar.today} />}
-      {!isClosed && !day.times && <p className="max-w-[46ch] text-subhead">{t.fastYear.pickPlace}</p>}
+      {!isClosed && day.times && <DayArc sehri={day.times.sehri_ends} fajr={day.times.fajr} iftar={day.times.iftar} sehriAt={day.times.sehri_at} iftarAt={day.times.iftar_at} />}
+      {!isClosed && !day.times && <p className="max-w-[46ch] text-subhead">{calendar.place ? t.places.noSun : t.fastYear.pickPlace}</p>}
       <Fasts day={day} kinds={kinds} />
       <div className="fast-day-foot">
         <div className="grid gap-1.5">
-          <Label htmlFor="fasting-district">{t.fastYear.placeFor}</Label>
-          <DistrictPick id="fasting-district" value={district} onChange={onDistrict} />
+          <Label htmlFor="fasting-place">{t.fastYear.placeFor}</Label>
+          <PlacePick id="fasting-place" value={place} onChange={onPlace} />
         </div>
-        {!isClosed && day.times && <About calendar={calendar} isOfficial={day.times.official} />}
+        {!isClosed && day.times && <About calendar={calendar} times={day.times} />}
       </div>
       {onNext && <Button variant="outline" className="w-fit" onClick={onNext}>{t.fastYear.backToNext}</Button>}
     </section>

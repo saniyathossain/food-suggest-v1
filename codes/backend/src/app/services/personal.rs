@@ -6,9 +6,10 @@ use crate::app::dtos::mode::FastingReasonDto;
 use crate::app::dtos::plan::{CriteriaDto, LabReadingDto, MealItemDto, PlanRequest};
 use crate::app::enums::{AgeGroup, Allergen, FeatureKey, Locale, Verdict};
 use crate::app::exceptions::AppError;
-use crate::app::models::{medicine, medicine_generic, profile_medicine};
+use crate::app::models::{medicine, medicine_generic, place, profile_medicine};
 use crate::app::repositories::{CatalogSnapshot, FullProfile};
 use crate::app::services::entitlements::Entitlements;
+use crate::app::services::fast_place::Wish;
 use crate::app::services::{diet_mode, fast_menu, fasting, medication, CatalogIndex, PlanService};
 use crate::app::support::clock::{current_year, today};
 use serde_json::Value;
@@ -141,7 +142,9 @@ pub fn profile_dto(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[med
         sleep_hours: item.sleep_hours,
         budget: item.budget,
         allergens: allergens_of(&item.allergens),
-        district: item.district.clone(),
+        place: item.place.clone(),
+        time_method: item.time_method.clone(),
+        night: item.night_rule,
         madhab: item.madhab,
         fasts: person.fasts.clone(),
         conditions: person
@@ -178,7 +181,12 @@ pub fn alternatives(index: &CatalogIndex<'_>, items: &[MealItemDto], wanted: usi
     plates
 }
 
-pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, brands: &[medicine::Model], rights: &Entitlements<'_>) -> Result<PersonalPlanDto, AppError> {
+/// How the person wants their fasting times worked out.
+pub fn wish(person: &FullProfile) -> Wish {
+    Wish { method: person.profile.time_method.clone(), night: person.profile.night_rule }
+}
+
+pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, brands: &[medicine::Model], rights: &Entitlements<'_>, place: Option<&place::Model>) -> Result<PersonalPlanDto, AppError> {
     let index = CatalogIndex::new(snapshot, locale);
     let mut limited = LimitedDto::default();
     let mut slugs: Vec<String> = person.conditions.iter().filter_map(|row| index.condition(row.condition_id)).map(|condition| condition.slug.clone()).collect();
@@ -199,7 +207,9 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
         gender: person.profile.gender,
         conditions: slugs,
         mode: Some(mode),
-        district: person.profile.district.clone(),
+        place: person.profile.place.clone(),
+        time_method: person.profile.time_method.clone(),
+        night: person.profile.night_rule,
         criteria: Some(criteria_of(person)),
     };
     let mut plan = PlanService::build(snapshot, &request, locale)?;
@@ -227,6 +237,7 @@ pub fn plan(snapshot: &CatalogSnapshot, locale: Locale, person: &FullProfile, br
         limited.medicines = !person.medicines.is_empty();
         None
     };
-    let fasting = fasting::notice(&index, &person.profile.country, &facts, taking_names(&index, person, brands), &today());
+    let country = place.map_or(person.profile.country.as_str(), |item| item.country_code.as_str());
+    let fasting = fasting::notice(&index, country, &facts, taking_names(&index, person, brands), &today());
     Ok(PersonalPlanDto { profile_id: person.profile.id, plan, alternatives, medication, limited, fasting })
 }

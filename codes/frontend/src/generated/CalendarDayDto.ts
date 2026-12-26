@@ -12,7 +12,7 @@ day: string,
  */
 lunar: LunarDateDto | null, 
 /**
- * None without a place
+ * None without a place, and where the sun does not set or rise that day
  */
 times: DayTimesDto | null, 
 /**

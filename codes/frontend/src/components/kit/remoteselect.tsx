@@ -1,6 +1,6 @@
 // A select whose choices live in the database: opening it loads the first page from the server, typing searches on the server (after a
 // short pause), and scrolling to the end of the list asks for the next page by cursor. So a food picker over thousands of rows never
-// holds them all. `kind` names the list (foods, recipes, conditions, medicines, tiers); `value` is a slug. The chosen label is kept, and
+// holds them all. `kind` names the list (foods, places, countries…); `value` is a slug. The chosen label is kept, and
 // fetched on its own when the value arrives from outside (an edit form) and is not on the loaded page.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Search } from '@/components/icons';
@@ -12,7 +12,7 @@ import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
-  kind: 'foods' | 'recipes' | 'conditions' | 'medicines' | 'tiers';
+  kind: 'foods' | 'recipes' | 'conditions' | 'medicines' | 'tiers' | 'countries' | 'places';
   value: string;
   onChange: (value: string, option: OptionDto | null) => void;
   token?: string | undefined;
@@ -21,12 +21,13 @@ type Props = {
   /** an extra first choice with an empty value, such as "All conditions" */
   emptyLabel?: string | undefined;
   className?: string | undefined;
+  disabled?: boolean | undefined;
   'aria-label'?: string | undefined;
 };
 
 const PAGE = 20;
 
-export function RemoteSelect({ kind, value, onChange, token, id, placeholder, emptyLabel, className, ...rest }: Props) {
+export function RemoteSelect({ kind, value, onChange, token, id, placeholder, emptyLabel, className, disabled, ...rest }: Props) {
   const { t, lang, num } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -38,7 +39,8 @@ export function RemoteSelect({ kind, value, onChange, token, id, placeholder, em
   const [chosen, setChosen] = useState<OptionDto | null>(null);
   const run = useRef(0);
   const list = useRef<HTMLUListElement>(null);
-  const base = `/api/v1/admin/options/${kind}`;
+  // places are for everybody, the other lists for the admin
+  const base = kind === 'places' ? '/api/v1/places' : `/api/v1/admin/options/${kind}`;
 
   const fetchPage = useCallback(
     async (text: string, from: string | null) => {
@@ -109,7 +111,7 @@ export function RemoteSelect({ kind, value, onChange, token, id, placeholder, em
   const label = chosen?.label ?? (value === '' ? emptyLabel : undefined);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger id={id} aria-label={rest['aria-label']} aria-haspopup="listbox" className={cn('field press flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 text-start text-subhead', className)}>
+      <PopoverTrigger id={id} disabled={disabled} aria-label={rest['aria-label']} aria-haspopup="listbox" className={cn('field press flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 text-start text-subhead', className)}>
         <span className={cn('min-w-0 flex-1 truncate', !label && 'text-faint-foreground')}>{label ?? placeholder ?? '—'}</span>
         <ChevronDown size={16} className={cn('shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-180')} />
       </PopoverTrigger>

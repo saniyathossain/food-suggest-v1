@@ -22,7 +22,12 @@ export type { DietModeBriefDto as DietModeBrief } from '../generated/DietModeBri
 export type { DietModeDto as DietMode } from '../generated/DietModeDto';
 export type { DietModeAdminDto as DietModeAdmin } from '../generated/DietModeAdminDto';
 export type { FastingNoticeDto as FastingNotice } from '../generated/FastingNoticeDto';
-export type { DistrictDto as District } from '../generated/DistrictDto';
+export type { PlaceDto as Place } from '../generated/PlaceDto';
+export type { NightRule } from '../generated/NightRule';
+export type { TimeMethodDto as TimeMethod } from '../generated/TimeMethodDto';
+export type { TimeMethodAdminDto as TimeMethodAdmin } from '../generated/TimeMethodAdminDto';
+export type { TimeMethodInputDto as TimeMethodInput } from '../generated/TimeMethodInputDto';
+export type { CountryTimesDto as CountryTimes } from '../generated/CountryTimesDto';
 export type { DishBriefDto as DishBrief } from '../generated/DishBriefDto';
 export type { DishDto as Dish } from '../generated/DishDto';
 export type { DishKind } from '../generated/DishKind';

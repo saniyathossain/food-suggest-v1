@@ -6,15 +6,20 @@ import type { Gender } from "./Gender";
 import type { Kinship } from "./Kinship";
 import type { LabDto } from "./LabDto";
 import type { Madhab } from "./Madhab";
+import type { NightRule } from "./NightRule";
 import type { Pregnancy } from "./Pregnancy";
 import type { ProfileConditionDto } from "./ProfileConditionDto";
 import type { ProfileMedicineDto } from "./ProfileMedicineDto";
 
 export type PersonDto = { id: number, name: string, relation: Kinship, birth_year: number | null, age: number | null, gender: Gender, country: string, pregnancy: Pregnancy, mode: string, allergies: Array<string>, surgeries: Array<string>, conditions: Array<ProfileConditionDto>, height_cm: number | null, waist_cm: number | null, activity: Activity | null, sleep_hours: number | null, budget: Budget | null, allergens: Array<Allergen>, 
 /**
- * district code; None = not chosen
+ * code of a place; None = not chosen
  */
-district: string | null, madhab: Madhab | null, 
+place: string | null, 
+/**
+ * slug of the method fasting times are worked out by; None = as the country does
+ */
+time_method: string | null, night: NightRule | null, madhab: Madhab | null, 
 /**
  * slugs of the voluntary fasts they keep
  */

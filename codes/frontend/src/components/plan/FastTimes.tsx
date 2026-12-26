@@ -1,16 +1,17 @@
-// Sehri and iftar of the whole fast for one district, from the official table: a week around today, or every day, and the same on
-// paper. The district, the publisher and the day the table was loaded always stand beside the times. A day with no published time
-// shows a dash and says whom to ask.
+// Sehri and iftar of the whole fast in one place: a week around today, or every day, and the same on paper. Beside the times always
+// stands where they are from: the publisher and the day its table was loaded, or the method they were worked out by. A day without a
+// time shows a dash and says whom to ask.
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, CalendarClock, Printer } from '@/components/icons/page';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { SectionTitle } from '@/components/kit/section';
 import { SourceLink } from '@/components/mode/SourceLink';
-import { DistrictPick } from '@/components/plan/DistrictPick';
+import { PlacePick } from '@/components/plan/PlacePick';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { dayWords, shortTime } from '@/lib/fasting';
+import { useWorkedOut } from '@/lib/fastyear';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
 import { usePrint } from '@/lib/paper';
@@ -56,8 +57,10 @@ function TimeTable({ days, today }: { days: FastDay[]; today: number | null }) {
 function useNotes(fasting: Fasting): string[] {
   const { t, lang } = useI18n();
   const starts = (fasting.confirmed ? t.fasting.starts : t.fasting.expected).replace('{day}', dayWords(fasting.first_day, lang, 'long'));
-  const lacks = fasting.district !== null && fasting.days.some((item) => item.iftar === null);
-  return lacks ? [starts, t.fastTimes.missing] : [starts];
+  const worked = useWorkedOut();
+  const lacks = fasting.place !== null && fasting.days.some((item) => item.iftar === null);
+  const { method, place } = fasting;
+  return [starts, method && place ? worked(method, place) : '', lacks ? (method ? t.places.noSun : t.fastTimes.missing) : ''].filter(Boolean);
 }
 
 function useCredit(fasting: Fasting): string {
@@ -74,15 +77,15 @@ function PaperTable({ fasting, place }: { fasting: Fasting; place: string }) {
       <h1>{t.fastTimes.title}: {place}</h1>
       <p>{notes.join(' ')}</p>
       <TimeTable days={fasting.days} today={null} />
-      <p>{fasting.source?.title}, {fasting.source?.publisher}. {credit}</p>
+      {fasting.source && <p>{fasting.source.title}, {fasting.source.publisher}. {credit}</p>}
     </section>,
     document.body,
   );
 }
 
-type Props = { fasting: Fasting | null | undefined; failed: boolean; district: string; saving: boolean; onDistrict: (code: string) => void };
+type Props = { fasting: Fasting | null | undefined; failed: boolean; place: string; saving: boolean; onPlace: (code: string) => void };
 
-export function FastTimes({ fasting, failed, district, saving, onDistrict }: Props) {
+export function FastTimes({ fasting, failed, place, saving, onPlace }: Props) {
   const { t } = useI18n();
   if (fasting === null) return null;
   return (
@@ -93,14 +96,14 @@ export function FastTimes({ fasting, failed, district, saving, onDistrict }: Pro
       <div className="surface grid grid-cols-[minmax(0,1fr)] gap-6 rounded-xl p-5 sm:p-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8">
         <div className="grid content-start gap-4">
           <div className="grid gap-1.5">
-            <Label htmlFor="plan-district">{t.fastTimes.district}</Label>
-            <DistrictPick id="plan-district" value={district} onChange={onDistrict} disabled={saving} />
+            <Label htmlFor="plan-place">{t.places.label}</Label>
+            <PlacePick id="plan-place" value={place} onChange={onPlace} disabled={saving} />
           </div>
           {fasting && <About fasting={fasting} />}
         </div>
         {failed && <ErrorBox />}
         {!failed && !fasting && <span aria-busy="true" className="shimmer block h-80 rounded-xl" />}
-        {fasting && (fasting.district ? <Month fasting={fasting} place={fasting.district.name} /> : <p className="max-w-[48ch] self-center text-callout text-muted-foreground">{t.fastTimes.pickLead}</p>)}
+        {fasting && (fasting.place ? <Month fasting={fasting} place={fasting.place.name} /> : <p className="max-w-[48ch] self-center text-callout text-muted-foreground">{t.fastTimes.pickLead}</p>)}
       </div>
     </section>
   );

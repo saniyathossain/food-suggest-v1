@@ -79,6 +79,9 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("0074_recipes_ramadan_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_ramadan.sql"))),
     ("0075_fast_menus_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_menus.sql"))),
     ("0076_wording_suhoor", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_suhoor.sql"))),
+    ("0077_places", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0077_places.sql"))),
+    ("0078_fasting_world_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_world.sql"))),
+    ("0079_places_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/places.sql"))),
 ];
 
 /// Applies pending migrations, each in its own transaction. Returns how many ran.

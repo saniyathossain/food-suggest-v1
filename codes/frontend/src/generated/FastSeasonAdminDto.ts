@@ -5,7 +5,11 @@ import type { SourceDto } from "./SourceDto";
 /**
  * Admin: a season with what its table still lacks.
  */
-export type FastSeasonAdminDto = { id: number, mode_en: string, mode_bn: string, hijri_year: number, first_day: string, last_day: string, status: SeasonStatus, source: SourceDto | null, times_on: string | null, districts: number, 
+export type FastSeasonAdminDto = { id: number, 
+/**
+ * whose moon it follows
+ */
+country: string, mode_en: string, mode_bn: string, hijri_year: number, first_day: string, last_day: string, status: SeasonStatus, source: SourceDto | null, times_on: string | null, districts: number, 
 /**
  * days of the fast that some district has no times for
  */

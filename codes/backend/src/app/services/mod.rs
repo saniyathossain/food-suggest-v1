@@ -8,6 +8,7 @@ pub mod entitlements;
 pub mod fast_import;
 pub mod fast_menu;
 pub mod fast_menu_admin;
+pub mod fast_place;
 pub mod fast_times;
 pub mod fast_calendar;
 pub mod fasting;

@@ -7,6 +7,7 @@ use crate::app::dtos::LocaleQuery;
 use crate::app::enums::{FeatureKey, Locale, Pregnancy};
 use crate::app::exceptions::AppError;
 use crate::app::http::controllers::fasting::follow_season;
+use crate::app::http::controllers::places::{checked, chosen};
 use crate::app::http::middleware::Viewer;
 use crate::app::models::user;
 use crate::app::repositories::{FullProfile, MedicineFields, ProfileFields};
@@ -45,7 +46,8 @@ pub async fn profiles(State(state): State<AppState>, Viewer(viewer): Viewer, Que
     Ok(Json(people.iter().map(|person| personal::profile_dto(&index, person, &brands, rights.allows(FeatureKey::History))).collect()))
 }
 
-fn fields(index: &CatalogIndex<'_>, input: &ProfileInputDto) -> Result<ProfileFields, AppError> {
+/// `place` has been looked up already.
+fn fields(index: &CatalogIndex<'_>, input: &ProfileInputDto, place: Option<String>) -> Result<ProfileFields, AppError> {
     let name = input.name.trim();
     if name.is_empty() {
         return Err(AppError::field("name", "enter a name"));
@@ -75,10 +77,6 @@ fn fields(index: &CatalogIndex<'_>, input: &ProfileInputDto) -> Result<ProfileFi
     if input.sleep_hours.is_some_and(|hours| !(0.0..=24.0).contains(&hours)) {
         return Err(AppError::field("sleep_hours", "enter the hours slept (0 to 24)"));
     }
-    let district = input.district.clone().filter(|code| !code.trim().is_empty());
-    if district.as_ref().is_some_and(|code| !index.snapshot.districts.iter().any(|item| &item.code == code)) {
-        return Err(AppError::field("district", "unknown district"));
-    }
     Ok(ProfileFields {
         name: name.to_owned(),
         relation: input.relation,
@@ -96,7 +94,7 @@ fn fields(index: &CatalogIndex<'_>, input: &ProfileInputDto) -> Result<ProfileFi
         sleep_hours: input.sleep_hours,
         budget: input.budget,
         allergens: input.allergens.clone(),
-        district,
+        place,
     })
 }
 
@@ -109,14 +107,14 @@ pub async fn create_profile(State(state): State<AppState>, Viewer(viewer): Viewe
             return Err(AppError::Upgrade("profiles"));
         }
     }
-    let id = state.profiles.save(viewer.id, None, &fields(&index, &input)?).await?;
+    let id = state.profiles.save(viewer.id, None, &fields(&index, &input, checked(&state, input.place.as_deref()).await?.map(|item| item.code))?).await?;
     Ok((StatusCode::CREATED, Json(SavedDto { id })))
 }
 
 pub async fn update_profile(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, Json(input): Json<ProfileInputDto>) -> Result<Json<SavedDto>, AppError> {
     let snapshot = state.catalog.snapshot().await?;
     let index = CatalogIndex::new(&snapshot, Locale::En);
-    let saved = state.profiles.save(viewer.id, Some(id), &fields(&index, &input)?).await?;
+    let saved = state.profiles.save(viewer.id, Some(id), &fields(&index, &input, checked(&state, input.place.as_deref()).await?.map(|item| item.code))?).await?;
     Ok(Json(SavedDto { id: saved }))
 }
 
@@ -217,8 +215,9 @@ pub async fn plan(State(state): State<AppState>, Viewer(viewer): Viewer, Query(q
     let locale = Locale::parse(query.lang.as_deref().or(Some(viewer.locale.as_str())), state.config.app.locale);
     let index = CatalogIndex::new(&snapshot, locale);
     let rights = Entitlements::of(&index, billing::effective_tier(&viewer));
-    let mut found = personal::plan(&snapshot, locale, person, &brands, &rights)?;
-    follow_season(&state, &index, person.profile.district.as_deref(), &mut found.plan).await?;
+    let place = chosen(&state, person.profile.place.as_deref()).await?;
+    let mut found = personal::plan(&snapshot, locale, person, &brands, &rights, place.as_ref())?;
+    follow_season(&state, &index, place.as_ref(), &personal::wish(person), &mut found.plan).await?;
     Ok(Json(found))
 }
 

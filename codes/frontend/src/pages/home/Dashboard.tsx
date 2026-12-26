@@ -15,7 +15,7 @@ import { FoodThumb } from '@/components/FoodRow';
 import { ownMeals, useNextSlot } from '@/components/NextMeal';
 import { endpoints, useResource } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { useFasting } from '@/lib/fasting';
+import { NOWHERE, useFasting } from '@/lib/fasting';
 import { nextMealOf } from '@/lib/fastmenu';
 import { clock, digits, useI18n } from '@/lib/i18n';
 import { useLean } from '@/lib/lean';
@@ -23,7 +23,7 @@ import { pickForToday } from '@/lib/plan';
 import { onLink } from '@/lib/router';
 import type { Bootstrap, FoodSearch, PersonalPlan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { DayTile, DistrictTile, MealTile, picturesOfToday, SeasonTile, WaterTile } from './tiles';
+import { DayTile, MealTile, picturesOfToday, PlaceTile, SeasonTile, WaterTile } from './tiles';
 
 const minutesOf = (time: string) => {
   const [hour = '0', minute = '0'] = time.split(':');
@@ -63,7 +63,7 @@ function Greeting() {
 
 type Slot = { slug: string; name: string; time: string };
 
-function Schedule({ boot, meals, needsDistrict }: { boot: Bootstrap; meals?: Slot[] | undefined; needsDistrict: boolean }) {
+function Schedule({ boot, meals, needsPlace }: { boot: Bootstrap; meals?: Slot[] | undefined; needsPlace: boolean }) {
   const { t, lang } = useI18n();
   const general = useNextSlot(boot);
   const current = general.current;
@@ -89,9 +89,9 @@ function Schedule({ boot, meals, needsDistrict }: { boot: Bootstrap; meals?: Slo
           );
         })}
       </ol>
-      {needsDistrict && <p className="text-subhead text-muted-foreground">{t.fastTimes.pickLead}</p>}
+      {needsPlace && <p className="text-subhead text-muted-foreground">{t.fastTimes.pickLead}</p>}
       <ul className="grid">
-        {!needsDistrict && slots.map((slot) => {
+        {!needsPlace && slots.map((slot) => {
           const past = minutesOf(slot.time) < current && slot !== next;
           const isNext = slot === next;
           return (
@@ -287,9 +287,9 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
     const dish = nextMealOf(plan?.plan.menu, slot.slug)?.dishes.find((item) => item.part !== 'drink' && (item.cutout ?? item.image) !== null);
     return dish ? { ...slot, image: dish.image, cutout: dish.cutout } : slot;
   });
-  // during the fast without a district there are no meal times to show, and the everyday ones would be wrong
-  const { data: fasting } = useFasting('', plan?.plan.mode?.kind === 'religious_fast' && own.length === 0);
-  const needsDistrict = typeof fasting?.today === 'number' && own.length === 0;
+  // during the fast without a place there are no meal times to show, and the everyday ones would be wrong
+  const { data: fasting } = useFasting(NOWHERE, plan?.plan.mode?.kind === 'religious_fast' && own.length === 0);
+  const needsPlace = typeof fasting?.today === 'number' && own.length === 0;
   const meals = plan ? (own.length > 0 ? own : plan.plan.meals.map((meal) => ({ slug: meal.slug, name: meal.name, time: meal.time }))) : undefined;
   const mine = plan?.plan.foods.recommended;
   const pictures = picturesOfToday(foods ?? []);
@@ -306,14 +306,14 @@ export function Dashboard({ boot }: { boot: Bootstrap }) {
       <FirstRun plan={plan} noProfile={Boolean(planError)} />
       {plan && <DoctorFirstBrief key={plan.profile_id} plan={plan} />}
       <div ref={tiles} className="fruit-grid" data-for="member" role="group" aria-label={t.dash.report}>
-        {needsDistrict ? <DistrictTile picture={next} /> : <MealTile boot={boot} own={own} plate={plate} eager />}
+        {needsPlace ? <PlaceTile picture={next} /> : <MealTile boot={boot} own={own} plate={plate} eager />}
         <SeasonTile boot={boot} foods={foods} food={pictures.season} />
         <WaterTile food={pictures.water} />
         <DayTile food={pictures.day} />
       </div>
       {plan && <PlanTrio boot={boot} plan={plan} />}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Schedule boot={boot} meals={meals} needsDistrict={needsDistrict} />
+        <Schedule boot={boot} meals={meals} needsPlace={needsPlace} />
         <EatMoreList boot={boot} foods={foods} mine={mine} />
         <div className="grid gap-4 md:max-xl:col-span-2 md:max-xl:grid-cols-2">
           {side}

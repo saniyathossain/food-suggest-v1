@@ -13,6 +13,6 @@ export type ProfileInputDto = { name: string, relation: Kinship, birth_year?: nu
  */
 allergens: Array<Allergen>, 
 /**
- * district code, for sehri and iftar times; absent = not chosen
+ * code of a place, for sehri and iftar times; absent = not chosen
  */
-district?: string, };
+place?: string, };

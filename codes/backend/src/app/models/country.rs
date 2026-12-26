@@ -15,6 +15,9 @@ pub struct Model {
     /// how sehri and iftar are worked out here on a day without an official table
     #[serde(default)]
     pub time_method: Option<String>,
+    /// whose lunar months it goes by: a country code of `hijri_months`
+    #[serde(default)]
+    pub moon: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

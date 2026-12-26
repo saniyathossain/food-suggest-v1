@@ -32,7 +32,7 @@ fn note(id: i32, condition_id: i32, stance: ModeStance, active: bool) -> diet_mo
 fn snapshot() -> CatalogSnapshot {
     let named = |id: i32, slug: &str| condition::Model { id, slug: slug.to_owned(), name: text(slug), summary: text(""), icon: String::new(), color: String::new(), media_id: None, active: true, sort: id, reviewed_by: None, reviewed_on: None };
     CatalogSnapshot {
-        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0, time_method: None }],
+        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: text("Bangladesh"), active: true, sort: 0, time_method: None, moon: "BD".to_owned() }],
         conditions: vec![named(DIABETES, "diabetes"), named(GOUT, "gout"), named(MIGRAINE, "migraine")],
         categories: vec![food_category::Model { id: 1, slug: "drinks".to_owned(), name: text("Drinks"), sort: 0, media_id: None }],
         sources: vec![from_value::<source::Model>(json!({ "id": 1, "key": "who", "title": text("Guide"), "publisher": "WHO", "url": null, "year": null, "kind": "guideline" })).expect("source")],
@@ -72,10 +72,10 @@ fn a_free_account_keeps_ramadan_and_still_needs_a_plan_for_16_8() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
     let free = Entitlements::of(&index, None);
-    let fasting = personal::plan(&data, Locale::En, &person("ramadan", &[]), &[], &free).expect("plan");
+    let fasting = personal::plan(&data, Locale::En, &person("ramadan", &[]), &[], &free, None).expect("plan");
     assert_eq!(fasting.plan.mode.expect("mode").brief.slug, "ramadan");
     assert!(!fasting.limited.mode);
-    let window = personal::plan(&data, Locale::En, &person("intermittent-16-8", &[]), &[], &free).expect("plan");
+    let window = personal::plan(&data, Locale::En, &person("intermittent-16-8", &[]), &[], &free, None).expect("plan");
     assert_eq!(window.plan.mode.expect("mode").brief.slug, "everyday");
     assert!(window.limited.mode);
 }
@@ -85,7 +85,7 @@ fn safety_notes_are_not_cut_by_the_tier() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
     // the free tier counts one condition; the fasting notes still speak of all three
-    let plan = personal::plan(&data, Locale::En, &person("ramadan", &[MIGRAINE, GOUT, DIABETES]), &[], &Entitlements::of(&index, None)).expect("plan");
+    let plan = personal::plan(&data, Locale::En, &person("ramadan", &[MIGRAINE, GOUT, DIABETES]), &[], &Entitlements::of(&index, None), None).expect("plan");
     assert_eq!(plan.plan.profile.conditions.len(), 1);
     assert_eq!(plan.plan.mode.expect("mode").conditions.len(), 3);
 }
@@ -143,7 +143,7 @@ fn a_stopped_medicine_raises_no_caution() {
     let cautions = |stopped_on: Option<&str>| {
         let mut taking = person("ramadan", &[]);
         taking.medicines = vec![insulin(stopped_on)];
-        personal::plan(&data, Locale::En, &taking, &[], &rights).expect("plan").plan.mode.expect("mode").cautions.len()
+        personal::plan(&data, Locale::En, &taking, &[], &rights, None).expect("plan").plan.mode.expect("mode").cautions.len()
     };
     assert_eq!(cautions(None), 1);
     assert_eq!(cautions(Some("2026-11-01")), 0);

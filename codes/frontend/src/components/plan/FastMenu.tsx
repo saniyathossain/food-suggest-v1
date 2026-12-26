@@ -1,5 +1,5 @@
 // What to eat during the fast: the next three meals from now, or all of one fast with the arrows, and what belongs only to now and then.
-// The server chose every dish for this person (plan.menu); times come from the district's table and are left out without one.
+// The server chose every dish for this person (plan.menu); times come from the person's place and are left out without one.
 import { useState } from 'react';
 import { FoodThumb } from '@/components/FoodRow';
 import { Utensils } from '@/components/icons';

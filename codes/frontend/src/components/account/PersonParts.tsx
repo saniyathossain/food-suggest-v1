@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { UpgradeCard } from '@/components/account/Upgrade';
 import { FilterChip } from '@/components/kit/filterchip';
-import { DistrictPick } from '@/components/plan/DistrictPick';
+import { PlacePick } from '@/components/plan/PlacePick';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Segmented, type SegmentOption } from '@/components/ui/segmented';
@@ -143,9 +143,9 @@ export function FoodPart({ draft, set, boot, modesAllowed }: PartProps & { boot:
       {!modesAllowed && boot.modes.some((item) => item.slug === draft.mode && item.needs_tier) && <UpgradeCard text={t.tiers.limitedMode} />}
       <Choice label={t.account.budgetLabel} value={draft.budget} onChange={(budget) => set({ budget })} options={[{ value: '' as Budget | '', label: t.account.notSet }, ...BUDGETS.map((value) => ({ value, label: t.account.budget[value] }))]} />
       <div className="grid max-w-sm gap-1.5">
-        <Label htmlFor="person-district">{t.fastTimes.district}</Label>
-        <DistrictPick id="person-district" value={draft.district} onChange={(district) => set({ district })} />
-        <p className="text-footnote text-muted-foreground">{t.fastTimes.districtHint}</p>
+        <Label htmlFor="person-place">{t.places.label}</Label>
+        <PlacePick id="person-place" value={draft.place} onChange={(place) => set({ place })} />
+        <p className="text-footnote text-muted-foreground">{t.places.hint}</p>
       </div>
     </Part>
   );

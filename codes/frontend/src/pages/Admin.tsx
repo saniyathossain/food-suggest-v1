@@ -20,6 +20,7 @@ import { RulesIO } from '@/components/admin/RulesIO';
 import { TiersEditor } from '@/components/admin/TiersEditor';
 import { FastMenus } from '@/components/admin/FastMenus';
 import { FastSeasons } from '@/components/admin/FastSeasons';
+import { TimeMethods } from '@/components/admin/TimeMethods';
 import { DietModes } from '@/components/admin/DietModes';
 import { Gateways } from '@/components/admin/Gateways';
 import { Payments } from '@/components/admin/Payments';
@@ -342,6 +343,7 @@ export default function Admin() {
             <DietModes admin={admin} />
             <FastMenus admin={admin} />
             <FastSeasons admin={admin} />
+            <TimeMethods admin={admin} />
           </>
         )}
         {section?.key === 'recipes' && <ContentTable admin={admin} kind="recipes" />}

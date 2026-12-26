@@ -25,6 +25,12 @@ pub struct LocalizedText {
 }
 
 impl LocalizedText {
+    /// Both languages of a stored text; a missing one is empty.
+    pub fn from_json(value: &Value) -> Self {
+        let text = |lang: &str| value.get(lang).and_then(Value::as_str).unwrap_or_default().to_owned();
+        Self { en: text("en"), bn: text("bn") }
+    }
+
     pub fn to_json(&self) -> Value {
         json!({ "en": self.en.trim(), "bn": self.bn.trim() })
     }

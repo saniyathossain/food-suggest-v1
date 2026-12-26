@@ -4,7 +4,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// Bangladesh is UTC+6 all year.
 const DHAKA_OFFSET_SECONDS: i64 = 6 * 3600;
 pub const DHAKA_OFFSET_MINUTES: f64 = 360.0;
-pub const DHAKA_OFFSET: &str = "+06:00";
+
+/// Seconds since 1970, now.
+pub fn now() -> i64 {
+    let elapsed = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or_default();
+    i64::try_from(elapsed).unwrap_or_default()
+}
 
 /// Month (1-12) of a Unix timestamp shifted by an offset (days-from-civil, H. Hinnant's algorithm).
 pub fn month_of(unix_seconds: i64, offset_seconds: i64) -> u8 {
@@ -34,8 +39,7 @@ pub fn year_of(unix_seconds: i64, offset_seconds: i64) -> i32 {
 
 /// The current year in Dhaka.
 pub fn current_year() -> i32 {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or_default();
-    year_of(i64::try_from(now).unwrap_or_default(), DHAKA_OFFSET_SECONDS)
+    year_of(now(), DHAKA_OFFSET_SECONDS)
 }
 
 /// Days since 1970-01-01 for a civil date (H. Hinnant's days_from_civil).
@@ -49,7 +53,7 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
 }
 
 /// ISO date (YYYY-MM-DD) for days since 1970-01-01.
-fn civil_from_days(days: i64) -> String {
+pub(crate) fn civil_from_days(days: i64) -> String {
     let shifted = days + 719_468;
     let era = shifted.div_euclid(146_097);
     let day_of_era = shifted - era * 146_097;
@@ -64,14 +68,12 @@ fn civil_from_days(days: i64) -> String {
 
 /// Today in Dhaka as YYYY-MM-DD.
 pub fn today() -> String {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or_default();
-    civil_from_days((i64::try_from(now).unwrap_or_default() + DHAKA_OFFSET_SECONDS).div_euclid(86_400))
+    civil_from_days((now() + DHAKA_OFFSET_SECONDS).div_euclid(86_400))
 }
 
 /// Today in Dhaka as whole days since 1970-01-01, for picks that change once a day and are the same for everyone.
 pub fn day_number() -> i64 {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or_default();
-    (i64::try_from(now).unwrap_or_default() + DHAKA_OFFSET_SECONDS).div_euclid(86_400)
+    (now() + DHAKA_OFFSET_SECONDS).div_euclid(86_400)
 }
 
 /// Days since 1970-01-01 for an ISO date (None for a malformed date).
@@ -99,8 +101,7 @@ pub fn weekday(iso: &str) -> Option<i16> {
 
 /// The current month in Dhaka.
 pub fn current_month() -> u8 {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or_default();
-    month_of(i64::try_from(now).unwrap_or_default(), DHAKA_OFFSET_SECONDS)
+    month_of(now(), DHAKA_OFFSET_SECONDS)
 }
 
 /// Minute of the day (0-1439) of a Unix timestamp shifted by an offset.
@@ -110,8 +111,7 @@ pub fn minute_of_day(unix_seconds: i64, offset_seconds: i64) -> u16 {
 
 /// The current minute of the day in Dhaka.
 pub fn current_minute() -> u16 {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or_default();
-    minute_of_day(i64::try_from(now).unwrap_or_default(), DHAKA_OFFSET_SECONDS)
+    minute_of_day(now(), DHAKA_OFFSET_SECONDS)
 }
 
 #[cfg(test)]

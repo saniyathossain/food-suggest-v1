@@ -63,8 +63,8 @@ export function MealTile({ boot, own, plate, eager }: { boot: Bootstrap; own?: B
   );
 }
 
-/** In the meal's place while someone fasts and has not chosen a district: no sehri or iftar time can be told yet. */
-export function DistrictTile({ picture }: { picture: Bootstrap['meal_slots'][number] | undefined }) {
+/** In the meal's place while someone fasts and has not chosen a place: no sehri or iftar time can be told yet. */
+export function PlaceTile({ picture }: { picture: Bootstrap['meal_slots'][number] | undefined }) {
   const { t } = useI18n();
   return (
     <FruitTile

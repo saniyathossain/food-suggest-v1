@@ -1,13 +1,15 @@
 //! Sehri and iftar times: what comes next at each hour, and what an import refuses (no database).
 use food_api::app::dtos::mode::{DietModeBriefDto, DietModeDto, ModeSlotDto};
 use food_api::app::enums::{DietModeKind, Division, FastMoment, Locale, SeasonStatus};
-use food_api::app::models::{diet_mode, district, fast_season, fast_time};
+use food_api::app::models::{diet_mode, district, fast_season, fast_time, place};
 use food_api::app::repositories::CatalogSnapshot;
+use food_api::app::services::fast_place::{FastPlace, Table, Wish};
 use food_api::app::services::fast_times::{self, Now};
 use food_api::app::services::{fast_import, CatalogIndex};
+use food_api::app::support::zone::Zone;
 use serde_json::json;
 
-fn place(code: &str, latitude: f64, longitude: f64) -> district::Model {
+fn area(code: &str, latitude: f64, longitude: f64) -> district::Model {
     district::Model { code: code.to_owned(), country_code: "BD".to_owned(), division: Division::Dhaka, name: json!({ "en": code, "bn": code }), latitude, longitude, sort: 0 }
 }
 
@@ -19,7 +21,7 @@ fn snapshot(days: i16) -> CatalogSnapshot {
     CatalogSnapshot {
         modes: vec![diet_mode::Model { id: 2, slug: "ramadan".to_owned(), kind: DietModeKind::ReligiousFast, name: json!({ "en": "Ramadan" }), summary: json!({}), window_text: None, unsure_note: None, active: true, sort: 0 }],
         fast_seasons: vec![season(days)],
-        districts: vec![place("dhaka", 23.81, 90.41), place("sylhet", 24.90, 91.87)],
+        districts: vec![area("dhaka", 23.81, 90.41), area("sylhet", 24.90, 91.87)],
         ..CatalogSnapshot::default()
     }
 }
@@ -28,13 +30,28 @@ fn time(day: &str, sehri_ends: &str, iftar: &str) -> fast_time::Model {
     fast_time::Model { district_code: "dhaka".to_owned(), day: day.to_owned(), sehri_ends: sehri_ends.to_owned(), fajr: "05:21".to_owned(), iftar: iftar.to_owned() }
 }
 
+fn dhaka() -> place::Model {
+    place::Model { code: "dhaka".to_owned(), country_code: "BD".to_owned(), name: json!({ "en": "Dhaka" }), region: None, latitude: 23.81, longitude: 90.41, timezone: "Asia/Dhaka".to_owned(), population: 0, search: String::new() }
+}
+
+fn table(rows: &[fast_time::Model]) -> Table {
+    rows.iter().map(|row| (row.day.clone(), row.clone())).collect()
+}
+
+fn now(today: &str, minute: u16) -> Now {
+    let zone = Zone::dhaka();
+    Now::at(zone.unix(today, "00:00").expect("moment") + i64::from(minute) * 60, &zone)
+}
+
 /// (kind, number, time) of what comes next in a season of three days, the third without published times.
 fn next(today: &str, minute: u16) -> Option<(FastMoment, i32, String)> {
     let data = snapshot(3);
     let index = CatalogIndex::new(&data, Locale::En);
     let season = fast_times::current(&index, "BD", today)?;
-    let times = [time("2027-02-09", "05:18", "17:52"), time("2027-02-10", "05:17", "17:53")];
-    fast_times::upcoming(&season, &times, Now { today, minute }).into_iter().next().map(|event| (event.kind, event.number, event.time))
+    let row = dhaka();
+    let place = FastPlace::new(&index, &row, &Wish::default());
+    let times = table(&[time("2027-02-09", "05:18", "17:52"), time("2027-02-10", "05:17", "17:53")]);
+    fast_times::upcoming(&season, place.as_ref(), &times, &now(today, minute)).into_iter().next().map(|event| (event.kind, event.number, event.time))
 }
 
 #[test]
@@ -56,12 +73,14 @@ fn the_view_numbers_the_days_and_leaves_an_unpublished_one_empty() {
     let data = snapshot(3);
     let index = CatalogIndex::new(&data, Locale::En);
     let season = fast_times::current(&index, "BD", "2027-02-10").expect("season");
-    let view = fast_times::view(&index, &season, data.districts.first(), &[time("2027-02-10", "05:17", "17:53")], Now { today: "2027-02-10", minute: 0 });
+    let row = dhaka();
+    let place = FastPlace::new(&index, &row, &Wish::default());
+    let view = fast_times::view(&index, &season, place.as_ref(), &table(&[time("2027-02-10", "05:17", "17:53")]), &now("2027-02-10", 0));
     assert_eq!((view.today, view.last_day.as_str(), view.days.len()), (Some(2), "2027-02-11", 3));
     assert_eq!((view.days[1].iftar.as_deref(), view.days[2].iftar.as_deref()), (Some("17:53"), None));
     assert_eq!(view.upcoming[0].at, "2027-02-10T05:17:00+06:00");
-    let early = fast_times::view(&index, &season, None, &[], Now { today: "2026-12-26", minute: 0 });
-    assert!(early.today.is_none() && early.upcoming.is_empty() && early.district.is_none());
+    let early = fast_times::view(&index, &season, None, &Table::new(), &now("2026-12-26", 0));
+    assert!(early.today.is_none() && early.upcoming.is_empty() && early.place.is_none());
 }
 
 #[test]
@@ -69,7 +88,10 @@ fn the_modes_meals_take_the_next_times() {
     let data = snapshot(3);
     let index = CatalogIndex::new(&data, Locale::En);
     let season = fast_times::current(&index, "BD", "2027-02-09").expect("season");
-    let events = fast_times::upcoming(&season, &[time("2027-02-09", "05:18", "17:52"), time("2027-02-10", "05:17", "17:53")], Now { today: "2027-02-09", minute: 720 });
+    let row = dhaka();
+    let place = FastPlace::new(&index, &row, &Wish::default());
+    let times = table(&[time("2027-02-09", "05:18", "17:52"), time("2027-02-10", "05:17", "17:53")]);
+    let events = fast_times::upcoming(&season, place.as_ref(), &times, &now("2027-02-09", 720));
     let slot = |slug: &str| ModeSlotDto { slug: slug.to_owned(), name: String::new(), time: None, moment: String::new(), note: String::new() };
     let brief = DietModeBriefDto { slug: "ramadan".to_owned(), kind: DietModeKind::ReligiousFast, name: String::new(), summary: String::new(), window: None, needs_tier: false };
     let mut mode = DietModeDto { brief, slots: vec![slot("sehri"), slot("iftar"), slot("dinner")], tips: vec![], conditions: vec![], cautions: vec![] };

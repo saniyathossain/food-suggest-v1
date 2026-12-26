@@ -1,8 +1,9 @@
 //! Writes for fasting all year: corrected lunar months, kinds of fast and what the schools of law say. Reads are in the catalogue.
 use super::CatalogRepository;
 use crate::app::exceptions::AppError;
-use crate::app::models::{fast_day, fast_day_note, fast_season, hijri_month};
+use crate::app::models::{country, fast_day, fast_day_note, fast_season, hijri_month, time_method};
 use sea_orm::sea_query::OnConflict;
+use sea_orm::ActiveValue::Set;
 use sea_orm::{ActiveModelTrait, EntityTrait, IntoActiveModel, Iterable, TransactionTrait};
 
 impl CatalogRepository {
@@ -16,6 +17,19 @@ impl CatalogRepository {
             season.into_active_model().reset_all().update(&transaction).await?;
         }
         transaction.commit().await?;
+        self.flush().await;
+        Ok(())
+    }
+
+    pub async fn save_time_method(&self, method: time_method::Model) -> Result<(), AppError> {
+        method.into_active_model().reset_all().update(&self.db).await?;
+        self.flush().await;
+        Ok(())
+    }
+
+    pub async fn save_country_times(&self, id: i32, method: &str, moon: &str) -> Result<(), AppError> {
+        let changed = country::ActiveModel { id: Set(id), time_method: Set(Some(method.to_owned())), moon: Set(moon.to_owned()), ..Default::default() };
+        changed.update(&self.db).await?;
         self.flush().await;
         Ok(())
     }

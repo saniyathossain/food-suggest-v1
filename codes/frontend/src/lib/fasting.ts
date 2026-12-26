@@ -1,32 +1,48 @@
-// The fast that is on or comes next, for one district (GET /fasting). The server sends every sehri and iftar still ahead with its
+// The fast that is on or comes next, in one place (GET /fasting). The server sends every sehri and iftar still ahead with its
 // own offset, so "what is next" stays right on a page left open and on a device set to another time zone.
 import { endpoints, useResource } from '@/lib/api';
 import { useMinute } from '@/lib/countdown';
 import { digits, useI18n } from '@/lib/i18n';
-import type { FastEvent, Fasting, Lang } from '@/lib/types';
+import type { FastEvent, Fasting, Lang, NightRule } from '@/lib/types';
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
-/** Bangladesh is six hours ahead of UTC, all year */
-const DHAKA = 21_600_000;
-const dhakaDay = (at: number): number => Math.floor((at + DHAKA) / DAY);
+/** the clock of whoever has chosen no place */
+const HOME = 'Asia/Dhaka';
 
-export function useFasting(district: string | null, wanted: boolean) {
+export type PlaceRules = Readonly<{ place: string; method: string | null; night: NightRule | null }>;
+export const NOWHERE: PlaceRules = { place: '', method: null, night: null };
+
+export function useFasting(ask: PlaceRules, wanted: boolean) {
   const { lang } = useI18n();
-  return useResource<Fasting | null>(wanted ? endpoints.fasting(lang, district ?? '') : null);
+  return useResource<Fasting | null>(wanted ? endpoints.fasting(lang, ask) : null);
 }
 
-/** The whole minutes until a moment, and the days until it on the calendar in Bangladesh. */
-export const untilMoment = (at: string, now: number): { left: number; days: number } => ({
-  left: Math.ceil((Date.parse(at) - now) / MINUTE),
-  days: dhakaDay(Date.parse(at)) - dhakaDay(now),
-});
+/** Minutes a moment such as "2027-02-09T05:18:00-05:00" is ahead of UTC. */
+function offsetOf(at: string): number {
+  const [, sign = '+', hours = '0', minutes = '0'] = /([+-])(\d\d):(\d\d)$/.exec(at) ?? [];
+  return (sign === '-' ? -1 : 1) * (Number(hours) * 60 + Number(minutes));
+}
 
-/** Today's date in Bangladesh, as the server counts it. */
-export const dhakaToday = (): string => new Date(Date.now() + DHAKA).toISOString().slice(0, 10);
+/** The whole minutes until a moment, and the days until it on the calendar of its own place. */
+export function untilMoment(at: string, now: number): { left: number; days: number } {
+  const moment = Date.parse(at);
+  const day = (time: number) => Math.floor((time + offsetOf(at) * MINUTE) / DAY);
+  return { left: Math.ceil((moment - now) / MINUTE), days: day(moment) - day(now) };
+}
 
-/** Minutes since midnight in Bangladesh, whatever the device's own zone. */
-export const dhakaMinute = (now: number): number => ((now + DHAKA) % DAY) / MINUTE;
+/** Today's date on the clock of a place, whatever the device's own zone. */
+export function todayIn(zone: string = HOME, now: number = Date.now()): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  } catch {
+    // a clock this browser has not heard of: its own is nearer than none
+    return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  }
+}
+
+/** Days on the calendar from one ISO date to another. */
+export const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 
 /** The next sehri or iftar, the whole minutes until it and the days on the calendar (null once the last one has passed). */
 export function useNextFast(fasting: Fasting | null | undefined): { event: FastEvent; left: number; days: number } | null {

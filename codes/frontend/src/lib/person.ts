@@ -22,6 +22,6 @@ export function personInput(person: Person): PersonInput {
     ...given('activity', person.activity),
     ...given('sleep_hours', person.sleep_hours),
     ...given('budget', person.budget),
-    ...given('district', person.district),
+    ...given('place', person.place),
   };
 }

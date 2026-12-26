@@ -1,13 +1,14 @@
 //! Fasting all year: calculated times against the official table, which fasts fall on a day, and what a corrected moon moves (no
 //! database; the lunar months and kinds of fast are read from the seed itself).
 use food_api::app::enums::{FastKind, FastStance, Locale, Madhab, SeasonStatus};
-use food_api::app::models::{country, district, fast_day, fast_day_note, fast_season, hijri_month, time_method};
+use food_api::app::models::{country, district, fast_day, fast_day_note, fast_season, hijri_month, place, time_method};
 use food_api::app::repositories::CatalogSnapshot;
-use food_api::app::services::fast_calendar::{calculated, months_of, Calendar};
+use food_api::app::services::fast_calendar::{months_of, Calendar};
+use food_api::app::services::fast_place::{FastPlace, Table, Wish};
 use food_api::app::services::fast_times::Now;
 use food_api::app::services::{hijri, CatalogIndex};
 use food_api::app::support::clock::{add_days, days_between};
-use food_api::app::support::sun::Spot;
+use food_api::app::support::zone::Zone;
 use serde_json::json;
 use std::collections::HashMap;
 
@@ -20,7 +21,7 @@ fn quoted(line: &str) -> Vec<&str> {
 }
 
 fn method() -> time_method::Model {
-    time_method::Model { slug: "bangladesh".to_owned(), name: json!({ "en": "Bangladesh" }), fajr_angle: 18.0, sehri_care: 4, fajr_care: 3, iftar_care: 3 }
+    time_method::Model { slug: "bangladesh".to_owned(), name: json!({ "en": "Bangladesh" }), fajr_angle: 18.0, sehri_care: 4, fajr_care: 3, iftar_care: 3, only_in: Some("BD".to_owned()) }
 }
 
 fn months() -> Vec<hijri_month::Model> {
@@ -56,9 +57,13 @@ fn dhaka() -> district::Model {
     district::Model { code: "dhaka".to_owned(), country_code: "BD".to_owned(), division: food_api::app::enums::Division::Dhaka, name: json!({ "en": "Dhaka" }), latitude: 23.81, longitude: 90.41, sort: 0 }
 }
 
+fn spot(code: &str, latitude: f64, longitude: f64) -> place::Model {
+    place::Model { code: code.to_owned(), country_code: "BD".to_owned(), name: json!({ "en": code }), region: None, latitude, longitude, timezone: "Asia/Dhaka".to_owned(), population: 0, search: String::new() }
+}
+
 fn snapshot() -> CatalogSnapshot {
     CatalogSnapshot {
-        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: json!({ "en": "Bangladesh" }), active: true, sort: 0, time_method: Some("bangladesh".to_owned()) }],
+        countries: vec![country::Model { id: 1, code: "BD".to_owned(), name: json!({ "en": "Bangladesh" }), active: true, sort: 0, time_method: Some("bangladesh".to_owned()), moon: "BD".to_owned() }],
         districts: vec![dhaka()],
         hijri_months: months(),
         fast_days: kinds(),
@@ -75,22 +80,26 @@ fn slugs(day: &str) -> Vec<String> {
 
 #[test]
 fn a_calculated_time_is_never_looser_than_the_official_one() {
-    let spots: HashMap<&str, Spot> = OFFICIAL
+    let spots: HashMap<&str, place::Model> = OFFICIAL
         .lines()
         .filter(|line| line.contains("::double precision"))
         .map(|line| {
             let numbers: Vec<f64> = line.split(',').filter_map(|cell| cell.trim().strip_suffix("::double precision")?.parse().ok()).collect();
-            (quoted(line)[0], Spot { latitude: numbers[0], longitude: numbers[1] })
+            (quoted(line)[0], spot(quoted(line)[0], numbers[0], numbers[1]))
         })
         .collect();
+    let data = snapshot();
+    let index = CatalogIndex::new(&data, Locale::En);
     let mut compared = 0;
     for line in OFFICIAL.lines().filter(|line| line.contains("'{")) {
         let cells = quoted(line);
+        let place = FastPlace::new(&index, &spots[cells[0]], &Wish::default()).expect("place");
         let list = |text: &str| text.trim_matches(['{', '}']).split(',').map(str::to_owned).collect::<Vec<_>>();
         let (ends, prayers, sunsets) = (list(cells[1]), list(cells[2]), list(cells[3]));
         for (offset, ((end, prayer), sunset)) in ends.iter().zip(&prayers).zip(&sunsets).enumerate() {
             let day = add_days("2027-02-09", i64::try_from(offset).expect("offset")).expect("day");
-            let ours = calculated(&method(), spots[cells[0]], &day).expect("times");
+            let ours = place.times_dto(&place.calculated(&day).expect("times"));
+            assert!(!ours.official && ours.night.is_none());
             assert!(&ours.sehri_ends <= end, "{} {day}: sehri {} after {end}", cells[0], ours.sehri_ends);
             assert!(&ours.fajr >= prayer, "{} {day}: fajr {} before {prayer}", cells[0], ours.fajr);
             assert!(&ours.iftar >= sunset, "{} {day}: iftar {} before {sunset}", cells[0], ours.iftar);
@@ -139,10 +148,12 @@ fn beyond_the_known_months_there_is_no_fast() {
 fn the_next_fast_is_one_the_person_keeps() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
-    let calendar = Calendar::new(&index, "BD", data.districts.first());
+    let row = spot("dhaka", 23.81, 90.41);
+    let place = FastPlace::new(&index, &row, &Wish::default());
+    let calendar = Calendar::new(&index, "BD", place.as_ref());
     let next = |today: &str, minute: u16, keep: &[&str]| {
         let kept = calendar.kept_days(today, keep);
-        calendar.next(&kept, &HashMap::new(), Now { today, minute }).map(|day| day.day)
+        calendar.next(&kept, &Table::new(), &Now::at(Zone::dhaka().unix(today, "00:00").expect("moment") + i64::from(minute) * 60, &Zone::dhaka())).map(|day| day.day)
     };
     assert_eq!(next("2026-12-26", 600, &["thursday"]).as_deref(), Some("2026-12-31"));
     assert_eq!(next("2026-12-31", 600, &["thursday"]).as_deref(), Some("2026-12-31"));

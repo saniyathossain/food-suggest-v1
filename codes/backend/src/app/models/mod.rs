@@ -14,6 +14,7 @@ pub mod diet_mode_slot;
 pub mod diet_mode_tip;
 pub mod diet_mode_treat;
 pub mod district;
+pub mod place;
 pub mod fast_day;
 pub mod fast_day_note;
 pub mod fast_season;

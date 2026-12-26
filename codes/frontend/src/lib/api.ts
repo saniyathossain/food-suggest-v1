@@ -126,6 +126,9 @@ export function useResource<Body>(url: string | null): Resource<Body> & { previo
   return { data, error: current ? held.error : undefined, loading: url !== null && data === undefined && !(current && held.error), previous };
 }
 
+/** The method and night rule a person chose, for the address; nothing when the country's own is meant. */
+const timeRules = (ask: { method: string | null; night: string | null }): string => `${ask.method ? `&method=${encodeURIComponent(ask.method)}` : ''}${ask.night ? `&night=${ask.night}` : ''}`;
+
 export const endpoints = {
   bootstrap: (lang: string) => `/api/v1/bootstrap?lang=${lang}`,
   condition: (slug: string, lang: string) => `/api/v1/conditions/${encodeURIComponent(slug)}?lang=${lang}`,
@@ -133,10 +136,10 @@ export const endpoints = {
     `/api/v1/foods?lang=${lang}&q=${encodeURIComponent(q)}${category ? `&category=${encodeURIComponent(category)}` : ''}${inSeason ? '&season=now' : ''}`,
   plan: (lang: string) => `/api/v1/plan?lang=${lang}`,
   food: (slug: string, lang: string) => `/api/v1/foods/${encodeURIComponent(slug)}?lang=${lang}`,
-  districts: (lang: string) => `/api/v1/districts?lang=${lang}`,
-  fasting: (lang: string, district: string) => `/api/v1/fasting?lang=${lang}&district=${encodeURIComponent(district)}`,
-  fastCalendar: (lang: string, ask: { district: string | null; madhab: string | null; fasts: string[]; from: string }) =>
-    `/api/v1/fasting/calendar?lang=${lang}&from=${ask.from}&days=42&district=${encodeURIComponent(ask.district ?? '')}${ask.madhab ? `&madhab=${ask.madhab}` : ''}&keep=${ask.fasts.map(encodeURIComponent).join(',')}`,
+  placeDots: (zone: string) => `/api/v1/places/dots${zone ? `?zone=${encodeURIComponent(zone)}` : ''}`,
+  fasting: (lang: string, ask: { place: string; method: string | null; night: string | null }) => `/api/v1/fasting?lang=${lang}&place=${encodeURIComponent(ask.place)}${timeRules(ask)}`,
+  fastCalendar: (lang: string, ask: { place: string | null; method: string | null; night: string | null; madhab: string | null; fasts: string[]; from: string }) =>
+    `/api/v1/fasting/calendar?lang=${lang}&from=${ask.from}&days=42&place=${encodeURIComponent(ask.place ?? '')}${timeRules(ask)}${ask.madhab ? `&madhab=${ask.madhab}` : ''}&keep=${ask.fasts.map(encodeURIComponent).join(',')}`,
   recipes: (lang: string) => `/api/v1/recipes?lang=${lang}`,
   searchIndex: (lang: string) => `/api/v1/search-index?lang=${lang}`,
   tiers: (lang: string) => `/api/v1/tiers?lang=${lang}`,

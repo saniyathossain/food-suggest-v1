@@ -14,6 +14,9 @@ pub struct Model {
     pub sehri_care: i16,
     pub fajr_care: i16,
     pub iftar_care: i16,
+    /// made for this country and offered only there
+    #[serde(default)]
+    pub only_in: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

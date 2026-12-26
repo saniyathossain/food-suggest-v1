@@ -1,4 +1,4 @@
-use crate::app::enums::{Gender, Kinship, Madhab, Pregnancy};
+use crate::app::enums::{Gender, Kinship, Madhab, NightRule, Pregnancy};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -36,10 +36,16 @@ pub struct Model {
     pub allergens: Json,
     /// where the person fasts; None = not chosen, so no time is shown
     #[serde(default)]
-    pub district: Option<String>,
+    pub place: Option<String>,
     /// school of law; None = not said
     #[serde(default)]
     pub madhab: Option<Madhab>,
+    /// how times are worked out; None = as the country does
+    #[serde(default)]
+    pub time_method: Option<String>,
+    /// None = the middle of the night
+    #[serde(default)]
+    pub night_rule: Option<NightRule>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

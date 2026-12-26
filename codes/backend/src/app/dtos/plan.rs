@@ -1,6 +1,6 @@
 use ts_rs::TS;
 use crate::app::dtos::catalog::{ConditionTagDto, HabitDto, SourceDto, TimingDto};
-use crate::app::enums::{Activity, AgeGroup, Allergen, Band, Budget, Criterion, Gender, LabKind, Pregnancy, Verdict, WhyBasis};
+use crate::app::enums::{Activity, AgeGroup, Allergen, Band, Budget, Criterion, Gender, LabKind, NightRule, Pregnancy, Verdict, WhyBasis};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Deserialize, TS)]
@@ -16,10 +16,17 @@ pub struct PlanRequest {
     #[serde(default)]
     #[ts(optional)]
     pub mode: Option<String>,
-    /// district code: a fasting mode then shows that district's sehri and iftar times
+    /// code of a place: a fasting mode then shows its sehri and iftar times
     #[serde(default)]
     #[ts(optional)]
-    pub district: Option<String>,
+    pub place: Option<String>,
+    /// slug of the method times are worked out by; absent = as the country does
+    #[serde(default)]
+    #[ts(optional)]
+    pub time_method: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub night: Option<NightRule>,
     /// more things the engine can weigh (body measures, habits, allergens, labs, budget); all optional
     #[serde(default)]
     #[ts(optional)]

@@ -48,6 +48,8 @@ const GROWTH_PHOTOS_5: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "
 const FASTING_NOTES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_notes.sql"));
 const FAST_TIMES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_times.sql"));
 const FASTING_YEAR: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_year.sql"));
+const FASTING_WORLD: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fasting_world.sql"));
+const PLACES: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/places.sql"));
 const RECIPES_RAMADAN: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/recipes_ramadan.sql"));
 const FAST_MENUS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/fast_menus.sql"));
 const FOOD_PAIRS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_pairs_data.sql"));
@@ -239,6 +241,8 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     transaction.execute_unprepared(FASTING_NOTES).await?;
     transaction.execute_unprepared(FAST_TIMES).await?;
     transaction.execute_unprepared(FASTING_YEAR).await?;
+    transaction.execute_unprepared(FASTING_WORLD).await?;
+    transaction.execute_unprepared(PLACES).await?;
     transaction.execute_unprepared(BASELINE_REVIEW).await?;
     // last: it links each recipe to catalogue foods, so every food seed above must have run
     transaction.execute_unprepared(RECIPES_MORE).await?;
@@ -254,7 +258,7 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
 
 async fn insert_all(db: &DatabaseTransaction, seed: &SeedFile) -> Result<(), DbErr> {
     let code = seed.country.code.clone();
-    country::ActiveModel { id: NotSet, code: Set(code.clone()), name: Set(seed.country.name.to_json()), active: Set(true), sort: Set(0), time_method: NotSet }
+    country::ActiveModel { id: NotSet, code: Set(code.clone()), name: Set(seed.country.name.to_json()), active: Set(true), sort: Set(0), time_method: NotSet, moon: Set(code.clone()) }
         .insert(db)
         .await?;
 

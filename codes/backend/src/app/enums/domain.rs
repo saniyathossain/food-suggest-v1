@@ -311,6 +311,20 @@ pub enum Madhab {
     Hanbali,
 }
 
+/// Where the sky never gets fully dark there is no first light to go by: what stands in for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
+#[serde(rename_all = "snake_case")]
+pub enum NightRule {
+    /// halfway between sunset and sunrise: the earliest, so the careful one
+    #[sea_orm(string_value = "middle")]
+    Middle,
+    /// the beginning of the last seventh of the night
+    #[sea_orm(string_value = "seventh")]
+    Seventh,
+}
+
 /// The eight divisions of Bangladesh, which group its districts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
 #[ts(export)]

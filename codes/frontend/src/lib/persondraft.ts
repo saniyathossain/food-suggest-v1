@@ -18,7 +18,7 @@ export interface PersonDraft {
   activity: Activity | '';
   budget: Budget | '';
   allergens: Allergen[];
-  district: string;
+  place: string;
 }
 
 const text = (value: number | null | undefined) => (value ? String(value) : '');
@@ -40,7 +40,7 @@ export function draftOf(person: Person | null, name: string): PersonDraft {
     activity: person?.activity ?? '',
     budget: person?.budget ?? '',
     allergens: person?.allergens ?? [],
-    district: person?.district ?? '',
+    place: person?.place ?? '',
   };
 }
 
@@ -75,6 +75,6 @@ export function bodyOf(draft: PersonDraft): PersonInput {
     ...numbered('sleep_hours', draft.sleep),
     ...(draft.activity === '' ? {} : { activity: draft.activity }),
     ...(draft.budget === '' ? {} : { budget: draft.budget }),
-    ...(draft.district === '' ? {} : { district: draft.district }),
+    ...(draft.place === '' ? {} : { place: draft.place }),
   };
 }

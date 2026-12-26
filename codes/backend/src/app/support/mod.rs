@@ -11,3 +11,4 @@ pub mod throttle;
 pub mod validate;
 pub mod secrets;
 pub mod vault;
+pub mod zone;

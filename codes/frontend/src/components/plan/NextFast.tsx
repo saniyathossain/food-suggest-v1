@@ -1,8 +1,8 @@
-// In the day header while the plan follows a fast: the next sehri or iftar, how long until it, and for which district. Without a
-// district it asks for one and shows no time.
+// In the day header while the plan follows a fast: the next sehri or iftar, how long until it, and for which place. Without a
+// place it asks for one and shows no time.
 import { DayArc } from '@/components/fasting/DayArc';
 import { MapPin } from '@/components/icons/page';
-import { dayWords, dhakaToday, useNextFast, useTimeLeft } from '@/lib/fasting';
+import { dayWords, useNextFast, useTimeLeft } from '@/lib/fasting';
 import { clock, useI18n } from '@/lib/i18n';
 import type { Fasting } from '@/lib/types';
 
@@ -12,7 +12,7 @@ export function NextFast({ fasting }: { fasting: Fasting }) {
   const { t, lang, num } = useI18n();
   const next = useNextFast(fasting);
   const timeLeft = useTimeLeft();
-  if (!fasting.district) {
+  if (!fasting.place) {
     return (
       <div className="grid justify-items-start gap-3">
         <p className="text-subhead font-semibold">{t.fastTimes.title}</p>
@@ -37,10 +37,10 @@ export function NextFast({ fasting }: { fasting: Fasting }) {
             {t.fastTimes.left.replace('{time}', timeLeft(left, days))}
           </p>
           <p className="text-footnote">
-            {fasting.district.name} · {dayWords(event.day, lang)} · {t.fastTimes.fast.replace('{n}', num(event.number))}
+            {fasting.place.name} · {dayWords(event.day, lang)} · {t.fastTimes.fast.replace('{n}', num(event.number))}
           </p>
         </div>
-        {day?.sehri_ends && day.iftar && <DayArc sehri={day.sehri_ends} fajr={day.fajr} iftar={day.iftar} isToday={event.day === dhakaToday()} />}
+        {day?.sehri_ends && day.iftar && day.sehri_at && day.iftar_at && <DayArc sehri={day.sehri_ends} fajr={day.fajr} iftar={day.iftar} sehriAt={day.sehri_at} iftarAt={day.iftar_at} />}
       </div>
     </div>
   );

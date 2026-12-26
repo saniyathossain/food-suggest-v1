@@ -1,9 +1,11 @@
 //! The menus of a fasting mode: who gets which dish, what is said about the ones left out, and which meals come next (no database).
 use food_api::app::dtos::fast_menu::{FastMenuDto, MenuDishInputDto, MenuMealDto};
 use food_api::app::enums::{Allergen, DietModeKind, DishKind, Locale, MenuPart, Verdict};
-use food_api::app::models::{condition, diet_mode, diet_mode_dish, diet_mode_slot, diet_mode_treat, fast_time, food, food_allergen, food_category, food_rule, recipe, recipe_food};
+use food_api::app::models::{condition, diet_mode, diet_mode_dish, diet_mode_slot, diet_mode_treat, food, food_allergen, food_category, food_rule, recipe, recipe_food};
 use food_api::app::repositories::CatalogSnapshot;
+use food_api::app::services::fast_place::DayTimes;
 use food_api::app::services::fast_times::Now;
+use food_api::app::support::zone::Zone;
 use food_api::app::services::{fast_menu, fast_menu_admin, CatalogIndex};
 use serde_json::{from_value, json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -142,8 +144,10 @@ fn a_food_switched_off_and_a_hidden_recipe_are_not_served() {
 /// The next meals as "sehri 2" on a fast of three days.
 fn next(today: Option<i32>, minute: u16, with_times: bool) -> Vec<String> {
     let mut found = menu(&snapshot(), &[], &[]);
-    let times = fast_time::Model { district_code: "dhaka".to_owned(), day: "2027-02-09".to_owned(), sehri_ends: "05:18".to_owned(), fajr: "05:24".to_owned(), iftar: "17:52".to_owned() };
-    fast_menu::follow(&mut found, 3, today, with_times.then_some(&times), Now { today: "2027-02-09", minute });
+    let at = |time: &str| Zone::dhaka().unix("2027-02-09", time).expect("moment");
+    let times = DayTimes { sehri: at("05:18"), fajr: at("05:24"), iftar: at("17:52"), official: true, night: None };
+    let now = Now::at(at("00:00") + i64::from(minute) * 60, &Zone::dhaka());
+    fast_menu::follow(&mut found, 3, today, with_times.then_some(times), &now);
     found.next.iter().map(|step| format!("{} {}", step.slot, step.number)).collect()
 }
 
@@ -155,7 +159,7 @@ fn the_next_three_meals_follow_the_clock() {
     assert_eq!(next(Some(1), 5 * 60 + 18, true), ["iftar 1", "dinner 1", "sehri 2"]);
     assert_eq!(next(Some(1), 17 * 60 + 52, true), ["dinner 1", "sehri 2", "iftar 2"]);
     assert_eq!(next(Some(3), 23 * 60, true), ["dinner 3"], "nothing after the last fast");
-    // without a district no time is known: iftar counts as over once it is over everywhere
+    // without a place no time is known: iftar counts as over once it is over everywhere
     assert_eq!(next(Some(1), 17 * 60 + 52, false), ["iftar 1", "dinner 1", "sehri 2"]);
     assert_eq!(next(Some(1), 19 * 60, false), ["dinner 1", "sehri 2", "iftar 2"]);
 }

@@ -13,7 +13,7 @@ use crate::bootstrap::AppState;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::{Extension, Json};
-use serde_json::{json, Value};
+use serde_json::json;
 
 const LONGEST_NAME: usize = 120;
 
@@ -46,18 +46,13 @@ pub async fn update_month(State(state): State<AppState>, Extension(actor): Exten
     Ok(Json(state.catalog.snapshot().await?.hijri_months.iter().map(month_dto).collect()))
 }
 
-fn both(value: &Value) -> LocalizedText {
-    let text = |lang: &str| value.get(lang).and_then(Value::as_str).unwrap_or_default().to_owned();
-    LocalizedText { en: text("en"), bn: text("bn") }
-}
-
 pub async fn fast_days(State(state): State<AppState>, Extension(actor): Extension<AdminActor>) -> Result<Json<Vec<FastDayAdminDto>>, AppError> {
     actor.require(Role::Editor)?;
     let snapshot = state.catalog.snapshot().await?;
     let index = CatalogIndex::new(&snapshot, Locale::En);
     let notes = |slug: &str| {
         let own = snapshot.fast_day_notes.iter().filter(|row| row.fast_slug == slug);
-        own.map(|row| FastNoteAdminDto { madhab: row.madhab, note: both(&row.note), active: row.active, reviewed_by: row.reviewed_by.clone() }).collect()
+        own.map(|row| FastNoteAdminDto { madhab: row.madhab, note: LocalizedText::from_json(&row.note), active: row.active, reviewed_by: row.reviewed_by.clone() }).collect()
     };
     let rows = snapshot.fast_days.iter().map(|row| FastDayAdminDto {
         slug: row.slug.clone(),
@@ -69,8 +64,8 @@ pub async fn fast_days(State(state): State<AppState>, Extension(actor): Extensio
             last: row.last,
             pick: row.pick,
             stance: row.stance,
-            name: both(&row.name),
-            reason: both(&row.reason),
+            name: LocalizedText::from_json(&row.name),
+            reason: LocalizedText::from_json(&row.reason),
             source_key: snapshot.sources.iter().find(|source| Some(source.id) == row.source_id).map(|source| source.key.clone()),
             active: row.active,
             sort: row.sort,

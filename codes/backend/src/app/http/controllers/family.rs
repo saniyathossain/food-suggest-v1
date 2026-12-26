@@ -6,6 +6,7 @@ use crate::app::dtos::LocaleQuery;
 use crate::app::enums::{FeatureKey, Locale};
 use crate::app::exceptions::AppError;
 use crate::app::http::controllers::fasting::follow_season;
+use crate::app::http::controllers::places::chosen;
 use crate::app::http::controllers::me::{brands_for, require};
 use crate::app::http::middleware::Viewer;
 use crate::app::repositories::FullProfile;
@@ -52,7 +53,8 @@ pub async fn shared_plan(State(state): State<AppState>, Viewer(viewer): Viewer, 
     let locale = Locale::parse(query.lang.as_deref().or(Some(viewer.locale.as_str())), state.config.app.locale);
     let index = CatalogIndex::new(&snapshot, locale);
     let rights = Entitlements::of(&index, billing::effective_tier(&owner));
-    let mut plan = personal::plan(&snapshot, locale, &person, &brands, &rights)?;
-    follow_season(&state, &index, person.profile.district.as_deref(), &mut plan.plan).await?;
+    let place = chosen(&state, person.profile.place.as_deref()).await?;
+    let mut plan = personal::plan(&snapshot, locale, &person, &brands, &rights, place.as_ref())?;
+    follow_season(&state, &index, place.as_ref(), &personal::wish(&person), &mut plan.plan).await?;
     Ok(Json(plan))
 }

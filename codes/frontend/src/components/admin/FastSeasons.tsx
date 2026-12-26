@@ -42,14 +42,14 @@ function SeasonForm({ admin, season, onSaved }: { admin: Admin; season: FastSeas
   return (
     <div className="grid gap-4">
       <p className="flex flex-wrap items-baseline gap-x-3 text-subhead">
-        <strong>{lang === 'bn' ? season.mode_bn : season.mode_en} {num(season.hijri_year)}</strong>
+        <strong>{lang === 'bn' ? season.mode_bn : season.mode_en} {num(season.hijri_year)}, {season.country === 'BD' ? t.admin.times.moons.BD : t.admin.times.moons.SA}</strong>
         <span className="text-muted-foreground">{dayWords(season.first_day, lang)} – {dayWords(season.last_day, lang)}</span>
         <SourceLink source={season.source} />
       </p>
       <p className={season.missing_days.length > 0 ? 'text-subhead text-limit-ink' : 'text-subhead text-muted-foreground'}>
         {season.missing_days.length > 0
           ? t.admin.fasts.missing.replace('{days}', season.missing_days.map((day) => dayWords(day, lang)).join('; '))
-          : t.admin.fasts.complete.replace('{n}', num(season.districts))}
+          : season.districts === 0 ? t.admin.times.workedOut : t.admin.fasts.complete.replace('{n}', num(season.districts))}
       </p>
       <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,18rem)_auto_auto] sm:justify-start">
         <div className="grid gap-1.5">

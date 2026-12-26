@@ -41,6 +41,7 @@ fn choices(snapshot: &CatalogSnapshot, kind: &str, locale: Locale) -> Result<Vec
             .filter(|item| item.active)
             .map(|item| Choice { value: item.slug.clone(), label: item.name.clone(), hint: Some(pick(&item.group_name, locale)), words: format!("{} {}", item.name.to_lowercase(), item.slug.to_lowercase()) })
             .collect(),
+        "countries" => snapshot.countries.iter().map(|item| Choice { value: item.code.clone(), label: pick(&item.name, locale), hint: None, words: format!("{} {}", both(&item.name), item.code.to_lowercase()) }).collect(),
         _ => return Err(AppError::NotFound("options")),
     };
     Ok(rows)

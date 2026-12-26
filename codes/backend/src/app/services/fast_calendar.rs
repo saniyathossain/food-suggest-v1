@@ -1,15 +1,14 @@
 //! Fasting all year: which fasts fall on a day, and that day's sehri and iftar. The official table always wins; a day without one is
 //! worked out from the sun, with minutes of care, and says so. Without a place there is no time, and beyond the known lunar months
 //! there is no fast either, since a Monday there might be Eid.
-use crate::app::dtos::fasting_year::{CalendarDayDto, DayTimesDto, FastDto, LunarDateDto, TimeMethodDto};
+use crate::app::dtos::fasting_year::{CalendarDayDto, FastDto, LunarDateDto, TimeMethodDto};
 use crate::app::enums::{FastKind, FastStance, Madhab};
-use crate::app::models::{district, fast_day, fast_time, hijri_month, time_method};
-use crate::app::services::fast_times::{moment, Now};
+use crate::app::models::{fast_day, hijri_month};
+use crate::app::services::fast_place::{country, method_dto, moon, FastPlace, Table};
+use crate::app::services::fast_times::Now;
 use crate::app::services::hijri::{lunar_day, LunarDay};
 use crate::app::services::CatalogIndex;
-use crate::app::support::clock::{add_days, day_count, weekday, DHAKA_OFFSET_MINUTES};
-use crate::app::support::sun::{minute_of, Spot, SunEvent};
-use std::collections::HashMap;
+use crate::app::support::clock::{add_days, weekday};
 
 /// Far enough to meet every yearly fast once: a lunar year and a little.
 pub const DAYS_AHEAD: i64 = 400;
@@ -17,30 +16,16 @@ pub const DAYS_AHEAD: i64 = 400;
 pub struct Calendar<'snapshot> {
     index: &'snapshot CatalogIndex<'snapshot>,
     months: Vec<&'snapshot hijri_month::Model>,
-    method: Option<&'snapshot time_method::Model>,
-    place: Option<&'snapshot district::Model>,
+    /// the moon has been looked for in the country itself
+    is_own_moon: bool,
+    country: &'snapshot str,
+    place: Option<&'snapshot FastPlace<'snapshot>>,
 }
 
 pub fn months_of<'snapshot>(months: &'snapshot [hijri_month::Model], country: &str) -> Vec<&'snapshot hijri_month::Model> {
     let mut found: Vec<_> = months.iter().filter(|month| month.country_code == country).collect();
     found.sort_by(|left, right| left.first_day.cmp(&right.first_day));
     found
-}
-
-fn clock(minutes: f64) -> String {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let minutes = minutes.rem_euclid(1440.0) as u16;
-    format!("{:02}:{:02}", minutes / 60, minutes % 60)
-}
-
-/// A day's times from the sun: sehri ends early and iftar comes late by the method's care, both rounded to the careful side.
-pub fn calculated(method: &time_method::Model, spot: Spot, day: &str) -> Option<DayTimesDto> {
-    let date = day_count(day)?;
-    let dawn = minute_of(SunEvent::FirstLight(method.fajr_angle), date, spot, DHAKA_OFFSET_MINUTES)?;
-    let sunset = minute_of(SunEvent::Sunset, date, spot, DHAKA_OFFSET_MINUTES)?;
-    let sehri_ends = clock((dawn - f64::from(method.sehri_care)).floor());
-    let iftar = clock((sunset + f64::from(method.iftar_care)).ceil());
-    Some(DayTimesDto { sehri_at: moment(day, &sehri_ends), iftar_at: moment(day, &iftar), fajr: clock((dawn + f64::from(method.fajr_care)).ceil()), sehri_ends, iftar, official: false })
 }
 
 fn falls_on(fast: &fast_day::Model, weekday: Option<i16>, lunar: LunarDay) -> bool {
@@ -54,10 +39,11 @@ fn falls_on(fast: &fast_day::Model, weekday: Option<i16>, lunar: LunarDay) -> bo
 }
 
 impl<'snapshot> Calendar<'snapshot> {
-    pub fn new(index: &'snapshot CatalogIndex<'snapshot>, country: &str, place: Option<&'snapshot district::Model>) -> Self {
-        let slug = index.snapshot.countries.iter().find(|item| item.code == country).and_then(|item| item.time_method.as_deref());
-        let method = index.snapshot.time_methods.iter().find(|item| Some(item.slug.as_str()) == slug);
-        Self { index, months: months_of(&index.snapshot.hijri_months, country), method, place }
+    /// Without a place the calendar is that of `home`, and has no times.
+    pub fn new(index: &'snapshot CatalogIndex<'snapshot>, home: &'snapshot str, place: Option<&'snapshot FastPlace<'snapshot>>) -> Self {
+        let country = place.map_or(home, |item| item.row.country_code.as_str());
+        let moon = moon(index, country);
+        Self { index, months: months_of(&index.snapshot.hijri_months, moon.country), is_own_moon: moon.is_own, country, place }
     }
 
     /// The fasts of a day. What forbids fasting leaves nothing else standing, and in Ramadan there is only Ramadan.
@@ -73,30 +59,27 @@ impl<'snapshot> Calendar<'snapshot> {
         found
     }
 
-    fn times(&self, day: &str, official: &HashMap<String, fast_time::Model>) -> Option<DayTimesDto> {
-        let place = self.place?;
-        if let Some(row) = official.get(day) {
-            let (sehri_at, iftar_at) = (moment(day, &row.sehri_ends), moment(day, &row.iftar));
-            return Some(DayTimesDto { sehri_ends: row.sehri_ends.clone(), fajr: row.fajr.clone(), iftar: row.iftar.clone(), sehri_at, iftar_at, official: true });
-        }
-        calculated(self.method?, Spot { latitude: place.latitude, longitude: place.longitude }, day)
+    pub fn day(&self, day: &str, table: &Table) -> CalendarDayDto {
+        let lunar = lunar_day(&self.months, day).map(|found| LunarDateDto { year: found.year, month: found.month, day: found.day, confirmed: found.confirmed && self.is_own_moon });
+        let times = self.place.and_then(|item| item.times(day, table).map(|times| item.times_dto(&times)));
+        CalendarDayDto { day: day.to_owned(), lunar, times, fasts: self.fasts_on(day).iter().map(|fast| fast.slug.clone()).collect() }
     }
 
-    pub fn day(&self, day: &str, official: &HashMap<String, fast_time::Model>) -> CalendarDayDto {
-        let lunar = lunar_day(&self.months, day).map(|found| LunarDateDto { year: found.year, month: found.month, day: found.day, confirmed: found.confirmed });
-        CalendarDayDto { day: day.to_owned(), lunar, times: self.times(day, official), fasts: self.fasts_on(day).iter().map(|fast| fast.slug.clone()).collect() }
-    }
-
-    /// The next days, from today, that somebody who keeps these voluntary fasts will fast. Two, since today's may be over. A fast on
-    /// any few of its days (six of Shawwal) has no day of its own.
+    /// The next days that somebody who keeps these voluntary fasts will fast. With a place they begin yesterday, since far north an iftar
+    /// can come after midnight, and there are three, since two may be over. A fast on any few of its days (six of Shawwal) has no day
+    /// of its own.
     pub fn kept_days(&self, today: &str, keep: &[&str]) -> Vec<String> {
         let is_kept = |fast: &&fast_day::Model| fast.stance == FastStance::Obligatory || (fast.stance == FastStance::Sunnah && fast.pick.is_none() && keep.contains(&fast.slug.as_str()));
-        (0..DAYS_AHEAD).filter_map(|offset| add_days(today, offset)).filter(|day| self.fasts_on(day).iter().any(is_kept)).take(2).collect()
+        (-i64::from(self.place.is_some())..DAYS_AHEAD).filter_map(|offset| add_days(today, offset)).filter(|day| self.fasts_on(day).iter().any(is_kept)).take(3).collect()
     }
 
     /// The first of these days whose iftar is still ahead (without a place: the first).
-    pub fn next(&self, kept: &[String], official: &HashMap<String, fast_time::Model>, now: Now<'_>) -> Option<CalendarDayDto> {
-        kept.iter().map(|day| self.day(day, official)).find(|found| found.times.as_ref().is_none_or(|times| now.is_before(&found.day, &times.iftar)))
+    pub fn next(&self, kept: &[String], table: &Table, now: &Now) -> Option<CalendarDayDto> {
+        let is_ahead = |day: &&String| match self.place.and_then(|item| item.times(day, table)) {
+            Some(times) => times.iftar > now.unix,
+            None => day.as_str() >= now.today.as_str(),
+        };
+        kept.iter().find(is_ahead).map(|day| self.day(day, table))
     }
 
     /// Every active kind of fast, with the next stretch of days it falls on.
@@ -130,13 +113,10 @@ impl<'snapshot> Calendar<'snapshot> {
     }
 
     pub fn method(&self) -> Option<TimeMethodDto> {
-        self.method.map(|item| TimeMethodDto {
-            slug: item.slug.clone(),
-            name: self.index.text(&item.name),
-            fajr_angle: item.fajr_angle,
-            sehri_care: item.sehri_care,
-            fajr_care: item.fajr_care,
-            iftar_care: item.iftar_care,
-        })
+        if let Some(place) = self.place {
+            return place.method(self.index);
+        }
+        let slug = country(self.index, self.country)?.time_method.as_deref()?;
+        self.index.snapshot.time_methods.iter().find(|item| item.slug == slug).map(|item| method_dto(self.index, item))
     }
 }

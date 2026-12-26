@@ -3,8 +3,9 @@
 //! left out is said with its reason. A pinch of salt or chilli does not rule a dish out: it becomes a tip on the dish.
 use crate::app::dtos::fast_menu::{DishBriefDto, DishDto, FastMenuDto, LeftOutDto, MenuMealDto, MenuStepDto, MenuTreatDto};
 use crate::app::enums::{Allergen, DishKind, FastMoment, MenuPart, Verdict};
-use crate::app::models::{diet_mode, diet_mode_slot, fast_time, food_rule};
+use crate::app::models::{diet_mode, diet_mode_slot, food_rule};
 use crate::app::services::catalog::media_url;
+use crate::app::services::fast_place::DayTimes;
 use crate::app::services::fast_times::Now;
 use crate::app::services::{pairs, CatalogIndex, PlanService};
 use serde_json::Value;
@@ -13,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 const MOST_SWAPS: usize = 2;
 const MOST_PAIR_NOTES: usize = 2;
 const NEXT_MEALS: usize = 3;
-/// without a district's times: by these minutes of the day sehri and iftar are over anywhere in Bangladesh
+/// without a place: by these minutes of the day sehri and iftar are over anywhere in Bangladesh
 const SEHRI_OVER: u16 = 6 * 60;
 const IFTAR_OVER: u16 = 19 * 60;
 
@@ -220,13 +221,13 @@ pub fn build(index: &CatalogIndex<'_>, mode: &diet_mode::Model, condition_ids: &
     Some(FastMenuDto { days, sets: numbers.into_iter().map(of_set).collect(), next: steps(&names, days, 1, 0), treats: treats(index, mode, &person) })
 }
 
-/// Puts the menus on a season's calendar: how many fasts, and which meals come next. `times` are today's, when a district is known.
-pub fn follow(menu: &mut FastMenuDto, days: i32, today: Option<i32>, times: Option<&fast_time::Model>, now: Now<'_>) {
+/// Puts the menus on a season's calendar: how many fasts, and which meals come next. `times` are today's, when a place is known.
+pub fn follow(menu: &mut FastMenuDto, days: i32, today: Option<i32>, times: Option<DayTimes>, now: &Now) {
     menu.days = days;
     let Some(names) = menu.sets.first().map(|meals| meals.iter().map(|meal| meal.slot.clone()).collect::<Vec<_>>()) else { return };
     let is_over = |slot: &str| {
-        let (time, late) = if slot == FastMoment::Sehri.slot() { (times.map(|row| &row.sehri_ends), SEHRI_OVER) } else { (times.map(|row| &row.iftar), IFTAR_OVER) };
-        time.map_or(now.minute >= late, |time| !now.is_before(now.today, time))
+        let (time, late) = if slot == FastMoment::Sehri.slot() { (times.map(|row| row.sehri), SEHRI_OVER) } else { (times.map(|row| row.iftar), IFTAR_OVER) };
+        time.map_or(now.minute >= late, |time| now.unix >= time)
     };
     // dinner has no end of its own: it is over when the day is
     let passed = [FastMoment::Sehri, FastMoment::Iftar].iter().filter(|moment| today.is_some() && is_over(moment.slot())).count();

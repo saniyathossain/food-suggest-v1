@@ -1,6 +1,6 @@
 # Fasting all year, by school of law, anywhere: requirements and plan (2026-12-26)
 
-Depth: feature, one page. Status: every ★ accepted 2026-12-26, except that **the Shia (Jafari) option is left out** on the owner's word: four Sunni schools. Steps A and B in work. It extends step 2 of `ramadan-2026-12-26/`.
+Depth: feature, one page. Status: every ★ accepted 2026-12-26, except that **the Shia (Jafari) option is left out** on the owner's word: four Sunni schools. Steps A, B and C built. It extends step 2 of `ramadan-2026-12-26/`.
 
 Owner's request: sehri and iftar the whole year, by madhab; the sunnah fasts (Monday, Thursday, Ayyam al-Bid, Muharram, Arafah and so on); times for
 other countries; all of it from data, not fixed in code.
@@ -57,7 +57,21 @@ These stay hidden until a scholar has read them.
 - Page `/fasting`; Admin > Diet modes: first days of the lunar months, kinds of fast, notes of the schools.
 - One place to correct the moon: the Ramadan season follows month 9, and has 29 days once Shawwal is confirmed so early.
 - Six of Shawwal are "any six days", so the page announces no day for them.
-- Left for later: editing `time_methods` in Admin (step C), reminders.
+- Left for later: reminders.
+
+## Built on 2026-12-26 (C, the world)
+- Migrations 0077 to 0079: `places` (64 districts and 32,059 cities from GeoNames `cities15000`, CC BY 4.0, 3,667 of them with a Bangla name),
+  nine more methods, 210 countries with a method and a moon (`BD` or `SA`), the lunar months and Ramadan 1448 of Saudi Arabia (expected),
+  `profiles.place` (was `district`), `profiles.time_method`, `profiles.night_rule`.
+- `support/zone.rs` (crate `jiff` with its own zone table, so the read-only container needs none), `services/fast_place.rs` (times of a place).
+  Times go out as moments with their offset; the page never uses the device's zone for a place.
+- Bangladesh: official table first, then our own sum, no method to choose. Elsewhere: the country's method, or the one the person picks.
+- On a night without a true first light suhoor ends by the middle of the night, the earlier and more careful rule. Beyond 48° the person may choose the
+  last seventh instead (what Aladhan and adhan use), which then bounds suhoor on every night. The page says when a rule was used. Where the sun does not set or rise there is no time, and the page says to ask the mosque.
+- "Find the nearest": position asked only on the press, compared in the browser with `GET /places/dots`; neither sent nor kept.
+- Admin > Diet modes > Times in other countries: angle and minutes of care of a method, method and moon of a country. Audit rows for both.
+- Only the angles named in "What was checked today" have a source. Which country goes by which method, the 18.2 of the Emirates, the minutes of care
+  abroad (4, 3, 3) and whose moon a country follows are our own starting values, to be corrected in Admin.
 
 ## Steps
 | # | Step | Waits for |
@@ -79,3 +93,8 @@ Ramadan step 3 (food for sehri and iftar) is due 20 January and serves these fas
 - Oslo in June gives a time and says which rule made it; both Eids and Tashriq never offered; a Monday that is Eid is not offered.
 - A corrected month moves every lunar fast; Monday and Thursday stay.
 - Browser: 375, 768, 1440; light, dark; bn, en.
+
+## Compared with published times (2026-12-26)
+Aladhan's times for 12 cities on 9 February and three of them on 21 June 2027 (London, Makkah, Dubai, Kuala Lumpur, Singapore, Karachi, Cairo, Istanbul,
+Sydney, Paris, Oslo, New York), same method: ours differ only by the minutes of care, within a minute. Two known differences: Dubai adds 3 minutes to
+sunset itself, and London in June is told by the last seventh there and by the middle of the night here.

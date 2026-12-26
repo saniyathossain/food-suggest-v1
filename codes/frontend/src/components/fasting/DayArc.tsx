@@ -1,7 +1,7 @@
 // A day of fasting as the sun draws it: the way from the end of sehri to iftar, one dot for each hour. On the day itself the hours that
 // have passed are filled and the sun stands where it is now. The times stand at its two feet, so the drawing never carries them alone.
 import { useMinute } from '@/lib/countdown';
-import { dhakaMinute, useHours } from '@/lib/fasting';
+import { useHours } from '@/lib/fasting';
 import { clock, useI18n } from '@/lib/i18n';
 
 const MIDDLE = 160;
@@ -9,22 +9,22 @@ const GROUND = 118;
 const WIDE = 134;
 const HIGH = 100;
 const HOUR = 60;
+const MINUTE = 60_000;
+/** so long after iftar the drawing still shows the day as done */
+const EVENING = 6 * HOUR;
 
-const minutesOf = (time: string): number => {
-  const [hour = 0, minute = 0] = time.split(':').map(Number);
-  return hour * HOUR + minute;
-};
 const place = (share: number) => ({ x: MIDDLE - WIDE * Math.cos(Math.PI * share), y: GROUND - HIGH * Math.sin(Math.PI * share) });
 
-type Props = Readonly<{ sehri: string; iftar: string; fajr?: string | null; isToday: boolean }>;
+/** Clock times to read, and the same moments with their offset to measure by: a fast can end after midnight. */
+type Props = Readonly<{ sehri: string; iftar: string; fajr?: string | null; sehriAt: string; iftarAt: string }>;
 
-export function DayArc({ sehri, iftar, fajr, isToday }: Props) {
+export function DayArc({ sehri, iftar, fajr, sehriAt, iftarAt }: Props) {
   const { t, lang } = useI18n();
-  const now = dhakaMinute(useMinute());
+  const now = useMinute();
   const hours = useHours();
-  const start = minutesOf(sehri);
-  const length = minutesOf(iftar) - start;
-  const passed = isToday ? Math.min(1, Math.max(0, (now - start) / length)) : 0;
+  const length = Math.round((Date.parse(iftarAt) - Date.parse(sehriAt)) / MINUTE);
+  const gone = (now - Date.parse(sehriAt)) / MINUTE;
+  const passed = gone > length + EVENING ? 0 : Math.min(1, Math.max(0, gone / length));
   const sun = place(passed);
   const dots = Array.from({ length: Math.floor((length - 1) / HOUR) }, (_, index) => ((index + 1) * HOUR) / length);
   return (

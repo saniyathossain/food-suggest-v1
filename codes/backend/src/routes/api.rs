@@ -1,4 +1,4 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, plan, staff};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, places, plan, staff, time_methods};
 use crate::app::http::middleware::require_admin;
 use crate::bootstrap::AppState;
 use crate::app::services::media::MAX_UPLOAD_BYTES;
@@ -43,6 +43,10 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/fasting/seasons/{id}", patch(fasting::update_season))
         .route("/fasting/months", get(fasting_admin::months))
         .route("/fasting/months/{id}", patch(fasting_admin::update_month))
+        .route("/fasting/methods", get(time_methods::methods))
+        .route("/fasting/methods/{slug}", put(time_methods::save_method))
+        .route("/fasting/countries", get(time_methods::countries))
+        .route("/fasting/countries/{code}", put(time_methods::save_country))
         .route("/fast-days", get(fasting_admin::fast_days))
         .route("/fast-days/{slug}", put(fasting_admin::save_fast_day))
         .route("/fast-days/{slug}/notes/{madhab}", put(fasting_admin::save_note))
@@ -91,7 +95,8 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/library/medicines/{slug}", get(library::detail))
         .route("/foods/{slug}", get(catalog::food))
         .route("/modes/{slug}", get(catalog::mode))
-        .route("/districts", get(fasting::districts))
+        .route("/places", get(places::list))
+        .route("/places/dots", get(places::dots))
         .route("/fasting", get(fasting::show))
         .route("/fasting/calendar", get(fasting_year::calendar))
         .route("/recipes", get(catalog::recipes))
@@ -151,8 +156,9 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/", "public", "home page shell, next meal image preloaded"),
     ("GET", "/media/{id}", "public", "media variant from storage"),
     ("GET", "/api/v1/modes/{slug}", "public", "diet mode: meals, tips, condition fit"),
-    ("GET", "/api/v1/districts", "public", "districts suhoor and iftar times are published for"),
-    ("GET", "/api/v1/fasting", "public", "the fast that is on or comes next: ?district= gives its days, suhoor and iftar times and what comes next (null when none is known)"),
+    ("GET", "/api/v1/places", "public", "places to fast in, districts of Bangladesh first; ?q= &cursor= &limit= &value="),
+    ("GET", "/api/v1/places/dots", "public", "code, latitude and longitude of places, for the browser to find the nearest; ?zone="),
+    ("GET", "/api/v1/fasting", "public", "the fast that is on or comes next: ?place= (&method= &night=) gives its days, suhoor and iftar times and what comes next (null when none is known)"),
     ("GET", "/api/v1/tiers", "public", "tiers and what each includes"),
     ("POST", "/api/v1/auth/register", "public", "create an account (signs in)"),
     ("POST", "/api/v1/auth/login", "public", "sign in (session cookie); 5 tries per 15 min for one device or address"),
@@ -160,13 +166,13 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/api/v1/auth/me", "session", "who is signed in, tier and features"),
     ("POST", "/api/v1/auth/forgot", "public", "mail a one-hour reset link (204; 503 no_mail while no mail account is set up)"),
     ("POST", "/api/v1/auth/reset", "public", "set a new password with the link"),
-    ("GET", "/api/v1/fasting/calendar", "public", "any 62 days: lunar date, fasts and times (official or calculated) by day; ?district= &from= &days= &keep= &madhab="),
+    ("GET", "/api/v1/fasting/calendar", "public", "any 62 days: lunar date, fasts and times (official or calculated) by day; ?place= &method= &night= &from= &days= &keep= &madhab="),
     ("GET", "/api/v1/me/profiles", "session", "profiles with conditions, medicines, history"),
     ("POST", "/api/v1/me/profiles", "session", "add a profile (tier: profiles)"),
     ("PUT", "/api/v1/me/profiles/{id}", "session", "save a profile"),
     ("DELETE", "/api/v1/me/profiles/{id}", "session", "delete a profile"),
-    ("GET", "/api/v1/me/profiles/{id}/fasting", "session", "district, school of law, voluntary fasts kept, and why to see a doctor first"),
-    ("PUT", "/api/v1/me/profiles/{id}/fasting", "session", "save district, school of law and voluntary fasts"),
+    ("GET", "/api/v1/me/profiles/{id}/fasting", "session", "place, method, school of law, voluntary fasts kept, and why to see a doctor first"),
+    ("PUT", "/api/v1/me/profiles/{id}/fasting", "session", "save place, method, school of law and voluntary fasts"),
     ("POST", "/api/v1/me/profiles/{id}/labs", "session", "add a lab value (tier: history)"),
     ("DELETE", "/api/v1/me/profiles/{id}/labs/{lab}", "session", "delete a lab value"),
     ("POST", "/api/v1/me/profiles/{id}/medicines", "session", "add a medicine (tier: medicines)"),
@@ -235,6 +241,10 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("PATCH", "/api/v1/admin/fasting/seasons/{id}", "admin", "the real first day once the moon is seen: first_day, status"),
     ("GET", "/api/v1/admin/fasting/months", "editor", "first days of the lunar months"),
     ("PATCH", "/api/v1/admin/fasting/months/{id}", "admin", "the real first day once the moon is seen; expected neighbours and Ramadan move along"),
+    ("GET", "/api/v1/admin/fasting/methods", "editor", "ways to work times out: angle, minutes of care, countries that use it"),
+    ("PUT", "/api/v1/admin/fasting/methods/{slug}", "admin", "save a method: name, fajr_angle 10-20, care minutes 0-15"),
+    ("GET", "/api/v1/admin/fasting/countries", "editor", "each country's method and whose lunar months it follows"),
+    ("PUT", "/api/v1/admin/fasting/countries/{code}", "admin", "set a country's method and moon"),
     ("GET", "/api/v1/admin/fast-days", "editor", "kinds of fast with what the schools of law say"),
     ("PUT", "/api/v1/admin/fast-days/{slug}", "admin", "create or change a kind of fast"),
     ("PUT", "/api/v1/admin/fast-days/{slug}/notes/{madhab}", "admin", "what a school says; shown only with the scholar's name"),

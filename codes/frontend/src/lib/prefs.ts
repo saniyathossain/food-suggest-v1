@@ -5,14 +5,24 @@ import type { FastingChoiceInput, Lang, Profile, ThemeMode } from './types';
 export interface Prefs { lang: Lang; theme: ThemeMode; profile: Profile | null; water: { day: string; glasses: number }; fasting: FastingChoiceInput }
 
 const KEY = 'pathya.prefs';
+export const NO_FASTING: FastingChoiceInput = { place: null, method: null, night: null, madhab: null, fasts: [] };
 const listeners = new Set<() => void>();
+
+/** Before other countries were known a place was saved as `district`; its code is the same. */
+function withPlace(saved: Prefs): Prefs {
+  const moved = <Value extends object>(value: Value): Value => {
+    const { district, ...rest } = value as Value & { district?: string | null };
+    return district === undefined ? value : ({ place: district, ...rest } as unknown as Value);
+  };
+  return { ...saved, fasting: { ...NO_FASTING, ...moved(saved.fasting) }, profile: saved.profile && moved(saved.profile) };
+}
 
 function load(): Prefs {
   // a first visit speaks the device's language (public/theme.js set it before first paint)
-  const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { day: '', glasses: 0 }, fasting: { district: null, madhab: null, fasts: [] } };
+  const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { day: '', glasses: 0 }, fasting: NO_FASTING };
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) } : fallback;
+    return raw ? withPlace({ ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) }) : fallback;
   } catch {
     return fallback;
   }

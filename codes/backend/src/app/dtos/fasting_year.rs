@@ -1,8 +1,8 @@
 //! Fasting all year over HTTP: the calendar with lunar dates and times, a person's own choice, and the admin's side.
 use crate::app::dtos::catalog::SourceDto;
-use crate::app::dtos::fasting::DistrictDto;
+use crate::app::dtos::fasting::PlaceDto;
 use crate::app::dtos::mode::FastingReasonDto;
-use crate::app::enums::{FastKind, FastStance, Madhab, SeasonStatus};
+use crate::app::enums::{FastKind, FastStance, Madhab, NightRule, SeasonStatus};
 use crate::app::support::i18n::LocalizedText;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -31,6 +31,8 @@ pub struct DayTimesDto {
     pub iftar_at: String,
     /// true = from the official table; false = worked out from the sun, with minutes of care
     pub official: bool,
+    /// the rule that stood in for a first light that never comes that night
+    pub night: Option<NightRule>,
 }
 
 #[derive(Debug, Serialize, Clone, PartialEq, Eq, TS)]
@@ -40,7 +42,7 @@ pub struct CalendarDayDto {
     pub day: String,
     /// None beyond the lunar months that are known
     pub lunar: Option<LunarDateDto>,
-    /// None without a place
+    /// None without a place, and where the sun does not set or rise that day
     pub times: Option<DayTimesDto>,
     /// slugs of the fasts of this day, the most particular first; on a forbidden day only what forbids it
     pub fasts: Vec<String>,
@@ -81,17 +83,24 @@ pub struct TimeMethodDto {
 #[ts(export)]
 pub struct FastCalendarDto {
     pub today: String,
-    pub district: Option<DistrictDto>,
+    pub place: Option<PlaceDto>,
     pub days: Vec<CalendarDayDto>,
     pub fasts: Vec<FastDto>,
     /// the next day of a fast in `keep` (or of Ramadan) whose iftar is still ahead
     pub next: Option<CalendarDayDto>,
     pub method: Option<TimeMethodDto>,
+    /// what else the person may choose; one entry = nothing to choose
+    pub methods: Vec<TimeMethodDto>,
+    /// the rule in use for nights that never get dark; None where that cannot happen
+    pub night: Option<NightRule>,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct FastCalendarQuery {
-    pub district: Option<String>,
+    pub place: Option<String>,
+    /// slug of a method; the country's own when absent
+    pub method: Option<String>,
+    pub night: Option<NightRule>,
     pub madhab: Option<Madhab>,
     /// ISO date; today when absent
     pub from: Option<String>,
@@ -105,7 +114,10 @@ pub struct FastCalendarQuery {
 #[derive(Debug, Deserialize, TS)]
 #[ts(export)]
 pub struct FastingChoiceInputDto {
-    pub district: Option<String>,
+    pub place: Option<String>,
+    /// slug of a method; None = as the country does
+    pub method: Option<String>,
+    pub night: Option<NightRule>,
     pub madhab: Option<Madhab>,
     pub fasts: Vec<String>,
 }
@@ -113,11 +125,58 @@ pub struct FastingChoiceInputDto {
 #[derive(Debug, Serialize, TS)]
 #[ts(export)]
 pub struct FastingChoiceDto {
-    pub district: Option<String>,
+    pub place: Option<String>,
+    /// slug of a method; None = as the country does
+    pub method: Option<String>,
+    pub night: Option<NightRule>,
     pub madhab: Option<Madhab>,
     pub fasts: Vec<String>,
     /// why this person should see a doctor before fasting (empty = no reason known)
     pub doctor_first: Vec<FastingReasonDto>,
+}
+
+/// Admin: a way to work times out.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct TimeMethodAdminDto {
+    pub slug: String,
+    #[serde(flatten)]
+    pub fields: TimeMethodInputDto,
+    /// offered only in this country
+    pub only_in: Option<String>,
+    /// how many countries go by it
+    pub countries: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TimeMethodInputDto {
+    pub name: LocalizedText,
+    /// degrees of the sun below the horizon at first light
+    pub fajr_angle: f64,
+    /// minutes of care: suhoor ends so much earlier, Fajr and iftar come so much later
+    pub sehri_care: i16,
+    pub fajr_care: i16,
+    pub iftar_care: i16,
+}
+
+/// Admin: how a country keeps its fasts.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct CountryTimesDto {
+    pub code: String,
+    pub name: LocalizedText,
+    #[serde(flatten)]
+    pub fields: CountryTimesInputDto,
+}
+
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct CountryTimesInputDto {
+    /// slug of a method
+    pub method: Option<String>,
+    /// whose lunar months it follows: a country code
+    pub moon: String,
 }
 
 /// Admin: a lunar month.
