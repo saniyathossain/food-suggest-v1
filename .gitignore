@@ -64,6 +64,8 @@ Thumbs.db
 *.mov
 *.mkv
 *.webm
+# the finished marketing films are kept
+!/marketing/videos/*.mp4
 CleanShot*
 /screenshots/
 /.playwright-mcp/

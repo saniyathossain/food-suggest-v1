@@ -1,0 +1,256 @@
+{
+  "fps": 60,
+  "frames": 3600,
+  "scenes": [
+    {
+      "id": "hook",
+      "from": 0,
+      "says": 0.669,
+      "head": 0.27,
+      "length": 2.97,
+      "phrases": [
+        {
+          "text": "Can I eat mango?",
+          "from": 0.669,
+          "to": 1.879
+        },
+        {
+          "text": "Everyone has a different answer.",
+          "from": 1.879,
+          "to": 3.889
+        }
+      ],
+      "frames": 251
+    },
+    {
+      "id": "meet",
+      "from": 251,
+      "says": 4.856,
+      "head": 0.29,
+      "length": 4.4,
+      "phrases": [
+        {
+          "text": "Meet Pathya.",
+          "from": 4.856,
+          "to": 5.866
+        },
+        {
+          "text": "Food guidance made for Bangladesh,",
+          "from": 5.866,
+          "to": 7.956
+        },
+        {
+          "text": "in English and Bangla.",
+          "from": 7.956,
+          "to": 9.506
+        }
+      ],
+      "frames": 337
+    },
+    {
+      "id": "signs",
+      "from": 588,
+      "says": 10.473,
+      "head": 0.27,
+      "length": 5.42,
+      "phrases": [
+        {
+          "text": "Choose your conditions,",
+          "from": 10.473,
+          "to": 11.643
+        },
+        {
+          "text": "and every food gets a clear sign:",
+          "from": 11.643,
+          "to": 13.593
+        },
+        {
+          "text": "eat more, go easy, or avoid.",
+          "from": 13.593,
+          "to": 16.143
+        }
+      ],
+      "frames": 398
+    },
+    {
+      "id": "search",
+      "from": 986,
+      "says": 17.109,
+      "head": 0.26,
+      "length": 3.96,
+      "phrases": [
+        {
+          "text": "Search over four hundred local foods,",
+          "from": 17.109,
+          "to": 19.459
+        },
+        {
+          "text": "even with a spelling mistake.",
+          "from": 19.459,
+          "to": 21.319
+        }
+      ],
+      "frames": 311
+    },
+    {
+      "id": "day",
+      "from": 1297,
+      "says": 22.286,
+      "head": 0.28,
+      "length": 2.75,
+      "phrases": [
+        {
+          "text": "See your day, meal by meal,",
+          "from": 22.286,
+          "to": 23.961
+        },
+        {
+          "text": "with one treat a week.",
+          "from": 23.961,
+          "to": 25.286
+        }
+      ],
+      "frames": 238
+    },
+    {
+      "id": "meals",
+      "from": 1535,
+      "says": 26.253,
+      "head": 0.3,
+      "length": 3.84,
+      "phrases": [
+        {
+          "text": "Log what you eat,",
+          "from": 26.253,
+          "to": 27.242
+        },
+        {
+          "text": "and watch calories, sugar and salt at a glance.",
+          "from": 27.242,
+          "to": 30.343
+        }
+      ],
+      "frames": 303
+    },
+    {
+      "id": "mood",
+      "from": 1838,
+      "says": 31.309,
+      "head": 0.27,
+      "length": 2.82,
+      "phrases": [
+        {
+          "text": "Not sure what to cook?",
+          "from": 31.309,
+          "to": 32.389
+        },
+        {
+          "text": "Say how you feel, and get a dish.",
+          "from": 32.389,
+          "to": 34.379
+        }
+      ],
+      "frames": 243
+    },
+    {
+      "id": "cook",
+      "from": 2081,
+      "says": 35.346,
+      "head": 0.27,
+      "length": 4.72,
+      "phrases": [
+        {
+          "text": "Cook step by step with timers,",
+          "from": 35.346,
+          "to": 37.221
+        },
+        {
+          "text": "or build your own recipe and count its calories.",
+          "from": 37.221,
+          "to": 40.316
+        }
+      ],
+      "frames": 356
+    },
+    {
+      "id": "medicines",
+      "from": 2437,
+      "says": 41.283,
+      "head": 0.28,
+      "length": 3.54,
+      "phrases": [
+        {
+          "text": "Check your medicines together,",
+          "from": 41.283,
+          "to": 42.763
+        },
+        {
+          "text": "and set quiet daily reminders.",
+          "from": 42.763,
+          "to": 45.073
+        }
+      ],
+      "frames": 285
+    },
+    {
+      "id": "fasting",
+      "from": 2722,
+      "says": 46.039,
+      "head": 0.34,
+      "length": 2.68,
+      "phrases": [
+        {
+          "text": "Find suhoor and iftar times",
+          "from": 46.039,
+          "to": 46.909
+        },
+        {
+          "text": "for the whole year.",
+          "from": 46.909,
+          "to": 48.969
+        }
+      ],
+      "frames": 234
+    },
+    {
+      "id": "family",
+      "from": 2956,
+      "says": 49.936,
+      "head": 0.27,
+      "length": 3.98,
+      "phrases": [
+        {
+          "text": "Care for your family,",
+          "from": 49.936,
+          "to": 51.161
+        },
+        {
+          "text": "follow your lab values, and build better habits.",
+          "from": 51.161,
+          "to": 54.166
+        }
+      ],
+      "frames": 312
+    },
+    {
+      "id": "end",
+      "from": 3268,
+      "says": 55.133,
+      "head": 0.28,
+      "length": 1.92,
+      "phrases": [
+        {
+          "text": "Pathya.",
+          "from": 55.133,
+          "to": 55.723
+        },
+        {
+          "text": "Food that fits your body.",
+          "from": 55.723,
+          "to": 57.303
+        }
+      ],
+      "frames": 332
+    }
+  ]
+}
