@@ -6,6 +6,7 @@ pub mod content;
 pub mod cooking;
 pub mod criteria;
 pub mod diet_mode;
+pub mod dishes;
 pub mod entitlements;
 pub mod fast_import;
 pub mod fast_menu;

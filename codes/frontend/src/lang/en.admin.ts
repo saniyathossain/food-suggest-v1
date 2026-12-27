@@ -131,6 +131,16 @@ export const adminWords = {
     good: 'The other service took it.',
     bad: 'The other service did not take it.',
   },
+  measures: {
+    title: 'Spoons, cups and pieces',
+    lead: 'What one of each weighs. All are drafts until a dietitian checks them, and only checked ones show in the recipe maker. A changed weight is a draft again.',
+    food: 'Food',
+    measure: 'Measure',
+    grams: 'Grams',
+    gramsOf: 'Grams of {food}, {measure}',
+    checked: 'Checked',
+    shown: { all: 'All', draft: 'To check', checked: 'Checked' },
+  },
   ideas: {
     lead: 'What a dish is put together from. Switch off a mood or a way of cooking and it is no longer offered.',
     ways: '{n} ways of cooking',

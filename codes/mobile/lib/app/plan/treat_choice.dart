@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/domain/day_words.dart';
 import 'package:pathya/domain/treat.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/choices.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/pick_sheet.dart';
@@ -62,7 +63,12 @@ class TreatChoice extends ConsumerWidget {
         if (note.isNotEmpty) Text(note, style: look.small.copyWith(color: look.palette.mutedForeground)),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: WordKey(words: translate('treat.turnOff'), kind: KeyKind.soft, onPressed: () => onChosen(treatChoice(treat, isOff: true))),
+          child: WordKey(
+            words: translate('treat.turnOff'),
+            glyph: Glyphs.close,
+            kind: KeyKind.soft,
+            onPressed: () => onChosen(treatChoice(treat, isOff: true)),
+          ),
         ),
       ],
     );

@@ -12,6 +12,12 @@ abstract interface class Bell {
 
   Future<bool> mayRing();
 
+  /// Whether this phone holds a ring back for a few minutes until somebody allows it to come on the minute: some Androids do, no iPhone does.
+  Future<bool> isLate();
+
+  /// Opens the phone's own page for that, and comes back when the person does.
+  Future<void> askToBeExact();
+
   /// These and no others of their sort.
   Future<void> set(RingKind kind, List<Ring> rings);
 
@@ -35,7 +41,11 @@ class PhoneBell implements Bell {
   /// the sign on a locked phone says no more than the message does
   static NotificationDetails _detailsOf(RingKind kind) => NotificationDetails(
     android: AndroidNotificationDetails(
-      kind == RingKind.meal ? 'meals' : 'timers',
+      switch (kind) {
+        RingKind.meal => 'meals',
+        RingKind.timer => 'timers',
+        RingKind.daily => 'daily',
+      },
       'Pathya',
       importance: Importance.high,
       priority: Priority.high,
@@ -75,11 +85,21 @@ class PhoneBell implements Bell {
     return onIPhone?.isEnabled ?? await _android?.areNotificationsEnabled() ?? false;
   });
 
+  Future<bool> get _isLate async => !(await _android?.canScheduleExactNotifications() ?? true);
+
+  @override
+  Future<bool> isLate() => _after(false, () => _isLate);
+
+  @override
+  Future<void> askToBeExact() => _after<void>(null, () async => _android?.requestExactAlarmsPermission());
+
   @override
   Future<void> set(RingKind kind, List<Ring> rings) => _after<void>(null, () async {
     for (final laid in await _plugin.pendingNotificationRequests()) {
       if (kind.owns(laid.id)) await _plugin.cancel(id: laid.id);
     }
+    if (rings.isEmpty) return;
+    final mode = await _isLate ? AndroidScheduleMode.inexactAllowWhileIdle : AndroidScheduleMode.exactAllowWhileIdle;
     for (final ring in rings) {
       await _plugin.zonedSchedule(
         id: kind.first + ring.id,
@@ -88,8 +108,9 @@ class PhoneBell implements Bell {
         // the moment itself, so no list of the world's time zones is needed
         scheduledDate: zones.TZDateTime.from(ring.at, zones.UTC),
         notificationDetails: _detailsOf(kind),
-        // a few minutes late at worst, and no permission for exact alarms
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        // a few minutes late at worst for whoever did not allow more
+        androidScheduleMode: mode,
+        matchDateTimeComponents: ring.isDaily ? DateTimeComponents.time : null,
       );
     }
   });

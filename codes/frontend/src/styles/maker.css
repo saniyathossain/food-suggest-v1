@@ -103,8 +103,12 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+.maker-shelf > li {
+  flex: none;
+}
 .maker-dish {
   display: grid;
+  height: 100%;
   align-content: center;
   justify-items: start;
   gap: 0.125rem;

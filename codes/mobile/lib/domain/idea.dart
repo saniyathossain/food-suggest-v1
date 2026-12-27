@@ -1,4 +1,5 @@
 import 'package:pathya/domain/dish.dart';
+import 'package:pathya/domain/eaten.dart';
 import 'package:pathya/generated/dtos.dart';
 
 /// Of any list in the question, and the most people: the server's own bounds (services/ideas).
@@ -117,3 +118,6 @@ Dish dishOf(IdeaDto idea, String id) {
     parts: [for (final part in idea.ask.parts) DishPart(food: part.food, name: names[part.food] ?? part.food, grams: part.grams.toInt(), form: part.form)],
   );
 }
+
+/// The dish for the meal log: it is no recipe of ours, so it is told by what went into it.
+Eaten eatenOf(IdeaDto idea) => Eaten(title: idea.recipe.title, dish: idea.ask.toJson(), kcal: idea.figures.each.kcal);

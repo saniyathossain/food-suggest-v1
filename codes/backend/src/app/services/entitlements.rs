@@ -18,6 +18,7 @@ fn careful(feature: FeatureKey) -> i32 {
         FeatureKey::Suggestions => 10,
         FeatureKey::MealAlternatives => 1,
         FeatureKey::Spotlight => 1,
+        FeatureKey::Dishes => 5,
         _ => 0,
     }
 }

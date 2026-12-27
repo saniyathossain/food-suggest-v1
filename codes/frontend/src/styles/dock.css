@@ -1,0 +1,125 @@
+/* The phone tab bar (components/TabBar.tsx): a capsule and the search beside it, both clear glass. Drawing in is a change of transform and
+   opacity only: the capsule shrinks towards its left end while the drop with the chosen sign comes up in its place. */
+.tabbar {
+  --dock: 3.875rem;
+  --dock-pace: 420ms;
+  /* thinner than the other bars: only words in the full ink stand on it (the same covers as in the app, lib/kit/glass.dart) */
+  --dock-face: linear-gradient(
+    135deg,
+    light-dark(rgb(253 252 252 / 0.68), rgb(32 30 25 / 0.79)),
+    light-dark(rgb(253 252 252 / 0.54), rgb(32 30 25 / 0.75)) 55%,
+    light-dark(rgb(253 252 252 / 0.64), rgb(32 30 25 / 0.78))
+  );
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 0 0.75rem calc(8px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+html[data-strained] .tabbar {
+  --dock-face: var(--bar-face);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tabbar {
+    --dock-face: var(--bar-face);
+  }
+}
+@media (min-width: 1024px) {
+  .tabbar {
+    display: none;
+  }
+}
+.tabbar .glass {
+  height: var(--dock);
+  border-radius: 999px;
+  background: var(--dock-face) border-box;
+  -webkit-backdrop-filter: var(--bar-blur);
+  backdrop-filter: var(--bar-blur);
+  color: var(--foreground);
+  pointer-events: auto;
+  transition:
+    transform var(--dock-pace) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out,
+    visibility 0s;
+}
+.dock-wide {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  padding: 0.25rem;
+  transform-origin: 0 50%;
+}
+.dock-tab {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  padding-inline: 0.125rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 540;
+  line-height: 1.35;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* the sign carries the colour of the chosen place, its word stays in the full ink */
+.tabbar .dock-tab[aria-current='page'] {
+  color: var(--foreground);
+  font-weight: 680;
+}
+.tabbar .dock-tab[aria-current='page'] > :first-child,
+.tabbar .dock-here {
+  color: var(--primary);
+}
+.tabbar .liquid-pill {
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--card) 45%, transparent);
+}
+.dock-drop {
+  display: grid;
+  width: var(--dock);
+  flex: none;
+  place-items: center;
+  cursor: pointer;
+}
+.dock-here {
+  position: absolute;
+  left: 0.75rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.25);
+}
+.tabbar[data-small] .dock-wide {
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0.3);
+}
+.tabbar[data-small] .dock-here {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(0.84);
+}
+.tabbar[data-small] .dock-search {
+  transform: scale(0.84);
+}
+/* on its way out it stays to be seen until it has faded */
+.tabbar:not([data-small]) .dock-here {
+  transition-delay: 0s, 0s, 200ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock-tab[aria-current='page'] .app-icon {
+    animation: icon-settle 0.55s var(--ease-spring) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabbar {
+    --dock-pace: 1ms;
+  }
+}

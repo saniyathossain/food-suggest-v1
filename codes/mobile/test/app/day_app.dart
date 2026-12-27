@@ -49,6 +49,9 @@ class DayServer {
   List<RecipeCardDto> recipes = const [];
   Map<String, Object?> choice = fixture('fasting_choice')! as Map<String, Object?>;
 
+  /// the dishes of the account, by their key
+  final Map<String, Map<String, Object?>> dishes = {};
+
   Map<String, Object?> medicines = fixture('my_medicines')! as Map<String, Object?>;
 
   static Object? _generic() => (fixture('medicine')! as Map<String, Object?>)['generic'];
@@ -68,6 +71,26 @@ class DayServer {
       }
       hasAccount = false;
       return Response('', 204);
+    }
+    if (path.startsWith('/me/dishes')) {
+      final key = request.url.pathSegments.last;
+      if (request.method == 'DELETE') dishes.remove(key);
+      if (request.method == 'PUT') dishes[key] = body! as Map<String, Object?>;
+      if (request.method != 'GET') return Response('', 204);
+      return jsonAnswer({
+        'dishes': [
+          for (final MapEntry(:key, value: dish) in dishes.entries)
+            {
+              ...dish,
+              'key': key,
+              'kcal': 210,
+              'parts': [
+                for (final part in dish['parts']! as List<Object?>) {...part! as Map<String, Object?>, 'name': 'Food'},
+              ],
+            },
+        ],
+        'most': 5,
+      });
     }
     if (request.method == 'DELETE' || path.contains('/treat-day')) return Response('', 204);
     if (path.startsWith('/me/profiles') && !path.endsWith('/meals') && !path.endsWith('/fasting') && request.method != 'GET') return jsonAnswer({'id': 65});

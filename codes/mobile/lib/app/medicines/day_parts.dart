@@ -5,10 +5,9 @@ import 'package:pathya/app/medicines/plate_sign.dart';
 import 'package:pathya/domain/medicines.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
-import 'package:pathya/generated/palette.dart';
-import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
+import 'package:pathya/kit/sign.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/clock.dart';
 import 'package:pathya/state/preferences.dart';
@@ -16,14 +15,14 @@ import 'package:pathya/state/preferences.dart';
 /// The hour's part of the day, told again only when it changes.
 final partNowProvider = Provider.autoDispose<DayPart>((ref) => ref.watch(minuteProvider.select((now) => partAt(now.hour))));
 
-(String, Color) _lightOf(DayPart part, Palette palette) => switch (part) {
-  DayPart.morning => (Glyphs.sunrise, palette.fruitPapaya),
-  DayPart.noon => (Glyphs.sun, palette.fruitMango),
-  DayPart.evening => (Glyphs.sunset, palette.fruitWater),
-  DayPart.night || DayPart.unknown => (Glyphs.moon, palette.toneIris),
+String _signOf(DayPart part) => switch (part) {
+  DayPart.morning => Glyphs.sunrise,
+  DayPart.noon => Glyphs.sun,
+  DayPart.evening => Glyphs.sunset,
+  DayPart.night || DayPart.unknown => Glyphs.moon,
 };
 
-/// A day with its medicines: morning, noon, evening and night, each beside a drop of its light. It tells what was written down, never whether it
+/// A day with its medicines: morning, noon, evening and night, each beside its sign. It tells what was written down, never whether it
 /// was taken.
 class DayParts extends ConsumerWidget {
   const DayParts({required this.day, super.key});
@@ -62,18 +61,11 @@ class _Part extends ConsumerWidget {
     final palette = look.palette;
     final translate = ref.watch(translateProvider);
     final MedicineDayPartDto(partValue: time, :medicines) = part;
-    final (glyph, light) = _lightOf(time, palette);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.md,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(color: light.withValues(alpha: 0.24), shape: BoxShape.circle),
-          child: SizedBox.square(
-            dimension: _drop,
-            child: Center(child: Glyph(glyph, size: 19, color: Color.lerp(light, palette.foreground, 0.45)!)),
-          ),
-        ),
+        Sign(_signOf(time), size: _drop),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

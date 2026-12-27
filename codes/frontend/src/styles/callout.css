@@ -67,9 +67,6 @@
   font-size: 1.5rem;
   line-height: 1.3;
 }
-html[lang='bn'] .callout-words b {
-  font-family: 'Allo Display', var(--font-sans-bn);
-}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .callout-glass {
     background: var(--card);

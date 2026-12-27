@@ -9,8 +9,10 @@ import { PageBones } from '@/components/kit/routeskeleton';
 import { VideoPlayer } from '@/components/kit/video';
 import { ChefHat, Clock, People, Youtube, Stethoscope, CookingPot } from '@/components/icons/page';
 import { KindIcon } from '@/components/icons';
+import { EatKey } from '@/components/eat/EatKey';
 import { FitChips } from '@/components/recipe/FitChips';
 import { Ingredients } from '@/components/recipe/Ingredients';
+import { RecipeSum } from '@/components/recipe/RecipeSum';
 import { Steps } from '@/components/recipe/Steps';
 import { Tips } from '@/components/recipe/Tips';
 import { buttonClass } from '@/components/ui/button-styles';
@@ -23,6 +25,7 @@ import { PlanNext } from '@/components/journey/NextStep';
 import { onLink } from '@/lib/router';
 import { useServings, withServings } from '@/lib/servings';
 import type { Recipe as RecipeData } from '@/lib/types';
+import { cn } from '@/lib/utils';
 import NotFound from '@/pages/NotFound';
 
 function Fit({ data }: { data: RecipeData }) {
@@ -70,7 +73,15 @@ export default function Recipe({ slug }: { slug: string }) {
           </a>
         )}
       </Band>
-      <Fit data={data} />
+      <div className={cn('grid items-start gap-8', data.figures && 'lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]')}>
+        <Fit data={data} />
+        {data.figures && (
+          <div className="grid gap-3">
+            <RecipeSum figures={data.figures} />
+            <EatKey title={data.title} eaten={{ recipe: slug }} className="w-fit" />
+          </div>
+        )}
+      </div>
       {data.video_url && (
         <section aria-labelledby="video-title" className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
           <VideoPlayer url={data.video_url} title={data.title} channel={data.video_channel} poster={data.image} />

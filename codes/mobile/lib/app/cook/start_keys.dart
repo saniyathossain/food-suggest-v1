@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/cook/start_timer.dart';
 import 'package:pathya/domain/timers.dart';
 import 'package:pathya/domain/words.dart';
 import 'package:pathya/generated/dtos.dart';
@@ -51,9 +52,7 @@ class StartKeys extends ConsumerWidget {
                   words: translate('cook.start', {'time': spell(_total(timer), translate)}),
                   isLarge: isLarge,
                   onPressed: () => unawaited(
-                    ref
-                        .read(timersProvider.notifier)
-                        .start(recipe: (slug: recipe.slug, title: recipe.title), step: step, total: _total(timer), more: _more(timer)),
+                    startTimer(context, ref, recipe: (slug: recipe.slug, title: recipe.title), step: step, total: _total(timer), more: _more(timer)),
                   ),
                 ),
       ],

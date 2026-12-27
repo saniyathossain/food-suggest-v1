@@ -5,25 +5,28 @@ import { FoodThumb } from '@/components/FoodRow';
 import { Sparkles } from '@/components/icons';
 import { Close } from '@/components/icons';
 import { Plus } from '@/components/icons/page';
+import { DishLines } from '@/components/planner/DishLines';
 import { FoodPicker } from '@/components/planner/FoodPicker';
 import { bring } from '@/components/planner/portion';
 import { useI18n } from '@/lib/i18n';
-import type { FoodSearch, MealEntry, MealTime, Verdict } from '@/lib/types';
+import type { DishMeal, FoodSearch, MealEntry, MealTime, Verdict } from '@/lib/types';
 
 type Props = {
   meal: MealTime;
   entries: MealEntry[];
+  dishes: DishMeal[];
   foods: FoodSearch[];
   verdicts: Map<string, Verdict>;
   suggestions: FoodSearch[];
   onAdd: (meal: MealTime, food: FoodSearch, grams: number) => Promise<unknown>;
   onRemove: (id: number) => Promise<unknown>;
+  onRemoveDish: (id: number) => Promise<unknown>;
 };
 
-export function MealCard({ meal, entries, foods, verdicts, suggestions, onAdd, onRemove }: Props) {
+export function MealCard({ meal, entries, dishes, foods, verdicts, suggestions, onAdd, onRemove, onRemoveDish }: Props) {
   const { translate, num } = useI18n();
   const [open, setOpen] = useState(false);
-  const kcal = entries.reduce((sum, entry) => sum + (entry.nutrients.kcal ?? 0), 0);
+  const kcal = [...entries, ...dishes].reduce((sum, entry) => sum + (entry.nutrients.kcal ?? 0), 0);
   return (
     <section aria-labelledby={`meal-${meal}`} className="surface grid content-start gap-4 rounded-xl p-4 sm:p-6">
       <header className="flex items-baseline justify-between gap-3">
@@ -35,14 +38,15 @@ export function MealCard({ meal, entries, foods, verdicts, suggestions, onAdd, o
           <small> {translate('food.kcal')}</small>
         </p>
       </header>
-      {entries.length === 0 && !open && <p className="text-subhead text-muted-foreground">{translate('planner.emptyMeal')}</p>}
+      {entries.length + dishes.length === 0 && !open && <p className="text-subhead text-muted-foreground">{translate('planner.emptyMeal')}</p>}
       <ul className="grid">
+        <DishLines dishes={dishes} onRemove={onRemoveDish} />
         {entries.map((entry) => (
           <li key={entry.id} className="flex items-center gap-3 border-b py-2.5 last:border-0">
             <FoodThumb image={entry.image} cutout={null} name={entry.name} category="" size="size-11" />
             <span className="grid min-w-0 flex-1 leading-tight">
               <strong className="truncate text-subhead">{entry.name}</strong>
-              <span className="text-caption text-muted-foreground tabular-nums">{num(entry.grams)} g</span>
+              <span className="text-caption text-muted-foreground tabular-nums">{num(entry.grams)} {translate('maker.gram')}</span>
             </span>
             <span className="text-subhead font-semibold tabular-nums">{entry.nutrients.kcal === null ? '—' : num(Math.round(entry.nutrients.kcal))}</span>
             <button type="button" onClick={() => void onRemove(entry.id)} aria-label={`${translate('planner.remove')}: ${entry.name}`} className="press grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-danger-soft hover:text-avoid-ink">

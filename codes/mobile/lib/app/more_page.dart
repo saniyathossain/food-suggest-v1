@@ -16,9 +16,9 @@ import 'package:pathya/app/way_row.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/choices.dart';
-import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
+import 'package:pathya/kit/sign.dart';
 import 'package:pathya/shared/language.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/mine.dart';
@@ -130,7 +130,7 @@ class _Setting extends StatelessWidget {
             Row(
               spacing: 10,
               children: [
-                Glyph(glyph, size: 20, color: look.palette.foreground, growsWithText: true),
+                Sign(glyph, size: 30),
                 Expanded(child: Text(name, style: look.strong)),
               ],
             ),

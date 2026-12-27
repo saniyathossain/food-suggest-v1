@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pathya/domain/eaten.dart';
 import 'package:pathya/domain/fasting.dart';
 import 'package:pathya/domain/portions.dart';
 import 'package:pathya/domain/reminders.dart';
@@ -11,6 +12,16 @@ import '../infra/phone.dart';
 
 WaitingMeal _meal(String key, {int? entry}) =>
     WaitingMeal(key: key, person: 1, day: '2026-12-27', name: 'Rice', food: 'rice', meal: MealTime.lunch, grams: 100, kcal: 130, entry: entry);
+
+WaitingDish _dish(String key, {int? entry}) => WaitingDish(
+  key: key,
+  person: 1,
+  day: '2026-12-27',
+  meal: MealTime.dinner,
+  what: const Eaten(title: 'Dal', recipe: 'masoor-dal-low-oil', kcal: 200),
+  share: 1.5,
+  entry: entry,
+);
 
 CalendarDayDto _day(String day, {String offset = '+06:00', List<String> fasts = const []}) => CalendarDayDto(
   day: day,
@@ -39,22 +50,38 @@ void main() {
     final log = DayLogDto.read(fixture('day_log'), 'day_log');
     final entry = log.entries.first.id.toInt();
 
+    test('a dish stands beside the foods, and one with the number of a food is not mistaken for it', () {
+      final dish = log.dishes.first.id.toInt();
+      final foods = foodsOf(log, [_dish('d'), WaitingRemoval(key: 'r', person: 1, day: '2026-12-27', name: 'x', entry: dish)]);
+      expect(foods.where((food) => food.isDish).length, 2);
+      expect(foods.last.kcal, 300);
+      final gone = foodsOf(log, [WaitingRemoval(key: 'r', person: 1, day: '2026-12-27', name: 'x', entry: dish, isDish: true)]);
+      expect(gone.any((food) => food.isDish), isFalse);
+      expect(gone.length, log.entries.length);
+    });
+
     test('shows what waits beside what the server told, and hides what was removed', () {
       final removal = WaitingRemoval(key: 'r', person: 1, day: '2026-12-27', name: 'Rice', entry: entry);
       final foods = foodsOf(log, [_meal('a'), removal]);
-      expect(foods.length, log.entries.length);
+      expect(foods.length, log.entries.length + log.dishes.length);
       expect(foods.where((food) => food.isWaiting).map((food) => food.key), ['a']);
       expect(foods.any((food) => food.entry == entry), isFalse);
     });
 
     test('a sent meal is not shown twice once the day was read again, nor after it was removed', () {
-      expect(foodsOf(log, [_meal('a', entry: entry)]).length, log.entries.length);
+      expect(foodsOf(log, [_meal('a', entry: entry)]).length, log.entries.length + log.dishes.length);
       final gone = WaitingRemoval(key: 'r', person: 1, day: '2026-12-27', name: 'Rice', entry: 999999);
       expect(foodsOf(null, [_meal('a', entry: 999999), gone]), isEmpty);
     });
 
     test('a change comes back from the phone as it was written', () {
-      for (final change in [_meal('a'), _meal('b', entry: 4), const WaitingRemoval(key: 'c', person: 1, day: '2026-12-27', name: 'x', entry: 3)]) {
+      for (final change in [
+        _meal('a'),
+        _dish('d'),
+        _dish('e', entry: 4),
+        _meal('b', entry: 4),
+        const WaitingRemoval(key: 'c', person: 1, day: '2026-12-27', name: 'x', entry: 3),
+      ]) {
         final back = Waiting.read(change.toJson(), 'change');
         expect(back.toJson(), change.toJson());
         expect(back.isSent, change.isSent);

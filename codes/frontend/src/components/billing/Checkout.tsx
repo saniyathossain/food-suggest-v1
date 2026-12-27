@@ -75,7 +75,7 @@ export function Checkout({ tier }: { tier: Tier }) {
         </dl>
         <div className="grid gap-2">
           <Label htmlFor={`trx-${tier.slug}`}>{translate('billing.reference')}</Label>
-          <Input id={`trx-${tier.slug}`} value={reference} placeholder={translate('ph.trx')} autoComplete="off" spellCheck={false} onChange={(event) => setReference(event.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())} className="bg-card font-mono tracking-wider" />
+          <Input id={`trx-${tier.slug}`} value={reference} placeholder={translate('ph.trx')} autoComplete="off" spellCheck={false} onChange={(event) => setReference(event.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())} className="bg-card tabular tracking-wider" />
         </div>
         <Button state={busy ? 'busy' : 'idle'} disabled={reference.length < 6} onClick={() => void submit()} className="w-full">
           {translate('billing.submit')}

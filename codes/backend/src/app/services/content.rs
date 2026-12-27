@@ -5,7 +5,7 @@ use crate::app::enums::Verdict;
 use crate::app::dtos::content::{IngredientDto, PostCardDto, PostDto, RecipeCardDto, RecipeDto, RecipeFitDto};
 use crate::app::models::{post, recipe};
 use crate::app::services::catalog::media_url;
-use crate::app::services::{cooking, CatalogIndex};
+use crate::app::services::{cooking, dishes, CatalogIndex};
 use crate::app::support::i18n::matches;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -44,6 +44,7 @@ pub fn fit_of(index: &CatalogIndex<'_>, foods: &[i32]) -> Vec<RecipeFitDto> {
 }
 
 pub fn card(index: &CatalogIndex<'_>, item: &recipe::Model) -> RecipeCardDto {
+    let figures = dishes::recipe_figures(index, item);
     RecipeCardDto {
         slug: item.slug.clone(),
         kind: item.kind,
@@ -57,6 +58,7 @@ pub fn card(index: &CatalogIndex<'_>, item: &recipe::Model) -> RecipeCardDto {
         has_video: item.video_url.is_some(),
         prep_minutes: item.prep_minutes,
         cook_minutes: item.cook_minutes,
+        kcal: figures.as_ref().and_then(|figures| figures.each.kcal).map(dishes::whole),
         ingredient_count: item.ingredients.as_array().map_or(0, |rows| i16::try_from(rows.len()).unwrap_or(i16::MAX)),
     }
 }
@@ -89,6 +91,7 @@ pub fn detail(index: &CatalogIndex<'_>, item: &recipe::Model, people: i16) -> Re
         steps: lines(index, &item.steps),
         timers: cooking::timers(english),
         tips: lines(index, &item.tips),
+        figures: dishes::recipe_figures(index, item),
         video_url: item.video_url.clone(),
         video_channel: item.video_channel.clone(),
     }

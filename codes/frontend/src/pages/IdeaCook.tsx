@@ -19,5 +19,5 @@ export default function IdeaCook() {
   }, [hasNoDish]);
   if (error !== null && !idea) return <main className="page"><ErrorBox message={whyMissing(error, translate)} onRetry={again} /></main>;
   if (!idea) return <RouteBones path="/recipes/idea/cook" />;
-  return <Kitchen recipe={idea.recipe} back={HOME} />;
+  return <Kitchen recipe={idea.recipe} back={HOME} eaten={{ name: idea.recipe.title, dish: idea.ask }} />;
 }

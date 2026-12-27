@@ -64,7 +64,7 @@ export function Payments({ admin }: { admin: Admin }) {
     { key: 'tier', label: translate('admin.tier'), hideBelow: 'sm', sort: (first, second) => first.tier.localeCompare(second.tier), text: (row) => `${row.tier} x ${row.months}`, cell: (row) => `${row.tier} × ${num(row.months)}` },
     { key: 'gateway', label: translate('admin.gateway'), hideBelow: 'md', sort: (first, second) => first.gateway.localeCompare(second.gateway), text: (row) => row.gateway, cell: (row) => row.gateway },
     { key: 'amount', label: translate('admin.amount'), align: 'end', sort: (first, second) => Number(first.amount_bdt) - Number(second.amount_bdt), text: (row) => Number(row.amount_bdt), cell: (row) => <span className="numeral">৳{num(row.amount_bdt)}</span> },
-    { key: 'trx', label: 'TrxID', hideBelow: 'lg', text: (row) => row.payer_ref || row.gateway_ref || '', cell: (row) => <span className="font-mono text-footnote">{row.payer_ref || row.gateway_ref || '—'}</span> },
+    { key: 'trx', label: 'TrxID', hideBelow: 'lg', text: (row) => row.payer_ref || row.gateway_ref || '', cell: (row) => <span className="tabular text-footnote">{row.payer_ref || row.gateway_ref || '—'}</span> },
     { key: 'status', label: translate('admin.modeStatus'), sort: (first, second) => first.status.localeCompare(second.status), text: (row) => row.status, cell: (row) => translate(`billing.status.${row.status}`) },
     {
       key: 'actions',

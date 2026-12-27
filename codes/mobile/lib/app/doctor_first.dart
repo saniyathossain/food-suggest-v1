@@ -74,8 +74,14 @@ class DoctorFirst extends ConsumerWidget {
             spacing: Space.sm,
             runSpacing: Space.sm,
             children: [
-              if (onOpen case final VoidCallback open) WordKey(words: translate('fasting.open'), kind: KeyKind.soft, onPressed: open),
-              if (!isFasting) WordKey(words: translate('fasting.hide'), kind: KeyKind.soft, onPressed: () => ref.read(putAwayProvider.notifier).add(name)),
+              if (onOpen case final VoidCallback open) WordKey(words: translate('fasting.open'), glyph: Glyphs.doctor, kind: KeyKind.soft, onPressed: open),
+              if (!isFasting)
+                WordKey(
+                  words: translate('fasting.hide'),
+                  glyph: Glyphs.hide,
+                  kind: KeyKind.soft,
+                  onPressed: () => ref.read(putAwayProvider.notifier).add(name),
+                ),
             ],
           ),
         ],

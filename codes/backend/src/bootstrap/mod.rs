@@ -5,7 +5,7 @@ mod listen;
 use crate::app::contracts::{CacheStore, StorageDisk};
 use crate::app::http::middleware::request_log;
 use crate::app::providers;
-use crate::app::repositories::{AccountRepository, CatalogRepository, MealLogRepository, MedicineRepository, PhoneAppRepository, ProfileRepository, ShareRepository, StatsRepository};
+use crate::app::repositories::{AccountRepository, CatalogRepository, DishRepository, MealLogRepository, MedicineRepository, PhoneAppRepository, ProfileRepository, ShareRepository, StatsRepository};
 use crate::app::services::MediaService;
 use crate::config::AppConfig;
 use crate::routes;
@@ -33,6 +33,7 @@ pub struct AppState {
     pub profiles: Arc<ProfileRepository>,
     pub medicines: Arc<MedicineRepository>,
     pub meals: Arc<MealLogRepository>,
+    pub dishes: Arc<DishRepository>,
     pub shares: Arc<ShareRepository>,
     pub stats: Arc<StatsRepository>,
     pub phone_app: Arc<PhoneAppRepository>,
@@ -58,6 +59,7 @@ pub async fn container(config: AppConfig) -> Result<AppState, String> {
     let profiles = Arc::new(ProfileRepository::new(db.clone()));
     let medicines = Arc::new(MedicineRepository::new(db.clone()));
     let meals = Arc::new(MealLogRepository::new(db.clone()));
+    let dishes = Arc::new(DishRepository::new(db.clone()));
     let shares = Arc::new(ShareRepository::new(db.clone()));
     let stats = Arc::new(StatsRepository::new(db.clone()));
     let phone_app = Arc::new(PhoneAppRepository::new(db.clone()));
@@ -70,7 +72,7 @@ pub async fn container(config: AppConfig) -> Result<AppState, String> {
     let mailer = providers::mail::make(&config.mail).map_err(|error| format!("mail: {error}"))?;
     let throttle = Arc::new(crate::app::support::throttle::Throttle::default());
     let bundle = Arc::new(crate::app::support::bundle::Bundle::read(&config.app.web_root));
-    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, phone_app, passing_on, sync_repo, sync, billing, mailer, throttle, bundle })
+    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, dishes, shares, stats, phone_app, passing_on, sync_repo, sync, billing, mailer, throttle, bundle })
 }
 
 const FLUSH_EVERY: Duration = Duration::from_secs(300);

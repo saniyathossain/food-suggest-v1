@@ -80,6 +80,10 @@ paths:
     patch: { summary: 'Switch a mood on or off (editor, audited)', security: [{ admin: [] }, { session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }, responses: { '204': { description: Saved }, '404': { description: No such mood } } }
   /api/v1/admin/kitchen/patterns/{id}:
     patch: { summary: 'Switch a way of cooking on or off (editor, audited)', security: [{ admin: [] }, { session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }, responses: { '204': { description: Saved }, '404': { description: No such way of cooking } } }
+  /api/v1/admin/kitchen/measures:
+    get: { summary: 'What a spoon, a cup or a piece of a food weighs, drafts too (reviewer)', security: [{ admin: [] }, { session: [] }], parameters: [{ $ref: '#/components/parameters/Lang' }], responses: { '200': { description: 'Rows { id, food, form, measure: tea|table|cup|piece, grams, checked_on }; checked_on null = a draft nobody is shown' } } }
+  /api/v1/admin/kitchen/measures/{id}:
+    patch: { summary: 'Change the grams, or mark as checked; only then it is shown. New grams make it a draft again (reviewer, audited)', security: [{ admin: [] }, { session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { grams: { type: integer, minimum: 1, maximum: 2000 }, checked: { type: boolean } } } } } }, responses: { '204': { description: Saved }, '404': { description: Unknown row }, '422': { description: Validation failed } } }
   /api/v1/auth/logout:
     post: { summary: 'Sign out (clears cookie; ends the app token sent as a bearer)', responses: { '204': { description: Done } } }
   /api/v1/auth/me:
@@ -141,6 +145,32 @@ paths:
             application/json:
               example: { from: '2026-10-25', to: '2026-11-23', days: [{ date: '2026-11-22', entries: 2, totals: { kcal: 780.0, sodium_mg: 3900.0 }, over: [sodium] }], references: [{ key: kcal, kind: limit, unit: kcal, target: 2000.0 }, { key: sodium, kind: limit, unit: mg, target: 2000.0 }] }
         '402': { description: Upgrade required }
+  /api/v1/me/profiles/{id}/meals/dishes:
+    post:
+      summary: 'Log a dish as one entry (tier: meal_log)'
+      description: 'Either `recipe` (one of ours whose ingredients are weighed), or `name` and `dish` (what went in, as POST /recipes/figures). `eaten` is how many servings. The parts are kept as they were that day. `Idempotency-Key` as for a food: the same key again answers with the same entry.'
+      security: [{ session: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: Idempotency-Key, in: header, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DishMealInput' }
+            example: { recipe: masoor-dal-low-oil, eaten: 1.5, meal: lunch, eaten_on: '2026-12-27' }
+      responses: { '201': { description: 'Saved: { id }' }, '402': { description: Upgrade required }, '404': { description: Not your profile }, '422': { description: Validation failed } }
+  /api/v1/me/profiles/{id}/meals/dishes/{entry}:
+    delete: { summary: 'Remove a logged dish (tier: meal_log)', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: entry, in: path, required: true, schema: { type: integer } }], responses: { '204': { description: Removed }, '402': { description: Upgrade required }, '404': { description: Not yours } } }
+  /api/v1/me/dishes:
+    get: { summary: 'Own dishes kept in the account, the last changed first', security: [{ session: [] }], parameters: [{ $ref: '#/components/parameters/Lang' }], responses: { '200': { description: 'KeptDishesDto { dishes[], most }: `most` is how many the tier keeps (null = no limit)', content: { application/json: { schema: { type: object, properties: { dishes: { type: array, items: { $ref: '#/components/schemas/KeptDish' } }, most: { type: [integer, 'null'] } } } } } } } }
+  /api/v1/me/dishes/{key}:
+    put:
+      summary: 'Keep a dish in the account, or change it (tier: dishes)'
+      description: 'The key is the client''s own, so a dish sent twice is one dish. A dish that is kept may always be changed; a new one over the tier''s number answers 402 with feature `dishes`.'
+      security: [{ session: [] }]
+      parameters: [{ name: key, in: path, required: true, description: 'The client''s own key: 8 to 64 letters, digits or hyphens', schema: { type: string, minLength: 8, maxLength: 64 } }, { $ref: '#/components/parameters/Lang' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DishInput' } } } }
+      responses: { '200': { description: The dish as kept, content: { application/json: { schema: { $ref: '#/components/schemas/KeptDish' } } } }, '402': { description: 'Upgrade required (feature dishes)' }, '422': { description: Validation failed } }
+    delete: { summary: 'Delete a kept dish; one that is gone is no error', security: [{ session: [] }], parameters: [{ name: key, in: path, required: true, description: 'The client''s own key: 8 to 64 letters, digits or hyphens', schema: { type: string, minLength: 8, maxLength: 64 } }], responses: { '204': { description: Gone } } }
   /api/v1/me/profiles/{id}/meals/{entry}:
     delete: { summary: 'Remove a logged food (tier: meal_log)', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: entry, in: path, required: true, schema: { type: integer } }], responses: { '204': { description: Removed }, '404': { description: Not found } } }
   /api/v1/me/plan:
@@ -176,9 +206,9 @@ paths:
   /api/v1/me/export:
     get:
       summary: 'Download everything the account holds about its own people as JSON (tier: data_export)'
-      description: 'Profiles with conditions, medicines and lab history, and every meal-log entry. Sent as an attachment named pathya-export.json.'
+      description: 'Profiles with conditions, medicines and lab history, every meal-log entry and logged dish, and the dishes kept in the account. Sent as an attachment named pathya-export.json.'
       security: [{ session: [] }]
-      responses: { '200': { description: 'ExportDto: { generated_on, email, profiles[], meals[] }' }, '402': { description: 'Upgrade required (feature data_export)' } }
+      responses: { '200': { description: 'ExportDto: { generated_on, email, profiles[], meals[], dish_meals[], dishes[] }' }, '402': { description: 'Upgrade required (feature data_export)' } }
   /api/v1/search-index:
     get: { summary: 'What the in-app search can find, by the viewer''s tier (one language, private cache)', description: 'The `spotlight` tier feature sets how far the search reaches: level 1 returns no habits or medicines (pages and foods only), level 2 adds habits, level 3 (or unlimited) adds medicines; the answer carries `level` so a client can show what an upgrade would add. The app fetches this once when the search opens and filters it locally. Habits of conditions that are not live yet are left out.', parameters: [{ $ref: '#/components/parameters/Lang' }], responses: { '200': { description: 'SearchIndexDto: { habits[], medicines[{ slug, name, group }] }' } } }
   /api/v1/medicines/search:
@@ -287,7 +317,7 @@ paths:
         - { name: kind, in: query, schema: { type: string, enum: [main, side, breakfast, snack, drink] } }
         - { name: food, in: query, schema: { type: string } }
         - { name: condition, in: query, schema: { type: string } }
-      responses: { '200': { description: Recipe cards } }
+      responses: { '200': { description: 'Recipe cards; `kcal` is of one serving, an estimate, null when an ingredient cannot be weighed' } }
   /api/v1/recipes/figures:
     post:
       summary: What a dish somebody puts together comes to. Public; nothing of it is kept.
@@ -322,7 +352,7 @@ paths:
       summary: A recipe with ingredients (catalogue foods linked), steps, tips, fit
       description: 'With servings the written amounts are for that many people and `amounts_for` says how many; an amount that is not a figure ("to taste") stays as it is. `timers` holds the times written in the steps: { step (from 0), seconds, most_seconds (the upper end of "8 to 10 minutes", else null) }, in the same places in both languages.'
       parameters: [{ name: slug, in: path, required: true, schema: { type: string } }, { name: lang, in: query, schema: { type: string } }, { name: servings, in: query, schema: { type: integer, minimum: 1, maximum: 20 } }]
-      responses: { '200': { description: Recipe }, '404': { description: Unknown or hidden }, '422': { description: Servings out of range } }
+      responses: { '200': { description: 'Recipe. `figures` { each, grams, uncounted[] }: one serving from estimated weights, null when an ingredient cannot be weighed' }, '404': { description: Unknown or hidden }, '422': { description: Servings out of range } }
   /api/v1/posts:
     get:
       summary: Published articles, newest first (filter tag)
@@ -1015,6 +1045,33 @@ components:
               food: { type: string, description: Food slug }
               form: { type: [string, 'null'], description: 'Which form was weighed (raw, boiled…); null = its usual one' }
               grams: { type: integer, minimum: 1, maximum: 5000 }
+    DishInput:
+      type: object
+      required: [servings, parts]
+      properties:
+        name: { type: string, maxLength: 80 }
+        method: { type: string, maxLength: 2000 }
+        servings: { type: integer, minimum: 1, maximum: 30 }
+        parts: { type: array, maxItems: 40, items: { type: object, required: [food, grams], properties: { food: { type: string }, form: { type: [string, 'null'] }, grams: { type: integer, minimum: 1, maximum: 5000 } } } }
+    KeptDish:
+      type: object
+      properties:
+        key: { type: string }
+        name: { type: string }
+        servings: { type: integer }
+        method: { type: string }
+        kcal: { type: [integer, 'null'], description: Of one serving; null = nothing in it has a figure }
+        parts: { type: array, items: { type: object, properties: { food: { type: string }, name: { type: string }, form: { type: [string, 'null'] }, grams: { type: integer } } } }
+    DishMealInput:
+      type: object
+      required: [eaten, meal]
+      properties:
+        recipe: { type: string, description: Slug of one of our recipes }
+        name: { type: string, maxLength: 80, description: Of an own dish }
+        dish: { $ref: '#/components/schemas/DishAsk' }
+        eaten: { type: number, minimum: 0.25, maximum: 10, description: How many servings }
+        meal: { type: string, enum: [sehri, breakfast, lunch, snack, iftar, dinner] }
+        eaten_on: { type: string, example: '2026-12-27', description: Today when absent }
     DishFigures:
       type: object
       properties:
@@ -1035,7 +1092,7 @@ components:
               form: { type: [string, 'null'], description: The form the figures are for }
               forms: { type: array, items: { type: object, properties: { slug: { type: string }, name: { type: string } } } }
               grams: { type: integer }
-              spoons: { type: array, description: 'Only for what is all fat', items: { type: object, properties: { spoon: { type: string, enum: [tea, table] }, grams: { type: integer } } } }
+              measures: { type: array, description: 'What a spoon, a cup or a piece weighs: spoons for what is all fat, the rest only once a reviewer has checked it', items: { type: object, properties: { measure: { type: string, enum: [tea, table, cup, piece] }, grams: { type: integer } } } }
               kcal: { type: [number, 'null'], description: null = no source reports its energy }
               share: { type: number, description: Of the energy of the whole dish (0 to 1) }
         fit: { type: array, items: { type: object }, description: 'As in a recipe: the strictest ingredient decides' }
@@ -1058,6 +1115,7 @@ components:
         date: { type: string }
         profile_id: { type: integer }
         entries: { type: array, items: { type: object } }
+        dishes: { type: array, description: 'Dishes eaten that day; their figures are in meals, totals and meters', items: { type: object, properties: { id: { type: integer }, meal: { type: string }, name: { type: string }, recipe: { type: [string, 'null'], description: Slug of our recipe }, image: { type: [string, 'null'] }, eaten: { type: number, description: Servings }, grams: { type: number }, nutrients: { type: object, description: Of what was eaten } } } }
         meals: { type: array, items: { type: object, properties: { meal: { type: string }, entries: { type: integer }, kcal: { type: number } } } }
         totals: { type: object }
         meters: { type: array, items: { $ref: '#/components/schemas/Meter' } }

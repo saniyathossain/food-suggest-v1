@@ -1,7 +1,7 @@
 import 'package:pathya/domain/search.dart';
 import 'package:pathya/generated/dtos.dart';
 
-enum RecipeSort { quickest, fewest, easiest, video, az }
+enum RecipeSort { quickest, fewest, easiest, kcalLow, video, az }
 
 /// What the list of recipes is narrowed to. With [isForMe] only those stay that nothing speaks against for the conditions of the reader.
 typedef RecipeFilter = ({String words, RecipeKind? kind, bool isForMe, RecipeSort sort});
@@ -27,6 +27,8 @@ final Map<RecipeSort, int Function(RecipeCardDto, RecipeCardDto)> _orders = {
     final byLevel = one.difficulty.index.compareTo(other.difficulty.index);
     return byLevel != 0 ? byLevel : _quicker(one, other);
   },
+  // one that was never weighed comes last
+  RecipeSort.kcalLow: (one, other) => (one.kcal ?? double.infinity).compareTo(other.kcal ?? double.infinity),
   RecipeSort.video: (one, other) => one.hasVideo == other.hasVideo ? _quicker(one, other) : (one.hasVideo ? -1 : 1),
   RecipeSort.az: (one, other) => one.title.compareTo(other.title),
 };

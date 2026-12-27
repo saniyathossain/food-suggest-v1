@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/account/about_you_page.dart';
 import 'package:pathya/app/account/sign_in_page.dart';
 import 'package:pathya/app/medicines/add_medicine_page.dart';
+import 'package:pathya/app/medicines/daily_pane.dart';
 import 'package:pathya/app/medicines/day_parts.dart';
 import 'package:pathya/app/medicines/findings.dart';
 import 'package:pathya/app/medicines/kept_medicines.dart';
@@ -33,12 +34,10 @@ class MinePart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final translate = ref.watch(translateProvider);
     if (ref.watch(sessionProvider.select((session) => session == null))) {
-      return SliverToBoxAdapter(
-        child: _Invitation(lead: translate('library.outLead'), action: translate('auth.signIn'), onAction: () => openPage(context, const SignInPage())),
-      );
+      return _alone(_Invitation(lead: translate('library.outLead'), action: translate('auth.signIn'), onAction: () => openPage(context, const SignInPage())));
     }
     if (!ref.watch(mayKeepMedicinesProvider)) {
-      return SliverToBoxAdapter(child: _Invitation(lead: '${translate('tiers.limitedMedicines')} ${translate('tiers.ask')}'));
+      return _alone(_Invitation(lead: '${translate('tiers.limitedMedicines')} ${translate('tiers.ask')}'));
     }
     final found = ref.watch(peopleProvider);
     final people = found.shown;
@@ -48,8 +47,8 @@ class MinePart extends ConsumerWidget {
       );
     }
     if (people.isEmpty) {
-      return SliverToBoxAdapter(
-        child: _Invitation(lead: translate('library.outLead'), action: translate('dash.finishButton'), onAction: () => openPage(context, const AboutYouPage())),
+      return _alone(
+        _Invitation(lead: translate('library.outLead'), action: translate('dash.finishButton'), onAction: () => openPage(context, const AboutYouPage())),
       );
     }
     final chosen = ref.watch(chosenPersonProvider);
@@ -71,6 +70,9 @@ class MinePart extends ConsumerWidget {
     );
   }
 }
+
+/// Whoever keeps no medicines here can still be reminded: that needs no account.
+Widget _alone(Widget invitation) => SliverList.list(children: [invitation, const DailyPane()]);
 
 class _Invitation extends ConsumerWidget {
   const _Invitation({required this.lead, this.action = '', this.onAction});
@@ -138,7 +140,10 @@ class _OfOne extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (mine.taking == 0) _None(onAdd: add) else ...[_Day(mine: mine, onAdd: add), _Watch(report: mine.checks)],
+        if (mine.taking == 0) _None(onAdd: add) else _Day(mine: mine, onAdd: add),
+        // before the findings, which can be many
+        const DailyPane(),
+        if (mine.taking > 0) _Watch(report: mine.checks),
         KeptMedicines(person: person, mine: mine),
       ],
     );

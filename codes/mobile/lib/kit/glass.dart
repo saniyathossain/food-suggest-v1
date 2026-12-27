@@ -18,7 +18,7 @@ class PlainGlass extends InheritedWidget {
 /// The quiet glass of the bars, the only live blur in the app: what is behind it softens and keeps its colour, and light gathers along its rim where
 /// it falls, without a shine. High contrast, or a phone too weak for it, gets a plain pane of the same shape.
 class Glass extends StatelessWidget {
-  const Glass({required this.child, this.radius = BorderRadius.zero, this.strength = 1, super.key});
+  const Glass({required this.child, this.radius = BorderRadius.zero, this.strength = 1, this.isClear = false, super.key});
 
   bool get _floats => radius != BorderRadius.zero;
 
@@ -28,8 +28,17 @@ class Glass extends StatelessWidget {
   /// 0 is no glass at all, 1 all of it; between them it gathers, blur and pane together
   final double strength;
 
-  /// how much of what is behind the pane covers: thinnest in the middle, yet a quiet word stays readable there over black or white (test/kit)
-  static List<double> coversOf({required bool isDark}) => isDark ? const [0.84, 0.78, 0.84] : const [0.84, 0.74, 0.82];
+  /// thinner, for the tab bar: only words in the full ink stand on it
+  final bool isClear;
+
+  /// how much of what is behind the pane covers: thinnest in the middle, yet a quiet word stays readable there over black or white, and on clear
+  /// glass a word in the full ink (test/kit)
+  static List<double> coversOf({required bool isDark, bool isClear = false}) => switch ((isDark, isClear)) {
+    (true, false) => const [0.84, 0.78, 0.84],
+    (false, false) => const [0.84, 0.74, 0.82],
+    (true, true) => const [0.79, 0.75, 0.78],
+    (false, true) => const [0.68, 0.54, 0.64],
+  };
 
   ImageFilter get _blur => ImageFilter.compose(
     outer: ColorFilter.saturation(1 + 0.6 * strength),
@@ -52,7 +61,7 @@ class Glass extends StatelessWidget {
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isPlain = PlainGlass.of(context);
-    final covers = isPlain ? const [0.97, 0.95, 0.97] : coversOf(isDark: isDark);
+    final covers = isPlain ? const [0.97, 0.95, 0.97] : coversOf(isDark: isDark, isClear: isClear);
     final body = CustomPaint(
       foregroundPainter: _floats ? _Rim(radius: radius, light: palette.boneHi, isDark: isDark) : null,
       child: DecoratedBox(
@@ -72,7 +81,8 @@ class Glass extends StatelessWidget {
         ? body
         : ClipRRect(
             borderRadius: radius,
-            child: BackdropFilter(filter: _blur, child: body),
+            // panes of one group look at the page behind them once, together
+            child: BackdropGroup.of(context) == null ? BackdropFilter(filter: _blur, child: body) : BackdropFilter.grouped(filter: _blur, child: body),
           );
     if (!_floats) return pane;
     // drawn outside the pane only: a shadow under clear glass would darken it

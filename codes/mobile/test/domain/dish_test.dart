@@ -33,12 +33,30 @@ void main() {
   test('an empty dish is not put on the shelf, a filled one is', () {
     const shelf = DishShelf(open: Dish(id: 'a'));
     expect(shelf.opened(const Dish(id: 'b')).others, isEmpty);
-    final filled = shelf.changed(shelf.open.having(_rice)).opened(const Dish(id: 'b'));
+    final filled = shelf.having(open: shelf.open.having(_rice)).opened(const Dish(id: 'b'));
     expect(filled.others.single.id, 'a');
     // opened again, it is no longer among the others
     final back = filled.opened(filled.others.single);
     expect(back.open.id, 'a');
     expect(back.others, isEmpty);
+  });
+
+  test('what the account has is not kept here too, unless it was changed on the way', () {
+    final mine = const Dish(id: 'a').having(_rice).owned(7);
+    expect(DishShelf(open: mine.owned(7, isSent: true)).opened(const Dish(id: 'b')).others, isEmpty);
+    expect(DishShelf(open: mine).opened(const Dish(id: 'b')).arrived(mine).others, isEmpty);
+    final changed = DishShelf(
+      open: const Dish(id: 'b'),
+      others: [mine.having(_oil)],
+    ).arrived(mine);
+    expect(changed.others.single.isUnsent, isTrue);
+    expect(DishShelf(open: mine).arrived(mine).open.isSent, isTrue);
+  });
+
+  test('its calories are no change that has to be sent', () {
+    final sent = const Dish(id: 'a').having(_rice).owned(7, isSent: true);
+    expect(sent.changed(kcal: 210).isSent, isTrue);
+    expect(sent.changed(name: 'Dal').isSent, isFalse);
   });
 
   test('a shelf is read back as it was written, and anything else is refused', () {

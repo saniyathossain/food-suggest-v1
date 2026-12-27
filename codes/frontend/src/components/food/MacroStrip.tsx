@@ -15,7 +15,7 @@ export function MacroStrip({ macros }: { macros: Macros }) {
   const { translate, num } = useI18n();
   const grams = PARTS.map((part) => ({ ...part, grams: macros[part.key] ?? 0 }));
   const energy = grams.reduce((sum, part) => sum + part.grams * part.perGram, 0);
-  const label = `${num(Math.round(macros.kcal))} ${translate('foods.kcalPer')} (${macros.form}): ${translate('food.protein')} ${num(tenth(grams[0]?.grams ?? 0))} g, ${translate('food.carbs')} ${num(tenth(grams[1]?.grams ?? 0))} g, ${translate('food.fat')} ${num(tenth(grams[2]?.grams ?? 0))} g`;
+  const label = `${num(Math.round(macros.kcal))} ${translate('foods.kcalPer')} (${macros.form}): ${translate('food.protein')} ${num(tenth(grams[0]?.grams ?? 0))} ${translate('maker.gram')}, ${translate('food.carbs')} ${num(tenth(grams[1]?.grams ?? 0))} ${translate('maker.gram')}, ${translate('food.fat')} ${num(tenth(grams[2]?.grams ?? 0))} ${translate('maker.gram')}`;
   return (
     <div role="img" aria-label={label} title={macros.form} className="mt-2.5 flex items-center gap-3.5">
       <p className="grid shrink-0 leading-none">

@@ -20,7 +20,7 @@ class PlateChips extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: VerdictChip(verdict: item.verdict, words: item.name),
+            child: VerdictChip(verdict: item.verdict, words: item.name, isPressed: true),
           ),
         ),
     ],

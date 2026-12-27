@@ -6,7 +6,7 @@ use crate::app::enums::{FeatureKey, Locale};
 use crate::app::exceptions::AppError;
 use crate::app::http::controllers::me::{brands_for, iso_date, require};
 use crate::app::http::middleware::Viewer;
-use crate::app::services::{meals, personal, CatalogIndex};
+use crate::app::services::{dishes, meals, personal, CatalogIndex};
 use crate::app::support::clock::{add_days, today};
 use crate::bootstrap::AppState;
 use axum::extract::{Path, Query, State};
@@ -21,10 +21,10 @@ pub async fn weekly(State(state): State<AppState>, Viewer(viewer): Viewer, Path(
         return Err(AppError::field("to", "enter the last day of the week (YYYY-MM-DD)"));
     }
     let from = add_days(&to, -6).ok_or_else(|| AppError::field("to", "enter a day (YYYY-MM-DD)"))?;
-    let logs = state.meals.between(viewer.id, id, &from, &to).await?;
+    let (logs, eaten) = tokio::try_join!(state.meals.between(viewer.id, id, &from, &to), state.meals.dishes_between(viewer.id, id, &from, &to))?;
     let snapshot = state.catalog.snapshot().await?;
     let locale = Locale::parse(query.lang.as_deref().or(Some(viewer.locale.as_str())), state.config.app.locale);
-    Ok(Json(meals::week(&CatalogIndex::new(&snapshot, locale), id, &from, &to, &logs)))
+    Ok(Json(meals::week(&CatalogIndex::new(&snapshot, locale), id, &from, &to, &logs, &eaten)))
 }
 
 /// Everything the account holds about its own people, as one downloadable JSON file.
@@ -32,7 +32,7 @@ pub async fn export(State(state): State<AppState>, Viewer(viewer): Viewer) -> Re
     require(&state, &viewer, FeatureKey::DataExport, "data_export").await?;
     let people = state.profiles.all(viewer.id).await?;
     let brands = brands_for(&state, &people).await?;
-    let logs = state.meals.everything(viewer.id).await?;
+    let (logs, eaten, own) = tokio::try_join!(state.meals.everything(viewer.id), state.meals.every_dish(viewer.id), state.dishes.of(viewer.id))?;
     let snapshot = state.catalog.snapshot().await?;
     let index = CatalogIndex::new(&snapshot, Locale::parse(Some(viewer.locale.as_str()), state.config.app.locale));
     let body = ExportDto {
@@ -40,6 +40,8 @@ pub async fn export(State(state): State<AppState>, Viewer(viewer): Viewer) -> Re
         email: viewer.email.clone(),
         profiles: people.iter().map(|person| personal::profile_dto(&index, person, &brands, true)).collect(),
         meals: meals::export(&index, &logs),
+        dish_meals: dishes::export(&index, &eaten),
+        dishes: own.iter().map(|row| dishes::kept(&index, row)).collect(),
     };
     Ok(([(CONTENT_DISPOSITION, HeaderValue::from_static("attachment; filename=\"pathya-export.json\""))], Json(body)))
 }

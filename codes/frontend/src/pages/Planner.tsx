@@ -17,11 +17,11 @@ import { endpoints, prefetch, refresh, send, useResource } from '@/lib/api';
 import { feature, useAuth } from '@/lib/auth';
 import { usePlanFasting } from '@/lib/fasting';
 import { useI18n } from '@/lib/i18n';
+import { MEALS } from '@/lib/meals';
 import { navigate } from '@/lib/router';
 import type { DayLog, FoodSearch, MealTime, Person, PersonalPlan, Verdict } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-const MEALS: MealTime[] = ['sehri', 'breakfast', 'lunch', 'snack', 'iftar', 'dinner'];
 const USUAL: MealTime[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 const FASTING: MealTime[] = ['sehri', 'iftar', 'dinner'];
 
@@ -31,7 +31,7 @@ function useMeals(plan: PersonalPlan | undefined, day: DayLog | undefined, date:
   const [opened, setOpened] = useState<string | null>(null);
   const fasts = fasting?.days.some((row) => row.day === date) ?? false;
   const own = fasts ? FASTING : USUAL;
-  const meals = MEALS.filter((meal) => own.includes(meal) || opened === date || day?.entries.some((entry) => entry.meal === meal));
+  const meals = MEALS.filter((meal) => own.includes(meal) || opened === date || [...(day?.entries ?? []), ...(day?.dishes ?? [])].some((entry) => entry.meal === meal));
   return { meals, fasts, loading, more: meals.length < MEALS.length ? () => setOpened(date) : null };
 }
 
@@ -105,9 +105,9 @@ export default function Planner() {
     }
     await load();
   };
-  const remove = async (id: number) => {
+  const remove = async (path: string) => {
     try {
-      await send(`/api/v1/me/profiles/${chosen}/meals/${id}`, 'DELETE');
+      await send(`/api/v1/me/profiles/${chosen}/meals/${path}`, 'DELETE');
     } catch {
       toast(translate('planner.failed'), 'bad');
     }
@@ -146,7 +146,7 @@ export default function Planner() {
           <DayTotals day={day} />
           <div className="grid items-start gap-5 lg:grid-cols-2">
             {meals.map((meal, index) => (
-              <MealCard key={meal} meal={meal} entries={day.entries.filter((entry) => entry.meal === meal)} foods={foods ?? []} verdicts={verdicts} suggestions={suggest(index)} onAdd={add} onRemove={remove} />
+              <MealCard key={meal} meal={meal} entries={day.entries.filter((entry) => entry.meal === meal)} dishes={day.dishes.filter((dish) => dish.meal === meal)} foods={foods ?? []} verdicts={verdicts} suggestions={suggest(index)} onAdd={add} onRemove={(id) => remove(String(id))} onRemoveDish={(id) => remove(`dishes/${id}`)} />
             ))}
             {more && (
               <button type="button" onClick={more} className="press inline-flex min-h-11 w-fit items-center gap-2 rounded-2xl px-4 py-2 text-start text-subhead font-semibold text-primary hover:bg-primary-soft">

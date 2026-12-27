@@ -17,5 +17,13 @@ void main() {
         expect(_contrast(palette.mutedForeground, pane), greaterThanOrEqualTo(4.5), reason: 'cover $cover');
       }
     });
+    test('$name: a word in the full ink can be read on clear glass, also under the lens', () {
+      for (final cover in Glass.coversOf(isDark: name == 'dark', isClear: true)) {
+        final pane = Color.alphaBlend(palette.popover.withValues(alpha: cover), worst);
+        final lens = Color.alphaBlend(palette.foreground.withValues(alpha: name == 'dark' ? 0.13 : 0.08), pane);
+        expect(_contrast(palette.foreground, pane), greaterThanOrEqualTo(4.5), reason: 'cover $cover');
+        expect(_contrast(palette.foreground, lens), greaterThanOrEqualTo(4.5), reason: 'lens on cover $cover');
+      }
+    });
   }
 }

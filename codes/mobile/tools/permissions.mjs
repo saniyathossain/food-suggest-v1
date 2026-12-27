@@ -2,7 +2,7 @@
 export const IOS_QUESTIONS = new Set(['NSFaceIDUsageDescription']);
 // Flutter asks this one so that its own tools can reach a debug build
 const DEBUG_QUESTIONS = new Set(['NSLocalNetworkUsageDescription']);
-export const ANDROID_PERMISSIONS = new Set(['INTERNET', 'RECEIVE_BOOT_COMPLETED', 'USE_BIOMETRIC']);
+export const ANDROID_PERMISSIONS = new Set(['INTERNET', 'RECEIVE_BOOT_COMPLETED', 'USE_BIOMETRIC', 'SCHEDULE_EXACT_ALARM']);
 
 /** the Info.plist of an iPhone app, as an object */
 export function problemsOfPlist(plist, variant = 'production') {

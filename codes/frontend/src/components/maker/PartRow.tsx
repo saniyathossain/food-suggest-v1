@@ -1,4 +1,4 @@
-// One ingredient of the dish: its picture and name, in which form it was weighed, its weight (oil also by the spoon), the calories it brings.
+// One ingredient of the dish: its picture and name, in which form it was weighed, its weight (also by the spoon, the cup or the piece where somebody weighed one), the calories it brings.
 import { FoodThumb } from '@/components/FoodRow';
 import { X } from '@/components/icons/page';
 import { Counter } from '@/components/kit/counter';
@@ -40,9 +40,9 @@ export function PartRow({ part, food, counted, color, onChange, onRemove }: Prop
       <IconButton icon={X} label={translate('maker.remove', { food: name })} onClick={onRemove} className="text-muted-foreground" />
       <div className="maker-weight">
         <Counter value={part.grams} min={1} max={MOST_GRAMS} step={stepFor(part.grams)} unit={translate('maker.gram')} label={translate('maker.grams', { food: name })} onChange={(grams) => onChange({ ...part, grams })} />
-        {counted?.spoons.map(({ spoon, grams }) => (
-          <button key={spoon} type="button" aria-pressed={part.grams === grams} onClick={() => onChange({ ...part, grams })} className={cn('chip press', part.grams === grams && 'chip-on')}>
-            {num(1)} {translate(`maker.spoons.${spoon}`)}
+        {counted?.measures.map(({ measure, grams }) => (
+          <button key={measure} type="button" aria-pressed={part.grams === grams} onClick={() => onChange({ ...part, grams })} className={cn('chip press', part.grams === grams && 'chip-on')}>
+            {translate(`maker.measures.${measure}`, { n: 1 })}
           </button>
         ))}
         <p className="maker-kcal">

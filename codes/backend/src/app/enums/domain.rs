@@ -470,13 +470,20 @@ impl DayPart {
     pub const ALL: [Self; 4] = [Self::Morning, Self::Noon, Self::Evening, Self::Night];
 }
 
-/// The spoons of a kitchen, by which oil is added.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+/// What a kitchen measures with when it does not weigh: spoons, a cup, a whole piece.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[sea_orm(rs_type = "String", db_type = "Text")]
 #[serde(rename_all = "snake_case")]
-pub enum Spoon {
+pub enum Measure {
+    #[sea_orm(string_value = "tea")]
     Tea,
+    #[sea_orm(string_value = "table")]
     Table,
+    #[sea_orm(string_value = "cup")]
+    Cup,
+    #[sea_orm(string_value = "piece")]
+    Piece,
 }
 
 /// What a recipe is for in the day.
@@ -593,10 +600,13 @@ pub enum FeatureKey {
     /// one meal a week for a favourite
     #[sea_orm(string_value = "treat_day")]
     TreatDay,
+    /// own dishes kept in the account
+    #[sea_orm(string_value = "dishes")]
+    Dishes,
 }
 
 impl FeatureKey {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::Profiles,
         Self::Conditions,
         Self::Suggestions,
@@ -612,11 +622,12 @@ impl FeatureKey {
         Self::DataExport,
         Self::Spotlight,
         Self::TreatDay,
+        Self::Dishes,
     ];
 
     /// switches are 0 / 1; counts may be -1 (unlimited)
     pub const fn is_switch(self) -> bool {
-        !matches!(self, Self::Profiles | Self::Conditions | Self::Suggestions | Self::MealAlternatives | Self::Spotlight)
+        !matches!(self, Self::Profiles | Self::Conditions | Self::Suggestions | Self::MealAlternatives | Self::Spotlight | Self::Dishes)
     }
 }
 

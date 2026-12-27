@@ -101,7 +101,8 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           )}
         </nav>
         <span className="flex-1" />
-        <button type="button" onClick={openSpotlight} aria-label={translate('spotlight.button')} className="key press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1460px]/bar:min-w-44 @min-[1460px]/bar:justify-start @min-[1460px]/bar:px-3.5 @min-[1460px]/bar:pr-2">
+        {/* below 1024 px the search stands beside the tab bar, within a thumb's reach */}
+        <button type="button" onClick={openSpotlight} aria-label={translate('spotlight.button')} className="key press flex h-10 min-w-10 shrink-0 max-lg:hidden cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1460px]/bar:min-w-44 @min-[1460px]/bar:justify-start @min-[1460px]/bar:px-3.5 @min-[1460px]/bar:pr-2">
           <Search size={18} />
           <span className="hidden flex-1 text-start @min-[1460px]/bar:inline">{translate('spotlight.button')}</span>
           <kbd className="hidden rounded-full bg-[var(--track)] px-2 py-0.5 text-caption font-medium @min-[1460px]/bar:inline">⌘K</kbd>

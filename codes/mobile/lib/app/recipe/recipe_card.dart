@@ -60,6 +60,7 @@ class RecipeCard extends ConsumerWidget {
                 child: SignedWords(glyph: Glyphs.people, words: number(recipe.servings)),
               ),
               SignedWords(glyph: Glyphs.recipes, words: translate('recipes.difficulty.${recipe.difficulty.wire}')),
+              if (recipe.kcal case final num kcal) SignedWords(glyph: Glyphs.energy, words: '${number(kcal.round())} ${translate('food.kcal')}'),
               if (recipe.hasVideo) SignedWords(glyph: Glyphs.video, words: translate('video.label')),
             ],
           ),

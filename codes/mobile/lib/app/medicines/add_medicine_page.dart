@@ -175,7 +175,7 @@ class _AddMedicinePageState extends ConsumerState<AddMedicinePage> {
             child: Text(_wrong, style: look.small.copyWith(color: look.palette.avoidInk)),
           ),
         ),
-      WordKey(words: translate('meds.add'), isWide: true, isBusy: _isBusy, onPressed: () => unawaited(_add(chosen))),
+      WordKey(words: translate('meds.add'), glyph: Glyphs.add, isWide: true, isBusy: _isBusy, onPressed: () => unawaited(_add(chosen))),
     ];
   }
 }

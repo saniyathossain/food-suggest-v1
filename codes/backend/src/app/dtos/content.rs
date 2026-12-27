@@ -1,5 +1,5 @@
 //! Recipes and articles over HTTP: cards for lists, the full thing for its page. One language per response.
-use crate::app::dtos::catalog::{ConditionTagDto, SourceDto};
+use crate::app::dtos::catalog::{ConditionTagDto, NutrientsDto, SourceDto};
 use crate::app::enums::{Difficulty, RecipeKind, Verdict};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -32,6 +32,19 @@ pub struct RecipeCardDto {
     pub cook_minutes: i16,
     /// how many ingredients the recipe lists
     pub ingredient_count: i16,
+    /// of one serving, about; None = it cannot be counted
+    pub kcal: Option<i32>,
+}
+
+/// What one serving comes to, from weights that were estimated from the amounts.
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+pub struct RecipeFiguresDto {
+    pub each: NutrientsDto,
+    /// of one serving, as it goes into the pot and without the water
+    pub grams: i32,
+    /// what the figures leave out (salt to taste)
+    pub uncounted: Vec<String>,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -68,6 +81,8 @@ pub struct RecipeDto {
     /// the times the steps name, in their order; not longer for more people
     pub timers: Vec<StepTimerDto>,
     pub tips: Vec<String>,
+    /// None = it cannot be counted
+    pub figures: Option<RecipeFiguresDto>,
     pub video_url: Option<String>,
     /// who made the video (credit)
     pub video_channel: Option<String>,

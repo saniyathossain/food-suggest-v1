@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Leaf, X } from '@/components/icons/page';
 import { Basket } from '@/components/cook/Basket';
 import { StartKeys } from '@/components/cook/StartKeys';
 import { OwnTimer, RunningTimers } from '@/components/cook/Timers';
+import { EatKey, type Eaten } from '@/components/eat/EatKey';
 import { Button } from '@/components/ui/button';
 import { iconButtonClass } from '@/components/ui/button-styles';
 import { useAwake } from '@/lib/awake';
@@ -49,7 +50,7 @@ function useArrows(turn: (by: number) => void): void {
   }, []);
 }
 
-function Ready({ recipe, onAgain }: Readonly<{ recipe: Recipe; onAgain: () => void }>) {
+function Ready({ recipe, eaten, onAgain }: Readonly<{ recipe: Recipe; eaten: Eaten | null; onAgain: () => void }>) {
   const { translate } = useI18n();
   return (
     <>
@@ -61,12 +62,15 @@ function Ready({ recipe, onAgain }: Readonly<{ recipe: Recipe; onAgain: () => vo
           {recipe.tips.map((tip) => <li key={tip} className="flex gap-2.5 text-subhead"><Leaf size={17} className="mt-0.5 shrink-0" /> {tip}</li>)}
         </ul>
       )}
-      <Button variant="outline" className="w-fit" onClick={onAgain}>{translate('cook.again')}</Button>
+      <div className="flex flex-wrap gap-2.5">
+        {eaten && <EatKey title={recipe.title} eaten={eaten} />}
+        <Button variant="ghost" onClick={onAgain}>{translate('cook.again')}</Button>
+      </div>
     </>
   );
 }
 
-export function Kitchen({ recipe, back }: Readonly<{ recipe: Recipe; back: string }>) {
+export function Kitchen({ recipe, back, eaten }: Readonly<{ recipe: Recipe; back: string; /** what a meal log is told of this dish; null when it cannot be counted */ eaten: Eaten | null }>) {
   const { translate } = useI18n();
   const count = recipe.steps.length;
   const [step, go] = useStep(recipe.slug, count);
@@ -90,7 +94,7 @@ export function Kitchen({ recipe, back }: Readonly<{ recipe: Recipe; back: strin
       </div>
       <section aria-live="polite" className="surface cook-stage">
         <div key={step} data-way={way} className="cook-step">
-          {isReady ? <Ready recipe={recipe} onAgain={() => go(0)} /> : (
+          {isReady ? <Ready recipe={recipe} eaten={eaten} onAgain={() => go(0)} /> : (
             <>
               <h2 className="text-subhead font-semibold text-muted-foreground">{translate('recipes.stepOf', { n: step + 1, m: count })}</h2>
               <p className="cook-words">{recipe.steps[step]}</p>

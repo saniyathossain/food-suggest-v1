@@ -46,12 +46,8 @@
     font-kerning: normal;
     text-rendering: optimizeLegibility;
   }
-  /* Bangla reads best a little looser and with the Bangla face right after the Latin one (it holds Bengali signs only) */
-  html[lang='bn'] {
-    --font-sans-bn: 'Allo', var(--font-bangla), 'Allo Fallback', -apple-system, system-ui, sans-serif;
-  }
+  /* Bangla reads best a little looser */
   html[lang='bn'] body {
-    font-family: var(--font-sans-bn);
     letter-spacing: 0;
     line-height: 1.68;
   }
@@ -82,9 +78,6 @@
   .text-large-title {
     font-weight: 640;
     letter-spacing: var(--track-display);
-  }
-  html[lang='bn'] :is(h1, h2, .text-display, .text-large-title, .text-title-1, .text-title-2) {
-    font-family: 'Allo Display', var(--font-sans-bn);
   }
   /* lead and body copy: a comfortable measure, figures that line up in lists and tables */
   :where(p) {
@@ -166,7 +159,12 @@
   }
 }
 
-/* the boot splash in index.html, before React draws (plain CSS: it exists before any component) */
+/* the boot splash in index.html, before React draws (plain CSS: it exists before any component). Its name shows in the page's own
+   language only, so that an English visit fetches no Bangla face for it. */
+html[lang='bn'] .boot [lang='en'],
+html:not([lang='bn']) .boot [lang='bn'] {
+  display: none;
+}
 .boot {
   min-height: 70dvh;
   display: grid;
@@ -381,8 +379,8 @@ body {
   background: var(--main-key);
   box-shadow: none;
 }
-[data-chrome] .liquid-host :is(.nav-link, .ios-tab)[aria-current='page'],
-[data-chrome] .liquid-host :is(.nav-link, .ios-tab)[aria-current='page'] :is(svg, .anim-icon) {
+[data-chrome] .liquid-host .nav-link[aria-current='page'],
+[data-chrome] .liquid-host .nav-link[aria-current='page'] :is(svg, .anim-icon) {
   color: var(--main-key-ink);
 }
 .chip-on {
@@ -437,13 +435,12 @@ body {
 
 /* icons in a menu answer: a small turn under the pointer, and they settle when their page opens */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .nav-link:hover > .app-icon,
-  .ios-tab:hover .app-icon {
+  .nav-link:hover > .app-icon {
     transform: translateY(-1px) rotate(-7deg) scale(1.1);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.nav-link, .ios-tab)[aria-current='page'] .app-icon {
+  .nav-link[aria-current='page'] .app-icon {
     animation: icon-settle 0.55s var(--ease-spring) backwards;
   }
 }

@@ -928,7 +928,7 @@ enum Criterion {
 }
 
 class DayLogDto {
-  const DayLogDto({required this.date, required this.profileId, required this.entries, required this.meals, required this.totals, required this.meters, required this.unreported, required this.note});
+  const DayLogDto({required this.date, required this.profileId, required this.entries, required this.dishes, required this.meals, required this.totals, required this.meters, required this.unreported, required this.note});
 
   static DayLogDto read(Object? json, String at) {
     final map = readObject(json, at);
@@ -936,6 +936,7 @@ class DayLogDto {
       date: readText(map['date'], '$at.date'),
       profileId: readNumber(map['profile_id'], '$at.profile_id'),
       entries: readList(map['entries'], '$at.entries', (json, at) => MealEntryDto.read(json, at)),
+      dishes: readList(map['dishes'], '$at.dishes', (json, at) => DishMealDto.read(json, at)),
       meals: readList(map['meals'], '$at.meals', (json, at) => MealTotalDto.read(json, at)),
       totals: NutrientsDto.read(map['totals'], '$at.totals'),
       meters: readList(map['meters'], '$at.meters', (json, at) => MeterDto.read(json, at)),
@@ -947,6 +948,7 @@ class DayLogDto {
   final String date;
   final num profileId;
   final List<MealEntryDto> entries;
+  final List<DishMealDto> dishes;
   final List<MealTotalDto> meals;
   final NutrientsDto totals;
   final List<MeterDto> meters;
@@ -959,6 +961,7 @@ class DayLogDto {
     'date': date,
     'profile_id': profileId,
     'entries': [for (final item in entries) item.toJson()],
+    'dishes': [for (final item in dishes) item.toJson()],
     'meals': [for (final item in meals) item.toJson()],
     'totals': totals.toJson(),
     'meters': [for (final item in meters) item.toJson()],
@@ -1450,6 +1453,68 @@ enum DishKind {
   }
 }
 
+class DishMealDto {
+  const DishMealDto({required this.id, required this.meal, required this.name, this.recipe, this.image, required this.eaten, required this.grams, required this.nutrients});
+
+  static DishMealDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishMealDto(
+      id: readNumber(map['id'], '$at.id'),
+      meal: MealTime.read(map['meal'], '$at.meal'),
+      name: readText(map['name'], '$at.name'),
+      recipe: readMaybe(map['recipe'], (json) => readText(json, '$at.recipe')),
+      image: readMaybe(map['image'], (json) => readText(json, '$at.image')),
+      eaten: readNumber(map['eaten'], '$at.eaten'),
+      grams: readNumber(map['grams'], '$at.grams'),
+      nutrients: NutrientsDto.read(map['nutrients'], '$at.nutrients'),
+    );
+  }
+
+  final num id;
+  final MealTime meal;
+  final String name;
+  /// the recipe's slug when it is one of ours
+  final String? recipe;
+  final String? image;
+  /// servings
+  final num eaten;
+  /// what the eaten part weighs as it went into the pot, without the water
+  final num grams;
+  final NutrientsDto nutrients;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'meal': meal.wire,
+    'name': name,
+    'recipe': recipe,
+    'image': image,
+    'eaten': eaten,
+    'grams': grams,
+    'nutrients': nutrients.toJson(),
+  };
+}
+
+/// What one spoon, cup or piece of it weighs.
+class DishMeasureDto {
+  const DishMeasureDto({required this.measure, required this.grams});
+
+  static DishMeasureDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishMeasureDto(
+      measure: Measure.read(map['measure'], '$at.measure'),
+      grams: readNumber(map['grams'], '$at.grams'),
+    );
+  }
+
+  final Measure measure;
+  final num grams;
+
+  Map<String, Object?> toJson() => {
+    'measure': measure.wire,
+    'grams': grams,
+  };
+}
+
 class DishPartAskDto {
   const DishPartAskDto({required this.food, this.form, required this.grams});
 
@@ -1475,7 +1540,7 @@ class DishPartAskDto {
 }
 
 class DishPartDto {
-  const DishPartDto({required this.food, required this.name, this.image, required this.category, this.form, required this.forms, required this.grams, required this.spoons, this.kcal, required this.share});
+  const DishPartDto({required this.food, required this.name, this.image, required this.category, this.form, required this.forms, required this.grams, required this.measures, this.kcal, required this.share});
 
   static DishPartDto read(Object? json, String at) {
     final map = readObject(json, at);
@@ -1487,7 +1552,7 @@ class DishPartDto {
       form: readMaybe(map['form'], (json) => readText(json, '$at.form')),
       forms: readList(map['forms'], '$at.forms', (json, at) => DishFormDto.read(json, at)),
       grams: readNumber(map['grams'], '$at.grams'),
-      spoons: readList(map['spoons'], '$at.spoons', (json, at) => DishSpoonDto.read(json, at)),
+      measures: readList(map['measures'], '$at.measures', (json, at) => DishMeasureDto.read(json, at)),
       kcal: readMaybe(map['kcal'], (json) => readNumber(json, '$at.kcal')),
       share: readNumber(map['share'], '$at.share'),
     );
@@ -1501,8 +1566,8 @@ class DishPartDto {
   final String? form;
   final List<DishFormDto> forms;
   final num grams;
-  /// only for what is all fat: a spoon of anything else weighs what nobody has checked yet
-  final List<DishSpoonDto> spoons;
+  /// of this form; empty where nobody has checked what one weighs
+  final List<DishMeasureDto> measures;
   /// None = no source reports its energy
   final num? kcal;
   /// of the whole dish's energy (0 to 1)
@@ -1516,30 +1581,9 @@ class DishPartDto {
     'form': form,
     'forms': [for (final item in forms) item.toJson()],
     'grams': grams,
-    'spoons': [for (final item in spoons) item.toJson()],
+    'measures': [for (final item in measures) item.toJson()],
     'kcal': kcal,
     'share': share,
-  };
-}
-
-/// What one spoon of it weighs.
-class DishSpoonDto {
-  const DishSpoonDto({required this.spoon, required this.grams});
-
-  static DishSpoonDto read(Object? json, String at) {
-    final map = readObject(json, at);
-    return DishSpoonDto(
-      spoon: Spoon.read(map['spoon'], '$at.spoon'),
-      grams: readNumber(map['grams'], '$at.grams'),
-    );
-  }
-
-  final Spoon spoon;
-  final num grams;
-
-  Map<String, Object?> toJson() => {
-    'spoon': spoon.wire,
-    'grams': grams,
   };
 }
 
@@ -2055,6 +2099,7 @@ enum FeatureKey {
   dataExport('data_export'),
   spotlight('spotlight'),
   treatDay('treat_day'),
+  dishes('dishes'),
 
   /// a value this version of the app does not know yet
   unknown('');
@@ -3001,6 +3046,90 @@ class InsightDto {
   };
 }
 
+/// A dish kept in the account.
+class KeptDishDto {
+  const KeptDishDto({required this.key, required this.name, required this.servings, required this.method, this.kcal, required this.parts});
+
+  static KeptDishDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return KeptDishDto(
+      key: readText(map['key'], '$at.key'),
+      name: readText(map['name'], '$at.name'),
+      servings: readNumber(map['servings'], '$at.servings'),
+      method: readText(map['method'], '$at.method'),
+      kcal: readMaybe(map['kcal'], (json) => readNumber(json, '$at.kcal')),
+      parts: readList(map['parts'], '$at.parts', (json, at) => KeptPartDto.read(json, at)),
+    );
+  }
+
+  /// the client's own key for it
+  final String key;
+  final String name;
+  final num servings;
+  final String method;
+  /// of one serving; None = nothing in it has a figure
+  final num? kcal;
+  final List<KeptPartDto> parts;
+
+  Map<String, Object?> toJson() => {
+    'key': key,
+    'name': name,
+    'servings': servings,
+    'method': method,
+    'kcal': kcal,
+    'parts': [for (final item in parts) item.toJson()],
+  };
+}
+
+class KeptDishesDto {
+  const KeptDishesDto({required this.dishes, this.most});
+
+  static KeptDishesDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return KeptDishesDto(
+      dishes: readList(map['dishes'], '$at.dishes', (json, at) => KeptDishDto.read(json, at)),
+      most: readMaybe(map['most'], (json) => readNumber(json, '$at.most')),
+    );
+  }
+
+  /// the last changed first
+  final List<KeptDishDto> dishes;
+  /// how many the tier keeps; None = no limit
+  final num? most;
+
+  Map<String, Object?> toJson() => {
+    'dishes': [for (final item in dishes) item.toJson()],
+    'most': most,
+  };
+}
+
+/// An ingredient of a kept dish, with its name so that the list can be read at once.
+class KeptPartDto {
+  const KeptPartDto({required this.food, required this.name, this.form, required this.grams});
+
+  static KeptPartDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return KeptPartDto(
+      food: readText(map['food'], '$at.food'),
+      name: readText(map['name'], '$at.name'),
+      form: readMaybe(map['form'], (json) => readText(json, '$at.form')),
+      grams: readNumber(map['grams'], '$at.grams'),
+    );
+  }
+
+  final String food;
+  final String name;
+  final String? form;
+  final num grams;
+
+  Map<String, Object?> toJson() => {
+    'food': food,
+    'name': name,
+    'form': form,
+    'grams': grams,
+  };
+}
+
 /// Who a profile is to the account holder.
 enum Kinship {
   me('me'),
@@ -3585,6 +3714,30 @@ class MealTotalDto {
     'entries': entries,
     'kcal': kcal,
   };
+}
+
+/// What a kitchen measures with when it does not weigh: spoons, a cup, a whole piece.
+enum Measure {
+  tea('tea'),
+  table('table'),
+  cup('cup'),
+  piece('piece'),
+
+  /// a value this version of the app does not know yet
+  unknown('');
+
+  const Measure(this.wire);
+
+  /// the word the API uses
+  final String wire;
+
+  static Measure read(Object? json, String at) {
+    final text = readText(json, at);
+    for (final value in values) {
+      if (value.wire == text) return value;
+    }
+    return unknown;
+  }
 }
 
 class MedicationReportDto {
@@ -5183,7 +5336,7 @@ class ReasonDto {
 }
 
 class RecipeCardDto {
-  const RecipeCardDto({required this.slug, required this.kind, required this.title, required this.summary, required this.minutes, required this.servings, required this.difficulty, this.image, required this.fit, required this.hasVideo, required this.prepMinutes, required this.cookMinutes, required this.ingredientCount});
+  const RecipeCardDto({required this.slug, required this.kind, required this.title, required this.summary, required this.minutes, required this.servings, required this.difficulty, this.image, required this.fit, required this.hasVideo, required this.prepMinutes, required this.cookMinutes, required this.ingredientCount, this.kcal});
 
   static RecipeCardDto read(Object? json, String at) {
     final map = readObject(json, at);
@@ -5201,6 +5354,7 @@ class RecipeCardDto {
       prepMinutes: readNumber(map['prep_minutes'], '$at.prep_minutes'),
       cookMinutes: readNumber(map['cook_minutes'], '$at.cook_minutes'),
       ingredientCount: readNumber(map['ingredient_count'], '$at.ingredient_count'),
+      kcal: readMaybe(map['kcal'], (json) => readNumber(json, '$at.kcal')),
     );
   }
 
@@ -5219,6 +5373,8 @@ class RecipeCardDto {
   final num cookMinutes;
   /// how many ingredients the recipe lists
   final num ingredientCount;
+  /// of one serving, about; None = it cannot be counted
+  final num? kcal;
 
   Map<String, Object?> toJson() => {
     'slug': slug,
@@ -5234,11 +5390,12 @@ class RecipeCardDto {
     'prep_minutes': prepMinutes,
     'cook_minutes': cookMinutes,
     'ingredient_count': ingredientCount,
+    'kcal': kcal,
   };
 }
 
 class RecipeDto {
-  const RecipeDto({required this.amountsFor, required this.ingredients, required this.steps, required this.timers, required this.tips, this.videoUrl, this.videoChannel, required this.slug, required this.kind, required this.title, required this.summary, required this.minutes, required this.servings, required this.difficulty, this.image, required this.fit, required this.hasVideo, required this.prepMinutes, required this.cookMinutes, required this.ingredientCount});
+  const RecipeDto({required this.amountsFor, required this.ingredients, required this.steps, required this.timers, required this.tips, this.figures, this.videoUrl, this.videoChannel, required this.slug, required this.kind, required this.title, required this.summary, required this.minutes, required this.servings, required this.difficulty, this.image, required this.fit, required this.hasVideo, required this.prepMinutes, required this.cookMinutes, required this.ingredientCount, this.kcal});
 
   static RecipeDto read(Object? json, String at) {
     final map = readObject(json, at);
@@ -5248,6 +5405,7 @@ class RecipeDto {
       steps: readList(map['steps'], '$at.steps', (json, at) => readText(json, at)),
       timers: readList(map['timers'], '$at.timers', (json, at) => StepTimerDto.read(json, at)),
       tips: readList(map['tips'], '$at.tips', (json, at) => readText(json, at)),
+      figures: readMaybe(map['figures'], (json) => RecipeFiguresDto.read(json, '$at.figures')),
       videoUrl: readMaybe(map['video_url'], (json) => readText(json, '$at.video_url')),
       videoChannel: readMaybe(map['video_channel'], (json) => readText(json, '$at.video_channel')),
       slug: readText(map['slug'], '$at.slug'),
@@ -5263,6 +5421,7 @@ class RecipeDto {
       prepMinutes: readNumber(map['prep_minutes'], '$at.prep_minutes'),
       cookMinutes: readNumber(map['cook_minutes'], '$at.cook_minutes'),
       ingredientCount: readNumber(map['ingredient_count'], '$at.ingredient_count'),
+      kcal: readMaybe(map['kcal'], (json) => readNumber(json, '$at.kcal')),
     );
   }
 
@@ -5273,6 +5432,8 @@ class RecipeDto {
   /// the times the steps name, in their order; not longer for more people
   final List<StepTimerDto> timers;
   final List<String> tips;
+  /// None = it cannot be counted
+  final RecipeFiguresDto? figures;
   final String? videoUrl;
   /// who made the video (credit)
   final String? videoChannel;
@@ -5291,6 +5452,8 @@ class RecipeDto {
   final num cookMinutes;
   /// how many ingredients the recipe lists
   final num ingredientCount;
+  /// of one serving, about; None = it cannot be counted
+  final num? kcal;
 
   Map<String, Object?> toJson() => {
     'amounts_for': amountsFor,
@@ -5298,6 +5461,7 @@ class RecipeDto {
     'steps': steps,
     'timers': [for (final item in timers) item.toJson()],
     'tips': tips,
+    'figures': writeMaybe(figures, (value) => value.toJson()),
     'video_url': videoUrl,
     'video_channel': videoChannel,
     'slug': slug,
@@ -5313,6 +5477,33 @@ class RecipeDto {
     'prep_minutes': prepMinutes,
     'cook_minutes': cookMinutes,
     'ingredient_count': ingredientCount,
+    'kcal': kcal,
+  };
+}
+
+/// What one serving comes to, from weights that were estimated from the amounts.
+class RecipeFiguresDto {
+  const RecipeFiguresDto({required this.each, required this.grams, required this.uncounted});
+
+  static RecipeFiguresDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return RecipeFiguresDto(
+      each: NutrientsDto.read(map['each'], '$at.each'),
+      grams: readNumber(map['grams'], '$at.grams'),
+      uncounted: readList(map['uncounted'], '$at.uncounted', (json, at) => readText(json, at)),
+    );
+  }
+
+  final NutrientsDto each;
+  /// of one serving, as it goes into the pot and without the water
+  final num grams;
+  /// what the figures leave out (salt to taste)
+  final List<String> uncounted;
+
+  Map<String, Object?> toJson() => {
+    'each': each.toJson(),
+    'grams': grams,
+    'uncounted': uncounted,
   };
 }
 
@@ -5503,28 +5694,6 @@ class SourceDto {
     'url': url,
     'year': year,
   };
-}
-
-/// The spoons of a kitchen, by which oil is added.
-enum Spoon {
-  tea('tea'),
-  table('table'),
-
-  /// a value this version of the app does not know yet
-  unknown('');
-
-  const Spoon(this.wire);
-
-  /// the word the API uses
-  final String wire;
-
-  static Spoon read(Object? json, String at) {
-    final text = readText(json, at);
-    for (final value in values) {
-      if (value.wire == text) return value;
-    }
-    return unknown;
-  }
 }
 
 /// A time one step of the method names. Several can belong to one step.

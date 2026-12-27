@@ -19,7 +19,7 @@ const MAX_RANGE_DAYS: i64 = 92;
 /// Earliest day that can be logged.
 const EARLIEST: &str = "2020-01-01";
 
-fn day_or_today(value: Option<&str>, field: &str) -> Result<String, AppError> {
+pub(crate) fn day_or_today(value: Option<&str>, field: &str) -> Result<String, AppError> {
     let date = value.map_or_else(today, str::to_owned);
     if !iso_date(&date) || date.as_str() < EARLIEST || add_days(&today(), 1).is_some_and(|limit| date > limit) {
         return Err(AppError::field(field, "enter a day from 2020 up to today (YYYY-MM-DD)"));
@@ -30,10 +30,10 @@ fn day_or_today(value: Option<&str>, field: &str) -> Result<String, AppError> {
 pub async fn day(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, Query(query): Query<DayQuery>) -> Result<Json<DayLogDto>, AppError> {
     require(&state, &viewer, FeatureKey::MealLog, "meal_log").await?;
     let date = day_or_today(query.date.as_deref(), "date")?;
-    let logs = state.meals.between(viewer.id, id, &date, &date).await?;
+    let (logs, dishes) = tokio::try_join!(state.meals.between(viewer.id, id, &date, &date), state.meals.dishes_between(viewer.id, id, &date, &date))?;
     let snapshot = state.catalog.snapshot().await?;
     let locale = Locale::parse(query.lang.as_deref().or(Some(viewer.locale.as_str())), state.config.app.locale);
-    Ok(Json(meals::day(&CatalogIndex::new(&snapshot, locale), id, &date, &logs)))
+    Ok(Json(meals::day(&CatalogIndex::new(&snapshot, locale), id, &date, &logs, &dishes)))
 }
 
 pub async fn range(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, Query(query): Query<RangeQuery>) -> Result<Json<MealRangeDto>, AppError> {
@@ -48,16 +48,21 @@ pub async fn range(State(state): State<AppState>, Viewer(viewer): Viewer, Path(i
     if from > to || to > span {
         return Err(AppError::field("from", "ask for up to 92 days, oldest first"));
     }
-    let logs = state.meals.between(viewer.id, id, &from, &to).await?;
+    let (logs, dishes) = tokio::try_join!(state.meals.between(viewer.id, id, &from, &to), state.meals.dishes_between(viewer.id, id, &from, &to))?;
     let snapshot = state.catalog.snapshot().await?;
-    Ok(Json(meals::range(&snapshot, &from, &to, &logs)))
+    Ok(Json(meals::range(&CatalogIndex::new(&snapshot, Locale::En), &from, &to, &logs, &dishes)))
+}
+
+/// The name a client gives to what it sends, so that the same thing sent twice is known.
+pub(crate) fn is_client_key(key: &str) -> bool {
+    (8..=64).contains(&key.len()) && key.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
 /// `Idempotency-Key`: a meal logged without a connection is sent again until an answer comes, and must be logged once.
-fn client_key(headers: &HeaderMap) -> Result<Option<String>, AppError> {
+pub(crate) fn client_key(headers: &HeaderMap) -> Result<Option<String>, AppError> {
     let Some(given) = headers.get("idempotency-key") else { return Ok(None) };
     let key = given.to_str().unwrap_or_default();
-    if !(8..=64).contains(&key.len()) || !key.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-') {
+    if !is_client_key(key) {
         return Err(AppError::field("idempotency_key", "8 to 64 letters, digits or hyphens"));
     }
     Ok(Some(key.to_owned()))

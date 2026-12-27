@@ -75,6 +75,7 @@ final ringerProvider = Provider<void>((ref) {
         (
           id: id,
           at: reminder.at,
+          isDaily: false,
           title: translate('app.remind.bell'),
           body: translate(reminder.isSuhoor ? 'app.remind.until' : 'app.remind.now', {'time': clock(reminder.time, isBangla: isBangla)}),
         ),

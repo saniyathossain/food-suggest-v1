@@ -16,5 +16,5 @@ export default function Cook({ slug }: { slug: string }) {
   if (error?.status === 404) return <NotFound />;
   if (error && !data) return <main className="page"><ErrorBox message={whyMissing(error, translate)} /></main>;
   if (!data) return <RouteBones path={`/recipe/${slug}/cook`} />;
-  return <Kitchen recipe={data} back={withServings(`/recipe/${slug}`, people)} />;
+  return <Kitchen recipe={data} back={withServings(`/recipe/${slug}`, people)} eaten={data.figures ? { recipe: slug } : null} />;
 }

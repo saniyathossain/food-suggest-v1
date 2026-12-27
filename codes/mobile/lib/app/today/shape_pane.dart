@@ -38,7 +38,7 @@ class ShapePane extends ConsumerWidget {
           PlanPlate(foods: plan.plan.foods),
           _GroupBars(foods: plan.plan.foods),
           if (alerts > 0) SignedWords(glyph: Glyphs.pill, words: translate('dash.alerts', {'n': alerts}), color: Look.of(context).palette.limitInk),
-          WordKey(words: translate('dash.openPlan'), kind: KeyKind.soft, onPressed: () => ref.read(tabProvider.notifier).open(AppTab.plan)),
+          WordKey(words: translate('dash.openPlan'), glyph: Glyphs.plan, kind: KeyKind.soft, onPressed: () => ref.read(tabProvider.notifier).open(AppTab.plan)),
         ],
       ),
     );

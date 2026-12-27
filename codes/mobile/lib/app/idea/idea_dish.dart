@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/cook/cook_page.dart';
+import 'package:pathya/app/eat/eat_key.dart';
 import 'package:pathya/app/food_tile.dart';
 import 'package:pathya/app/maker/maker_page.dart';
 import 'package:pathya/app/page_frame.dart';
@@ -66,7 +67,11 @@ class IdeaDish extends ConsumerWidget {
               spacing: Space.sm,
               runSpacing: Space.sm,
               children: [
-                WordKey(words: translate('recipes.cookNow'), glyph: Glyphs.pot, onPressed: () => openCook(context, recipe)),
+                WordKey(
+                  words: translate('recipes.cookNow'),
+                  glyph: Glyphs.pot,
+                  onPressed: () => openCook(context, recipe, eaten: eatenOf(idea)),
+                ),
                 WordKey(
                   words: translate('idea.another'),
                   glyph: Glyphs.retry,
@@ -75,6 +80,7 @@ class IdeaDish extends ConsumerWidget {
                   onPressed: () => ref.read(ideaWishProvider.notifier).roll(last: idea.pattern),
                 ),
                 WordKey(words: translate('idea.keep'), glyph: Glyphs.edit, kind: KeyKind.soft, onPressed: () => _change(context, ref)),
+                EatKey(eatenOf(idea)),
               ],
             ),
           ],

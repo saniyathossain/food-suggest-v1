@@ -11,4 +11,8 @@ has_video: boolean, prep_minutes: number, cook_minutes: number,
 /**
  * how many ingredients the recipe lists
  */
-ingredient_count: number, };
+ingredient_count: number, 
+/**
+ * of one serving, about; None = it cannot be counted
+ */
+kcal: number | null, };

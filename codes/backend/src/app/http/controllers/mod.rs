@@ -5,6 +5,7 @@ pub mod billing;
 pub mod catalog;
 pub mod details;
 pub mod devices;
+pub mod dishes;
 pub mod fast_menu;
 pub mod fasting;
 pub mod fasting_admin;

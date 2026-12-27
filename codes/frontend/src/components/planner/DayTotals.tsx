@@ -24,7 +24,7 @@ export function DayTotals({ day }: { day: DayLog }) {
           data={macros}
           total={num(Math.round(day.totals.kcal ?? 0))}
           center={translate('food.kcal')}
-          format={(value) => `${num(round(value))} g`}
+          format={(value) => `${num(round(value))} ${translate('maker.gram')}`}
           ariaLabel={translate('planner.today')}
         />
         {left !== null && (

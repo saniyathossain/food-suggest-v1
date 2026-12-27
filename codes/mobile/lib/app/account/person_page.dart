@@ -144,7 +144,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
               liveRegion: true,
               child: Text(_wrong.values.toSet().join(' '), style: look.small.copyWith(color: look.palette.avoidInk)),
             ),
-          WordKey(words: translate('account.save'), isBusy: _isBusy, isWide: true, onPressed: _save),
+          WordKey(words: translate('account.save'), glyph: Glyphs.tick, isBusy: _isBusy, isWide: true, onPressed: _save),
           if (person != null && person.relation != Kinship.me)
             WordKey(
               words: translate('account.delete'),

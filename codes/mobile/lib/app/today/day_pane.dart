@@ -8,9 +8,9 @@ import 'package:pathya/domain/treat.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/charts/day_arc.dart';
-import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
+import 'package:pathya/kit/sign.dart';
 import 'package:pathya/shared/digits.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/catalog.dart';
@@ -76,11 +76,11 @@ class _MealRow extends ConsumerWidget {
     final ink = isPassed ? palette.mutedForeground : palette.foreground;
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
           spacing: 10,
           children: [
-            Glyph(mealGlyphs[meal.slug] ?? mealGlyphs['']!, size: 19, color: isNext ? palette.primary : ink, growsWithText: true),
+            Opacity(opacity: isPassed ? 0.5 : 1, child: Sign(mealGlyphs[meal.slug] ?? mealGlyphs['']!, size: 30)),
             Expanded(
               child: Ends(
                 start: Column(

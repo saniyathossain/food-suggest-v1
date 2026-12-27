@@ -2256,7 +2256,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
             inset: 0,
             pointerEvents: "none",
             color: "#fff",
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Inter", "Geist", system-ui, sans-serif',
+            fontFamily: 'var(--font-sans)',
             WebkitFontSmoothing: "antialiased",
             fontSize: 15,
             lineHeight: 1.25,

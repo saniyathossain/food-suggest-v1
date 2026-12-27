@@ -1,10 +1,10 @@
 //! What a dish comes to: every ingredient scaled to its weight, their sum, one serving of it and how it sits with each condition.
 //! Pure functions over the catalog snapshot: no I/O, and nothing of the dish is kept.
 use crate::app::dtos::catalog::NutrientsDto;
-use crate::app::dtos::kitchen::{DishAskDto, DishFiguresDto, DishFormDto, DishPartAskDto, DishPartDto, DishSpoonDto};
-use crate::app::enums::Spoon;
+use crate::app::dtos::kitchen::{DishAskDto, DishFiguresDto, DishFormDto, DishPartAskDto, DishPartDto, DishMeasureDto, MeasureRowDto};
+use crate::app::enums::Measure;
 use crate::app::exceptions::AppError;
-use crate::app::models::{food, food_variant};
+use crate::app::models::{food, food_measure, food_variant};
 use crate::app::services::{content, meals, CatalogIndex};
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
@@ -15,9 +15,10 @@ const GRAMS: RangeInclusive<i16> = 1..=5000;
 
 /// Oil and ghee: in 100 g at least so much of it is fat, and a spoon of one weighs as much as of another.
 const ALL_FAT_G: f32 = 90.0;
-const OIL_SPOONS: [(Spoon, i16); 2] = [(Spoon::Tea, 5), (Spoon::Table, 14)];
+const OIL_SPOONS: [(Measure, i16); 2] = [(Measure::Tea, 5), (Measure::Table, 14)];
 
-fn check(ask: &DishAskDto) -> Result<(), AppError> {
+/// Refuses what no dish can be.
+pub fn check(ask: &DishAskDto) -> Result<(), AppError> {
     let mut wrong = BTreeMap::new();
     if !SERVINGS.contains(&ask.servings) {
         wrong.insert("servings".to_owned(), format!("{} to {}", SERVINGS.start(), SERVINGS.end()));
@@ -32,16 +33,16 @@ fn check(ask: &DishAskDto) -> Result<(), AppError> {
 }
 
 /// An ingredient found in the catalogue, with what its weight brings.
-struct Weighed<'a> {
-    food: &'a food::Model,
+pub struct Weighed<'a> {
+    pub food: &'a food::Model,
     forms: Vec<&'a food_variant::Model>,
     form: Option<&'a food_variant::Model>,
-    grams: i16,
+    pub grams: i16,
     is_all_fat: bool,
-    brings: NutrientsDto,
+    pub brings: NutrientsDto,
 }
 
-fn weigh<'a>(index: &CatalogIndex<'a>, part: &DishPartAskDto) -> Option<Weighed<'a>> {
+pub fn weigh<'a>(index: &CatalogIndex<'a>, part: &DishPartAskDto) -> Option<Weighed<'a>> {
     let food = index.food_by_slug(&part.food)?;
     let forms: Vec<&food_variant::Model> = index.snapshot.variants.iter().filter(|item| item.food_id == food.id).collect();
     let asked = part.form.as_deref().and_then(|slug| forms.iter().find(|item| item.slug == slug)).map(|item| item.id);
@@ -51,8 +52,23 @@ fn weigh<'a>(index: &CatalogIndex<'a>, part: &DishPartAskDto) -> Option<Weighed<
     Some(Weighed { food, form, forms, grams: part.grams, is_all_fat, brings: meals::portion(&per_100g, part.grams) })
 }
 
-fn spoons_of(is_all_fat: bool) -> Vec<DishSpoonDto> {
-    if is_all_fat { OIL_SPOONS.map(|(spoon, grams)| DishSpoonDto { spoon, grams }).to_vec() } else { Vec::new() }
+/// Oil by the spoon; anything else as somebody has checked it for this form.
+fn measures_of(is_all_fat: bool, form: Option<&food_variant::Model>, rows: &[food_measure::Model]) -> Vec<DishMeasureDto> {
+    if is_all_fat {
+        return OIL_SPOONS.map(|(measure, grams)| DishMeasureDto { measure, grams }).to_vec();
+    }
+    let Some(form) = form else { return Vec::new() };
+    rows.iter().filter(|row| row.checked_on.is_some() && row.food_id == form.food_id && row.form == form.slug).map(|row| DishMeasureDto { measure: row.measure, grams: row.grams }).collect()
+}
+
+/// The list the admin checks: every measure of a food that is still in the catalogue.
+pub fn measures(index: &CatalogIndex<'_>) -> Vec<MeasureRowDto> {
+    let row = |row: &food_measure::Model| {
+        let food = index.food(row.food_id)?;
+        let form = index.snapshot.variants.iter().find(|item| item.food_id == food.id && item.slug == row.form)?;
+        Some(MeasureRowDto { id: row.id, food: index.text(&food.name), form: index.text(&form.name), measure: row.measure, grams: row.grams, checked_on: row.checked_on.clone() })
+    };
+    index.snapshot.food_measures.iter().filter_map(row).collect()
 }
 
 fn part_of(index: &CatalogIndex<'_>, item: &Weighed<'_>, energy: f32) -> DishPartDto {
@@ -65,7 +81,7 @@ fn part_of(index: &CatalogIndex<'_>, item: &Weighed<'_>, energy: f32) -> DishPar
         form: item.form.map(|form| form.slug.clone()),
         forms: item.forms.iter().map(|form| DishFormDto { slug: form.slug.clone(), name: index.text(&form.name) }).collect(),
         grams: item.grams,
-        spoons: spoons_of(item.is_all_fat),
+        measures: measures_of(item.is_all_fat, item.form, &index.snapshot.food_measures),
         kcal,
         share: if energy > 0.0 { kcal.unwrap_or(0.0) / energy } else { 0.0 },
     }
@@ -111,9 +127,13 @@ mod tests {
     }
 
     #[test]
-    fn only_fat_is_weighed_by_the_spoon() {
-        assert_eq!(spoons_of(true).iter().map(|item| item.grams).collect::<Vec<_>>(), [5, 14]);
-        assert!(spoons_of(false).is_empty());
+    fn a_measure_is_shown_once_it_is_checked_and_for_its_own_form() {
+        let form = |slug: &str| food_variant::Model { id: 1, food_id: 7, slug: slug.to_owned(), name: serde_json::json!({}), is_default: true, per_100g: serde_json::json!({}), source: String::new(), source_ref: None, method: None, gi: None, sort: 0 };
+        let row = |checked_on: Option<&str>| food_measure::Model { id: 1, food_id: 7, form: "cooked".to_owned(), measure: Measure::Cup, grams: 160, checked_by: None, checked_on: checked_on.map(str::to_owned) };
+        assert_eq!(measures_of(true, None, &[]).iter().map(|item| item.grams).collect::<Vec<_>>(), [5, 14]);
+        assert!(measures_of(false, Some(&form("cooked")), &[row(None)]).is_empty());
+        assert!(measures_of(false, Some(&form("raw")), &[row(Some("2027-01-05"))]).is_empty());
+        assert_eq!(measures_of(false, Some(&form("cooked")), &[row(Some("2027-01-05"))]).len(), 1);
     }
 
     #[test]

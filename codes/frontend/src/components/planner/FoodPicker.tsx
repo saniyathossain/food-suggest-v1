@@ -38,7 +38,7 @@ export function FoodPicker({ foods, verdicts, onAdd, onClose }: Props) {
                 <FoodThumb image={food.image} cutout={food.cutout} name={food.name} category={food.category} size="size-11" />
                 <span className="grid min-w-0 flex-1 leading-tight">
                   <strong className="truncate text-subhead">{food.name}</strong>
-                  <span className="text-caption text-muted-foreground tabular-nums">{num(Math.round(food.macros?.kcal ?? 0))} {translate('food.kcal')} · 100 g</span>
+                  <span className="text-caption text-muted-foreground tabular-nums">{num(Math.round(food.macros?.kcal ?? 0))} {translate('food.kcal')} · {num(100)} {translate('maker.gram')}</span>
                 </span>
                 {verdicts.get(food.slug) && <i className="dot" style={{ background: verdictColor[verdicts.get(food.slug) as Verdict] }} />}
               </button>

@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { KindIcon, RotateCw } from '@/components/icons';
 import { Check, ChefHat, Clock, CookingPot, Info, Pencil } from '@/components/icons/page';
+import { EatKey } from '@/components/eat/EatKey';
 import { FoodThumb } from '@/components/FoodRow';
 import { Button } from '@/components/ui/button';
 import { buttonClass } from '@/components/ui/button-styles';
@@ -65,6 +66,7 @@ export function DishStage({ idea, isWaiting, onAnother }: Readonly<{ idea: Idea;
       <div className="flex flex-wrap gap-2.5">
         <a href="/recipes/idea/cook" onClick={onLink} className={buttonClass('default', 'default')}><CookingPot /> {translate('recipes.cookNow')}</a>
         <Button variant="outline" icon={RotateCw} onClick={onAnother}>{translate('idea.another')}</Button>
+        <EatKey variant="ghost" title={recipe.title} eaten={{ name: recipe.title, dish: idea.ask }} />
         <Button variant="ghost" icon={Pencil} onClick={onKeep}>{translate('idea.keep')}</Button>
       </div>
       {idea.without_advice.length > 0 && (

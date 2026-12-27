@@ -6,11 +6,12 @@ mod pick;
 mod seed_test;
 mod shapes;
 
+use crate::app::dtos::content::RecipeFiguresDto;
 use crate::app::dtos::idea::{IdeaAnswerDto, IdeaAskDto, IdeaDto, IdeaWhyDto, KitchenAdminDto, MoodDto, MoodRowDto, MoodsDto, PatternRowDto};
 use crate::app::enums::{IdeaReason, RecipeKind};
 use crate::app::exceptions::AppError;
 use crate::app::models::food;
-use crate::app::services::{content, kitchen, CatalogIndex};
+use crate::app::services::{content, dishes, kitchen, CatalogIndex};
 use pick::{Choice, Wishes};
 use serde_json::Value;
 use shapes::{Pattern, PEOPLE};
@@ -75,6 +76,8 @@ pub fn idea(index: &CatalogIndex<'_>, ask: &IdeaAskDto, seed: u32, month: u8) ->
     let mut recipe = content::detail(index, &dish::recipe_of(&pattern, &chosen, &wishes), people);
     // the dish has no row of its own to look its foods up by
     recipe.card.fit = figures.fit.clone();
+    recipe.card.kcal = figures.each.kcal.map(dishes::whole);
+    recipe.figures = Some(RecipeFiguresDto { each: figures.each.clone(), grams: figures.grams / i32::from(people), uncounted: Vec::new() });
     // timers and the step somebody stands at are kept by it
     recipe.card.slug = format!("idea-{seed}");
     let without_advice = names_of(index, &chosen, |item| wishes.has_no_advice(item));

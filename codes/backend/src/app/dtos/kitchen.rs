@@ -2,7 +2,7 @@
 use crate::app::dtos::catalog::NutrientsDto;
 use crate::app::dtos::content::RecipeFitDto;
 use crate::app::dtos::meal::MeterDto;
-use crate::app::enums::Spoon;
+use crate::app::enums::Measure;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -30,11 +30,11 @@ pub struct DishFormDto {
     pub name: String,
 }
 
-/// What one spoon of it weighs.
+/// What one spoon, cup or piece of it weighs.
 #[derive(Debug, Clone, Serialize, TS)]
 #[ts(export)]
-pub struct DishSpoonDto {
-    pub spoon: Spoon,
+pub struct DishMeasureDto {
+    pub measure: Measure,
     pub grams: i16,
 }
 
@@ -49,8 +49,8 @@ pub struct DishPartDto {
     pub form: Option<String>,
     pub forms: Vec<DishFormDto>,
     pub grams: i16,
-    /// only for what is all fat: a spoon of anything else weighs what nobody has checked yet
-    pub spoons: Vec<DishSpoonDto>,
+    /// of this form; empty where nobody has checked what one weighs
+    pub measures: Vec<DishMeasureDto>,
     /// None = no source reports its energy
     pub kcal: Option<f32>,
     /// of the whole dish's energy (0 to 1)
@@ -75,4 +75,70 @@ pub struct DishFiguresDto {
     /// asked for, but no longer in the catalogue
     pub gone: Vec<String>,
     pub note: String,
+}
+
+/// An ingredient of a kept dish, with its name so that the list can be read at once.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct KeptPartDto {
+    pub food: String,
+    pub name: String,
+    pub form: Option<String>,
+    pub grams: i16,
+}
+
+/// A dish kept in the account.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct KeptDishDto {
+    /// the client's own key for it
+    pub key: String,
+    pub name: String,
+    pub servings: i16,
+    pub method: String,
+    /// of one serving; None = nothing in it has a figure
+    pub kcal: Option<i32>,
+    pub parts: Vec<KeptPartDto>,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct KeptDishesDto {
+    /// the last changed first
+    pub dishes: Vec<KeptDishDto>,
+    /// how many the tier keeps; None = no limit
+    pub most: Option<i32>,
+}
+
+#[derive(Debug, Deserialize, TS)]
+#[ts(export)]
+pub struct DishInputDto {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub method: String,
+    pub servings: i16,
+    pub parts: Vec<DishPartAskDto>,
+}
+
+/// What a spoon, a cup or a piece weighs, for the admin's list.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct MeasureRowDto {
+    pub id: i32,
+    pub food: String,
+    pub form: String,
+    pub measure: Measure,
+    pub grams: i16,
+    /// the day somebody checked it; None = a draft nobody is shown
+    pub checked_on: Option<String>,
+}
+
+#[derive(Debug, Deserialize, TS)]
+#[ts(export)]
+pub struct MeasurePatchDto {
+    #[ts(optional)]
+    pub grams: Option<i16>,
+    #[ts(optional)]
+    pub checked: Option<bool>,
 }

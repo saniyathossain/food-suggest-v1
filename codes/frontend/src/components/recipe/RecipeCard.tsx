@@ -1,5 +1,5 @@
 // A recipe card: the dish fills the card and melts into its own colours at the foot, where the name stands, with the time, the servings, the
-// difficulty and how the dish fits the reader's own conditions (every condition when they have none) as counts per verdict.
+// difficulty, the calories of one serving and how the dish fits the reader's own conditions (every condition when they have none) as counts per verdict.
 import { Photo } from '@/components/kit/photo';
 import { Clock, People, Youtube } from '@/components/icons/page';
 import { VerdictCounts } from '@/components/Verdict';
@@ -30,6 +30,7 @@ export function RecipeCard({ recipe, mine = [], sizes, eager = false, className 
           <span className="inline-flex items-center gap-1"><Clock size={14} /> {num(recipe.minutes)} {translate('recipes.minutes')}</span>
           <span className="inline-flex items-center gap-1"><People size={14} /> {num(recipe.servings)}</span>
           <span>{translate(`recipes.difficulty.${recipe.difficulty}`)}</span>
+          {recipe.kcal !== null && <span>{num(recipe.kcal)} {translate('food.kcal')}</span>}
         </span>
         {fit.length > 0 && <span className="text-foreground"><VerdictCounts words verdicts={fit.map((entry) => entry.verdict)} /></span>}
       </span>

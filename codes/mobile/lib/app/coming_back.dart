@@ -8,6 +8,8 @@ import 'package:pathya/state/catalog.dart';
 import 'package:pathya/state/clock.dart';
 import 'package:pathya/state/connection.dart';
 import 'package:pathya/state/counter.dart';
+import 'package:pathya/state/daily.dart';
+import 'package:pathya/state/dishes.dart';
 import 'package:pathya/state/fasting.dart';
 import 'package:pathya/state/library.dart';
 import 'package:pathya/state/lock.dart';
@@ -50,6 +52,9 @@ class _ComingBackState extends ConsumerState<ComingBack> {
       ..listenManual(waitingProvider, (_, _) {})
       ..listenManual(ringerProvider, (_, _) {})
       ..listenManual(timerRingerProvider, (_, _) {})
+      ..listenManual(dailyRingerProvider, (_, _) {})
+      // a dish that never reached the account is sent on the next start
+      ..listenManual(dishesProvider, (_, _) {})
       ..listenManual(timersProvider, _onTimers)
       ..listenManual(watchmanProvider, (_, _) {});
   }
@@ -71,6 +76,7 @@ class _ComingBackState extends ConsumerState<ComingBack> {
     _left = widget.now();
     ref.read(lockProvider.notifier).leave(widget.now());
     unawaited(ref.read(counterProvider).send());
+    unawaited(ref.read(dishesProvider.notifier).send());
     ref.read(connectionProvider.notifier).rest();
     final phone = ref.read(phoneProvider);
     unawaited((phone.copies.sweep(), phone.pictures.sweep()).wait);
@@ -87,6 +93,7 @@ class _ComingBackState extends ConsumerState<ComingBack> {
       ..invalidate(minuteProvider)
       ..invalidate(mayRingProvider);
     unawaited(ref.read(waitingProvider.notifier).send());
+    unawaited(ref.read(dishesProvider.notifier).send());
     final away = left == null ? Duration.zero : widget.now().difference(left);
     if (away >= ComingBack.aMoment) _askForOwn();
     if (away < ComingBack.aWhile) return;
@@ -110,6 +117,7 @@ class _ComingBackState extends ConsumerState<ComingBack> {
       ..invalidate(planOfProvider)
       ..invalidate(myMedicinesProvider)
       ..invalidate(dayLogProvider)
+      ..invalidate(myDishesProvider)
       ..invalidate(weeksProvider);
   }
 

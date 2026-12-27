@@ -44,7 +44,12 @@ class _ComingDaysState extends ConsumerState<ComingDays> {
             _DayRow(day: day, fasts: [for (final slug in day.fasts) ?names[slug]], kept: widget.fasts),
           ],
           const SizedBox(height: Space.md),
-          WordKey(words: translate(_isWhole ? 'fastTimes.week' : 'fastTimes.whole'), kind: KeyKind.soft, onPressed: () => setState(() => _isWhole = !_isWhole)),
+          WordKey(
+            words: translate(_isWhole ? 'fastTimes.week' : 'fastTimes.whole'),
+            glyph: Glyphs.season,
+            kind: KeyKind.soft,
+            onPressed: () => setState(() => _isWhole = !_isWhole),
+          ),
         ],
       ),
     );

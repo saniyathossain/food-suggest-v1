@@ -76,7 +76,12 @@ class _ReminderPaneState extends ConsumerState<ReminderPane> {
             ),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: WordKey(words: translate('app.remind.settings'), kind: KeyKind.soft, onPressed: () => unawaited(ref.read(bellProvider).openSettings())),
+              child: WordKey(
+                words: translate('app.remind.settings'),
+                glyph: Glyphs.bell,
+                kind: KeyKind.soft,
+                onPressed: () => unawaited(ref.read(bellProvider).openSettings()),
+              ),
             ),
           ] else if (choice.isOn && reminders != null)
             SignedWords(

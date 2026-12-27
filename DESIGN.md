@@ -37,7 +37,12 @@ Full, flat fruit colours were tried on the same day and turned down as too loud.
 - **Glass needs something behind it.** The plate of a tile lies over the food, the search capsule over the fruit, the bars over the page; those
   blur live. A pane on a flat tint (`juice`) is only translucent, with a lit rim. No hot white streaks, no neon glow.
 - **A chosen thing stands on a drop.** In a row of choices the track is a shallow well and the chosen one lies on a drop of clearer glass that
-  glides to the next choice. In the top bar and the tab bar the drop is black. Outside a track, a chosen chip is a soft tint.
+  glides to the next choice. In the top bar the drop is black. Outside a track, a chosen chip is a soft tint.
+- **The phone's tab bar is one capsule and a search drop**, the same on the website (`dock.css`), an iPhone and Android (`lib/app/tab_bar.dart`):
+  clear glass, words in the full ink, the chosen sign washed in `primary` under a light lens. Reading downwards draws it in to the chosen sign;
+  the way up, or a press on it, brings it back. In the app the lens can be dragged and a running timer takes the room between.
+- **A sign has the colour of its kind** (`lib/kit/sign.dart`): the day, food, cooking, water, medicine, health, the night, reading. The same thing
+  has the same sign and colour on every page. A condition and a verdict never take one of these.
 - **One black key per view** (`main-key`; paper white in dark). Everything else that can be pressed is a white key (`key`).
 - **Live blur belongs to what floats:** the bars, menus and sheets. Panes are translucent without `backdrop-filter`, so any number is free.
 
@@ -61,7 +66,8 @@ sets its own scheme keeps the page's colours (pale text on yellow in dark). The 
 
 ## Type
 
-Allo for text and Allo Display for headlines and figures; Potro Sans Bangla for Bangla. All three are self-hosted under the OFL
+Allo for text and Allo Display (corners round, `ROND` 100) for headlines, section titles and figures; Potro Sans Bangla for Bangla, digits too.
+No other face, on the website or in the app: name `var(--font-sans)` / `var(--font-display)` or a `Look` style, never a face. Monospace is for pasted code only. All three are self-hosted under the OFL
 (`src/fonts/`, licences beside them). Headlines are 640, figures 580, section titles up to 32 px, small print never under 13 px (14 px in Bangla).
 Tracking goes from +0.006em on small text to -0.026em on the hero;
 **Bangla is always zero** and gets more line height. Labels are words, never capitals. Figures are tabular.

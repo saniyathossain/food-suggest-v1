@@ -1,6 +1,6 @@
 //! The meal log's arithmetic over an in-memory snapshot (no database): portions, totals, limits passed, a range of days.
 use food_api::app::enums::{CookingMethod, FoodOrigin, Locale, MealTime, MeterKey, MeterKind};
-use food_api::app::models::{food, food_variant, meal_log};
+use food_api::app::models::{food, food_variant, meal_dish, meal_log};
 use food_api::app::repositories::CatalogSnapshot;
 use food_api::app::services::{meals, CatalogIndex};
 use serde_json::json;
@@ -56,7 +56,7 @@ fn log(id: i32, food_id: i32, variant_id: Option<i32>, day: &str, meal: MealTime
 fn a_portion_scales_the_per_100g_figures() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
-    let day = meals::day(&index, 1, "2026-11-23", &[log(1, 1, None, "2026-11-23", MealTime::Lunch, 250)]);
+    let day = meals::day(&index, 1, "2026-11-23", &[log(1, 1, None, "2026-11-23", MealTime::Lunch, 250)], &[]);
     let rice = &day.entries[0];
     assert_eq!(rice.nutrients.kcal, Some(325.0));
     assert_eq!(rice.nutrients.protein_g, Some(6.8));
@@ -68,7 +68,7 @@ fn a_portion_scales_the_per_100g_figures() {
 fn a_named_variant_is_used_and_must_belong_to_the_food() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
-    let day = meals::day(&index, 1, "2026-11-23", &[log(1, 1, Some(2), "2026-11-23", MealTime::Dinner, 100), log(2, 1, Some(3), "2026-11-23", MealTime::Dinner, 100)]);
+    let day = meals::day(&index, 1, "2026-11-23", &[log(1, 1, Some(2), "2026-11-23", MealTime::Dinner, 100), log(2, 1, Some(3), "2026-11-23", MealTime::Dinner, 100)], &[]);
     assert_eq!(day.entries[0].nutrients.kcal, Some(190.0));
     assert_eq!(day.entries[0].variant.as_deref(), Some("rice-fried"));
     assert_eq!(day.entries[1].nutrients.kcal, Some(130.0), "another food's variant falls back to this food's usual form");
@@ -79,7 +79,7 @@ fn totals_meals_and_meters_add_up() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
     let entries = [log(1, 1, None, "2026-11-23", MealTime::Lunch, 200), log(2, 1, None, "2026-11-23", MealTime::Dinner, 100), log(3, 3, None, "2026-11-23", MealTime::Snack, 100)];
-    let day = meals::day(&index, 1, "2026-11-23", &entries);
+    let day = meals::day(&index, 1, "2026-11-23", &entries, &[]);
     assert_eq!(day.totals.kcal, Some(390.0));
     assert_eq!(day.unreported, 1, "the mystery food has no calories");
     let lunch = day.meals.iter().find(|item| item.meal == MealTime::Lunch).expect("lunch");
@@ -95,7 +95,7 @@ fn totals_meals_and_meters_add_up() {
 fn a_fasting_days_meals_are_counted_in_their_place() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
-    let day = meals::day(&index, 1, "2027-02-09", &[log(1, 1, None, "2027-02-09", MealTime::Iftar, 200), log(2, 1, None, "2027-02-09", MealTime::Sehri, 100)]);
+    let day = meals::day(&index, 1, "2027-02-09", &[log(1, 1, None, "2027-02-09", MealTime::Iftar, 200), log(2, 1, None, "2027-02-09", MealTime::Sehri, 100)], &[]);
     let eaten: Vec<(MealTime, f32)> = day.meals.iter().filter(|item| item.entries > 0).map(|item| (item.meal, item.kcal)).collect();
     assert_eq!(eaten, [(MealTime::Sehri, 130.0), (MealTime::Iftar, 260.0)]);
     assert_eq!((day.meals.len(), day.totals.kcal), (6, Some(390.0)));
@@ -107,7 +107,7 @@ fn a_passed_limit_is_flagged() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
     // 10 g of salt is about 3.9 g of sodium, twice the 2,000 mg limit
-    let day = meals::day(&index, 1, "2026-11-23", &[log(1, 2, None, "2026-11-23", MealTime::Lunch, 10)]);
+    let day = meals::day(&index, 1, "2026-11-23", &[log(1, 2, None, "2026-11-23", MealTime::Lunch, 10)], &[]);
     let sodium = day.meters.iter().find(|item| item.key == MeterKey::Sodium).expect("sodium");
     assert!(sodium.over);
     assert!(sodium.share > 1.9);
@@ -117,18 +117,22 @@ fn a_passed_limit_is_flagged() {
 fn an_empty_day_is_all_zero_not_an_error() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::Bn);
-    let day = meals::day(&index, 1, "2026-11-23", &[]);
+    let day = meals::day(&index, 1, "2026-11-23", &[], &[]);
     assert!(day.entries.is_empty());
     assert_eq!(day.meters.len(), 9);
     assert!(day.meters.iter().all(|meter| meter.amount == 0.0 && !meter.over));
     assert!(day.note.contains("WHO"), "the note is always there");
+    // "-0" on the screen looks broken
+    assert!(day.meters.iter().all(|meter| meter.amount.is_sign_positive()));
+    assert!(day.meals.iter().all(|meal| meal.kcal.is_sign_positive()));
 }
 
 #[test]
 fn a_range_groups_by_day_and_names_the_limits_passed() {
     let data = snapshot();
+    let index = CatalogIndex::new(&data, Locale::En);
     let entries = [log(1, 1, None, "2026-11-21", MealTime::Lunch, 100), log(2, 2, None, "2026-11-22", MealTime::Lunch, 10), log(3, 1, None, "2026-11-22", MealTime::Dinner, 100)];
-    let span = meals::range(&data, "2026-11-20", "2026-11-23", &entries);
+    let span = meals::range(&index, "2026-11-20", "2026-11-23", &entries, &[]);
     assert_eq!(span.days.len(), 2, "days with no entries are left out");
     assert_eq!(span.days[0].date, "2026-11-21");
     assert!(span.days[0].over.is_empty());
@@ -149,7 +153,7 @@ fn a_week_averages_logged_days_and_counts_days_over() {
         log(3, 2, None, "2026-11-21", MealTime::Dinner, 10),
         log(4, 2, None, "2026-11-22", MealTime::Dinner, 10),
     ];
-    let week = meals::week(&index, 1, "2026-11-17", "2026-11-23", &entries);
+    let week = meals::week(&index, 1, "2026-11-17", "2026-11-23", &entries, &[]);
     assert_eq!(week.logged_days, 3);
     let kcal = week.average.iter().find(|item| item.key == MeterKey::Kcal).expect("kcal");
     assert_eq!(kcal.amount, 173.3, "(130 + 390 + 0) / 3 logged days, not / 7");
@@ -163,7 +167,7 @@ fn a_week_averages_logged_days_and_counts_days_over() {
 fn an_empty_week_does_not_divide_by_zero() {
     let data = snapshot();
     let index = CatalogIndex::new(&data, Locale::En);
-    let week = meals::week(&index, 1, "2026-11-17", "2026-11-23", &[]);
+    let week = meals::week(&index, 1, "2026-11-17", "2026-11-23", &[], &[]);
     assert_eq!(week.logged_days, 0);
     assert!(week.average.iter().all(|item| item.amount == 0.0));
     assert!(week.top_foods.is_empty());
@@ -190,6 +194,40 @@ fn new_features_are_off_until_a_tier_switches_them_on() {
     }
     assert!(pro.allows(FeatureKey::MealLog) && pro.allows(FeatureKey::DataExport));
     assert!(!pro.allows(FeatureKey::WeeklyReport), "only what the matrix switched on");
-    assert_eq!(FeatureKey::ALL.len(), 15);
-    assert_eq!(pro.features().len(), 15, "the tiers page lists every feature");
+    assert_eq!(FeatureKey::ALL.len(), 16);
+    assert_eq!(pro.features().len(), 16, "the tiers page lists every feature");
+}
+
+fn dish(id: i32, on: &str, meal: MealTime, eaten: f32) -> meal_dish::Model {
+    meal_dish::Model {
+        id,
+        profile_id: 1,
+        recipe_id: None,
+        name: json!({ "en": "My rice", "bn": "My rice" }),
+        servings: 4,
+        parts: json!([{ "food": "rice", "form": null, "grams": 400 }, { "food": "gone", "form": null, "grams": 50 }]),
+        eaten,
+        eaten_on: on.to_owned(),
+        meal,
+        client_key: None,
+    }
+}
+
+#[test]
+fn a_dish_counts_like_what_was_eaten_of_it() {
+    let data = snapshot();
+    let index = CatalogIndex::new(&data, Locale::En);
+    // a serving of the dish is 100 g of rice; the same as rice alone
+    let alone = meals::day(&index, 1, "2026-11-23", &[log(1, 1, None, "2026-11-23", MealTime::Lunch, 200)], &[]);
+    let day = meals::day(&index, 1, "2026-11-23", &[], &[dish(1, "2026-11-23", MealTime::Lunch, 2.0)]);
+    assert_eq!(day.totals.kcal, alone.totals.kcal);
+    assert_eq!(day.dishes[0].grams, 200);
+    assert!(day.entries.is_empty());
+    assert_eq!(day.meals.iter().map(|meal| meal.entries).sum::<u32>(), 1);
+    assert_eq!(day.unreported, 0);
+
+    let foods = [log(1, 1, None, "2026-11-22", MealTime::Lunch, 100)];
+    let week = meals::week(&index, 1, "2026-11-17", "2026-11-23", &foods, &[dish(1, "2026-11-23", MealTime::Dinner, 1.0)]);
+    assert_eq!(week.logged_days, 2);
+    assert_eq!(week.top_foods[0].grams, 200, "the rice inside a dish is rice too");
 }

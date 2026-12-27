@@ -30,7 +30,8 @@ They go into `CLAUDE.md` as one short line that points here, once step 1 is acce
 
   | Permission | Asked for | Why |
   |---|---|---|
-  | Notifications | when the first reminder is turned on, or the first cooking timer started | suhoor and iftar; a timer that ends while the app is closed. It names the step or the length of the timer, never the dish |
+  | Notifications | when the first reminder is turned on, or the first cooking timer started | suhoor and iftar; a timer that ends while the app is closed; a daily time that the person set. A timer names the step or its length, never the dish; a daily one says "A reminder you set", never what for |
+  | Exact alarms (Android 12 and later) | once, in our own words first, when the first cooking timer is started on a phone that would ring late | a timer that is minutes late burns the pot. With "no" it still rings, maybe late; suhoor, iftar and daily reminders use it only if it was given |
   | Start after the phone restarts (Android, no question) | never shown | Android forgets reminders at a restart |
   | Face ID (iPhone), biometrics (Android, no question) | when somebody turns on the lock of the app | the phone asks for its owner; the app hears only yes or no |
 

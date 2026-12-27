@@ -140,6 +140,7 @@ class _How extends ConsumerWidget {
               ),
               WordKey(
                 words: translate('library.checkThis'),
+                glyph: Glyphs.check,
                 kind: KeyKind.soft,
                 onPressed: () {
                   ref.read(pickedMedicinesProvider.notifier).add([generic.slug]);

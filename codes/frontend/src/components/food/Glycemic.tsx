@@ -122,7 +122,7 @@ export function GlycemicPanel({ glycemic, className }: { glycemic: Glycemic; cla
                 <dt className="text-footnote text-muted-foreground">{translate('glycemic.available')}</dt>
                 <dd className="mt-1 flex items-baseline gap-1">
                   <CountUp value={glycemic.available_carb_g} digits={1} className="numeral text-title-2" />
-                  <span className="text-footnote text-muted-foreground">g</span>
+                  <span className="text-footnote text-muted-foreground">{translate('maker.gram')}</span>
                 </dd>
               </div>
             )}

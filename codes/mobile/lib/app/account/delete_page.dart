@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/forms.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/infra/api.dart';
 import 'package:pathya/kit/ask_sheet.dart';
 import 'package:pathya/kit/field.dart';
@@ -89,7 +90,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
                   secret: (show: translate('app.showPassword'), hide: translate('app.hidePassword')),
                   onDone: (_) => _delete(),
                 ),
-                WordKey(words: translate('app.account.delete'), kind: KeyKind.grave, isBusy: _isBusy, isWide: true, onPressed: _delete),
+                WordKey(words: translate('app.account.delete'), glyph: Glyphs.remove, kind: KeyKind.grave, isBusy: _isBusy, isWide: true, onPressed: _delete),
               ],
             ),
           ),

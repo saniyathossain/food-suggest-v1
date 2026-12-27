@@ -165,7 +165,7 @@ class _PortionState extends ConsumerState<_Portion> {
             onChanged: (_) => setState(() => _isWrong = false),
             onDone: (_) => _add(),
           ),
-          WordKey(words: translate('planner.add'), isWide: true, onPressed: _add),
+          WordKey(words: translate('planner.add'), glyph: Glyphs.add, isWide: true, onPressed: _add),
         ],
       ),
     );

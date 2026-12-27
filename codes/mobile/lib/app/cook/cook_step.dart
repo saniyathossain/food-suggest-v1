@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/cook/own_timer.dart';
 import 'package:pathya/app/cook/start_keys.dart';
 import 'package:pathya/app/cook/timer_dial.dart';
+import 'package:pathya/app/eat/eat_key.dart';
 import 'package:pathya/app/recipe/ingredients_pane.dart';
+import 'package:pathya/domain/eaten.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/glyph.dart';
@@ -66,7 +68,7 @@ class CookStep extends ConsumerWidget {
               words: translate('cook.own'),
               glyph: Glyphs.timer,
               kind: KeyKind.soft,
-              onPressed: () => unawaited(askOwnTimer(context, away: away, recipe: (slug: recipe.slug, title: recipe.title))),
+              onPressed: () => unawaited(askOwnTimer(context, ref, away: away, recipe: (slug: recipe.slug, title: recipe.title))),
             ),
           ],
         ),
@@ -87,9 +89,10 @@ class _Timers extends StatelessWidget {
 
 /// The end of the last step: ready to serve, and the tips.
 class CookReady extends ConsumerWidget {
-  const CookReady({required this.recipe, required this.onAgain, super.key});
+  const CookReady({required this.recipe, required this.eaten, required this.onAgain, super.key});
 
   final RecipeDto recipe;
+  final Eaten? eaten;
   final VoidCallback onAgain;
 
   @override
@@ -112,6 +115,7 @@ class CookReady extends ConsumerWidget {
         Text(translate('cook.readyLead', {'n': recipe.amountsFor}), style: look.body.copyWith(color: palette.mutedForeground)),
         if (ref.watch(timersProvider.select((timers) => timers.isNotEmpty))) const _Timers(),
         if (recipe.tips.isNotEmpty) Points(recipe.tips),
+        if (eaten case final Eaten eaten when ref.watch(mayLogMealsProvider)) EatKey(eaten),
         WordKey(words: translate('cook.again'), glyph: Glyphs.retry, kind: KeyKind.soft, onPressed: onAgain),
       ],
     );

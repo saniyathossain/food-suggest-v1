@@ -9,7 +9,6 @@ import 'package:pathya/domain/words.dart';
 import 'package:pathya/generated/palette.dart';
 import 'package:pathya/generated/words_bn.dart';
 import 'package:pathya/kit/glass.dart';
-import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
 import 'package:pathya/shared/language.dart';
@@ -45,22 +44,42 @@ Future<ProviderContainer> _open(WidgetTester tester, TargetPlatform platform, {d
 }
 
 void main() {
-  testWidgets('on Android the bar runs from edge to edge and under the keys of the phone', (tester) async {
-    await _open(tester, TargetPlatform.android);
-    final bar = tester.getRect(find.byType(TabBarOfGlass));
-    expect((bar.left, bar.right, bar.bottom), (0, 320, 568));
-    for (final key in find.descendant(of: find.byType(TabBarOfGlass), matching: find.byType(Press)).evaluate()) {
-      final room = tester.getRect(find.byWidget(key.widget));
-      expect(room.height, greaterThanOrEqualTo(48));
-      expect(room.bottom, lessThanOrEqualTo(568 - _keys), reason: 'nothing to press under the keys');
-    }
+  for (final (platform, under) in [(TargetPlatform.android, 8), (TargetPlatform.iOS, 4)]) {
+    testWidgets('the bar floats above the keys of the phone, ${platform.name}', (tester) async {
+      await _open(tester, platform);
+      final bar = tester.getRect(find.byType(TabBarOfGlass));
+      expect((bar.left, bar.right, bar.bottom), (12, 308, 568 - _keys - under));
+      final keys = find.descendant(of: find.byType(TabBarOfGlass), matching: find.byType(Press));
+      expect(keys, findsNWidgets(AppTab.values.length + 1), reason: 'the pages and the search');
+      for (final key in keys.evaluate()) {
+        final room = tester.getRect(find.byWidget(key.widget));
+        expect(room.height, greaterThan(platform == TargetPlatform.android ? 47.9 : 43.9));
+        expect(room.width, greaterThan(43.9));
+      }
+    });
+  }
+
+  testWidgets('the bar draws in on the way down and comes back on the way up', (tester) async {
+    await _open(tester, TargetPlatform.iOS);
+    final bar = find.byType(TabBarOfGlass);
+    Rect capsule() => tester.getRect(find.descendant(of: bar, matching: find.byType(Glass)).first);
+    final wide = capsule().width;
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(capsule().size, const Size(Bars.dockSmall, Bars.dockSmall));
+    // a press on the drop only widens it again
+    await tester.tapAt(capsule().center);
+    await tester.pumpAndSettle();
+    expect(capsule().width, wide);
   });
 
-  testWidgets('on an iPhone it floats as before', (tester) async {
-    await _open(tester, TargetPlatform.iOS);
-    final bar = tester.getRect(find.byType(TabBarOfGlass));
-    expect((bar.left, bar.right, bar.bottom), (16, 304, 568 - _keys - 4));
-    expect(find.byType(InkSpread), findsNothing);
+  testWidgets('the lens can be dragged to another page', (tester) async {
+    final container = await _open(tester, TargetPlatform.iOS);
+    final signs = find.descendant(of: find.byType(TabBarOfGlass), matching: find.byType(Press));
+    final way = tester.getCenter(signs.at(3)) - tester.getCenter(signs.first);
+    await tester.timedDragFrom(tester.getCenter(signs.first), way, const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(container.read(tabProvider), AppTab.values[3]);
   });
 
   testWidgets('back leads to Today first, and out of the app only from there', (tester) async {

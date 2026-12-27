@@ -17,10 +17,13 @@ import 'package:pathya/shared/tokens.dart';
 
 /// A verdict by its sign and its words, never a colour alone: "Diabetes · Go easy".
 class VerdictChip extends StatelessWidget {
-  const VerdictChip({required this.verdict, required this.words, super.key});
+  const VerdictChip({required this.verdict, required this.words, this.isPressed = false, super.key});
 
   final Verdict verdict;
   final String words;
+
+  /// a little higher, for a finger
+  final bool isPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +32,7 @@ class VerdictChip extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(color: fill.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(Corner.full)),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(7, 3, 10, 3),
+        padding: EdgeInsets.fromLTRB(isPressed ? 9 : 7, isPressed ? 7 : 3, isPressed ? 13 : 10, isPressed ? 7 : 3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 5,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/eat/eat_key.dart';
 import 'package:pathya/app/fineprint.dart';
 import 'package:pathya/app/maker/add_part_page.dart';
 import 'package:pathya/app/maker/dish_facts.dart';
@@ -13,6 +14,8 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/said.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/dish.dart';
+import 'package:pathya/domain/eaten.dart';
+import 'package:pathya/domain/words.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/ask_sheet.dart';
@@ -26,8 +29,8 @@ import 'package:pathya/state/dishes.dart';
 import 'package:pathya/state/preferences.dart';
 import 'package:pathya/state/search.dart';
 
-/// Make a recipe: ingredients from the catalogue with their weights, and what they come to for one serving. The server counts and keeps nothing;
-/// the dish itself stays on this phone.
+/// Make a recipe: ingredients from the catalogue with their weights, and what they come to for one serving. The dish itself is kept in
+/// the account, or on this phone for a visitor.
 class MakerPage extends ConsumerWidget {
   const MakerPage({super.key});
 
@@ -42,7 +45,7 @@ class MakerPage extends ConsumerWidget {
       yes: translate('maker.delete'),
       no: translate('ask.cancel'),
     );
-    if (isSure) keeper.remove();
+    if (isSure) keeper.remove(then: ref.read(kitchenProvider).filled.where((one) => one.id != dish.id).firstOrNull);
   }
 
   @override
@@ -56,6 +59,7 @@ class MakerPage extends ConsumerWidget {
       if (kcal != null && !next.isLoading) ref.read(dishesProvider.notifier).change((open) => open.id == dish.id ? open.changed(kcal: kcal) : open);
     });
     final figures = dish.parts.isEmpty ? null : counted.value;
+    final kitchen = ref.watch(kitchenProvider);
     return SubPage(
       screen: AppScreen.maker,
       title: translate('maker.title'),
@@ -63,16 +67,18 @@ class MakerPage extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
-            if (shelf.others.isNotEmpty) const DishShelfStrip(),
+            if (kitchen.hereOnly > 0 || kitchen.filled.any((one) => one.id != dish.id)) const DishShelfStrip(),
             if (counted.hasError && dish.parts.isNotEmpty)
               Failed(error: counted.error, isInPane: true, onRetry: () => ref.invalidate(dishFiguresProvider(dish.id))),
             DishSum(figures: figures),
+            if (figures != null) EatKey(_eaten(translate, dish, figures), padding: underPane),
             // another dish has fields of its own
             _Naming(key: ValueKey(dish.id), dish: dish),
             _Parts(dish: dish),
             if (figures != null) DishFacts(figures: figures),
             if (dish.parts.isNotEmpty) _Method(key: ValueKey('method ${dish.id}'), dish: dish),
-            if (!dish.isBlank) _Ends(onNew: ref.read(dishesProvider.notifier).startNew, onRemove: () => _askToRemove(context, ref, dish)),
+            if (!dish.isBlank)
+              _Ends(isInAccount: dish.account != null, onNew: ref.read(dishesProvider.notifier).startNew, onRemove: () => _askToRemove(context, ref, dish)),
             const Fineprint(),
           ],
         ),
@@ -83,8 +89,9 @@ class MakerPage extends ConsumerWidget {
 
 /// A new dish, or away with this one; and where it is kept.
 class _Ends extends ConsumerWidget {
-  const _Ends({required this.onNew, required this.onRemove});
+  const _Ends({required this.isInAccount, required this.onNew, required this.onRemove});
 
+  final bool isInAccount;
   final VoidCallback onNew;
   final VoidCallback onRemove;
 
@@ -100,7 +107,7 @@ class _Ends extends ConsumerWidget {
         children: [
           WordKey(words: translate('maker.fresh'), glyph: Glyphs.add, kind: KeyKind.soft, onPressed: onNew),
           WordKey(words: translate('maker.delete'), glyph: Glyphs.remove, kind: KeyKind.grave, onPressed: onRemove),
-          Text(translate('maker.kept'), style: look.small.copyWith(color: look.palette.mutedForeground)),
+          Text(translate(isInAccount ? 'maker.keptInAccount' : 'maker.kept'), style: look.small.copyWith(color: look.palette.mutedForeground)),
         ],
       ),
     );
@@ -119,6 +126,13 @@ class _Naming extends ConsumerStatefulWidget {
 
 class _NamingState extends ConsumerState<_Naming> {
   late final _name = TextEditingController(text: widget.dish.name);
+
+  /// it was changed on another device meanwhile
+  @override
+  void didUpdateWidget(_Naming old) {
+    super.didUpdateWidget(old);
+    if (widget.dish.name != old.dish.name && widget.dish.name != _name.text) _name.text = widget.dish.name;
+  }
 
   @override
   void dispose() {
@@ -219,6 +233,12 @@ class _MethodState extends ConsumerState<_Method> {
   late final _written = TextEditingController(text: widget.dish.method);
 
   @override
+  void didUpdateWidget(_Method old) {
+    super.didUpdateWidget(old);
+    if (widget.dish.method != old.dish.method && widget.dish.method != _written.text) _written.text = widget.dish.method;
+  }
+
+  @override
   void dispose() {
     _written.dispose();
     super.dispose();
@@ -239,3 +259,6 @@ class _MethodState extends ConsumerState<_Method> {
     );
   }
 }
+
+Eaten _eaten(Translate translate, Dish dish, DishFiguresDto figures) =>
+    Eaten(title: dish.name.trim().isEmpty ? translate('maker.unnamed') : dish.name.trim(), dish: dish.ask, kcal: figures.each.kcal);

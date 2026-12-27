@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/cook/cook_bars.dart';
 import 'package:pathya/app/cook/cook_step.dart';
 import 'package:pathya/app/sub_page.dart';
+import 'package:pathya/domain/eaten.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/infra/awake.dart';
 import 'package:pathya/kit/look.dart';
@@ -13,14 +14,19 @@ import 'package:pathya/state/cooking.dart';
 import 'package:pathya/state/counter.dart';
 import 'package:pathya/state/timers.dart';
 
-void openCook(BuildContext context, RecipeDto recipe) => openPage(context, CookPage(recipe: recipe));
+/// [eaten] is what the meal log is told of the dish; without it, a recipe of ours that was weighed is told by its name.
+void openCook(BuildContext context, RecipeDto recipe, {Eaten? eaten}) =>
+    openPage(context, CookPage(recipe: recipe, eaten: eaten ?? (recipe.figures == null ? null : Eaten.recipe(recipe))));
 
 /// Cook mode: one step at a time in type that is read from an arm's length, with the times that step names as keys, and the screen kept on. A swipe
 /// or the keys at the lower edge turn the steps.
 class CookPage extends ConsumerStatefulWidget {
-  const CookPage({required this.recipe, super.key});
+  const CookPage({required this.recipe, this.eaten, super.key});
 
   final RecipeDto recipe;
+
+  /// null when nothing could be counted
+  final Eaten? eaten;
 
   @override
   ConsumerState<CookPage> createState() => _CookPageState();
@@ -69,7 +75,7 @@ class _CookPageState extends ConsumerState<CookPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    at == count ? CookReady(recipe: recipe, onAgain: () => _turnTo(0)) : CookStep(recipe: recipe, step: at),
+                    at == count ? CookReady(recipe: recipe, eaten: widget.eaten, onAgain: () => _turnTo(0)) : CookStep(recipe: recipe, step: at),
                     const SizedBox(height: Space.xl),
                     // as much room as the keys take that float over it
                     Visibility(visible: false, maintainState: true, maintainAnimation: true, maintainSize: true, child: keys),

@@ -74,6 +74,7 @@ class _Picked extends ConsumerWidget {
     final isFull = picked.length >= mostTogether;
     return Pane(
       title: translate('library.checkTitle'),
+      glyph: Glyphs.check,
       lead: translate('library.checkLead'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,7 +102,7 @@ class _Picked extends ConsumerWidget {
                 ),
               if (!isFull && mine.any((slug) => !picked.contains(slug)))
                 WordKey(words: translate('library.checkMine'), glyph: Glyphs.pill, kind: KeyKind.soft, onPressed: () => keeper.add(mine)),
-              if (picked.isNotEmpty) WordKey(words: translate('library.checkClear'), kind: KeyKind.soft, onPressed: keeper.clear),
+              if (picked.isNotEmpty) WordKey(words: translate('library.checkClear'), glyph: Glyphs.retry, kind: KeyKind.soft, onPressed: keeper.clear),
             ],
           ),
         ],

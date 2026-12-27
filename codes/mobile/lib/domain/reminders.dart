@@ -23,13 +23,17 @@ class ReminderChoice {
 const leads = [15, 30, 45, 60];
 const usualLead = 45;
 
-/// An iPhone keeps 64 at most and drops the rest without a word; the cooking timers need a few of them.
-const mostReminders = 56;
+/// An iPhone keeps 64 at most and drops the rest without a word; the cooking timers and the daily reminders need a few of them.
+const mostReminders = 50;
+
+/// times a day somebody may set for themself
+const mostDaily = 6;
 
 /// What the phone rings for. Each has numbers of its own, so that one sort is set without a hair of the other being touched.
 enum RingKind {
   meal(0),
-  timer(1000);
+  timer(1000),
+  daily(2000);
 
   const RingKind(this.first);
 
@@ -40,8 +44,9 @@ enum RingKind {
   bool owns(int id) => id >= first && id < first + _room;
 }
 
-/// One message at one moment, by its number among those of its sort. It says that it is time for a meal or that a timer is done, and never why.
-typedef Ring = ({int id, DateTime at, String title, String body});
+/// One message at one moment, or from then on every day, by its number among those of its sort. It says that it is time for a meal, that a timer is
+/// done or that somebody set it, and never why.
+typedef Ring = ({int id, DateTime at, bool isDaily, String title, String body});
 
 typedef Reminder = ({DateTime at, bool isSuhoor, String time, String day});
 
@@ -56,4 +61,19 @@ List<Reminder> remindersOf(List<CalendarDayDto> days, Set<String> fasts, Reminde
       ],
   ];
   return all.where((reminder) => reminder.at.isAfter(now)).take(mostReminders).toList();
+}
+
+/// The next moment it is so many minutes past midnight.
+DateTime nextAt(int minutes, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day, minutes ~/ 60, minutes % 60);
+  return today.isAfter(now) ? today : DateTime(now.year, now.month, now.day + 1, minutes ~/ 60, minutes % 60);
+}
+
+/// The times of a day as they were kept, in order and each once.
+List<int> readDaily(Object? json, String at) {
+  final times = {
+    for (final time in readList(json, at, readWhole))
+      if (time >= 0 && time < 24 * 60) time,
+  }.toList()..sort();
+  return times.take(mostDaily).toList();
 }

@@ -80,7 +80,7 @@ class _DevicesPaneState extends ConsumerState<DevicesPane> {
                     child: Text(translate('auth.signOutFailed'), style: look.small.copyWith(color: look.palette.avoidInk)),
                   ),
                 if (devices.where((device) => !device.isThis).length > 1)
-                  WordKey(words: translate('app.account.endOthers'), kind: KeyKind.soft, isBusy: _isBusy, onPressed: () => _end(null)),
+                  WordKey(words: translate('app.account.endOthers'), glyph: Glyphs.devices, kind: KeyKind.soft, isBusy: _isBusy, onPressed: () => _end(null)),
               ],
             ),
     );

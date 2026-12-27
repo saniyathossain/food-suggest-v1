@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/cook/timer_strip.dart';
 import 'package:pathya/app/foods_page.dart';
+import 'package:pathya/app/me_drop.dart';
 import 'package:pathya/app/more_page.dart';
+import 'package:pathya/app/notices.dart';
 import 'package:pathya/app/plan/plan_page.dart';
 import 'package:pathya/app/recipes_page.dart';
 import 'package:pathya/app/spotlight/ways_in.dart';
@@ -31,11 +33,16 @@ class _ShellState extends ConsumerState<Shell> {
   /// which pages have left their top: their large title is gone, so the bar takes its place
   final Set<AppTab> _scrolled = {};
 
+  /// the tab bar draws in while a page is read downwards and comes back on the way up
+  final _isSmall = ValueNotifier(false);
+  double _turnedAt = 0;
+
   @override
   void dispose() {
     for (final scroll in _opened.values) {
       scroll.dispose();
     }
+    _isSmall.dispose();
     super.dispose();
   }
 
@@ -43,12 +50,37 @@ class _ShellState extends ConsumerState<Shell> {
     if (moved.metrics.axis != Axis.vertical) return false;
     final isScrolled = moved.metrics.pixels > TopBar.after;
     if (isScrolled != _scrolled.contains(tab)) setState(() => isScrolled ? _scrolled.add(tab) : _scrolled.remove(tab));
+    _drawIn(moved.metrics);
     return false;
+  }
+
+  /// how far a page goes one way before the bar follows
+  static const double _turn = 28;
+
+  void _drawIn(ScrollMetrics at) {
+    // pulled past its end, or a screen reader looks for the five names
+    if (at.outOfRange || MediaQuery.accessibleNavigationOf(context)) return;
+    if (at.pixels < TopBar.after) {
+      _isSmall.value = false;
+      _turnedAt = at.pixels;
+      return;
+    }
+    final moved = at.pixels - _turnedAt;
+    // on the way it already goes, the turning point goes along
+    if (_isSmall.value ? moved > 0 : moved < 0) _turnedAt = at.pixels;
+    if (moved.abs() > _turn && _isSmall.value != moved > 0) {
+      _isSmall.value = moved > 0;
+      _turnedAt = at.pixels;
+    }
   }
 
   /// the tab one is already on takes its page back to the top
   void _onChosen(AppTab tab, AppTab at) {
-    if (tab != at) return ref.read(tabProvider.notifier).open(tab);
+    if (tab != at) {
+      _isSmall.value = false;
+      _turnedAt = _opened[tab]?.positions.firstOrNull?.pixels ?? 0;
+      return ref.read(tabProvider.notifier).open(tab);
+    }
     final scroll = _opened[tab]!;
     if (!scroll.hasClients) return;
     final pace = paceOf(context, Pace.page);
@@ -71,6 +103,9 @@ class _ShellState extends ConsumerState<Shell> {
     AppTab.more => ('nav.more', Glyphs.more),
   };
 
+  /// in the bar, where a name has little room
+  static String _wordOf(AppTab tab) => tab == AppTab.plan ? 'app.tabPlan' : _signOf(tab).$1;
+
   @override
   Widget build(BuildContext context) {
     final translate = ref.watch(translateProvider);
@@ -78,7 +113,6 @@ class _ShellState extends ConsumerState<Shell> {
     final edges = MediaQuery.paddingOf(context);
     _opened.putIfAbsent(at, ScrollController.new);
     final isAndroid = context.isAndroid;
-    final beside = isAndroid ? 0.0 : Space.lg;
     final page = Scaffold(
       body: Stack(
         children: [
@@ -108,21 +142,21 @@ class _ShellState extends ConsumerState<Shell> {
             height: edges.top + Bars.topOf(context),
             child: TopBar(title: translate(_signOf(at).$1), isShown: _scrolled.contains(at)),
           ),
-          Positioned(top: edges.top + (Bars.topOf(context) - fingerOf(context)) / 2, right: isAndroid ? Space.xs : Space.md, child: const SearchDrop()),
+          Positioned(top: edges.top + (Bars.topOf(context) - fingerOf(context)) / 2, right: isAndroid ? Space.xs : Space.md, child: const MeDrop()),
           Positioned(
-            left: beside,
-            right: beside,
-            bottom: isAndroid ? 0 : edges.bottom + Space.xs,
+            left: Space.md,
+            right: Space.md,
+            bottom: edges.bottom + (isAndroid ? Space.sm : Space.xs),
             child: Column(
               spacing: Space.sm,
               children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: Space.lg - beside),
-                  child: const Afloat(),
-                ),
+                const Notices(),
                 TabBarOfGlass(
-                  tabs: [for (final tab in AppTab.values) (word: translate(_signOf(tab).$1), glyph: _signOf(tab).$2)],
+                  tabs: [for (final tab in AppTab.values) (word: translate(_wordOf(tab)), glyph: _signOf(tab).$2)],
                   at: at.index,
+                  isSmall: _isSmall,
+                  search: const SearchDrop(),
+                  strip: const TimerStrip(),
                   onChosen: (index) => _onChosen(AppTab.values[index], at),
                 ),
               ],

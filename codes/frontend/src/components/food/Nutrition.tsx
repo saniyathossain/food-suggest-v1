@@ -32,7 +32,7 @@ function Macros({ nutrients, translate }: { nutrients: Nutrients; translate: Tra
       data={slices}
       total={nutrients.kcal === null ? '—' : num(Math.round(nutrients.kcal))}
       center={translate('food.kcal')}
-      format={(value) => `${num(round(value))} g`}
+      format={(value) => `${num(round(value))} ${translate('maker.gram')}`}
       ariaLabel={`${translate('food.macros')} ${translate('food.per100')}`}
     />
   );

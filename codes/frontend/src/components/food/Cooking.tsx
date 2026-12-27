@@ -111,7 +111,7 @@ export function CookingNotes({ variant, plain }: { variant: FoodVariant; plain: 
             {signed(delta.kcal, (value) => `${num(Math.round(value))} ${translate('food.kcal')}`)}
           </strong>
           <strong className={cn('tabular-nums', delta.fat_g > 0.5 ? 'text-limit-ink' : 'text-recommended-ink')}>
-            {signed(delta.fat_g, (value) => `${num(Math.round(value * 10) / 10)} g ${translate('food.fat').toLowerCase()}`)}
+            {signed(delta.fat_g, (value) => `${num(Math.round(value * 10) / 10)} ${translate('maker.gram')} ${translate('food.fat').toLowerCase()}`)}
           </strong>
         </p>
       )}

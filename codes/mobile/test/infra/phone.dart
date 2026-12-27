@@ -133,6 +133,11 @@ class QuietBell implements Bell {
 
   List<Ring> get rings => _set[RingKind.meal] ?? const [];
   List<Ring> get timers => _set[RingKind.timer] ?? const [];
+  List<Ring> get daily => _set[RingKind.daily] ?? const [];
+
+  /// an Android that rings when it suits it
+  bool ringsLate = false;
+  int askedToBeExact = 0;
 
   @override
   Future<bool> ask() async {
@@ -142,6 +147,15 @@ class QuietBell implements Bell {
 
   @override
   Future<bool> mayRing() async => isAllowed;
+
+  @override
+  Future<bool> isLate() async => ringsLate;
+
+  @override
+  Future<void> askToBeExact() async {
+    askedToBeExact += 1;
+    ringsLate = false;
+  }
 
   @override
   Future<void> set(RingKind kind, List<Ring> rings) async => _set[kind] = rings;

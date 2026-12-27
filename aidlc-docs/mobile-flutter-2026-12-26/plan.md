@@ -118,7 +118,7 @@ Not in version 1: Play Integrity and App Attest (need store accounts), and autom
 
 ## 7. Speed and look
 - 16 ms to build and 16 ms to draw a frame (Flutter's own budget at 60 Hz), measured in profile mode on a low-priced Android phone, not on a simulator.
-- Glass on the tab bar and the top bar only. Flutter's docs call the offscreen layers such effects need expensive, so a slow phone gets a plain pane.
+- Glass on the tab bar and the top bar only; since 2026-12-27 the tab bar floats on Android too, the same capsule as on an iPhone. Flutter's docs call the offscreen layers such effects need expensive, so a slow phone gets a plain pane.
   Flutter has no built-in Liquid Glass (issue 170310); we draw our own quiet glass, the same as on the web.
 - Lists build only what is on the screen. Pictures come at the width of the phone.
 - Loading shows the shape of the page under one light, as on the web. Motion runs on transform and opacity, and stops when the phone asks for less motion.

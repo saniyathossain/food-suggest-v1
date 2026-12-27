@@ -95,9 +95,9 @@ void main() {
     await app.close();
   });
 
-  testWidgets('a spoon sets the weight of oil', (tester) async {
+  testWidgets('a spoonful sets the weight of oil', (tester) async {
     final app = await _openFilled(tester, DayServer());
-    await app.press(find.textContaining(app.translate('maker.spoons.tea')));
+    await app.press(app.words('maker.measures.tea', {'n': 1}));
     expect(app.container.read(dishesProvider).open.parts.firstWhere((part) => part.food == 'soybean-oil').grams, 5);
     await app.close();
   });

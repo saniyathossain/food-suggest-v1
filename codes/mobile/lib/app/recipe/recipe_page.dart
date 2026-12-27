@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/cook/cook_page.dart';
+import 'package:pathya/app/eat/eat_key.dart';
 import 'package:pathya/app/fineprint.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/picture.dart';
@@ -8,9 +9,12 @@ import 'package:pathya/app/recipe/fit_pane.dart';
 import 'package:pathya/app/recipe/ingredients_pane.dart';
 import 'package:pathya/app/recipe/recipe_card.dart';
 import 'package:pathya/app/recipe/steps_pane.dart';
+import 'package:pathya/app/recipe/time_band.dart';
 import 'package:pathya/app/recipe/video_pane.dart';
 import 'package:pathya/app/said.dart';
+import 'package:pathya/app/serving_pane.dart';
 import 'package:pathya/app/sub_page.dart';
+import 'package:pathya/domain/eaten.dart';
 import 'package:pathya/domain/links.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
@@ -84,6 +88,10 @@ class _RecipePageState extends ConsumerState<RecipePage> {
             children: [
               _Facts(recipe: known),
               if (videoAddress(known.videoUrl) case final Uri video) VideoPane(address: video, channel: known.videoChannel ?? ''),
+              if (known.figures case final RecipeFiguresDto figures) ...[
+                ServingPane(each: figures.each, foot: figures.uncounted.isEmpty ? '' : translate('eat.uncounted', {'names': figures.uncounted.join(', ')})),
+                EatKey(Eaten.recipe(known), padding: underPane),
+              ],
               IngredientsPane(recipe: known),
               StepsPane(recipe: known),
               if (known.tips.isNotEmpty) Pane(title: translate('recipes.tips'), glyph: Glyphs.idea, child: Points(known.tips)),
@@ -112,8 +120,8 @@ class _RecipePageState extends ConsumerState<RecipePage> {
     yield bone(Space.lg, 0, width * 0.7, 14, Corner.sm);
     yield bone(Space.lg, 30, width, 14, Corner.sm);
     yield bone(Space.lg, 54, width * 0.8, 14, Corner.sm);
-    yield bone(Space.lg, 92, width, 300, Corner.pane);
-    yield bone(Space.lg, 404, width, 230, Corner.pane);
+    yield bone(Space.lg, 92, width, 190, Corner.pane);
+    yield bone(Space.lg, 294, width, 340, Corner.pane);
   }
 }
 
@@ -137,13 +145,6 @@ class _Facts extends ConsumerWidget {
             runSpacing: Space.xs,
             children: [
               SignedWords(
-                glyph: Glyphs.clock,
-                // a drink or a salad is only prepared: "0 minutes of cooking" tells nobody anything
-                words: recipe.cookMinutes == 0
-                    ? '${translate('recipes.prep')} ${digits('${recipe.prepMinutes}', isBangla: look.language.isBangla)} ${translate('recipes.minutes')}'
-                    : translate('recipes.prepCook', [recipe.prepMinutes, recipe.cookMinutes]),
-              ),
-              SignedWords(
                 glyph: Glyphs.people,
                 words: '${translate('recipes.serves')} ${digits('${recipe.servings}', isBangla: look.language.isBangla)}',
               ),
@@ -151,6 +152,7 @@ class _Facts extends ConsumerWidget {
             ],
           ),
           Text(recipe.summary, style: look.body),
+          TimeBand(prep: recipe.prepMinutes.toInt(), cook: recipe.cookMinutes.toInt()),
           WordKey(words: translate('recipes.cookNow'), glyph: Glyphs.pot, onPressed: () => openCook(context, recipe)),
         ],
       ),

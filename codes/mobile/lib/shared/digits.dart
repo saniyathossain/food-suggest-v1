@@ -23,3 +23,12 @@ String clock(String time, {required bool isBangla}) {
   if (isBangla) return digits('${_banglaPart(hour)} $twelve:$minute', isBangla: true);
   return '$twelve:$minute ${hour < 12 ? 'am' : 'pm'}';
 }
+
+/// Minutes since midnight as "08:05", the way [clock] reads it.
+String timeOf(int minutes) => '${'${minutes ~/ 60}'.padLeft(2, '0')}:${'${minutes % 60}'.padLeft(2, '0')}';
+
+/// An hour by itself: "8 am".
+String hourName(int hour, {required bool isBangla}) {
+  final twelve = hour % 12 == 0 ? 12 : hour % 12;
+  return isBangla ? digits('${_banglaPart(hour)} $twelve', isBangla: true) : '$twelve ${hour < 12 ? 'am' : 'pm'}';
+}

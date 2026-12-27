@@ -4,6 +4,7 @@ import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
+import 'package:pathya/kit/sign.dart';
 import 'package:pathya/shared/tokens.dart';
 
 /// A row that leads to another page.
@@ -26,7 +27,7 @@ class WayRow extends StatelessWidget {
         child: Row(
           spacing: Space.md,
           children: [
-            Glyph(glyph, size: 22, color: look.palette.foreground, growsWithText: true),
+            Sign(glyph),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

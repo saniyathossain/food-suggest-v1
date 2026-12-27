@@ -79,6 +79,28 @@ void main() {
     await app.close();
   });
 
+  testWidgets('a phone that rings late is asked about once, with the first timer, and the timer runs at once', (tester) async {
+    final bell = QuietBell()..ringsLate = true;
+    final app = await startDay(tester, DayServer(), bell: bell);
+    app.container.read(cookingProvider(_recipe.slug).notifier).turnTo(1);
+    await app.open(CookPage(recipe: _recipe));
+    final start = app.words('cook.start', {
+      'time': app.translate('cook.minutes', {'n': 15}),
+    });
+    await _tap(app, start);
+    expect(app.words('app.exact.title'), findsOneWidget);
+    expect(app.container.read(timersProvider), hasLength(1));
+    expect(bell.askedToBeExact, 0);
+    await _tap(app, app.words('app.exact.no'));
+    app.container.read(timersProvider.notifier).putAway(0);
+    await tester.pump();
+    await _tap(app, start);
+    expect(app.words('app.exact.title'), findsNothing);
+    expect(bell.askedToBeExact, 0);
+    app.container.read(timersProvider.notifier).putAway(0);
+    await app.close();
+  });
+
   testWidgets('timers fit the smallest phone with text twice as large, on every step', (tester) async {
     calm(tester);
     final app = await startDay(tester, DayServer(), phone: smallestPhone);

@@ -67,7 +67,7 @@ class WaitingKeeper extends AsyncNotifier<List<Waiting>> {
       if (known.key != change.key) known else ?other,
   ]);
 
-  Future<void> add(WaitingMeal meal) async {
+  Future<void> add(WaitingEntry meal) async {
     await future;
     if (!ref.mounted) return;
     _keep([..._changes, meal]);
@@ -79,7 +79,7 @@ class WaitingKeeper extends AsyncNotifier<List<Waiting>> {
     await future;
     if (!ref.mounted) return;
     if (food.entry case final int entry) {
-      _keep([..._changes, WaitingRemoval(key: madeUpName(), person: person, day: day, name: food.name, entry: entry)]);
+      _keep([..._changes, WaitingRemoval(key: madeUpName(), person: person, day: day, name: food.name, entry: entry, isDish: food.isDish)]);
       return unawaited(send());
     }
     _keep([
@@ -114,8 +114,12 @@ class WaitingKeeper extends AsyncNotifier<List<Waiting>> {
           final body = {'food': change.food, 'grams': change.grams, 'eaten_on': change.day, 'meal': change.meal.wire};
           final saved = await api.send('POST', path, language: language, read: SavedDto.read, body: body, isPersonal: true, once: change.key);
           if (ref.mounted) _onSaved(change, saved.id.toInt());
-        case WaitingRemoval():
-          await api.send('DELETE', '$path/${change.entry}', language: language, read: readNothing, isPersonal: true);
+        case WaitingDish():
+          final body = {...change.what.named, 'eaten': change.share, 'eaten_on': change.day, 'meal': change.meal.wire};
+          final saved = await api.send('POST', '$path/dishes', language: language, read: SavedDto.read, body: body, isPersonal: true, once: change.key);
+          if (ref.mounted) _onSaved(change, saved.id.toInt());
+        case WaitingRemoval(:final isDish, :final entry):
+          await api.send('DELETE', isDish ? '$path/dishes/$entry' : '$path/$entry', language: language, read: readNothing, isPersonal: true);
           if (ref.mounted) _put(change, change.sent());
       }
     } on ApiError catch (error) {
@@ -132,10 +136,10 @@ class WaitingKeeper extends AsyncNotifier<List<Waiting>> {
     return ref.mounted;
   }
 
-  void _onSaved(WaitingMeal meal, int entry) {
+  void _onSaved(WaitingEntry meal, int entry) {
     if (_changes.any((change) => change.key == meal.key)) return _put(meal, meal.sentAs(entry));
     // it was taken away again while it was on its way
-    _keep([..._changes, WaitingRemoval(key: madeUpName(), person: meal.person, day: meal.day, name: meal.name, entry: entry)]);
+    _keep([..._changes, WaitingRemoval(key: madeUpName(), person: meal.person, day: meal.day, name: meal.name, entry: entry, isDish: meal is WaitingDish)]);
   }
 
   bool _onFailed(Waiting change, ApiError error) {

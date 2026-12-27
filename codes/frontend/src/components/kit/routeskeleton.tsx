@@ -20,12 +20,19 @@ export function ConditionBones() {
   );
 }
 
-/** pages/Recipe.tsx: the breadcrumb, the opening band, the video beside its note. */
+/** pages/Recipe.tsx: the breadcrumb, the opening band, how it suits beside one serving, the video beside its note. */
 function RecipeBones() {
   return (
     <div className="grid gap-10">
       <TextBone className="h-4 w-56" />
       <BandBones />
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]">
+        <div className="grid gap-3">
+          <TextBone className="h-5 w-44" />
+          <div className="flex flex-wrap gap-2">{['w-32', 'w-40', 'w-28', 'w-36'].map((width) => <Bone key={width} className={cn('h-8 rounded-full', width)} />)}</div>
+        </div>
+        <Bone className="h-56 w-full rounded-xl" />
+      </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-8">
         <Bone className="aspect-video w-full rounded-xl" />
         <div className="order-first grid content-start gap-3 lg:order-none lg:pt-2">

@@ -1,6 +1,7 @@
 //! Family sharing and the account export over HTTP.
 use crate::app::dtos::account::PersonDto;
-use crate::app::dtos::meal::MealEntryDto;
+use crate::app::dtos::kitchen::KeptDishDto;
+use crate::app::dtos::meal::{DishMealDto, MealEntryDto};
 use crate::app::enums::{Kinship, MealTime};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -41,6 +42,15 @@ pub struct ExportMealDto {
     pub entry: MealEntryDto,
 }
 
+/// One dish that was eaten in the export, with its day.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct ExportDishMealDto {
+    pub profile_id: i32,
+    pub eaten_on: String,
+    pub dish: DishMealDto,
+}
+
 /// Everything the account holds about its own people, to download (tier: data_export).
 #[derive(Debug, Serialize, TS)]
 #[ts(export)]
@@ -49,4 +59,7 @@ pub struct ExportDto {
     pub email: String,
     pub profiles: Vec<PersonDto>,
     pub meals: Vec<ExportMealDto>,
+    pub dish_meals: Vec<ExportDishMealDto>,
+    /// own dishes
+    pub dishes: Vec<KeptDishDto>,
 }

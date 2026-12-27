@@ -15,7 +15,8 @@ import 'package:pathya/shared/digits.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/preferences.dart';
 
-/// One ingredient of the dish: its picture and name, in which form it was weighed, its weight (oil also by the spoon), the calories it brings.
+/// One ingredient of the dish: its picture and name, in which form it was weighed, its weight (by the spoon, the cup or the piece where
+/// one is known), the calories it brings.
 class PartRow extends ConsumerWidget {
   const PartRow({
     required this.part,
@@ -99,11 +100,11 @@ class PartRow extends ConsumerWidget {
               _Energy(counted: counted, color: color),
             ],
           ),
-          if (counted != null && counted.spoons.isNotEmpty)
+          if (counted != null && counted.measures.isNotEmpty)
             Picks(
               options: {
-                for (final held in counted.spoons)
-                  held.grams: '${digits('1', isBangla: look.language.isBangla)} ${translate('maker.spoons.${held.spoon.wire}')}',
+                for (final held in counted.measures)
+                  if (held.measure != Measure.unknown) held.grams: translate('maker.measures.${held.measure.wire}', {'n': 1}),
               },
               chosen: {part.grams},
               onPressed: (grams) => onChanged(part.weighed(grams.toInt())),

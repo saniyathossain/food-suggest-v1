@@ -1,12 +1,14 @@
 // Make a recipe: ingredients from the catalogue with their weights, and what they come to for one serving. The server counts
-// (POST /recipes/figures) and keeps nothing; the dish itself stays in this browser (lib/dishes.ts).
+// (POST /recipes/figures); the dish itself is kept in the account, or in this browser for somebody who is not signed in (lib/dishes.ts).
 import { useEffect } from 'react';
 import { CookingPot, ListChecks, Pencil, Plus, Trash } from '@/components/icons/page';
 import { Crumbs } from '@/components/journey/Crumbs';
+import { EatKey } from '@/components/eat/EatKey';
 import { Counter } from '@/components/kit/counter';
 import { Heading } from '@/components/kit/heading';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageHead } from '@/components/kit/pagehead';
+import { toast } from '@/components/kit/toast';
 import { AddPart } from '@/components/maker/AddPart';
 import { colorOf } from '@/components/maker/colors';
 import { DishFacts } from '@/components/maker/DishFacts';
@@ -20,6 +22,7 @@ import { endpoints, useResource } from '@/lib/api';
 import { confirmDialog } from '@/lib/confirm';
 import { MOST_PARTS, MOST_SERVINGS, startGrams, useDishes, type Dish, type Part } from '@/lib/dishes';
 import { useI18n } from '@/lib/i18n';
+import { whyRefused } from '@/lib/refusal';
 import type { DishFigures, FoodSearch } from '@/lib/types';
 
 type Change = (next: Partial<Dish>) => void;
@@ -84,7 +87,8 @@ function Parts({ dish, change, figures }: { dish: Dish; change: Change; figures:
 export default function RecipeMaker() {
   const { translate } = useI18n();
   const kitchen = useDishes();
-  const { dish, shelf, change, remove, startNew } = kitchen;
+  const { dish, shelf, change, remove, startNew, isSignedIn, isHereOnly } = kitchen;
+  const isInAccount = isSignedIn && (dish.owedTo !== undefined || !isHereOnly(dish.id));
   const { figures, failed, again } = useFigures(dish);
   const kcal = figures?.each.kcal == null ? null : Math.round(figures.each.kcal);
   useEffect(() => {
@@ -97,7 +101,7 @@ export default function RecipeMaker() {
   const onDelete = async () => {
     const name = dish.name.trim() || translate('maker.unnamed');
     const agreed = await confirmDialog({ title: translate('maker.deleteAsk', { name }), body: translate('maker.deleteBody'), action: translate('maker.delete'), tone: 'danger' });
-    if (agreed) remove(dish.id);
+    if (agreed) await remove(dish.id).catch((error: unknown) => toast(whyRefused(error, translate), 'bad'));
   };
   return (
     <main className="page grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -105,7 +109,7 @@ export default function RecipeMaker() {
         <Crumbs trail={[{ href: '/recipes', label: translate('nav.recipes') }]} here={translate('maker.title')} />
         <PageHead icon={CookingPot} title={translate('maker.title')} lead={translate('maker.lead')} color="var(--mango)" />
       </div>
-      {shelf.some((item) => item.id !== dish.id) && <DishShelf {...kitchen} />}
+      {shelf.some((item) => item.id !== dish.id || (isSignedIn && !isInAccount)) && <DishShelf {...kitchen} />}
       <div className="maker">
         <section className="surface maker-pot">
           <Naming dish={dish} change={change} />
@@ -119,10 +123,11 @@ export default function RecipeMaker() {
           {shelf.includes(dish) && (
             <div className="grid gap-3">
               <div className="flex flex-wrap gap-2">
+                {dish.parts.length > 0 && <EatKey title={dish.name.trim() || translate('maker.unnamed')} eaten={{ name: dish.name.trim() || translate('maker.unnamed'), dish: { servings: dish.servings, parts: dish.parts } }} />}
                 <Button variant="outline" icon={Plus} onClick={onFresh}>{translate('maker.fresh')}</Button>
                 <Button variant="outline" icon={Trash} onClick={onDelete}>{translate('maker.delete')}</Button>
               </div>
-              <p className="text-footnote text-muted-foreground">{translate('maker.kept')}</p>
+              <p className="text-footnote text-muted-foreground">{translate(isInAccount ? 'maker.keptInAccount' : 'maker.kept')}</p>
             </div>
           )}
         </section>

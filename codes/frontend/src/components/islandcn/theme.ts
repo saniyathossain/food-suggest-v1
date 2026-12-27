@@ -9,8 +9,8 @@
 
 import { continuousRectPath, islandMetrics } from "@/lib/island/index";
 
-/** System font first, so each platform gets its own UI font; Inter or Geist elsewhere. */
-export const islandFont = '-apple-system, BlinkMacSystemFont, "Inter", "Geist", system-ui, sans-serif';
+/** The faces of the whole app (styles/tokens.css). */
+export const islandFont = 'var(--font-sans)';
 
 /** For commands and paths in the agent preset. */
 export const islandMono = 'ui-monospace, "Geist Mono", "JetBrains Mono", Menlo, Consolas, monospace';

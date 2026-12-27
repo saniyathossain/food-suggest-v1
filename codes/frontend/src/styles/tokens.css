@@ -299,15 +299,15 @@ html[data-strained] {
 
   /* Allo for words, Allo Display from the title sizes up, Potro Sans Bangla for Bangla (styles/fonts.css). Rank comes from size and
      colour first; weights stop at 600. */
-  --font-bangla: 'Potro Sans Bangla', 'Noto Sans Bengali', 'Kohinoor Bangla', 'Nirmala UI';
-  --font-sans: 'Allo', 'Allo Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, 'Noto Sans Bengali', 'Kohinoor Bangla', 'Nirmala UI', sans-serif;
+  --font-sans: 'Allo', 'Potro Sans Bangla', 'Allo Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, 'Noto Sans Bengali', 'Kohinoor Bangla', 'Nirmala UI', sans-serif;
   --font-display: 'Allo Display', 'Allo Display Fallback', var(--font-sans);
   --font-rounded: var(--font-display);
   --font-weight-medium: 500;
   --font-weight-semibold: 500;
   --font-weight-bold: 600;
   --font-weight-extrabold: 600;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* only for code that is pasted or read as code (CSV, JSON, a request): everything else is Allo */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Potro Sans Bangla', monospace;
 
   /* the scale: ten sizes, each with its own leading */
   --text-caption: 13px;

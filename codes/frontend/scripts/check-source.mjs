@@ -12,6 +12,7 @@ const RULES = [
   [/['"`]\s*javascript:/i, 'script address (XSS): use an event handler'],
   [/(^|[^\w.])eval\(|new Function\(|set(Timeout|Interval)\(\s*['"`]/, 'running text as code is forbidden'],
   [/\{[^}=]*\bt\b[^}=]*\} = useI18n\(\)|\buseT\(|(^|[^\w.$])t\(['"`]|import \{[^}]*\bt\b[^}]*\} from '@\/lib\/i18n'/, "words: `translate('key')` from useI18n() or lib/i18n, never `t`"],
+  [/font-?family:\s*['"`](?!var\()/i, 'a font by name: the two faces of the app are in styles/tokens.css, use var(--font-sans) or var(--font-display)'],
   [/<script(?![^>]*\ssrc=)[^>]*>|\son(click|load|error|submit)="/i, 'inline script: the CSP blocks it'],
 ];
 

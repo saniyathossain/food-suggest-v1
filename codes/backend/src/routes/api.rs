@@ -1,4 +1,4 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, devices, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, kitchen, library, links, me, meals, modes, ops, options, pairs, phone_app, places, plan, staff, time_methods, trap, treat_day};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, devices, dishes, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, kitchen, library, links, me, meals, modes, ops, options, pairs, phone_app, places, plan, staff, time_methods, trap, treat_day};
 use crate::app::exceptions::AppError;
 use crate::app::http::middleware::{require_admin, sanitize_file, shut_out, unchanged};
 use crate::bootstrap::AppState;
@@ -47,6 +47,8 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/kitchen", get(kitchen::admin_list))
         .route("/kitchen/moods/{id}", patch(kitchen::switch_mood))
         .route("/kitchen/patterns/{id}", patch(kitchen::switch_pattern))
+        .route("/kitchen/measures", get(kitchen::measures))
+        .route("/kitchen/measures/{id}", patch(kitchen::save_measure))
         .route("/treats", get(treat_day::list).post(treat_day::add))
         .route("/treats/{id}", patch(treat_day::update).delete(treat_day::remove))
         .route("/menu-dishes/{id}", patch(fast_menu::reorder).delete(fast_menu::remove))
@@ -146,7 +148,11 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/me/profiles/{id}/medicines/{row}", patch(me::stop_medicine))
         .route("/me/profiles/{id}/meals", get(meals::day).post(meals::add))
         .route("/me/profiles/{id}/meals/range", get(meals::range))
+        .route("/me/profiles/{id}/meals/dishes", post(dishes::eat))
+        .route("/me/profiles/{id}/meals/dishes/{entry}", delete(dishes::forget))
         .route("/me/profiles/{id}/meals/{entry}", delete(meals::remove))
+        .route("/me/dishes", get(dishes::list))
+        .route("/me/dishes/{key}", put(dishes::keep).delete(dishes::remove))
         .route("/me/profiles/{id}/report/weekly", get(insights::weekly))
         .route("/me/profiles/{id}/shares", get(family::recipients).post(family::share))
         .route("/me/profiles/{id}/shares/{user}", delete(family::unshare))
@@ -228,6 +234,11 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("POST", "/api/v1/me/profiles/{id}/meals", "session", "log a food: slug, variant, grams, meal, date (tier: meal_log)"),
     ("GET", "/api/v1/me/profiles/{id}/meals/range", "session", "per-day totals and limits passed: ?from= &to= (tier: meal_log + charts_pack)"),
     ("DELETE", "/api/v1/me/profiles/{id}/meals/{entry}", "session", "remove a logged food"),
+    ("POST", "/api/v1/me/profiles/{id}/meals/dishes", "session", "log a dish: one of our recipes, or name and parts; servings eaten, meal, date (tier: meal_log)"),
+    ("DELETE", "/api/v1/me/profiles/{id}/meals/dishes/{entry}", "session", "remove a logged dish"),
+    ("GET", "/api/v1/me/dishes", "session", "own dishes kept in the account, and how many the tier keeps"),
+    ("PUT", "/api/v1/me/dishes/{key}", "session", "keep or change a dish under the client's own key (tier: dishes)"),
+    ("DELETE", "/api/v1/me/dishes/{key}", "session", "delete a dish; one that is gone is no error"),
     ("GET", "/api/v1/me/profiles/{id}/report/weekly", "session", "seven days of the log: average vs reference, days over, heaviest foods: ?to= (tier: weekly_report)"),
     ("GET", "/api/v1/me/profiles/{id}/shares", "session", "accounts a profile is shared with"),
     ("POST", "/api/v1/me/profiles/{id}/shares", "session", "share a profile (read only) by account email (tier: family_sharing)"),
@@ -284,6 +295,8 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/api/v1/admin/kitchen", "editor", "the moods and ways of cooking a dish is put together from"),
     ("PATCH", "/api/v1/admin/kitchen/moods/{id}", "editor", "switch a mood on or off"),
     ("PATCH", "/api/v1/admin/kitchen/patterns/{id}", "editor", "switch a way of cooking on or off"),
+    ("GET", "/api/v1/admin/kitchen/measures", "reviewer", "what a spoon, a cup or a piece weighs, drafts too"),
+    ("PATCH", "/api/v1/admin/kitchen/measures/{id}", "reviewer", "a measure's grams, and marking it checked; only then it is shown"),
     ("GET", "/api/v1/admin/treats", "editor", "the favourites of the treat day, the conditions without a rule for each, and who would be left with nothing"),
     ("POST", "/api/v1/admin/treats", "editor", "add a favourite: food, judged_as, is_main, allergens, beside, swap"),
     ("PATCH", "/api/v1/admin/treats/{id}", "editor", "switch a favourite on or off, or give it a new place"),

@@ -42,7 +42,8 @@ class WaterPane extends ConsumerWidget {
             children: [
               if (count < waterGoal)
                 WordKey(words: translate('front.addGlass'), glyph: Glyphs.add, kind: KeyKind.soft, onPressed: () => keeper.keep(glasses.counted(count + 1))),
-              if (count > 0) WordKey(words: translate('front.takeBack'), kind: KeyKind.soft, onPressed: () => keeper.keep(glasses.counted(count - 1))),
+              if (count > 0)
+                WordKey(words: translate('front.takeBack'), glyph: Glyphs.minus, kind: KeyKind.soft, onPressed: () => keeper.keep(glasses.counted(count - 1))),
             ],
           ),
           if (hasPast) _Week(week: waterWeek(glasses.water, glasses.day)),

@@ -23,6 +23,7 @@ import { FastMenus } from '@/components/admin/FastMenus';
 import { FastSeasons } from '@/components/admin/FastSeasons';
 import { TimeMethods } from '@/components/admin/TimeMethods';
 import { DishIdeas } from '@/components/admin/DishIdeas';
+import { Measures } from '@/components/admin/Measures';
 import { DietModes } from '@/components/admin/DietModes';
 import { Gateways } from '@/components/admin/Gateways';
 import { PhoneApp } from '@/components/admin/PhoneApp';
@@ -228,7 +229,7 @@ function ConditionsTable({ conditions, rules }: { conditions: AdminState['snapsh
         </a>
       ),
     },
-    { key: 'slug', label: 'Slug', hideBelow: 'md', sort: (first, second) => first.slug.localeCompare(second.slug), text: (row) => row.slug, cell: (row) => <span className="font-mono text-footnote text-muted-foreground">{row.slug}</span> },
+    { key: 'slug', label: 'Slug', hideBelow: 'md', sort: (first, second) => first.slug.localeCompare(second.slug), text: (row) => row.slug, cell: (row) => <span className="text-footnote text-muted-foreground">{row.slug}</span> },
     { key: 'status', label: translate('admin.modeStatus'), sort: (first, second) => Number(first.active) - Number(second.active), text: (row) => (row.active ? 'on' : 'off'), cell: (row) => <span className={row.active ? 'rounded-full bg-success-soft px-2.5 py-0.5 text-caption font-bold text-recommended-ink' : 'rounded-full bg-warning-soft px-2.5 py-0.5 text-caption font-bold text-limit-ink'}>{row.active ? translate('admin.on') : translate('admin.draft')}</span> },
     { key: 'reviewed', label: translate('admin.reviewedOn'), hideBelow: 'sm', sort: (first, second) => (first.reviewed_on ?? '').localeCompare(second.reviewed_on ?? ''), text: (row) => row.reviewed_on ?? '', cell: (row) => <span className="text-footnote text-muted-foreground">{row.reviewed_on ?? '—'}</span> },
     { key: 'rules', label: translate('admin.foodsTable.rules'), align: 'end', sort: (first, second) => (counts.get(first.id) ?? 0) - (counts.get(second.id) ?? 0), text: (row) => counts.get(row.id) ?? 0, cell: (row) => num(counts.get(row.id) ?? 0) },
@@ -358,6 +359,7 @@ export default function Admin() {
           <>
             <ContentTable admin={admin} kind="recipes" />
             <DishIdeas admin={admin} />
+            <Measures admin={admin} />
           </>
         )}
         {section?.key === 'posts' && <ContentTable admin={admin} kind="posts" />}

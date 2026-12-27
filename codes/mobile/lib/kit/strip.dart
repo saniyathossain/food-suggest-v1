@@ -47,10 +47,7 @@ class StripPick extends StatelessWidget {
               spacing: 7,
               children: [
                 if (glyph != null) Glyph(glyph!, size: 18, color: isOn ? palette.primary : palette.mutedForeground, growsWithText: true),
-                Text(
-                  words,
-                  style: look.small.copyWith(color: palette.foreground, fontWeight: isOn ? look.strong.fontWeight : null),
-                ),
+                Text(words, style: look.small.copyWith(color: palette.foreground).weighing(isOn ? 600 : 450)),
               ],
             ),
           ),

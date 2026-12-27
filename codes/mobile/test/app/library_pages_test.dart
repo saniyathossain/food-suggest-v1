@@ -135,6 +135,7 @@ void main() {
       await app.press(app.words('video.openOn'));
       expect(opener.asked, [Uri.parse(recipe.videoUrl!)]);
       expect(app.words('app.video.failed'), can ? findsNothing : findsOneWidget);
+      await app.reach(find.text(recipe.ingredients.first.item));
       await app.press(find.text(recipe.ingredients.first.item));
       expect(app.words('recipes.ticked', {'n': 1, 'm': recipe.ingredients.length}), findsOneWidget);
       await app.close();

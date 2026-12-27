@@ -4,6 +4,7 @@ import 'package:pathya/app/food_tile.dart';
 import 'package:pathya/app/meals/add_food_page.dart';
 import 'package:pathya/app/meals/day_sums.dart';
 import 'package:pathya/app/meals/meal_pane.dart';
+import 'package:pathya/app/meals/week_rail.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/said.dart';
 import 'package:pathya/app/sub_page.dart';
@@ -27,6 +28,7 @@ import 'package:pathya/state/clock.dart';
 import 'package:pathya/state/meal_log.dart';
 import 'package:pathya/state/mine.dart';
 import 'package:pathya/state/preferences.dart';
+import 'package:pathya/state/session.dart';
 import 'package:pathya/state/shelf.dart';
 import 'package:pathya/state/waiting.dart';
 
@@ -58,11 +60,14 @@ class _MealsPageState extends ConsumerState<MealsPage> {
     final day = shifted(ref.watch(todayProvider), _shift);
     final asked = (person: _person, day: day);
     final found = ref.watch(dayLogProvider(asked));
+    final hasWeek = ref.watch(sessionProvider.select((session) => session?.has(FeatureKey.chartsPack) ?? false));
     final people = ref.watch(peopleProvider).shown ?? const <PersonDto>[];
     return SubPage(
       screen: AppScreen.log,
       title: translate('planner.title'),
-      onRefresh: () => ref.read(shelfProvider).afresh(() => ref.refresh(dayLogProvider(asked).future)),
+      onRefresh: () => ref
+          .read(shelfProvider)
+          .afresh(() => Future.wait([ref.refresh(dayLogProvider(asked).future), if (hasWeek) ref.refresh(weeksProvider(_person).future)])),
       slivers: [
         SliverList.list(
           children: [
@@ -76,6 +81,7 @@ class _MealsPageState extends ConsumerState<MealsPage> {
                 ),
               ),
             _DayBar(day: day, shift: _shift, onShifted: _go),
+            if (hasWeek) WeekRail(person: _person, shift: _shift, onShifted: _go),
           ],
         ),
         switch (found) {
@@ -125,6 +131,7 @@ class _MealsPageState extends ConsumerState<MealsPage> {
           padding: const EdgeInsets.symmetric(horizontal: Space.lg),
           child: WordKey(
             words: translate(isFast ? 'planner.notFasting' : 'planner.alsoFasting'),
+            glyph: Glyphs.meals,
             kind: KeyKind.soft,
             onPressed: () => setState(() => _wantsAll = true),
           ),

@@ -108,6 +108,7 @@ class _Question extends ConsumerWidget {
     };
     return Pane(
       title: translate('idea.mood'),
+      glyph: Glyphs.idea,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.sm,

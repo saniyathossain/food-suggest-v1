@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/kit/ask_sheet.dart';
+import 'package:pathya/state/dishes.dart';
 import 'package:pathya/state/preferences.dart';
 import 'package:pathya/state/session.dart';
 import 'package:pathya/state/waiting.dart';
@@ -8,7 +9,7 @@ import 'package:pathya/state/waiting.dart';
 /// Signs out once somebody is sure of it, and says before that what would be lost.
 Future<void> askToLeave(BuildContext context, WidgetRef ref) async {
   final translate = ref.read(translateProvider);
-  final unsent = ref.read(unsentProvider);
+  final unsent = ref.read(unsentProvider) + ref.read(dishesProvider).unsent;
   final isSure = await askFirst(
     context,
     title: '${translate('auth.signOut')}?',

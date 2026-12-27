@@ -70,6 +70,8 @@ class TimerKeeper extends Notifier<List<CookTimer>> {
     if (ref.mounted) ref.invalidate(mayRingProvider);
   }
 
+  void layAgain() => state = [...state];
+
   void pause(int place) => _change(place, (timer) => timer.pausedAt(DateTime.now()));
 
   void resume(int place) => _change(place, (timer) => timer.resumedAt(DateTime.now()));
@@ -104,6 +106,7 @@ final timerRingerProvider = Provider<void>((ref) {
             (
               id: timer.place,
               at: until,
+              isDaily: false,
               title: translate('cook.bell'),
               body: timer.step == null ? length(timer.total) : translate('cook.stepName', {'n': timer.step! + 1}),
             ),

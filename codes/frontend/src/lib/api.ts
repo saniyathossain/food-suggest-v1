@@ -76,8 +76,9 @@ export function prefetch(url: string): void {
   void getJson(url).catch(() => undefined);
 }
 
-export async function send<Body>(url: string, method: string, body?: unknown, token?: string): Promise<Body> {
-  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+/** `once` names this one wish: sent again after a lost answer, it is not done twice. */
+export async function send<Body>(url: string, method: string, body?: unknown, token?: string, once?: string): Promise<Body> {
+  const headers: Record<string, string> = { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(once ? { 'Idempotency-Key': once } : {}) };
   const answer = await request<Body>(url, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   if (method !== 'GET') written(url);
   return answer;
@@ -97,8 +98,8 @@ function written(url: string): void {
   }
 }
 
-/** A meal changes the days and their sums, not the plan: what was read stays on show while it is asked for again. */
-const isMeal = (url: string): boolean => /\/meals(\/|$)/.test(url);
+/** A meal or a kept dish changes the days, their sums and the shelf, not the plan: what was read stays on show while it is asked for again. */
+const isMeal = (url: string): boolean => /\/(meals|dishes)(\/|\?|$)/.test(url);
 
 function dropOwn(isMealOnly: boolean): void {
   age += 1;
@@ -224,6 +225,9 @@ export const endpoints = {
   moods: (lang: string) => `/api/v1/kitchen/moods?lang=${lang}`,
   idea: (lang: string) => `/api/v1/kitchen/idea?lang=${lang}`,
   dishFigures: (lang: string) => `/api/v1/recipes/figures?lang=${lang}`,
+  myDishes: (lang: string) => `/api/v1/me/dishes?lang=${lang}`,
+  myDish: (key: string, lang: string) => `/api/v1/me/dishes/${encodeURIComponent(key)}?lang=${lang}`,
+  dishMeals: (profile: number) => `/api/v1/me/profiles/${profile}/meals/dishes`,
   searchIndex: (lang: string) => `/api/v1/search-index?lang=${lang}`,
   tiers: (lang: string) => `/api/v1/tiers?lang=${lang}`,
   gateways: (lang: string) => `/api/v1/billing/gateways?lang=${lang}`,

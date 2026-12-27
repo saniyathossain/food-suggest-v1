@@ -1,6 +1,8 @@
 // Language and theme, the two choices every page offers (top bar on a wide screen, the menu sheet on a phone). Both switch with a
 // view transition (lib/switching): the theme grows from the pressed control, the language crossfades.
+import type { ReactNode } from 'react';
 import { Monitor, Moon, Sun } from '@/components/icons';
+import { BanglaWord } from '@/components/kit/bangla';
 import { LiquidPill, useLiquid } from '@/components/kit/liquid';
 import { useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
@@ -16,9 +18,9 @@ const THEMES: { value: ThemeMode; Glyph: typeof Sun }[] = [
   { value: 'dark', Glyph: Moon },
 ];
 
-const LANGS: { value: Lang; label: string; name: string }[] = [
+const LANGS: { value: Lang; label: ReactNode; name: string }[] = [
   { value: 'en', label: 'EN', name: 'English' },
-  { value: 'bn', label: 'বাং', name: 'বাংলা' },
+  { value: 'bn', label: <BanglaWord />, name: 'বাংলা' },
 ];
 
 const compact = 'key press grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-footnote font-bold';
@@ -64,7 +66,7 @@ export function Preferences({ className }: { className?: string | undefined }) {
       <div ref={tongue.host} data-liquid className="seg seg-sm liquid-host" role="group" aria-label={translate('prefs.language')}>
         <LiquidPill pill={tongue.pill} />
         {LANGS.map((option) => (
-          <button key={option.value} type="button" lang={option.value} aria-pressed={option.value === lang} title={option.name} onClick={() => option.value !== lang && void switching().then((module) => module.switchLang(option.value))}>
+          <button key={option.value} type="button" lang={option.value} aria-pressed={option.value === lang} aria-label={option.name} title={option.name} onClick={() => option.value !== lang && void switching().then((module) => module.switchLang(option.value))}>
             {option.label}
           </button>
         ))}

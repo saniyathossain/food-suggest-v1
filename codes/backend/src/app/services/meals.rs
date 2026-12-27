@@ -7,8 +7,9 @@ use crate::app::dtos::catalog::NutrientsDto;
 use crate::app::dtos::meal::{DayLogDto, DaySummaryDto, MealEntryDto, MealRangeDto, MealTotalDto, MeterDto, OverDaysDto, ReferenceDto, WeekFoodDto, WeeklyReportDto};
 use crate::app::dtos::share::ExportMealDto;
 use crate::app::enums::{MealTime, MeterKey, MeterKind};
-use crate::app::models::{food, food_variant, meal_log};
+use crate::app::models::{food, food_variant, meal_dish, meal_log};
 use crate::app::repositories::CatalogSnapshot;
+use crate::app::services::dishes::{self, EatenDish};
 use crate::app::services::CatalogIndex;
 use std::collections::{BTreeMap, HashMap};
 
@@ -33,11 +34,15 @@ const SPECS: [Spec; 9] = [
     Spec { key: MeterKey::Potassium, kind: MeterKind::Goal, unit: "mg", target: 3500.0, read: |item| item.potassium_mg },
 ];
 
+/// How many foods the week names.
+const MOST_HEAVIEST: usize = 5;
+
 const NOTE_EN: &str = "Measured against a typical adult's day (WHO and EU reference values). General guidance, not personal advice: your own needs differ.";
 const NOTE_BN: &str = "একজন সাধারণ প্রাপ্তবয়স্কের দিনের মাপে (WHO ও EU রেফারেন্স)। সাধারণ নির্দেশনা, ব্যক্তিগত পরামর্শ নয়: আপনার নিজের প্রয়োজন আলাদা হতে পারে।";
 
+/// The sum of nothing is -0.0; adding 0.0 takes the sign away.
 fn tenth(value: f32) -> f32 {
-    (value * 10.0).round() / 10.0
+    (value * 10.0).round() / 10.0 + 0.0
 }
 
 /// The dataset's figures for a food in the form logged: the named variant of this food, else its usual (default) form.
@@ -167,15 +172,34 @@ fn entry(index: &CatalogIndex<'_>, item: &Resolved<'_>) -> MealEntryDto {
     }
 }
 
+/// What one line of the log brought, a food or a dish.
+struct Line<'a> {
+    day: &'a str,
+    meal: MealTime,
+    nutrients: &'a NutrientsDto,
+}
+
+fn lines<'a>(foods: &'a [Resolved<'a>], dishes: &'a [EatenDish<'a>]) -> Vec<Line<'a>> {
+    let foods = foods.iter().map(|item| Line { day: &item.log.eaten_on, meal: item.log.meal, nutrients: &item.nutrients });
+    let dishes = dishes.iter().map(|item| Line { day: &item.row.eaten_on, meal: item.row.meal, nutrients: &item.nutrients });
+    foods.chain(dishes).collect()
+}
+
+fn count(number: usize) -> u32 {
+    u32::try_from(number).unwrap_or(u32::MAX)
+}
+
 /// One day: its entries, per-meal calories, totals and the meters.
-pub fn day(index: &CatalogIndex<'_>, profile_id: i32, date: &str, logs: &[meal_log::Model]) -> DayLogDto {
+pub fn day(index: &CatalogIndex<'_>, profile_id: i32, date: &str, logs: &[meal_log::Model], dishes: &[meal_dish::Model]) -> DayLogDto {
     let resolved = resolve(index.snapshot, logs);
-    let totals = sum(&resolved.iter().map(|item| &item.nutrients).collect::<Vec<_>>());
+    let eaten = dishes::eaten(index, dishes);
+    let lines = lines(&resolved, &eaten);
+    let totals = sum(&lines.iter().map(|line| line.nutrients).collect::<Vec<_>>());
     let meals = MealTime::ALL
         .into_iter()
         .map(|meal| {
-            let own: Vec<&Resolved<'_>> = resolved.iter().filter(|item| item.log.meal == meal).collect();
-            MealTotalDto { meal, entries: u32::try_from(own.len()).unwrap_or(u32::MAX), kcal: tenth(own.iter().filter_map(|item| item.nutrients.kcal).sum()) }
+            let own: Vec<&Line<'_>> = lines.iter().filter(|line| line.meal == meal).collect();
+            MealTotalDto { meal, entries: count(own.len()), kcal: tenth(own.iter().filter_map(|line| line.nutrients.kcal).sum()) }
         })
         .collect();
     DayLogDto {
@@ -183,26 +207,28 @@ pub fn day(index: &CatalogIndex<'_>, profile_id: i32, date: &str, logs: &[meal_l
         profile_id,
         meals,
         meters: meters(&totals),
-        unreported: u32::try_from(resolved.iter().filter(|item| item.nutrients.kcal.is_none()).count()).unwrap_or(u32::MAX),
+        unreported: count(lines.iter().filter(|line| line.nutrients.kcal.is_none()).count()),
         entries: resolved.iter().map(|item| entry(index, item)).collect(),
+        dishes: eaten.iter().map(|item| dishes::meal(index, item)).collect(),
         totals,
         note: note(index),
     }
 }
 
 /// Days that have entries in a range, oldest first, each with its totals and the limits it passed; and what they are measured against.
-pub fn range(snapshot: &CatalogSnapshot, from: &str, to: &str, logs: &[meal_log::Model]) -> MealRangeDto {
-    let resolved = resolve(snapshot, logs);
-    let mut by_day: BTreeMap<&str, Vec<&Resolved<'_>>> = BTreeMap::new();
-    for item in &resolved {
-        by_day.entry(item.log.eaten_on.as_str()).or_default().push(item);
+pub fn range(index: &CatalogIndex<'_>, from: &str, to: &str, logs: &[meal_log::Model], dishes: &[meal_dish::Model]) -> MealRangeDto {
+    let resolved = resolve(index.snapshot, logs);
+    let eaten = dishes::eaten(index, dishes);
+    let mut by_day: BTreeMap<&str, Vec<&NutrientsDto>> = BTreeMap::new();
+    for line in lines(&resolved, &eaten) {
+        by_day.entry(line.day).or_default().push(line.nutrients);
     }
     let days = by_day
         .into_iter()
         .map(|(date, items)| {
-            let totals = sum(&items.iter().map(|item| &item.nutrients).collect::<Vec<_>>());
+            let totals = sum(&items);
             let over = meters(&totals).into_iter().filter(|meter| meter.over).map(|meter| meter.key).collect();
-            DaySummaryDto { date: date.to_owned(), entries: u32::try_from(items.len()).unwrap_or(u32::MAX), totals, over }
+            DaySummaryDto { date: date.to_owned(), entries: count(items.len()), totals, over }
         })
         .collect();
     MealRangeDto { from: from.to_owned(), to: to.to_owned(), days, references: references() }
@@ -212,9 +238,27 @@ pub fn note(index: &CatalogIndex<'_>) -> String {
     if index.locale == crate::app::enums::Locale::Bn { NOTE_BN } else { NOTE_EN }.to_owned()
 }
 
+/// The foods that brought most of the energy, those inside a dish counted with what was eaten of it.
+fn heaviest(index: &CatalogIndex<'_>, logs: &[meal_log::Model], dishes: &[meal_dish::Model]) -> Vec<WeekFoodDto> {
+    let resolved = resolve(index.snapshot, logs);
+    let eaten = dishes::eaten(index, dishes);
+    let foods = resolved.iter().map(|item| (item.food, f32::from(item.log.grams), item.nutrients.kcal.unwrap_or(0.0)));
+    let in_dishes = eaten.iter().flat_map(|dish| dish.parts.iter().map(|part| (part.food, f32::from(part.grams) * dish.part_of_pot, part.brings.kcal.unwrap_or(0.0) * dish.part_of_pot)));
+    let mut by_food: BTreeMap<&str, (&food::Model, f32, f32)> = BTreeMap::new();
+    for (food, grams, kcal) in foods.chain(in_dishes) {
+        let held = by_food.entry(food.slug.as_str()).or_insert((food, 0.0, 0.0));
+        held.1 += grams;
+        held.2 += kcal;
+    }
+    let mut top: Vec<WeekFoodDto> = by_food.into_values().map(|(food, grams, kcal)| WeekFoodDto { food: food.slug.clone(), name: index.text(&food.name), grams: dishes::whole(grams), kcal: tenth(kcal) }).collect();
+    top.sort_by(|left, right| right.kcal.total_cmp(&left.kcal).then_with(|| left.food.cmp(&right.food)));
+    top.truncate(MOST_HEAVIEST);
+    top
+}
+
 /// A week of the log: the average logged day against the reference, which limits how many days passed, the heaviest foods.
-pub fn week(index: &CatalogIndex<'_>, profile_id: i32, from: &str, to: &str, logs: &[meal_log::Model]) -> WeeklyReportDto {
-    let span = range(index.snapshot, from, to, logs);
+pub fn week(index: &CatalogIndex<'_>, profile_id: i32, from: &str, to: &str, logs: &[meal_log::Model], dishes: &[meal_dish::Model]) -> WeeklyReportDto {
+    let span = range(index, from, to, logs, dishes);
     let logged = span.days.len();
     let divisor = logged.max(1) as f32;
     let all: Vec<&NutrientsDto> = span.days.iter().map(|day| &day.totals).collect();
@@ -224,17 +268,7 @@ pub fn week(index: &CatalogIndex<'_>, profile_id: i32, from: &str, to: &str, log
         .filter(|spec| spec.kind == MeterKind::Limit)
         .map(|spec| OverDaysDto { key: spec.key, days: u32::try_from(span.days.iter().filter(|day| day.over.contains(&spec.key)).count()).unwrap_or(0) })
         .collect();
-    let resolved = resolve(index.snapshot, logs);
-    let mut heaviest: BTreeMap<&str, (i32, f32, String)> = BTreeMap::new();
-    for item in &resolved {
-        let slot = heaviest.entry(item.food.slug.as_str()).or_insert_with(|| (0, 0.0, index.text(&item.food.name)));
-        slot.0 += i32::from(item.log.grams);
-        slot.1 += item.nutrients.kcal.unwrap_or(0.0);
-    }
-    let mut top_foods: Vec<WeekFoodDto> = heaviest.into_iter().map(|(food, (grams, kcal, name))| WeekFoodDto { food: food.to_owned(), name, grams, kcal: tenth(kcal) }).collect();
-    top_foods.sort_by(|left, right| right.kcal.total_cmp(&left.kcal).then_with(|| left.food.cmp(&right.food)));
-    top_foods.truncate(5);
-    WeeklyReportDto { profile_id, from: from.to_owned(), to: to.to_owned(), logged_days: u32::try_from(logged).unwrap_or(0), average: meters(&average), days: span.days, over_days, top_foods, note: note(index) }
+    WeeklyReportDto { profile_id, from: from.to_owned(), to: to.to_owned(), logged_days: u32::try_from(logged).unwrap_or(0), average: meters(&average), days: span.days, over_days, top_foods: heaviest(index, logs, dishes), note: note(index) }
 }
 
 /// Every logged entry with its profile and day, for the data export.

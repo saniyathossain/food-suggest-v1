@@ -1,5 +1,6 @@
 //! The meal log over HTTP: entries, a day's totals against its limits, and a range of days for trend charts.
 use crate::app::dtos::catalog::NutrientsDto;
+use crate::app::dtos::kitchen::DishAskDto;
 use crate::app::enums::{MealTime, MeterKey, MeterKind};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -38,6 +39,41 @@ pub struct MealEntryDto {
     pub nutrients: NutrientsDto,
 }
 
+/// A dish that was eaten: one of our recipes (`recipe`), or somebody's own (`name` and `dish`).
+#[derive(Debug, Deserialize, TS)]
+#[ts(export)]
+pub struct DishMealInputDto {
+    /// the recipe's slug
+    #[ts(optional)]
+    pub recipe: Option<String>,
+    #[ts(optional)]
+    pub name: Option<String>,
+    #[ts(optional)]
+    pub dish: Option<DishAskDto>,
+    /// how many servings, a quarter to ten
+    pub eaten: f32,
+    /// YYYY-MM-DD; absent = today (Dhaka)
+    #[ts(optional)]
+    pub eaten_on: Option<String>,
+    pub meal: MealTime,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct DishMealDto {
+    pub id: i32,
+    pub meal: MealTime,
+    pub name: String,
+    /// the recipe's slug when it is one of ours
+    pub recipe: Option<String>,
+    pub image: Option<String>,
+    /// servings
+    pub eaten: f32,
+    /// what the eaten part weighs as it went into the pot, without the water
+    pub grams: i32,
+    pub nutrients: NutrientsDto,
+}
+
 /// One number of the day against its reference: a limit to stay under or a goal to reach.
 #[derive(Debug, Serialize, Clone, TS)]
 #[ts(export)]
@@ -67,6 +103,7 @@ pub struct DayLogDto {
     pub date: String,
     pub profile_id: i32,
     pub entries: Vec<MealEntryDto>,
+    pub dishes: Vec<DishMealDto>,
     pub meals: Vec<MealTotalDto>,
     pub totals: NutrientsDto,
     pub meters: Vec<MeterDto>,

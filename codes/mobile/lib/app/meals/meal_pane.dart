@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/food_tile.dart';
 import 'package:pathya/app/page_frame.dart';
+import 'package:pathya/domain/eaten.dart';
 import 'package:pathya/domain/waiting.dart';
 import 'package:pathya/domain/words.dart';
 import 'package:pathya/generated/dtos.dart';
@@ -95,11 +96,11 @@ class _FoodOfMeal extends ConsumerWidget {
         Expanded(
           child: MergeSemantics(
             child: FoodFacts(
-              food: (slug: food.food, name: food.name, image: food.image, cutout: null, group: ''),
+              food: (slug: food.food, name: food.name, image: food.image, cutout: null, group: food.isDish ? 'kitchen' : ''),
               children: [
                 Text(
                   [
-                    translate('app.meals.grams', {'n': food.grams}),
+                    if (food.share case final num share) translate(shareWord(share), {'n': share}) else translate('app.meals.grams', {'n': food.grams}),
                     if (food.kcal case final num kcal) _kcal(translate, look, kcal),
                   ].join(' · '),
                   style: quiet,

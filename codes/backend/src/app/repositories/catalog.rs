@@ -3,8 +3,7 @@ use crate::app::contracts::CacheStore;
 use crate::app::dtos::admin::{ConditionPatchDto, FoodCreateDto, FoodPatchDto, RuleUpsertDto};
 use crate::app::exceptions::AppError;
 use crate::app::models::{
-    audience_note, dish_food, dish_pattern, mood, treat_ask_first, treat_dish, condition, condition_detail, criteria_note, food_allergen, food_pair, country, diet_mode, diet_mode_caution, diet_mode_condition, diet_mode_dish, diet_mode_treat, district, fast_day, fast_day_note, fast_season, hijri_month, time_method, diet_mode_slot, diet_mode_tip, food, food_subcategory, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, tier, tier_feature, food_category, food_media, food_rule, food_variant, food_variant_rule, habit, link, meal_slot, source,
-    source_link, timing_rule,
+    audience_note, dish_food, dish_pattern, mood, treat_ask_first, treat_dish, condition, condition_detail, criteria_note, food_allergen, food_pair, country, diet_mode, diet_mode_caution, diet_mode_condition, diet_mode_dish, diet_mode_treat, district, fast_day, fast_day_note, fast_season, hijri_month, time_method, diet_mode_slot, diet_mode_tip, food, food_subcategory, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, tier, tier_feature, food_category, food_measure, food_media, food_rule, food_variant, food_variant_rule, habit, link, meal_slot, source, source_link, timing_rule,
 };
 use crate::app::support::cache::Held;
 use sea_orm::ActiveValue::{NotSet, Set};
@@ -98,12 +97,12 @@ impl CatalogRepository {
             fast_day_note::Entity::find().all(db),
             time_method::Entity::find().all(db),
         )?;
-        let (treat_dishes, treat_ask_first, moods, dish_foods, dish_patterns) = tokio::try_join!(
+        let (treat_dishes, treat_ask_first, moods, dish_foods, dish_patterns, food_measures) = tokio::try_join!(
             treat_dish::Entity::find().order_by_asc(treat_dish::Column::Sort).order_by_asc(treat_dish::Column::Id).all(db),
             treat_ask_first::Entity::find().order_by_asc(treat_ask_first::Column::Id).all(db),
-            mood::Entity::find().order_by_asc(mood::Column::Sort).all(db),
-            dish_food::Entity::find().all(db),
+            mood::Entity::find().order_by_asc(mood::Column::Sort).all(db), dish_food::Entity::find().all(db),
             dish_pattern::Entity::find().order_by_asc(dish_pattern::Column::Sort).all(db),
+            food_measure::Entity::find().order_by_asc(food_measure::Column::Id).all(db),
         )?;
         Ok(CatalogSnapshot {
             countries,
@@ -132,6 +131,7 @@ impl CatalogRepository {
             moods,
             dish_foods,
             dish_patterns,
+            food_measures,
             fast_seasons,
             districts,
             hijri_months,

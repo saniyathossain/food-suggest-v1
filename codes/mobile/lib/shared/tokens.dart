@@ -22,6 +22,7 @@ abstract final class Pace {
   static const quick = Duration(milliseconds: 150);
   static const base = Duration(milliseconds: 240);
   static const page = Duration(milliseconds: 320);
+  static const dock = Duration(milliseconds: 460);
   static const light = Duration(milliseconds: 1900);
 }
 

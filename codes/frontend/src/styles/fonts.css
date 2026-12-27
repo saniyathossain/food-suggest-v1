@@ -37,8 +37,8 @@
   line-gap-override: 0%;
   unicode-range: U+0020-007E, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2212;
 }
-/* Bengali signs only (unicode-range), and named only on a page in Bangla (base.css): the one Bangla word on an English page wears the
-   device's own face, so an English visit never fetches these files. */
+/* Bengali signs only (unicode-range), so a page without a Bangla word never fetches these files. The word on the language button is a
+   drawing of this face (components/kit/bangla.tsx) for the same reason. */
 @font-face {
   font-family: 'Potro Sans Bangla';
   src: url('../fonts/potro-sans-bangla-400-bengali.woff2') format('woff2');

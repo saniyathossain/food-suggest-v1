@@ -25,8 +25,8 @@ export const foodOrder: Record<FoodSort, (first: FoodSearch, second: FoodSearch)
 };
 
 const LEVEL = { easy: 0, medium: 1, hard: 2 } as const;
-export type RecipeSort = 'quickest' | 'slowest' | 'fewest' | 'most' | 'easiest' | 'prepQuick' | 'servings' | 'video' | 'az' | 'za';
-export const RECIPE_SORTS: RecipeSort[] = ['quickest', 'slowest', 'fewest', 'most', 'easiest', 'prepQuick', 'servings', 'video', 'az', 'za'];
+export type RecipeSort = 'quickest' | 'slowest' | 'fewest' | 'most' | 'easiest' | 'prepQuick' | 'servings' | 'video' | 'kcalLow' | 'az' | 'za';
+export const RECIPE_SORTS: RecipeSort[] = ['quickest', 'slowest', 'fewest', 'most', 'easiest', 'prepQuick', 'servings', 'video', 'kcalLow', 'az', 'za'];
 export const recipeOrder: Record<RecipeSort, (first: RecipeCard, second: RecipeCard) => number> = {
   quickest: (first, second) => first.minutes - second.minutes,
   slowest: (first, second) => second.minutes - first.minutes,
@@ -36,6 +36,8 @@ export const recipeOrder: Record<RecipeSort, (first: RecipeCard, second: RecipeC
   prepQuick: (first, second) => first.prep_minutes - second.prep_minutes,
   servings: (first, second) => second.servings - first.servings,
   video: (first, second) => Number(second.has_video) - Number(first.has_video),
+  // one that could not be counted stands last
+  kcalLow: (first, second) => (first.kcal ?? Number.MAX_SAFE_INTEGER) - (second.kcal ?? Number.MAX_SAFE_INTEGER),
   az: (first, second) => first.title.localeCompare(second.title),
   za: (first, second) => second.title.localeCompare(first.title),
 };

@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/cook/start_timer.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/domain/timers.dart';
 import 'package:pathya/generated/icons.dart';
@@ -16,16 +15,20 @@ import 'package:pathya/state/timers.dart';
 const _mostMinutes = 180;
 
 /// A timer of the cook's own: how many minutes, and go.
-Future<void> askOwnTimer(BuildContext context, {required String away, required TimedRecipe recipe}) => openSheet<void>(
-  context,
-  away: away,
-  builder: (_) => _OwnTimer(recipe: recipe),
-);
+Future<void> askOwnTimer(BuildContext context, WidgetRef ref, {required String away, required TimedRecipe recipe}) async {
+  final minutes = await openSheet<int>(context, away: away, builder: (_) => const _OwnTimer());
+  if (minutes != null && context.mounted) {
+    await startTimer(
+      context,
+      ref,
+      recipe: recipe,
+      total: Duration(minutes: minutes),
+    );
+  }
+}
 
 class _OwnTimer extends ConsumerStatefulWidget {
-  const _OwnTimer({required this.recipe});
-
-  final TimedRecipe recipe;
+  const _OwnTimer();
 
   @override
   ConsumerState<_OwnTimer> createState() => _OwnTimerState();
@@ -66,17 +69,8 @@ class _OwnTimerState extends ConsumerState<_OwnTimer> {
             words: translate('cook.start', {
               'time': translate('cook.minutes', {'n': _minutes}),
             }),
-            onPressed: () {
-              unawaited(
-                ref
-                    .read(timersProvider.notifier)
-                    .start(
-                      recipe: widget.recipe,
-                      total: Duration(minutes: _minutes),
-                    ),
-              );
-              Navigator.pop(context);
-            },
+            glyph: Glyphs.timer,
+            onPressed: () => Navigator.pop(context, _minutes),
           ),
           if (ref.watch(timersProvider).length >= mostTimers) Text(translate('cook.full'), style: look.small),
         ],

@@ -18,7 +18,7 @@ pub struct Model {
     pub cook_minutes: i16,
     pub servings: i16,
     pub difficulty: Difficulty,
-    /// [{ food: slug|null, amount: {en,bn}, item: {en,bn} }]
+    /// [{ food: slug|null, amount: {en,bn}, item: {en,bn}, counts?: { food, form, grams }|null }]; `counts` null = brings nothing, absent = not counted
     #[sea_orm(column_type = "JsonBinary")]
     pub ingredients: Json,
     #[sea_orm(column_type = "JsonBinary")]

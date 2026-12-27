@@ -36,7 +36,7 @@ export function FoodEdit({ admin, slug, onClose }: { admin: Admin; slug: string 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{translate('admin.editFood')}</DialogTitle>
-          <DialogDescription className="font-mono text-footnote">{slug}</DialogDescription>
+          <DialogDescription className="text-footnote">{slug}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-2">

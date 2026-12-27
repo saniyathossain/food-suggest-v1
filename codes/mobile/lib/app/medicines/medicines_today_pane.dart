@@ -42,6 +42,7 @@ class MedicinesTodayPane extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: WordKey(
               words: translate('library.open'),
+              glyph: Glyphs.pill,
               kind: KeyKind.soft,
               onPressed: () => openPage(context, const MedicinesPage(start: MedicinePlace.mine)),
             ),

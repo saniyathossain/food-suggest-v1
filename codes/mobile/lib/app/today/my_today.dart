@@ -11,6 +11,7 @@ import 'package:pathya/app/plan_states.dart';
 import 'package:pathya/app/spotlight/ways_in.dart';
 import 'package:pathya/app/today/day_pane.dart';
 import 'package:pathya/app/today/market_panes.dart';
+import 'package:pathya/app/today/quick_ways.dart';
 import 'package:pathya/app/today/readings_pane.dart';
 import 'package:pathya/app/today/shape_pane.dart';
 import 'package:pathya/app/today/water_pane.dart';
@@ -76,7 +77,8 @@ class MyToday extends ConsumerWidget {
     final pictured = foods.recommended.where((food) => food.cutout != null).toList();
     final good = someFor(pictured.length >= 8 ? pictured : foods.recommended, numberOf(today), 8, 0);
     return [
-      const Padding(padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md), child: SearchPill()),
+      const Padding(padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xs), child: SearchPill()),
+      const QuickWays(),
       DayPane(plan: plan),
       const FastTodayPane(),
       if (session?.has(FeatureKey.mealLog) ?? false) MealsTodayPane(person: plan.profileId.toInt()),

@@ -27,7 +27,7 @@ export function SyncPlatforms({ platforms, onUse }: Props) {
                 <span className="rounded-full bg-muted px-2.5 py-0.5 text-caption font-semibold">{translate(`admin.syncSources.kinds.${item.kind}`)}</span>
                 {!item.can_save && <span className="rounded-full px-2.5 py-0.5 text-caption font-semibold text-muted-foreground ring-1 ring-[var(--sw-line)]">{translate('admin.syncSources.noMapperShort')}</span>}
               </div>
-              <p className="font-mono text-footnote text-muted-foreground">{item.method.toUpperCase()} {host}</p>
+              <p className="tabular text-footnote text-muted-foreground">{item.method.toUpperCase()} {host}</p>
               <p className="text-subhead text-muted-foreground">{item.note[lang] || item.note.en}</p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">

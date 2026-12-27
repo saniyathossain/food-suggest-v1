@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/debug/parts.dart';
 import 'package:pathya/debug/speed.dart';
 import 'package:pathya/debug/store.dart';
-import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/dtos.dart' hide Measure;
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/line.dart';

@@ -97,7 +97,7 @@ void main() {
 
   testWidgets('the names in the tab bar stay whole with very large text', (tester) async {
     await _open(tester, AppTab.today, text: 2.6);
-    for (final word in ['আজ', 'আমার প্ল্যান', 'খাবার', 'রেসিপি', 'আরও']) {
+    for (final word in ['আজ', 'প্ল্যান', 'খাবার', 'রেসিপি', 'আরও']) {
       final paragraph = tester.renderObject<RenderParagraph>(find.descendant(of: find.byType(Press), matching: find.text(word)).last);
       expect(paragraph.didExceedMaxLines, isFalse, reason: word);
       expect(paragraph.size.width, greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity).floorToDouble()), reason: word);
