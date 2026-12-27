@@ -16,6 +16,8 @@ pub struct Model {
     pub meal: MealTime,
     pub grams: i16,
     pub note: String,
+    /// the client's own key for this entry: the same one sent again finds it instead of adding another
+    pub client_key: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

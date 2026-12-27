@@ -2,6 +2,7 @@
 //! language (resolved server side) so responses stay small.
 pub mod account;
 pub mod admin;
+pub mod app;
 pub mod billing;
 pub mod catalog;
 pub mod content;

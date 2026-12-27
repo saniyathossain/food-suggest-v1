@@ -21,6 +21,8 @@ export function useCursorList<Item, Page extends CursorPage<Item>>(urlFor: (curs
   build.current = urlFor;
   useEffect(() => {
     key.current = reset;
+    // the old list's cursor would bring its next page into the new list
+    setCursor(null);
     setBusy(true);
     setError(null);
     void send<Page>(build.current(null), 'GET')
@@ -47,8 +49,12 @@ export function useCursorList<Item, Page extends CursorPage<Item>>(urlFor: (curs
         setItems((now) => [...now, ...page.items]);
         setCursor(page.next_cursor);
       })
-      .catch((failure: unknown) => setError(failure instanceof ApiError ? failure : new ApiError(0, String(failure))))
-      .finally(() => setBusy(false));
+      .catch((failure: unknown) => {
+        if (key.current === asked) setError(failure instanceof ApiError ? failure : new ApiError(0, String(failure)));
+      })
+      .finally(() => {
+        if (key.current === asked) setBusy(false);
+      });
   }, [cursor, busy]);
   return { first, items, more: cursor !== null, busy, error, loadMore };
 }

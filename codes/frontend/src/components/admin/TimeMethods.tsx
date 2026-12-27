@@ -33,7 +33,7 @@ function useSave(admin: Admin, onSaved: () => void) {
       toast(translate('admin.saved'));
       onSaved();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy(false);
     }

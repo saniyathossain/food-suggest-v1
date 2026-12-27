@@ -1,4 +1,4 @@
-use crate::app::enums::Role;
+use crate::app::enums::{ClientKind, Role};
 use crate::app::exceptions::AppError;
 use crate::app::http::middleware::session::cookie_token;
 use crate::app::support::secrets::token_hash;
@@ -33,7 +33,7 @@ impl AdminActor {
     }
 }
 
-/// Bearer ADMIN_TOKEN, or a session whose account is super admin / admin / editor. Empty token = token login disabled.
+/// Bearer ADMIN_TOKEN, or a browser's session whose account is super admin / admin / editor; the phone app's token never opens this door. Empty token = token login disabled.
 pub async fn require_admin(State(state): State<AppState>, mut request: Request, next: Next) -> Result<Response, AppError> {
     let expected = state.config.admin.token.as_bytes();
     let given = request
@@ -48,7 +48,7 @@ pub async fn require_admin(State(state): State<AppState>, mut request: Request, 
     } else {
         let (parts, body) = request.into_parts();
         let staff = match cookie_token(&parts) {
-            Some(token) => state.accounts.session_user(&token_hash(&token)).await?.filter(|user| user.role.can_admin()),
+            Some(token) => state.accounts.session_user(&token_hash(&token), ClientKind::Web).await?.map(|(user, _)| user).filter(|user| user.role.can_admin()),
             None => None,
         };
         request = Request::from_parts(parts, body);

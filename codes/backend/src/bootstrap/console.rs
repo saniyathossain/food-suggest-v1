@@ -2,7 +2,7 @@
 use crate::app::enums::Locale;
 use crate::app::providers;
 use crate::app::services::{fast_menu_admin, treat_admin, CatalogIndex};
-use crate::bootstrap;
+use crate::bootstrap::{self, listen::{listen, Limits}};
 use crate::config::AppConfig;
 use crate::database::{migrator, seeder};
 use tokio::net::TcpListener;
@@ -179,8 +179,8 @@ async fn user_reset_link(config: AppConfig, email: Option<&String>) -> Result<()
 
 async fn prune_sessions(config: AppConfig) -> Result<(), String> {
     let state = bootstrap::container(config).await?;
-    let removed = state.accounts.prune_sessions().await.map_err(|error| error.to_string())?;
-    println!("removed {removed} expired sessions");
+    let removed = state.accounts.prune().await.map_err(|error| error.to_string())?;
+    println!("removed {removed} expired sessions and reset links");
     Ok(())
 }
 
@@ -204,10 +204,8 @@ async fn serve(config: AppConfig) -> Result<(), String> {
     crate::app::services::sync::spawn_scheduler(state.sync.clone());
     let listener = TcpListener::bind(&address).await.map_err(|error| format!("bind {address}: {error}"))?;
     tracing::info!(what = "http.listening", address = %address, cache = state.cache.driver());
-    axum::serve(listener, bootstrap::app(state).into_make_service_with_connect_info::<std::net::SocketAddr>())
-        .with_graceful_shutdown(shutdown())
-        .await
-        .map_err(|error| error.to_string())
+    listen(listener, bootstrap::app(state), Limits::default(), shutdown()).await;
+    Ok(())
 }
 
 async fn shutdown() {

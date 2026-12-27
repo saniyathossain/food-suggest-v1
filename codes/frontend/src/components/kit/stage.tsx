@@ -17,7 +17,7 @@ type Props = Readonly<{
   /** the second half of the headline, in the accent */
   soft: string;
   lead: string;
-  /** what `part` counts, and how many there are in all; undefined while the list loads */
+  /** what `part` counts, and how many there are in all; undefined while the list loads or when it could not: no number is claimed then */
   caption: string;
   part: number | undefined;
   total: number;
@@ -69,7 +69,7 @@ export function Stage({ color, title, soft, lead, caption, part, total, rows, pl
       <div className="stage-count">
         <p className="stage-figure">
           {part === undefined ? '–' : num(part)}
-          <small>{translate('numbers.of', { n: num(total) })}</small>
+          {part !== undefined && <small>{translate('numbers.of', { n: num(total) })}</small>}
         </p>
         <p className="text-subhead text-muted-foreground">{caption}</p>
         <Share share={total > 0 ? (part ?? 0) / total : 0} label={caption} className="mt-2.5" />
@@ -77,7 +77,7 @@ export function Stage({ color, title, soft, lead, caption, part, total, rows, pl
       <ul className="stage-rows">
         {rows.map((row) => (
           <li key={row.label}>
-            <b>{num(row.part)}</b> <span>{row.label}</span>
+            <b>{part === undefined ? '–' : num(row.part)}</b> <span>{row.label}</span>
           </li>
         ))}
       </ul>

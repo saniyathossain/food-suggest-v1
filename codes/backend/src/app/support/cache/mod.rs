@@ -1,8 +1,10 @@
 //! Cache drivers and the `remember` helper (Laravel's Cache::remember).
+mod held;
 mod memory;
 mod null;
 mod redis;
 
+pub use self::held::Held;
 pub use self::memory::MemoryCache;
 pub use self::null::NullCache;
 pub use self::redis::RedisCache;

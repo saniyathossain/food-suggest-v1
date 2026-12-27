@@ -6,6 +6,9 @@ use crate::app::enums::{CookingMethod, GlycemicBand};
 use crate::app::models::{food, food_variant};
 use crate::app::services::CatalogIndex;
 
+/// The Food Composition Table for Bangladesh (University of Dhaka, 2013), as the FAO publishes it.
+const BANGLADESH_TABLE: &str = "https://www.fao.org/fileadmin/templates/food_composition/documents/FCT_10_2_14_final_version.pdf";
+
 fn nutrients(variant: &food_variant::Model) -> NutrientsDto {
     serde_json::from_value::<NutrientsDto>(variant.per_100g.clone()).unwrap_or_default()
 }
@@ -67,25 +70,27 @@ fn variant_gi(food: &food::Model, variant: &food_variant::Model) -> Option<i16> 
     variant.gi.or_else(|| if variant.is_default { food.gi } else { None })
 }
 
+/// Where a form's figures come from, as people read it, and the page that holds them.
+fn origin_of(source: &str, reference: Option<&str>) -> (String, Option<String>) {
+    match (source, reference) {
+        (usda, Some(id)) if usda.starts_with("usda") => (format!("USDA FoodData Central #{id}"), Some(format!("https://fdc.nal.usda.gov/food-details/{id}/nutrients"))),
+        ("bd-fct", Some(code)) => (format!("Food Composition Table for Bangladesh 2013, {code}"), Some(BANGLADESH_TABLE.to_owned())),
+        (other, Some(id)) => (format!("{other} #{id}"), None),
+        (other, None) => (other.to_owned(), None),
+    }
+}
+
 pub fn variant_dto(index: &CatalogIndex<'_>, food: &food::Model, variant: &food_variant::Model, default: Option<&food_variant::Model>) -> FoodVariantDto {
     let per_100g = nutrients(variant);
     let glycemic = variant_gi(food, variant).map(|gi| glycemic(index, gi, Some(&per_100g), food.gi_source_id));
-    let usda = variant.source.starts_with("usda");
+    let (source, source_url) = origin_of(&variant.source, variant.source_ref.as_deref());
     FoodVariantDto {
         slug: variant.slug.clone(),
         name: index.text(&variant.name),
         is_default: variant.is_default,
         per_100g,
-        source: match (&variant.source_ref, usda) {
-            (Some(reference), true) => format!("USDA FoodData Central #{reference}"),
-            (Some(reference), false) => format!("{} #{reference}", variant.source),
-            (None, _) => variant.source.clone(),
-        },
-        source_url: variant
-            .source_ref
-            .as_ref()
-            .filter(|_| usda)
-            .map(|reference| format!("https://fdc.nal.usda.gov/food-details/{reference}/nutrients")),
+        source,
+        source_url,
         method: variant.method,
         fat: variant.method.map(|method| method.fat()),
         versus_default: delta(variant, default),
@@ -150,4 +155,18 @@ pub fn best_way<'snapshot>(index: &CatalogIndex<'snapshot>, food_id: i32) -> Opt
             let kcal = |item: &food_variant::Model| nutrients(item).kcal.unwrap_or(f32::MAX);
             fat(left).cmp(&fat(right)).then(kcal(left).total_cmp(&kcal(right)))
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::origin_of;
+
+    #[test]
+    fn figures_name_their_source() {
+        assert_eq!(origin_of("usda-sr", Some("170379")).0, "USDA FoodData Central #170379");
+        let (words, page) = origin_of("bd-fct", Some("03_0022"));
+        assert_eq!(words, "Food Composition Table for Bangladesh 2013, 03_0022");
+        assert!(page.is_some_and(|url| url.starts_with("https://www.fao.org/")));
+        assert_eq!(origin_of("label", None), ("label".to_owned(), None));
+    }
 }

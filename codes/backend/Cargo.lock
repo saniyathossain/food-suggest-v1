@@ -999,6 +999,8 @@ dependencies = [
  "async-trait",
  "axum",
  "hex",
+ "hyper",
+ "hyper-util",
  "image",
  "jiff",
  "lettre",

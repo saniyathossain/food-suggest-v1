@@ -7,14 +7,16 @@ import { SectionTitle } from '@/components/kit/section';
 import { endpoints, useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { pickForToday } from '@/lib/plan';
+import { whyMissing } from '@/lib/refusal';
 import { onLink } from '@/lib/router';
 import type { FoodDetail, FoodSearch } from '@/lib/types';
 
 export function Swaps({ foods }: { foods: FoodSearch[] }) {
   const { translate, lang } = useI18n();
-  const restricted = foods.filter((food) => food.verdicts.some((entry) => entry.verdict === 'avoid' || entry.verdict === 'limit'));
+  // only a food that has better choices: a pane that found none would vanish and pull the page up
+  const restricted = foods.filter((food) => food.has_swaps && food.verdicts.some((entry) => entry.verdict === 'avoid' || entry.verdict === 'limit'));
   const food = pickForToday(restricted, 3);
-  const { data } = useResource<FoodDetail>(food ? endpoints.food(food.slug, lang) : null);
+  const { data, error } = useResource<FoodDetail>(food ? endpoints.food(food.slug, lang) : null);
   if (!food) return null;
   if (data && data.swaps.length === 0) return null;
   return (
@@ -30,7 +32,8 @@ export function Swaps({ foods }: { foods: FoodSearch[] }) {
         </a>
         <ArrowRight size={22} className="mx-auto rotate-90 text-river md:rotate-0" />
         <ul className="grid gap-3 sm:grid-cols-2">
-          {!data && [0, 1, 2, 3].map((index) => <li key={index}><RowBone /></li>)}
+          {error && <li className="text-callout text-muted-foreground sm:col-span-2">{whyMissing(error, translate)}</li>}
+          {!data && !error && [0, 1, 2, 3].map((index) => <li key={index}><RowBone /></li>)}
           {data?.swaps.slice(0, 4).map((swap) => (
             <li key={swap.slug}>
               <a href={`/food/${swap.slug}`} onClick={onLink} className="surface group flex items-center gap-3 rounded-lg p-2.5">

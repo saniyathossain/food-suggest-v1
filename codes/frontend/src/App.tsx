@@ -168,7 +168,9 @@ export default function App() {
   const settled = useSettled();
   useRouteTitle(path);
   useEffect(whenIdle, []);
-  useEffect(() => goToPart(location.hash.slice(1)), []);
+  useEffect(() => {
+    goToPart(location.hash.slice(1));
+  }, []);
   const bones = <RouteBones path={path} />;
   return (
     <>

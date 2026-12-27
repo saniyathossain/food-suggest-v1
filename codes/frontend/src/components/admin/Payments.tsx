@@ -10,6 +10,7 @@ import { toast } from '@/components/kit/toast';
 import { CreditCard } from '@/components/icons/page';
 import { Button } from '@/components/ui/button';
 import { send } from '@/lib/api';
+import { useNewest } from '@/lib/newest';
 import { confirmDialog } from '@/lib/confirm';
 import { useI18n } from '@/lib/i18n';
 import type { Page, PaymentAdmin, PaymentStatus } from '@/lib/types';
@@ -24,10 +25,11 @@ export function Payments({ admin }: { admin: Admin }) {
   const [perPage, setPerPage] = useState(25);
   const [data, setData] = useState<Page<PaymentAdmin> | null>(null);
   const [busy, setBusy] = useState(false);
+  const newest = useNewest();
   const load = () => {
     setBusy(true);
     const params = new URLSearchParams({ page: String(page), per_page: String(perPage), ...(query.trim() ? { q: query.trim() } : {}), ...(status ? { status } : {}) });
-    void send<Page<PaymentAdmin>>(`/api/v1/admin/payments?${params}`, 'GET', undefined, admin.token).then(setData).catch(() => undefined).finally(() => setBusy(false));
+    void newest(send<Page<PaymentAdmin>>(`/api/v1/admin/payments?${params}`, 'GET', undefined, admin.token)).then(setData).catch(() => undefined).finally(() => setBusy(false));
   };
   useEffect(() => {
     const timer = window.setTimeout(load, 200);

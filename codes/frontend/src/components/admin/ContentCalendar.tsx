@@ -26,7 +26,7 @@ export function ContentCalendar({ admin }: { admin: Admin }) {
       toast(translate('admin.saved'));
       reload();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     }
   };
   const groups = new Map<string, CalendarItem[]>();

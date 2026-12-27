@@ -25,6 +25,11 @@ impl CacheStore for MemoryCache {
         if entries.len() >= MAX_ENTRIES {
             let now = Instant::now();
             entries.retain(|_, (expires, _)| *expires > now);
+            // still full: the one that runs out first makes room
+            if entries.len() >= MAX_ENTRIES && !entries.contains_key(key) {
+                let first = entries.iter().min_by_key(|(_, (expires, _))| *expires).map(|(key, _)| key.clone());
+                first.and_then(|key| entries.remove(&key));
+            }
         }
         entries.insert(key.to_owned(), (Instant::now() + ttl, value.to_owned()));
     }
@@ -37,5 +42,22 @@ impl CacheStore for MemoryCache {
 
     fn driver(&self) -> &'static str {
         "memory"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MemoryCache, MAX_ENTRIES};
+    use crate::app::contracts::CacheStore;
+    use std::time::Duration;
+
+    #[tokio::test]
+    async fn it_never_grows_past_its_limit() {
+        let cache = MemoryCache::default();
+        for number in 0..MAX_ENTRIES + 50 {
+            cache.put(&format!("k{number}"), "v", Duration::from_secs(60 + number as u64)).await;
+        }
+        assert_eq!(cache.entries.read().expect("entries").len(), MAX_ENTRIES);
+        assert!(cache.get("k0").await.is_none() && cache.get(&format!("k{}", MAX_ENTRIES + 49)).await.is_some());
     }
 }

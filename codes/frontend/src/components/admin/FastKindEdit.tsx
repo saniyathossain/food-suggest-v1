@@ -84,7 +84,7 @@ function SchoolNotes({ admin, row, path, onSaved }: { admin: Admin; row: FastKin
       toast(translate('admin.saved'));
       onSaved();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     }
   };
   return (
@@ -121,7 +121,7 @@ export function FastKindEdit({ admin, row: saved, path, onClose, onSaved }: Prop
       onSaved();
       onClose();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy(false);
     }

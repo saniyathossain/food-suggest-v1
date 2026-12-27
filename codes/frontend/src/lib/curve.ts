@@ -2,6 +2,12 @@
 // between each two neighbours, because a chart draws the way across days without a figure fainter than the rest.
 export type Spot = Readonly<{ x: number; y: number }>;
 
+/** Flat at a turn, and never more than three times as steep as the flatter side: beyond that the line would leave the room between its points. */
+function between(before: number, after: number): number {
+  if (before * after <= 0) return 0;
+  return Math.sign(before) * Math.min(Math.abs(before + after) / 2, Math.abs(before) * 3, Math.abs(after) * 3);
+}
+
 function tangentsOf(spots: readonly Spot[]): number[] {
   const slopes = spots.slice(1).map((spot, index) => {
     const before = spots[index] ?? spot;
@@ -10,7 +16,7 @@ function tangentsOf(spots: readonly Spot[]): number[] {
   return spots.map((_, index) => {
     const before = slopes[index - 1] ?? slopes[index] ?? 0;
     const after = slopes[index] ?? before;
-    return before * after <= 0 ? 0 : (before + after) / 2;
+    return between(before, after);
   });
 }
 

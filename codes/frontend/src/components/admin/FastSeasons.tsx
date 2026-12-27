@@ -35,7 +35,7 @@ function SeasonForm({ admin, season, onSaved }: { admin: Admin; season: FastSeas
       toast(translate('admin.saved'));
       onSaved();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy(false);
     }
@@ -81,7 +81,7 @@ function TimesImport({ admin, onSaved }: { admin: Admin; onSaved: () => void }) 
         onSaved();
       }
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy(false);
     }

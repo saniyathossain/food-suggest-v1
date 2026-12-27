@@ -246,6 +246,8 @@ pub struct FoodSearchDto {
     pub age_from_months: Option<i16>,
     /// energy and macronutrients per 100 g of the usual form, when the dataset has them
     pub macros: Option<MacrosDto>,
+    /// its page offers better choices from the same group (`swaps`)
+    pub has_swaps: bool,
     pub verdicts: Vec<FoodVerdictDto>,
 }
 

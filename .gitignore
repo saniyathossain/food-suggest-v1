@@ -95,3 +95,12 @@ aidlc-docs/audit.md
 codes/backend/database/assets/**/*.webp
 codes/backend/database/assets/**/*.png
 codes/backend/database/assets/**/*.jpg
+
+# phone app: build output, signing keys and symbol files stay out
+codes/mobile/.dart_tool/
+codes/mobile/build/
+codes/mobile/symbols/
+codes/mobile/.flutter-plugins*
+*.keystore
+*.jks
+*.mobileprovision

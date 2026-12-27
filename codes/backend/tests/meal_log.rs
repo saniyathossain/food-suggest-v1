@@ -49,7 +49,7 @@ fn snapshot() -> CatalogSnapshot {
 }
 
 fn log(id: i32, food_id: i32, variant_id: Option<i32>, day: &str, meal: MealTime, grams: i16) -> meal_log::Model {
-    meal_log::Model { id, profile_id: 1, food_id, variant_id, eaten_on: day.to_owned(), meal, grams, note: String::new() }
+    meal_log::Model { id, profile_id: 1, food_id, variant_id, eaten_on: day.to_owned(), meal, grams, note: String::new(), client_key: None }
 }
 
 #[test]

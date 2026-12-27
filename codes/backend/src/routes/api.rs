@@ -1,11 +1,11 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, places, plan, staff, time_methods, treat_day};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, devices, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, phone_app, places, plan, staff, time_methods, trap, treat_day};
 use crate::app::exceptions::AppError;
-use crate::app::http::middleware::require_admin;
+use crate::app::http::middleware::{require_admin, sanitize_file, shut_out, unchanged};
 use crate::bootstrap::AppState;
 use crate::app::services::media::MAX_UPLOAD_BYTES;
 use axum::extract::DefaultBodyLimit;
-use axum::middleware::from_fn_with_state;
-use axum::routing::{delete, get, patch, post, put};
+use axum::middleware::{from_fn, from_fn_with_state};
+use axum::routing::{any, delete, get, patch, post, put};
 use axum::Router;
 
 /// An address the API does not have: JSON like every other answer, never the app's page.
@@ -23,9 +23,10 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/food-rules", put(admin::upsert_rule))
         .route("/food-rules/bulk", post(ops::bulk_rules))
         .route("/food-rules/export", get(ops::export_rules))
-        .route("/food-rules/import", post(ops::import_rules).layer(DefaultBodyLimit::max(2 * 1024 * 1024 + 64 * 1024)))
+        .route("/food-rules/import", post(ops::import_rules).layer(DefaultBodyLimit::max(2 * 1024 * 1024 + 64 * 1024)).layer(from_fn(sanitize_file)))
         .route("/coverage", get(ops::coverage))
         .route("/audit", get(ops::audit))
+        .route("/app", get(phone_app::admin_show).put(phone_app::admin_save))
         .route("/calendar", get(ops::calendar))
         .route("/tiers/{slug}/preview", post(ops::preview_tier))
         .route("/media/usage", get(ops::media_usage))
@@ -58,7 +59,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/fast-days", get(fasting_admin::fast_days))
         .route("/fast-days/{slug}", put(fasting_admin::save_fast_day))
         .route("/fast-days/{slug}/notes/{madhab}", put(fasting_admin::save_note))
-        .route("/fasting/times/import", post(fasting::import_times).layer(DefaultBodyLimit::max(1024 * 1024)))
+        .route("/fasting/times/import", post(fasting::import_times).layer(DefaultBodyLimit::max(1024 * 1024)).layer(from_fn(sanitize_file)))
         .route("/users", get(staff::users))
         .route("/users/{id}", patch(staff::update_user))
         .route("/tiers", get(staff::tiers))
@@ -67,7 +68,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/generics/{slug}/sync", post(staff::sync_label))
         .route("/generics/{slug}/media", patch(staff::set_generic_media))
         .route("/medicines", get(staff::medicines))
-        .route("/medicines/import", post(staff::import_medicines).layer(DefaultBodyLimit::max(6 * 1024 * 1024)))
+        .route("/medicines/import", post(staff::import_medicines).layer(DefaultBodyLimit::max(6 * 1024 * 1024)).layer(from_fn(sanitize_file)))
         .route("/gateways", get(billing::admin_gateways).post(billing::create_gateway))
         .route("/gateways/{slug}", patch(billing::update_gateway))
         .route("/gateways/{slug}/check", post(billing::check_gateway))
@@ -115,10 +116,17 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/tiers", get(me::tiers))
         .route("/auth/register", post(auth::register))
         .route("/auth/login", post(auth::login))
+        .route("/auth/token", post(phone_app::sign_in))
+        .route("/auth/token/register", post(phone_app::register))
         .route("/auth/logout", post(auth::logout))
         .route("/auth/me", get(auth::me))
         .route("/auth/forgot", post(auth::forgot))
         .route("/auth/reset", post(auth::reset))
+        .route("/app/config", get(phone_app::config))
+        .route("/app/events", post(phone_app::events))
+        .route("/me", delete(devices::delete_account))
+        .route("/me/devices", get(devices::list).delete(devices::end_others))
+        .route("/me/devices/{id}", delete(devices::end_one))
         .route("/me/profiles", get(me::profiles).post(me::create_profile))
         .route("/me/profiles/{id}", put(me::update_profile).delete(me::delete_profile))
         .route("/me/profiles/{id}/treat-day", put(treat_day::choose))
@@ -144,8 +152,13 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/me/checkout", post(billing::checkout))
         .route("/me/payments", get(billing::my_payments))
         .route("/me/payments/{id}/reference", post(billing::submit_reference))
+        .route("/internal/licence/keys", any(trap::show))
+        .route("/internal/content/unlock", any(trap::show))
+        .route("/internal/accounts/export", any(trap::show))
         .nest("/admin", admin)
         .fallback(unknown)
+        .layer(from_fn(unchanged))
+        .layer(from_fn_with_state(state.clone(), shut_out))
 }
 
 /// Every route, for `food route:list` (method, path, guard, description). Keep in step with `router` above.
@@ -173,6 +186,17 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/api/v1/tiers", "public", "tiers and what each includes"),
     ("POST", "/api/v1/auth/register", "public", "create an account (signs in)"),
     ("POST", "/api/v1/auth/login", "public", "sign in (session cookie); 5 tries per 15 min for one device or address"),
+    ("POST", "/api/v1/auth/token", "public", "sign in of the phone app: a bearer token in the answer instead of a cookie; same limits; never opens /admin"),
+    ("POST", "/api/v1/auth/token/register", "public", "create an account from the phone app, with its token"),
+    ("GET", "/api/v1/app/config", "public", "settings the phone app reads at start, in one language"),
+    ("POST", "/api/v1/app/events", "public", "counts of the phone app per day: no account, device or address kept"),
+    ("ANY", "/api/v1/internal/{licence/keys|content/unlock|accounts/export}", "trap", "nothing of ours calls these: made-up records, and the third call shuts the caller out for 15 minutes"),
+    ("DELETE", "/api/v1/me", "session", "delete my account and all of my data for good (password again)"),
+    ("GET", "/api/v1/me/devices", "session", "where I am signed in"),
+    ("DELETE", "/api/v1/me/devices", "session", "sign out of my other devices"),
+    ("DELETE", "/api/v1/me/devices/{id}", "session", "sign one device out"),
+    ("GET", "/api/v1/admin/app", "admin", "settings of the phone app and its counts of 30 days"),
+    ("PUT", "/api/v1/admin/app", "admin", "save the settings of the phone app (audited)"),
     ("POST", "/api/v1/auth/logout", "session", "sign out"),
     ("GET", "/api/v1/auth/me", "session", "who is signed in, tier and features"),
     ("POST", "/api/v1/auth/forgot", "public", "mail a one-hour reset link (204; 503 no_mail while no mail account is set up)"),

@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 pub struct Model {
     #[sea_orm(primary_key, auto_increment = false)]
     pub id: String,
-    pub user_id: i32,
+    /// None = the account was deleted
+    pub user_id: Option<i32>,
     pub tier_id: i32,
     pub gateway_id: i32,
     pub months: i16,

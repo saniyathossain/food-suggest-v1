@@ -3,9 +3,9 @@
 //! profile. Every write checks the profile belongs to the account.
 use crate::app::enums::{Activity, Allergen, Budget, FoodTiming, Gender, Kinship, LabKind, Madhab, NightRule, Pregnancy};
 use crate::app::exceptions::AppError;
-use crate::app::models::{lab_result, profile, profile_condition, profile_fast, profile_medicine};
+use crate::app::models::{lab_result, profile, profile_condition, profile_fast, profile_medicine, user};
 use sea_orm::ActiveValue::{NotSet, Set};
-use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, TransactionTrait};
+use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, DatabaseTransaction, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, TransactionTrait};
 use serde_json::{json, Value};
 
 pub struct ProfileRepository {
@@ -79,10 +79,6 @@ impl ProfileRepository {
         Self { db }
     }
 
-    pub async fn count(&self, user_id: i32) -> Result<u64, AppError> {
-        Ok(profile::Entity::find().filter(profile::Column::UserId.eq(user_id)).count(&self.db).await?)
-    }
-
     /// All of an account's profiles, fully loaded, in five queries.
     pub async fn all(&self, user_id: i32) -> Result<Vec<FullProfile>, AppError> {
         let profiles = profile::Entity::find().filter(profile::Column::UserId.eq(user_id)).order_by_asc(profile::Column::Sort).order_by_asc(profile::Column::Id).all(&self.db).await?;
@@ -120,9 +116,25 @@ impl ProfileRepository {
         json!(items.iter().map(|text| text.trim()).filter(|text| !text.is_empty()).map(|text| text.chars().take(120).collect::<String>()).take(30).collect::<Vec<_>>())
     }
 
-    /// Create (profile_id None) or update a profile and replace its conditions, in one transaction.
-    pub async fn save(&self, user_id: i32, profile_id: Option<i32>, fields: &ProfileFields) -> Result<i32, AppError> {
+    /// A new profile, if the account holds fewer than `most`. The account's row is locked while they are counted: many sendings at one moment
+    /// cannot pass the limit together.
+    pub async fn create(&self, user_id: i32, most: Option<u64>, fields: &ProfileFields) -> Result<i32, AppError> {
         let transaction = self.db.begin().await?;
+        if let Some(most) = most {
+            user::Entity::find_by_id(user_id).lock_exclusive().one(&transaction).await?;
+            if profile::Entity::find().filter(profile::Column::UserId.eq(user_id)).count(&transaction).await? >= most {
+                return Err(AppError::Upgrade("profiles"));
+            }
+        }
+        Self::save(transaction, user_id, None, fields).await
+    }
+
+    pub async fn update(&self, user_id: i32, profile_id: i32, fields: &ProfileFields) -> Result<i32, AppError> {
+        Self::save(self.db.begin().await?, user_id, Some(profile_id), fields).await
+    }
+
+    /// Writes the profile and replaces its conditions.
+    async fn save(transaction: DatabaseTransaction, user_id: i32, profile_id: Option<i32>, fields: &ProfileFields) -> Result<i32, AppError> {
         let mut model = match profile_id {
             Some(id) => {
                 let found = profile::Entity::find_by_id(id).filter(profile::Column::UserId.eq(user_id)).one(&transaction).await?.ok_or(AppError::NotFound("profile"))?;

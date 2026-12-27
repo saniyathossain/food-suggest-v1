@@ -57,6 +57,9 @@ const TREAT_DAY: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/datab
 const FOOD_PAIRS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_pairs_data.sql"));
 const GROWTH_CATALOG_2: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth2.sql"));
 const BP_LOW: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/bp_low.sql"));
+/// Vegetables, shak, fruits and fish sold in Bangladesh, with figures from its own food composition table.
+const BANGLADESH_FOODS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth4.sql"));
+const GROWTH_PHOTOS_6: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth6.sql"));
 const CHICKEN_KINDS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth3.sql"));
 const FOOD_PHOTOS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/food_photos.sql"));
 const CUTOUTS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/cutouts.sql"));
@@ -238,6 +241,8 @@ pub async fn run(db: &DatabaseConnection, force: bool) -> Result<bool, DbErr> {
     transaction.execute_unprepared(GROWTH_PHOTOS_3).await?;
     transaction.execute_unprepared(GROWTH_PHOTOS_4).await?;
     transaction.execute_unprepared(GROWTH_PHOTOS_5).await?;
+    transaction.execute_unprepared(BANGLADESH_FOODS).await?;
+    transaction.execute_unprepared(GROWTH_PHOTOS_6).await?;
     transaction.execute_unprepared(FOOD_PAIRS).await?;
     // needs the health and medicine seeds above: it names their conditions, generics and sources
     transaction.execute_unprepared(FASTING_NOTES).await?;

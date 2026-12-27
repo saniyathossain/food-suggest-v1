@@ -1,5 +1,6 @@
 // Tiny fetch layer: in-memory cache + in-flight dedupe, abortable. No client library needed.
 import { useEffect, useState } from 'react';
+import { forgetAnswers, isKept, isOld, keep, peek } from './answers';
 import { suspectOutage } from './outage';
 
 export class ApiError extends Error {
@@ -16,21 +17,31 @@ export class ApiError extends Error {
   }
 }
 
-const cache = new Map<string, unknown>();
 const inflight = new Map<string, Promise<unknown>>();
+/** Goes up when everything kept is thrown away: what was asked for before that belongs to the past. */
+let age = 0;
+
+/** How long a call may take before the page says so. An import or a sync of the admin's works for longer. */
+const PATIENCE_MS = 30_000;
+const ADMIN_PATIENCE_MS = 180_000;
+const patienceFor = (url: string): number => (url.startsWith('/api/v1/admin/') ? ADMIN_PATIENCE_MS : PATIENCE_MS);
 
 const OUTAGE_STATUS = new Set([502, 503, 504]);
 
 async function request<Body>(url: string, init?: RequestInit): Promise<Body> {
   // a write names the reader's language, so a refusal comes back in it; a read carries `lang=` in its address
   const language: Record<string, string> = init?.method ? { 'Accept-Language': document.documentElement.lang } : {};
-  const response = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...language, ...init?.headers } }).catch((error: unknown) => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(patienceFor(url)), ...init, headers: { 'Content-Type': 'application/json', ...language, ...init?.headers } }).catch((error: unknown) => {
     suspectOutage();
     throw error;
   });
   if (OUTAGE_STATUS.has(response.status)) suspectOutage(response.headers.get('x-request-id') ?? '');
   if (response.status === 204) return undefined as Body;
-  const payload: unknown = await response.json().catch(() => ({}));
+  const payload: unknown = await response.json().catch((error: unknown) => {
+    // cut off on the way: no answer, and not an empty one either
+    if (response.ok) throw error;
+    return {};
+  });
   if (!response.ok) {
     const body = payload as { error?: string; fields?: Record<string, string>; code?: string; feature?: string };
     throw new ApiError(response.status, body.error ?? response.statusText, body.fields ?? {}, body.code ?? '', body.feature ?? '');
@@ -39,15 +50,19 @@ async function request<Body>(url: string, init?: RequestInit): Promise<Body> {
 }
 
 export function getJson<Body>(url: string): Promise<Body> {
-  if (cache.has(url)) return Promise.resolve(cache.get(url) as Body);
+  return isKept(url) && !isOld(url) ? Promise.resolve(peek<Body>(url) as Body) : ask<Body>(url);
+}
+
+/** From the server, once for everybody who wants it at the moment. */
+function ask<Body>(url: string): Promise<Body> {
   const pending = inflight.get(url);
   if (pending) return pending as Promise<Body>;
+  const asked = age;
   const next = request<Body>(url)
-    .then((body) => {
-      cache.set(url, body);
-      return body;
-    })
-    .finally(() => inflight.delete(url));
+    .then((body) => (asked === age ? keep(url, body) : body))
+    .finally(() => {
+      if (inflight.get(url) === next) inflight.delete(url);
+    });
   inflight.set(url, next);
   return next;
 }
@@ -63,21 +78,28 @@ export function send<Body>(url: string, method: string, body?: unknown, token?: 
 }
 
 export function clearCache(): void {
-  cache.clear();
+  age += 1;
+  forgetAnswers();
+  inflight.clear();
 }
 
-// what the mounted components are showing right now (url -> how many hooks read it), so a language switch can fetch the same
+// what the mounted components are showing right now (url -> the hooks that read it), so a language switch can fetch the same
 // things in the new language before it swaps the text
-const watched = new Map<string, number>();
+const watched = new Map<string, Set<() => void>>();
 
-function watch(url: string): () => void {
-  watched.set(url, (watched.get(url) ?? 0) + 1);
+function watch(url: string, look: () => void): () => void {
+  const looking = watched.get(url) ?? new Set();
+  watched.set(url, looking.add(look));
   return () => {
-    const count = (watched.get(url) ?? 1) - 1;
-    if (count > 0) watched.set(url, count);
-    else watched.delete(url);
+    looking.delete(look);
+    if (looking.size === 0) watched.delete(url);
   };
 }
+
+/** A tab that comes to the front again after a while asks anew for what it shows. */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) watched.forEach((looking, url) => isKept(url) && isOld(url) && looking.forEach((look) => look()));
+});
 
 /** Fetch everything on screen in language `to` (settles after `wait` ms at the latest), so the switch shows translated text
  *  at once instead of skeletons. Responses are keyed by their `lang=`, so the other language stays cached for switching back. */
@@ -98,22 +120,25 @@ type Held<Body> = { url: string | null; data: Body | undefined; error: ApiError 
  * answer for callers that prefer to dim it (a list being filtered).
  */
 export function useResource<Body>(url: string | null): Resource<Body> & { previous: Body | undefined } {
-  const [held, setHeld] = useState<Held<Body>>(() => ({ url, data: url && cache.has(url) ? (cache.get(url) as Body) : undefined, error: undefined }));
+  const [held, setHeld] = useState<Held<Body>>(() => ({ url, data: url ? peek<Body>(url) : undefined, error: undefined }));
   const [previous, setPrevious] = useState<Body | undefined>(undefined);
   useEffect(() => {
     if (url === null) return;
-    const release = watch(url);
-    if (cache.has(url)) {
-      setHeld({ url, data: cache.get(url) as Body, error: undefined });
-      return release;
-    }
     let live = true;
-    getJson<Body>(url)
-      .then((data) => live && setHeld({ url, data, error: undefined }))
-      .catch((error: unknown) => {
-        const failure = error instanceof ApiError ? error : new ApiError(0, String(error));
-        if (live) setHeld({ url, data: undefined, error: failure });
-      });
+    // what is kept shows at once; when it is old, the server's word takes its place, and a failure leaves it standing
+    const look = () => {
+      const kept = peek<Body>(url);
+      if (kept !== undefined) setHeld({ url, data: kept, error: undefined });
+      if (isKept(url) && !isOld(url)) return;
+      getJson<Body>(url)
+        .then((data) => live && setHeld((now) => (now.url === url && now.data === data && !now.error ? now : { url, data, error: undefined })))
+        .catch((error: unknown) => {
+          const failure = error instanceof ApiError ? error : new ApiError(0, String(error));
+          if (live && kept === undefined) setHeld({ url, data: undefined, error: failure });
+        });
+    };
+    const release = watch(url, look);
+    look();
     return () => {
       live = false;
       release();
@@ -123,7 +148,7 @@ export function useResource<Body>(url: string | null): Resource<Body> & { previo
     if (held.data !== undefined) setPrevious(held.data);
   }, [held.data]);
   const current = held.url === url;
-  const cached = url !== null && cache.has(url) ? (cache.get(url) as Body) : undefined;
+  const cached = url !== null ? peek<Body>(url) : undefined;
   const data = current ? held.data : cached;
   return { data, error: current ? held.error : undefined, loading: url !== null && data === undefined && !(current && held.error), previous };
 }

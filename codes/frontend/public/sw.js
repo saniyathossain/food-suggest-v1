@@ -89,16 +89,27 @@ async function once(event, name) {
   return response;
 }
 
-/** Catalogue answers: the server's; the kept one only when it cannot be reached. */
+/** Catalogue answers: the server's; the kept one when it cannot be reached or takes longer than a reader's patience. */
 async function answer(event) {
-  try {
-    const response = await fetch(event.request);
+  const kept = () => caches.match(event.request, { cacheName: DATA, ignoreVary: true });
+  const fresh = fetch(event.request).then((response) => {
     if (response.ok && (response.headers.get('cache-control') ?? '').startsWith('public')) event.waitUntil(keep(DATA, event.request, response.clone()));
     return response;
+  });
+  // a late answer is still kept for next time
+  event.waitUntil(fresh.catch(() => undefined));
+  let timer = 0;
+  const slow = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(kept()), PATIENCE_MS);
+  });
+  try {
+    return (await Promise.race([fresh, slow])) ?? (await fresh);
   } catch (error) {
-    const found = await caches.match(event.request, { cacheName: DATA, ignoreVary: true });
+    const found = await kept();
     if (found) return found;
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

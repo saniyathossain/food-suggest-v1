@@ -53,7 +53,7 @@ export function RulesIO({ admin }: { admin: Admin }) {
     try {
       await work();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy('');
     }

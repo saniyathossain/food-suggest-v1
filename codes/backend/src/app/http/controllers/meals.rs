@@ -11,7 +11,7 @@ use crate::app::services::{meals, CatalogIndex};
 use crate::app::support::clock::{add_days, today};
 use crate::bootstrap::AppState;
 use axum::extract::{Path, Query, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use axum::Json;
 
 /// Longest span the trend range returns (about three months).
@@ -53,8 +53,19 @@ pub async fn range(State(state): State<AppState>, Viewer(viewer): Viewer, Path(i
     Ok(Json(meals::range(&snapshot, &from, &to, &logs)))
 }
 
-pub async fn add(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, Json(input): Json<MealInputDto>) -> Result<(StatusCode, Json<SavedDto>), AppError> {
+/// `Idempotency-Key`: a meal logged without a connection is sent again until an answer comes, and must be logged once.
+fn client_key(headers: &HeaderMap) -> Result<Option<String>, AppError> {
+    let Some(given) = headers.get("idempotency-key") else { return Ok(None) };
+    let key = given.to_str().unwrap_or_default();
+    if !(8..=64).contains(&key.len()) || !key.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-') {
+        return Err(AppError::field("idempotency_key", "8 to 64 letters, digits or hyphens"));
+    }
+    Ok(Some(key.to_owned()))
+}
+
+pub async fn add(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, headers: HeaderMap, Json(input): Json<MealInputDto>) -> Result<(StatusCode, Json<SavedDto>), AppError> {
     require(&state, &viewer, FeatureKey::MealLog, "meal_log").await?;
+    let client_key = client_key(&headers)?;
     if !(1..=3000).contains(&input.grams) {
         return Err(AppError::field("grams", "enter the grams eaten (1 to 3000)"));
     }
@@ -66,7 +77,7 @@ pub async fn add(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id)
         Some(slug) => Some(snapshot.variants.iter().find(|item| item.food_id == food.id && item.slug == slug).ok_or_else(|| AppError::field("variant", "unknown way of cooking for this food"))?.id),
         None => None,
     };
-    let fields = MealFields { food_id: food.id, variant_id, eaten_on, meal: input.meal, grams: input.grams, note: input.note.unwrap_or_default().trim().to_owned() };
+    let fields = MealFields { food_id: food.id, variant_id, eaten_on, meal: input.meal, grams: input.grams, note: input.note.unwrap_or_default().trim().to_owned(), client_key };
     let saved = state.meals.add(viewer.id, id, &fields).await?;
     Ok((StatusCode::CREATED, Json(SavedDto { id: saved })))
 }

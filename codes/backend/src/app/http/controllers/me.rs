@@ -13,7 +13,7 @@ use crate::app::models::user;
 use crate::app::repositories::{FullProfile, MedicineFields, ProfileFields};
 use crate::app::services::entitlements::{self, Entitlements};
 use crate::app::services::{billing, medication, personal, CatalogIndex};
-use crate::app::support::clock::current_year;
+use crate::app::support::clock::{add_days, current_year};
 use crate::bootstrap::AppState;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
@@ -24,12 +24,12 @@ fn locale(state: &AppState, query: &LocaleQuery, viewer: &user::Model) -> Locale
     Locale::parse(query.lang.as_deref().or(Some(viewer.locale.as_str())), state.config.app.locale)
 }
 
-/// YYYY-MM-DD with a sane year, month and day.
+/// YYYY-MM-DD, a day the calendar has.
 pub fn iso_date(value: &str) -> bool {
     let parts: Vec<&str> = value.split('-').collect();
     let [year, month, day] = parts.as_slice() else { return false };
     let number = |text: &str, low: u32, high: u32| text.parse::<u32>().is_ok_and(|n| (low..=high).contains(&n));
-    year.len() == 4 && month.len() == 2 && day.len() == 2 && number(year, 1900, 2100) && number(month, 1, 12) && number(day, 1, 31)
+    year.len() == 4 && month.len() == 2 && day.len() == 2 && number(year, 1900, 2100) && number(month, 1, 12) && number(day, 1, 31) && add_days(value, 0).as_deref() == Some(value)
 }
 
 pub(crate) async fn brands_for(state: &AppState, people: &[FullProfile]) -> Result<Vec<crate::app::models::medicine::Model>, AppError> {
@@ -102,19 +102,15 @@ pub async fn create_profile(State(state): State<AppState>, Viewer(viewer): Viewe
     let snapshot = state.catalog.snapshot().await?;
     let index = CatalogIndex::new(&snapshot, Locale::En);
     let rights = Entitlements::of(&index, billing::effective_tier(&viewer));
-    if let Some(cap) = rights.count(FeatureKey::Profiles) {
-        if state.profiles.count(viewer.id).await? >= cap as u64 {
-            return Err(AppError::Upgrade("profiles"));
-        }
-    }
-    let id = state.profiles.save(viewer.id, None, &fields(&index, &input, checked(&state, input.place.as_deref()).await?.map(|item| item.code))?).await?;
+    let most = rights.count(FeatureKey::Profiles).map(|cap| cap as u64);
+    let id = state.profiles.create(viewer.id, most, &fields(&index, &input, checked(&state, input.place.as_deref()).await?.map(|item| item.code))?).await?;
     Ok((StatusCode::CREATED, Json(SavedDto { id })))
 }
 
 pub async fn update_profile(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, Json(input): Json<ProfileInputDto>) -> Result<Json<SavedDto>, AppError> {
     let snapshot = state.catalog.snapshot().await?;
     let index = CatalogIndex::new(&snapshot, Locale::En);
-    let saved = state.profiles.save(viewer.id, Some(id), &fields(&index, &input, checked(&state, input.place.as_deref()).await?.map(|item| item.code))?).await?;
+    let saved = state.profiles.update(viewer.id, id, &fields(&index, &input, checked(&state, input.place.as_deref()).await?.map(|item| item.code))?).await?;
     Ok(Json(SavedDto { id: saved }))
 }
 
@@ -238,5 +234,6 @@ mod tests {
         assert!(!iso_date("2026-13-01"));
         assert!(!iso_date("15/11/2026"));
         assert!(!iso_date("2026-1-5"));
+        assert!(!iso_date("2026-02-29") && iso_date("2028-02-29"));
     }
 }

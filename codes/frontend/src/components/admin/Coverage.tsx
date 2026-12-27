@@ -30,7 +30,7 @@ export function Coverage({ admin }: { admin: Admin }) {
       reload();
       admin.saved();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy('');
     }

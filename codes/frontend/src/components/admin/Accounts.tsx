@@ -9,6 +9,7 @@ import { Users } from '@/components/icons/page';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { send } from '@/lib/api';
+import { useNewest } from '@/lib/newest';
 import { useI18n } from '@/lib/i18n';
 import type { Page, Role, Tier, UserAdmin } from '@/lib/types';
 
@@ -23,10 +24,11 @@ export function Accounts({ admin, tiers }: { admin: Admin; tiers: Tier[] }) {
   const [perPage, setPerPage] = useState(25);
   const [data, setData] = useState<Page<UserAdmin> | null>(null);
   const [busy, setBusy] = useState(false);
+  const newest = useNewest();
   const load = () => {
     setBusy(true);
     const params = new URLSearchParams({ page: String(page), per_page: String(perPage), ...(query.trim() ? { q: query.trim() } : {}), ...(role ? { role } : {}), ...(tier ? { tier } : {}) });
-    void send<Page<UserAdmin>>(`/api/v1/admin/users?${params}`, 'GET', undefined, admin.token)
+    void newest(send<Page<UserAdmin>>(`/api/v1/admin/users?${params}`, 'GET', undefined, admin.token))
       .then(setData)
       .catch(() => undefined)
       .finally(() => setBusy(false));

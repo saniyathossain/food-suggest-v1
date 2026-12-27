@@ -2,7 +2,7 @@
 // conditions one level deeper, /admin/conditions/:slug), with a breadcrumb built from the address. Every change goes live at once.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { KeyRound } from '@/components/icons';
-import { ArrowRight, BookOpen, CalendarClock, ChartLine, ChefHat, Clock, CreditCard, Crown, Database, HardDrive, Hash, ListChecks, Lock, Pill, Plus, Repeat, Server, Stethoscope, Users, Wallet } from '@/components/icons/page';
+import { ArrowRight, BookOpen, CalendarClock, ChartLine, ChefHat, Clock, CreditCard, Crown, Database, HardDrive, Hash, ListChecks, Lock, Pill, Plus, Repeat, Smartphone, Server, Stethoscope, Users, Wallet } from '@/components/icons/page';
 import { ConditionDetails } from '@/components/admin/ConditionDetails';
 import { ConditionSettings } from '@/components/admin/ConditionSettings';
 import { DataTable, type Column } from '@/components/admin/DataTable';
@@ -24,6 +24,7 @@ import { FastSeasons } from '@/components/admin/FastSeasons';
 import { TimeMethods } from '@/components/admin/TimeMethods';
 import { DietModes } from '@/components/admin/DietModes';
 import { Gateways } from '@/components/admin/Gateways';
+import { PhoneApp } from '@/components/admin/PhoneApp';
 import { Payments } from '@/components/admin/Payments';
 import { MediaLibrary } from '@/components/admin/MediaLibrary';
 import { NewFood } from '@/components/admin/NewFood';
@@ -99,6 +100,7 @@ function useSections(): Section[] {
     { key: 'media', label: translate('admin.ops.sections.media'), lead: translate('admin.ops.leads.media'), Glyph: HardDrive },
     { key: 'insights', label: translate('admin.ops.sections.insights'), lead: translate('admin.ops.leads.insights'), Glyph: ChartLine },
     { key: 'audit', label: translate('admin.ops.sections.audit'), lead: translate('admin.ops.leads.audit'), Glyph: Server },
+    { key: 'app', label: translate('admin.ops.sections.app'), lead: translate('admin.ops.leads.app'), Glyph: Smartphone },
     { key: 'sync', label: translate('admin.syncSources.title'), lead: translate('admin.syncSources.lead'), Glyph: Repeat },
   ];
 }
@@ -107,7 +109,7 @@ const GROUPS: { key: 'content' | 'people' | 'health' | 'system'; sections: strin
   { key: 'content', sections: ['conditions', 'foods', 'recipes', 'posts', 'calendar', 'media', 'rulesio', 'coverage', 'links'] },
   { key: 'people', sections: ['accounts', 'tiers', 'payments', 'gateways'] },
   { key: 'health', sections: ['medicines', 'modes'] },
-  { key: 'system', sections: ['insights', 'audit', 'sync'] },
+  { key: 'system', sections: ['insights', 'app', 'audit', 'sync'] },
 ];
 
 /** Which group a section sits in, for the breadcrumb and the sidebar's parent rows. */
@@ -329,6 +331,7 @@ export default function Admin() {
         {section?.key === 'media' && <MediaUsage admin={admin} />}
         {section?.key === 'insights' && <Insights admin={admin} />}
         {section?.key === 'audit' && <AuditTrail admin={admin} />}
+        {section?.key === 'app' && <PhoneApp admin={admin} />}
         {section?.key === 'sync' && <SyncSources admin={admin} />}
         {section?.key === 'foods' && (
           <div className="grid gap-8">

@@ -1,4 +1,5 @@
 //! Business rules. Pure functions over a CatalogSnapshot: no I/O, easy to test.
+pub mod app_settings;
 pub mod billing;
 pub mod catalog;
 pub mod content;
@@ -31,6 +32,7 @@ pub mod shell;
 pub mod signin;
 pub mod staff;
 pub mod sync;
+pub mod trap;
 pub mod treat_admin;
 pub mod treat_day;
 

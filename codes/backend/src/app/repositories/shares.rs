@@ -3,7 +3,7 @@
 use crate::app::exceptions::AppError;
 use crate::app::models::{profile, profile_share, user};
 use sea_orm::ActiveValue::Set;
-use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter};
+use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect, TransactionTrait};
 
 /// Accounts one profile can be shared with.
 pub const MAX_SHARES: u64 = 5;
@@ -33,19 +33,22 @@ impl ShareRepository {
     }
 
     pub async fn add(&self, owner_id: i32, profile_id: i32, recipient_id: i32) -> Result<(), AppError> {
-        self.owned(owner_id, profile_id).await?;
+        let transaction = self.db.begin().await?;
+        // locked while the shares are counted: many sendings at one moment cannot pass the limit together
+        profile::Entity::find_by_id(profile_id).filter(profile::Column::UserId.eq(owner_id)).lock_exclusive().one(&transaction).await?.ok_or(AppError::NotFound("profile"))?;
         if recipient_id == owner_id {
             return Err(AppError::field("email", "that is your own account"));
         }
-        let held = profile_share::Entity::find().filter(profile_share::Column::ProfileId.eq(profile_id)).count(&self.db).await?;
-        let already = profile_share::Entity::find_by_id((profile_id, recipient_id)).one(&self.db).await?.is_some();
+        let held = profile_share::Entity::find().filter(profile_share::Column::ProfileId.eq(profile_id)).count(&transaction).await?;
+        let already = profile_share::Entity::find_by_id((profile_id, recipient_id)).one(&transaction).await?.is_some();
         if already {
             return Ok(());
         }
         if held >= MAX_SHARES {
             return Err(AppError::field("email", "a profile can be shared with up to 5 accounts"));
         }
-        profile_share::ActiveModel { profile_id: Set(profile_id), user_id: Set(recipient_id) }.insert(&self.db).await?;
+        profile_share::ActiveModel { profile_id: Set(profile_id), user_id: Set(recipient_id) }.insert(&transaction).await?;
+        transaction.commit().await?;
         Ok(())
     }
 

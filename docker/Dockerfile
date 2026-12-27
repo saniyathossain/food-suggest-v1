@@ -34,6 +34,8 @@ CMD ["cargo", "run", "--", "serve"]
 FROM ${RUNTIME_IMAGE} AS runtime
 ARG VERSION=dev
 ENV APP_VERSION=${VERSION} APP_ENV=production WEB_ROOT=/app/public LANG=C.UTF-8
+# glibc keeps what a burst took (19 MB for each password) unless told to give big pieces back
+ENV MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=262144 MALLOC_TRIM_THRESHOLD_=1048576
 # the API's HTTPS client (reqwest) trusts the system's certificate list, which the slim image does not carry
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates \

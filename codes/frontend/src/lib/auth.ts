@@ -45,10 +45,20 @@ export async function refreshMe(): Promise<Me | null> {
   }
 }
 
+/** Somebody signed in or out in another tab: this one must not go on showing whoever was here. */
+function followOtherTabs(): void {
+  window.addEventListener('storage', ({ key, newValue }) => {
+    if (key !== HINT || newValue === (state.status === 'in' ? '1' : '0')) return;
+    clearCache();
+    void refreshMe();
+  });
+}
+
 let started = false;
 export function useAuth(): AuthState {
   if (!started) {
     started = true;
+    followOtherTabs();
     void refreshMe();
   }
   return useSyncExternalStore(

@@ -38,6 +38,9 @@ export function whenSettled(run: () => void): () => void {
 /** True once the first screen is up. */
 export function useSettled(): boolean {
   const [settled, setSettled] = useState(isSettled);
-  useEffect(() => whenSettled(() => setSettled(true)), []);
+  useEffect(() => {
+    const stop = whenSettled(() => setSettled(true));
+    return stop;
+  }, []);
   return settled;
 }

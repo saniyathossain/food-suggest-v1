@@ -11,6 +11,7 @@ import { toast } from '@/components/kit/toast';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { send } from '@/lib/api';
+import { useNewest } from '@/lib/newest';
 import { toggle } from '@/lib/foodfilters';
 import { useI18n } from '@/lib/i18n';
 import { useJobIsland } from '@/components/island/useJobIsland';
@@ -32,10 +33,11 @@ export function Medicines({ admin }: { admin: Admin }) {
   const [generics, setGenerics] = useState<GenericAdmin[]>([]);
   const [timings, setTimings] = useState<FoodTiming[]>([]);
   const [label, setLabel] = useState<LabelSync | null>(null);
+  const newest = useNewest();
   const loadBrands = () => {
     setLoadingBrands(true);
     const params = new URLSearchParams({ page: String(page), per_page: String(perPage), ...(query.trim() ? { q: query.trim() } : {}) });
-    void send<Page<MedicineAdmin>>(`/api/v1/admin/medicines?${params}`, 'GET', undefined, admin.token)
+    void newest(send<Page<MedicineAdmin>>(`/api/v1/admin/medicines?${params}`, 'GET', undefined, admin.token))
       .then(setBrands)
       .catch(() => undefined)
       .finally(() => setLoadingBrands(false));

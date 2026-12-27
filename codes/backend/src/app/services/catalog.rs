@@ -9,6 +9,7 @@ use crate::app::repositories::CatalogSnapshot;
 use crate::app::services::{content, diet_mode, home, pairs, preparation, CatalogIndex};
 use crate::app::support::clock::current_month;
 use crate::app::support::i18n::matches;
+use crate::app::support::spelling;
 
 pub struct CatalogService;
 
@@ -26,8 +27,8 @@ pub fn media_url(media_id: Option<i32>) -> Option<String> {
     media_id.map(|id| format!("/media/{id}"))
 }
 
-/// the whole catalogue fits (189 foods); a query narrows it
-const SEARCH_LIMIT: usize = 400;
+/// the whole catalogue fits, with room to grow; a query narrows it
+const SEARCH_LIMIT: usize = 1000;
 
 impl CatalogService {
     /// The first call of the web app: everything the home screen needs, nothing more.
@@ -252,24 +253,33 @@ impl CatalogService {
         let mut swaps: Vec<FoodSwapDto> = snapshot
             .foods
             .iter()
-            .filter(|other| other.active && other.id != food.id && other.category_id == food.category_id)
-            .filter(|other| !snapshot.rules.iter().any(|rule| rule.food_id == other.id && rule.verdict == Verdict::Avoid))
-            .map(|other| FoodSwapDto {
-                slug: other.slug.clone(),
-                name: index.text(&other.name),
-                image: index.food_image(other),
-                cutout: index.food_cutout(other),
-                recommended_for: snapshot
-                    .rules
-                    .iter()
-                    .filter(|rule| rule.food_id == other.id && rule.verdict == Verdict::Recommended)
-                    .count(),
+            .filter(|other| other.id != food.id && other.category_id == food.category_id)
+            .filter_map(|other| {
+                Self::better_for(snapshot, other).map(|recommended_for| FoodSwapDto {
+                    slug: other.slug.clone(),
+                    name: index.text(&other.name),
+                    image: index.food_image(other),
+                    cutout: index.food_cutout(other),
+                    recommended_for,
+                })
             })
-            .filter(|swap| swap.recommended_for > 0)
             .collect();
         swaps.sort_by_key(|swap| std::cmp::Reverse(swap.recommended_for));
         swaps.truncate(4);
         swaps
+    }
+
+    /// How many conditions recommend a food that may stand in for another; none when one of them says avoid.
+    fn better_for(snapshot: &CatalogSnapshot, food: &crate::app::models::food::Model) -> Option<usize> {
+        let mut recommended_for = 0;
+        for rule in snapshot.rules.iter().filter(|rule| rule.food_id == food.id) {
+            match rule.verdict {
+                Verdict::Avoid => return None,
+                Verdict::Recommended => recommended_for += 1,
+                _ => {}
+            }
+        }
+        (food.active && recommended_for > 0).then_some(recommended_for)
     }
 
     /// Sources behind the given conditions, then the general ones; each source once, in link order.
@@ -299,6 +309,19 @@ impl CatalogService {
             .collect()
     }
 
+    /// The live foods a search means: those with the words in their name (a name with a word that begins so comes first: "amra"
+    /// is আমড়া before কামরাঙা), or the nearest names when the words are misspelled.
+    fn named<'a>(snapshot: &'a CatalogSnapshot, needle: Option<&str>) -> Vec<&'a crate::app::models::food::Model> {
+        let live = || snapshot.foods.iter().filter(|food| food.active);
+        let Some(text) = needle else { return live().collect() };
+        let mut found: Vec<_> = live().filter(|food| food.slug.contains(text) || matches(&food.name, text)).collect();
+        if found.is_empty() {
+            return spelling::nearest(live(), |food| &food.name, text);
+        }
+        found.sort_by_key(|food| !spelling::begins(&food.name, text));
+        found
+    }
+
     pub fn search_foods(
         snapshot: &CatalogSnapshot,
         query: Option<&str>,
@@ -312,12 +335,12 @@ impl CatalogService {
         // each food's usual form, looked up once (not a scan of every variant per food)
         let usual: std::collections::HashMap<i32, &crate::app::models::food_variant::Model> =
             snapshot.variants.iter().filter(|variant| variant.is_default).map(|variant| (variant.food_id, variant)).collect();
-        snapshot
-            .foods
-            .iter()
-            .filter(|food| food.active)
+        // the foods that may stand in for another, looked up once: (category, food)
+        let better: Vec<(i32, i32)> =
+            snapshot.foods.iter().filter(|food| Self::better_for(snapshot, food).is_some()).map(|food| (food.category_id, food.id)).collect();
+        Self::named(snapshot, needle.as_deref())
+            .into_iter()
             .filter(|food| category.is_none_or(|slug| index.category_slug(food.category_id) == slug))
-            .filter(|food| needle.as_deref().is_none_or(|text| food.slug.contains(text) || matches(&food.name, text)))
             .filter(|food| !season_now || season_of(food).contains(&month))
             .take(SEARCH_LIMIT)
             .map(|food| FoodSearchDto {
@@ -333,6 +356,7 @@ impl CatalogService {
                 gi: food.gi,
                 age_from_months: food.age_from_months,
                 macros: usual.get(&food.id).and_then(|variant| preparation::macros(&index, variant)),
+                has_swaps: better.iter().any(|(category, id)| *category == food.category_id && *id != food.id),
                 verdicts: snapshot
                     .rules
                     .iter()

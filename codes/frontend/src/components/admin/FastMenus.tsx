@@ -118,7 +118,7 @@ export function FastMenus({ admin }: Readonly<{ admin: Admin }>) {
       await send(path, method, body, admin.token);
       toast(translate('admin.saved'));
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     }
     reload();
   };

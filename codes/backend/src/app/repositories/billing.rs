@@ -106,11 +106,11 @@ impl BillingRepository {
         }
         let moved = update.exec(&transaction).await?.rows_affected == 1;
         if moved {
-            if let Some((tier_id, expires_on)) = outcome.tier {
+            if let (Some((tier_id, expires_on)), Some(user_id)) = (outcome.tier, found.user_id) {
                 user::Entity::update_many()
                     .col_expr(user::Column::TierId, Expr::value(tier_id))
                     .col_expr(user::Column::TierExpiresOn, Expr::value(expires_on))
-                    .filter(user::Column::Id.eq(found.user_id))
+                    .filter(user::Column::Id.eq(user_id))
                     .exec(&transaction)
                     .await?;
             }
@@ -144,7 +144,7 @@ impl BillingRepository {
         let rows = query.offset(filter.page * per_page).limit(per_page).all(&self.db).await?;
         let ids: Vec<String> = rows.iter().map(|row| row.id.clone()).collect();
         let created = self.created_times(&ids).await?;
-        let user_ids: Vec<i32> = rows.iter().map(|row| row.user_id).collect();
+        let user_ids: Vec<i32> = rows.iter().filter_map(|row| row.user_id).collect();
         let payers = if user_ids.is_empty() { Vec::new() } else { user::Entity::find().filter(user::Column::Id.is_in(user_ids)).all(&self.db).await? };
         let rows = rows.into_iter().map(|row| {
             let at = created.iter().find(|item| item.id == row.id).map_or(0, |item| item.created);

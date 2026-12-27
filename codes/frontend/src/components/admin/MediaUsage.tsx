@@ -25,7 +25,7 @@ export function MediaUsage({ admin }: { admin: Admin }) {
       reload();
       admin.loadMedia(admin.token);
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     }
   };
   return (

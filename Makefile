@@ -7,7 +7,7 @@ EDGE := $(COMPOSE) -f docker/docker-compose.edge.yml
 # dev server, other projects) crawls. Builds run with a ceiling; raise it for a faster build: make check BUILD_CAPS='--cpus 5 --memory 5g'
 BUILD_CAPS ?= --cpus 3 --memory 4g
 
-.PHONY: help env https db s3 media types types-check routes make-migration migrate-status cache-clear up dev down logs build migrate seed fresh about admin-token check web-build
+.PHONY: mobile-types mobile-check mobile-sim mobile-bundle help env https db s3 media types types-check routes make-migration migrate-status cache-clear up dev down logs build migrate seed fresh about admin-token check web-build
 
 help: ## List commands
 	@grep -E '^[a-z-]+:.*## ' Makefile | awk 'BEGIN{FS=":.*## "}{printf "  %-12s %s\n", $$1, $$2}'
@@ -60,6 +60,18 @@ admin-token: ## Print the admin token for /admin
 
 types: ## Generate TypeScript types from the Rust enums + DTOs (ts-rs) into codes/frontend/src/generated
 	docker run --rm $(BUILD_CAPS) -e TS_RS_EXPORT_DIR=/frontend/src/generated -v "$$PWD/codes/backend":/app -v "$$PWD/codes/frontend/src/generated":/frontend/src/generated -v food-cargo:/usr/local/cargo/registry -v food-target:/app/target -w /app rust:1-slim-trixie cargo test --quiet export_bindings
+
+mobile-types: ## Write the phone app's types, words, colours and icons from the web app's (run `make types` first after a DTO change)
+	node codes/mobile/tools/generate.mjs
+
+mobile-check: ## Check the phone app: generated files, rules, format, analyzer, tests
+	@codes/mobile/tools/check.sh
+
+mobile-sim: ## Build the debug app and open it on the running iPhone simulator (SERVER=http://localhost:8110 for another address)
+	@codes/mobile/tools/build.sh debug simulator $(SERVER)
+
+mobile-bundle: ## Build the production app for iPhone and look inside it (SERVER=https://…)
+	@codes/mobile/tools/build.sh production device $(SERVER)
 
 types-check: types ## Fail when generated types differ from the committed ones
 	git diff --exit-code -- codes/frontend/src/generated

@@ -4,12 +4,19 @@ use crate::app::enums::MealTime;
 use crate::app::exceptions::AppError;
 use crate::app::models::{meal_log, profile};
 use sea_orm::ActiveValue::{NotSet, Set};
-use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect};
+use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, DatabaseTransaction, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, TransactionTrait};
 
 /// Most entries one profile can log in a day (keeps a runaway client from filling the table).
 pub const MAX_PER_DAY: u64 = 60;
 /// Most entries one export carries.
 const EXPORT_LIMIT: u64 = 50_000;
+
+/// The entry a phone has already sent under this key.
+async fn by_client_key(transaction: &DatabaseTransaction, profile_id: i32, key: Option<&str>) -> Result<Option<i32>, AppError> {
+    let Some(key) = key else { return Ok(None) };
+    let found = meal_log::Entity::find().filter(meal_log::Column::ProfileId.eq(profile_id)).filter(meal_log::Column::ClientKey.eq(key)).one(transaction).await?;
+    Ok(found.map(|entry| entry.id))
+}
 
 pub struct MealLogRepository {
     db: DatabaseConnection,
@@ -24,6 +31,8 @@ pub struct MealFields {
     pub meal: MealTime,
     pub grams: i16,
     pub note: String,
+    /// the client's own key: an entry sent again is found, not added
+    pub client_key: Option<String>,
 }
 
 impl MealLogRepository {
@@ -59,8 +68,13 @@ impl MealLogRepository {
     }
 
     pub async fn add(&self, user_id: i32, profile_id: i32, fields: &MealFields) -> Result<i32, AppError> {
-        self.owned(user_id, profile_id).await?;
-        let today = meal_log::Entity::find().filter(meal_log::Column::ProfileId.eq(profile_id)).filter(meal_log::Column::EatenOn.eq(fields.eaten_on.as_str())).count(&self.db).await?;
+        let transaction = self.db.begin().await?;
+        // the person's row is locked while the day is counted: many sendings at one moment cannot pass the limit together
+        profile::Entity::find_by_id(profile_id).filter(profile::Column::UserId.eq(user_id)).lock_exclusive().one(&transaction).await?.ok_or(AppError::NotFound("profile"))?;
+        if let Some(known) = by_client_key(&transaction, profile_id, fields.client_key.as_deref()).await? {
+            return Ok(known);
+        }
+        let today = meal_log::Entity::find().filter(meal_log::Column::ProfileId.eq(profile_id)).filter(meal_log::Column::EatenOn.eq(fields.eaten_on.as_str())).count(&transaction).await?;
         if today >= MAX_PER_DAY {
             return Err(AppError::field("eaten_on", "that day is full: remove an entry first"));
         }
@@ -73,9 +87,11 @@ impl MealLogRepository {
             meal: Set(fields.meal),
             grams: Set(fields.grams),
             note: Set(fields.note.chars().take(200).collect()),
+            client_key: Set(fields.client_key.clone()),
         }
-        .insert(&self.db)
+        .insert(&transaction)
         .await?;
+        transaction.commit().await?;
         Ok(saved.id)
     }
 

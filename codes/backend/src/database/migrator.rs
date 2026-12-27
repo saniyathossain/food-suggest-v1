@@ -86,6 +86,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("0081_treat_day", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0081_treat_day.sql"))),
     ("0082_treat_day_data", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/treat_day.sql"))),
     ("0083_wording_natural", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/wording_natural.sql"))),
+    ("0084_phone_app", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0084_phone_app.sql"))),
+    ("0085_app_rooted", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/migrations/0085_app_rooted.sql"))),
+    ("0086_bangladesh_foods", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/catalog_growth4.sql"))),
+    ("0087_growth_photos_6", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/database/seeders/photos_growth6.sql"))),
 ];
 
 /// Applies pending migrations, each in its own transaction. Returns how many ran.
@@ -107,6 +111,8 @@ pub async fn run(db: &DatabaseConnection) -> Result<usize, DbErr> {
             continue;
         }
         let transaction = db.begin().await?;
+        // the pool stops a query after half a minute; a migration may need longer
+        transaction.execute_unprepared("SET LOCAL statement_timeout = 0").await?;
         transaction.execute_unprepared(sql).await?;
         transaction
             .execute_raw(Statement::from_sql_and_values(

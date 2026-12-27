@@ -23,6 +23,8 @@ function upload(file: File, token: string, onProgress: (ratio: number) => void):
       }
     };
     request.onerror = () => reject(new Error('Network error'));
+    request.timeout = 300_000;
+    request.ontimeout = request.onerror;
     const form = new FormData();
     form.append('file', file);
     form.append('alt_en', file.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' '));

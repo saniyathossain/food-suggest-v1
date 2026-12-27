@@ -25,7 +25,7 @@ export function ModeNotes({ admin }: { admin: Admin }) {
       reload();
       admin.saved();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy('');
     }

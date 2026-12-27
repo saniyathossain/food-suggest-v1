@@ -17,7 +17,7 @@ use axum::{Extension, Json};
 use serde_json::json;
 
 /// Raw catalog, both languages, inactive rows included.
-pub async fn catalog(State(state): State<AppState>) -> Result<Json<CatalogSnapshot>, AppError> {
+pub async fn catalog(State(state): State<AppState>) -> Result<Json<std::sync::Arc<CatalogSnapshot>>, AppError> {
     state.catalog.flush().await;
     Ok(Json(state.catalog.snapshot().await?))
 }

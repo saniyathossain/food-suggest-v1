@@ -23,4 +23,8 @@ age_from_months: number | null,
 /**
  * energy and macronutrients per 100 g of the usual form, when the dataset has them
  */
-macros: MacrosDto | null, verdicts: Array<FoodVerdictDto>, };
+macros: MacrosDto | null, 
+/**
+ * its page offers better choices from the same group (`swaps`)
+ */
+has_swaps: boolean, verdicts: Array<FoodVerdictDto>, };

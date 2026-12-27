@@ -10,6 +10,9 @@ pub async fn connect(config: &DatabaseSection) -> Result<DatabaseConnection, DbE
         .connect_timeout(Duration::from_secs(5))
         .acquire_timeout(Duration::from_secs(5))
         .idle_timeout(Duration::from_secs(300))
+        .max_lifetime(Duration::from_secs(1800))
+        // no query of ours takes this long; one that does must not hold its connection for ever
+        .statement_timeout(Duration::from_secs(30))
         .sqlx_logging(false);
     Database::connect(options).await
 }

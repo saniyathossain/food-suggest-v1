@@ -33,7 +33,7 @@ function MonthForm({ admin, month, onSaved }: { admin: Admin; month: HijriMonth;
       toast(translate('admin.saved'));
       onSaved();
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     } finally {
       setBusy(false);
     }

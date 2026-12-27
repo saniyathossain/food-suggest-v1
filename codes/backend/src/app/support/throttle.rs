@@ -39,6 +39,12 @@ impl Throttle {
         true
     }
 
+    /// How many tries were counted for a key in the window that runs now.
+    pub fn count(&self, key: &str, window_seconds: i64) -> u32 {
+        let table = self.table.lock().unwrap_or_else(PoisonError::into_inner);
+        table.get(&token_hash(key)).filter(|(_, since)| now() - since < window_seconds).map_or(0, |(count, _)| *count)
+    }
+
     /// Forget a key (its owner got in).
     pub fn clear(&self, key: &str) {
         self.table.lock().unwrap_or_else(PoisonError::into_inner).remove(&token_hash(key));
@@ -63,6 +69,7 @@ mod tests {
         let throttle = Throttle::default();
         assert!(throttle.take("a", 1, 900));
         assert!(!throttle.take("a", 1, 900));
+        assert_eq!((throttle.count("a", 900), throttle.count("b", 900)), (1, 0));
         throttle.clear("a");
         assert!(throttle.take("a", 1, 900));
     }

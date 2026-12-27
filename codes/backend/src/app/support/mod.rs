@@ -1,3 +1,4 @@
+pub mod agent;
 pub mod bundle;
 pub mod cache;
 pub mod clock;
@@ -12,5 +13,6 @@ pub mod sun;
 pub mod throttle;
 pub mod validate;
 pub mod secrets;
+pub mod spelling;
 pub mod vault;
 pub mod zone;

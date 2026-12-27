@@ -8,4 +8,4 @@
 4. **U4 Content** — more conditions (hypertension, kidney disease, PCOS, gastritis/GERD, high cholesterol, anaemia,
    pregnancy), hyperthyroid split, Ramadan mode, portion guidance, more countries (IN, PK, NP).
 5. **U5 Quality** — Rust unit/feature tests per business rule, Playwright e2e, Lighthouse budgets, OpenAPI → TS.
-6. **U6 Mobile** — Expo app reusing the API and the lang packs.
+6. **U6 Mobile** — Flutter app reusing the API and the lang packs (Expo until 2026-12-26): `../mobile-flutter-2026-12-26/plan.md`.

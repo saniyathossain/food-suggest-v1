@@ -14,7 +14,7 @@ export default function HomeMore({ boot }: { boot: Bootstrap }) {
     <>
       <Conditions boot={boot} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:has-[>:only-child]:grid-cols-1">
-        {foods ? <Swaps foods={foods} /> : <CardsShape count={1} lines={180} card="h-[560px] md:h-[275px]" />}
+        {foods ? <Swaps foods={foods} /> : <CardsShape count={1} lines={180} card="h-[580px] sm:h-[410px] md:h-[285px]" />}
         <Tip />
       </div>
     </>

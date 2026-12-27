@@ -91,7 +91,7 @@ pub async fn runs(State(state): State<AppState>, Extension(actor): Extension<Adm
         None => None,
     };
     let status = query.status.as_deref().and_then(SyncStatus::parse);
-    let page = query.page.unwrap_or(0);
+    let page = crate::app::support::page::page(query.page);
     let per_page = crate::app::support::page::per_page(query.per_page);
     let (rows, total) = state.sync_repo.runs(&RunFilter { source_id, status, text: query.q, page, per_page }).await?;
     Ok(Json(PageDto { items: rows.into_iter().map(run_dto).collect(), total, page, per_page }))

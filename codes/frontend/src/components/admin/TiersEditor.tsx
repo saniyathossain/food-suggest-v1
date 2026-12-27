@@ -24,7 +24,7 @@ export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Ti
     try {
       setPreview(await send<TierPreview>(`/api/v1/admin/tiers/${tier.slug}/preview`, 'POST', { features: tier.features }, admin.token));
     } catch (error) {
-      toast(refusalText(error));
+      toast(refusalText(error), 'bad');
     }
   };
   const features = draft[0]?.features.map((item) => item.feature) ?? [];
@@ -37,7 +37,7 @@ export function TiersEditor({ admin, tiers, onSaved }: { admin: Admin; tiers: Ti
       toast(translate('admin.saved'));
       onSaved();
     } catch (error) {
-      toast(refusalText(error));
+      toast(refusalText(error), 'bad');
     }
   };
   return (

@@ -31,7 +31,7 @@ export function DietModes({ admin }: { admin: Admin }) {
       await send('/api/v1/admin/modes/' + row.slug, 'PATCH', { active }, admin.token);
       admin.saved();
     } catch (error) {
-      toast(refusalText(error));
+      toast(refusalText(error), 'bad');
       load();
     }
   };

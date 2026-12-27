@@ -8,7 +8,7 @@ use crate::app::contracts::{CheckoutRequest, CheckoutStep};
 use crate::app::enums::{Locale, PaymentDriver, PaymentStatus, Role};
 use crate::app::exceptions::AppError;
 use crate::app::http::middleware::{AdminActor, Viewer};
-use crate::app::models::{payment, payment_gateway};
+use crate::app::models::{payment, payment_gateway, user};
 use crate::app::providers::payments;
 use crate::app::repositories::PaymentFilter;
 use crate::app::services::{billing, CatalogIndex};
@@ -22,6 +22,8 @@ use serde_json::json;
 use std::collections::HashMap;
 
 const OPEN: [PaymentStatus; 2] = [PaymentStatus::Pending, PaymentStatus::Review];
+/// What a gateway's own yes can still turn into paid: a card refused once may go through on the next try, on the same payment.
+const PAYABLE: [PaymentStatus; 4] = [PaymentStatus::Pending, PaymentStatus::Review, PaymentStatus::Failed, PaymentStatus::Cancelled];
 
 fn slug_ok(slug: &str) -> bool {
     !slug.is_empty() && slug.len() <= 40 && slug.chars().all(|letter| letter.is_ascii_lowercase() || letter.is_ascii_digit() || letter == '-')
@@ -45,7 +47,7 @@ pub async fn checkout(State(state): State<AppState>, Viewer(viewer): Viewer, Que
         .billing
         .create(payment::ActiveModel {
             id: Set(billing::new_payment_id()),
-            user_id: Set(viewer.id),
+            user_id: Set(Some(viewer.id)),
             tier_id: Set(tier.id),
             gateway_id: Set(gateway.id),
             months: Set(input.months),
@@ -113,7 +115,7 @@ pub async fn submit_reference(State(state): State<AppState>, Viewer(viewer): Vie
     if reference.len() < 6 || reference.len() > 40 || !reference.chars().all(|letter| letter.is_ascii_alphanumeric()) {
         return Err(AppError::field("reference", "enter the transaction id (letters and numbers)"));
     }
-    let found = state.billing.payment(&id).await?.filter(|row| row.user_id == viewer.id).ok_or(AppError::NotFound("payment"))?;
+    let found = state.billing.payment(&id).await?.filter(|row| row.user_id == Some(viewer.id)).ok_or(AppError::NotFound("payment"))?;
     let gateway = state.billing.gateway_by_id(found.gateway_id).await?.ok_or(AppError::NotFound("gateway"))?;
     if gateway.driver != PaymentDriver::Manual {
         return Err(AppError::field("reference", "this payment is confirmed by the gateway"));
@@ -136,21 +138,27 @@ pub async fn gateway_return(State(state): State<AppState>, Path(id): Path<String
     Redirect::to(&format!("/account?billing={outcome}&payment={id}"))
 }
 
+/// Whose payment it is; a deleted account can no longer be given a plan.
+async fn payer(state: &AppState, found: &payment::Model) -> Result<user::Model, AppError> {
+    let id = found.user_id.ok_or(AppError::NotFound("user"))?;
+    state.accounts.by_id(id).await?.ok_or(AppError::NotFound("user"))
+}
+
 async fn settle_from_gateway(state: &AppState, id: &str, params: &HashMap<String, String>) -> Result<&'static str, AppError> {
     let found = state.billing.payment(id).await?.ok_or(AppError::NotFound("payment"))?;
     if found.status == PaymentStatus::Paid {
         return Ok("paid");
     }
-    if found.status != PaymentStatus::Pending {
+    if !PAYABLE.contains(&found.status) {
         return Ok("failed");
     }
     let gateway = state.billing.gateway_by_id(found.gateway_id).await?.ok_or(AppError::NotFound("gateway"))?;
     let driver = payments::make(&gateway, &billing::open_secrets(state.config.auth.app_key, &gateway))?;
     let answer = driver.verify(params, &found.id, &found.gateway_ref).await?;
     if answer.paid && answer.amount_bdt == Some(found.amount_bdt) {
-        let account = state.accounts.by_id(found.user_id).await?.ok_or(AppError::NotFound("user"))?;
-        if state.billing.settle(&found, &OPEN, billing::paid(&account, &found, Some(answer.gateway_ref), answer.detail)).await? {
-            state.accounts.audit(Some(found.user_id), "payment.paid", &found.id, json!({ "gateway": gateway.slug, "amount_bdt": found.amount_bdt })).await;
+        let account = payer(state, &found).await?;
+        if state.billing.settle(&found, &PAYABLE, billing::paid(&account, &found, Some(answer.gateway_ref), answer.detail)).await? {
+            state.accounts.audit(found.user_id, "payment.paid", &found.id, json!({ "gateway": gateway.slug, "amount_bdt": found.amount_bdt })).await;
         }
         return Ok("paid");
     }
@@ -276,13 +284,13 @@ pub async fn admin_payments(State(state): State<AppState>, Extension(actor): Ext
     let gateways = state.billing.gateways().await?;
     let status = query.status.as_deref().and_then(|value| serde_json::from_value::<PaymentStatus>(json!(value)).ok());
     let gateway_id = query.gateway.as_deref().and_then(|slug| gateways.iter().find(|item| item.slug == slug)).map(|item| item.id);
-    let page = query.page.unwrap_or(0);
+    let page = crate::app::support::page::page(query.page);
     let (rows, payers, total) = state.billing.page(&PaymentFilter { status, gateway_id, query: query.q, page, per_page: crate::app::support::page::per_page(query.per_page) }).await?;
     let index = CatalogIndex::new(&snapshot, Locale::En);
     let items = rows
         .into_iter()
         .map(|(row, created_at)| PaymentAdminDto {
-            email: payers.iter().find(|item| item.id == row.user_id).map(|item| item.email.clone()).unwrap_or_default(),
+            email: payers.iter().find(|item| Some(item.id) == row.user_id).map(|item| item.email.clone()).unwrap_or_default(),
             tier: snapshot.tiers.iter().find(|item| item.id == row.tier_id).map(|item| index.text(&item.name)).unwrap_or_default(),
             gateway: gateways.iter().find(|item| item.id == row.gateway_id).map(|item| item.slug.clone()).unwrap_or_default(),
             id: row.id,
@@ -309,7 +317,7 @@ pub async fn decide_payment(State(state): State<AppState>, Extension(actor): Ext
             if gateway.driver != PaymentDriver::Manual {
                 return Err(AppError::field("status", "only the gateway confirms its own payments"));
             }
-            let account = state.accounts.by_id(found.user_id).await?.ok_or(AppError::NotFound("user"))?;
+            let account = payer(&state, &found).await?;
             state.billing.settle(&found, &OPEN, billing::paid(&account, &found, None, detail)).await?
         }
         PaymentStatus::Failed => state.billing.settle(&found, &OPEN, billing::not_paid(PaymentStatus::Failed, detail)).await?,

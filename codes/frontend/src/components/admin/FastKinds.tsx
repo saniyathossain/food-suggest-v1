@@ -44,7 +44,7 @@ export function FastKinds({ admin }: { admin: Admin }) {
       await send(`${PATH}/${row.slug}`, 'PUT', { ...row, active }, admin.token);
       toast(translate('admin.saved'));
     } catch (failure) {
-      toast(refusalText(failure));
+      toast(refusalText(failure), 'bad');
     }
     reload();
   };

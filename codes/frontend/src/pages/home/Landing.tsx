@@ -70,23 +70,23 @@ export function Landing({ boot }: { boot: Bootstrap }) {
         </Suspense>
       </div>
       <How />
-      <Later place="h-[820px] md:h-[550px] lg:h-[380px]">
-        <Suspense fallback={<span className="block h-[820px] md:h-[550px] lg:h-[380px]" />}>
+      <Later place="h-[820px] sm:h-[606px] md:h-[550px] lg:h-[460px] xl:h-[370px]">
+        <Suspense fallback={<span className="block h-[820px] sm:h-[606px] md:h-[550px] lg:h-[460px] xl:h-[370px]" />}>
           <Builder boot={boot} />
         </Suspense>
       </Later>
-      <Later place="h-[500px] md:h-[435px] lg:h-[410px]">
-        <Suspense fallback={<span className="block h-[500px] md:h-[435px] lg:h-[410px]" />}>
+      <Later place="h-[500px] sm:h-[435px] lg:h-[410px]">
+        <Suspense fallback={<span className="block h-[500px] sm:h-[435px] lg:h-[410px]" />}>
           <RecipeShelf />
         </Suspense>
       </Later>
-      <Later place="h-[1240px] md:h-[950px] lg:h-[730px]">
-        <Suspense fallback={<span className="block h-[1240px] md:h-[950px] lg:h-[730px]" />}>
+      <Later place="h-[1240px] sm:h-[1065px] md:h-[945px] lg:h-[730px]">
+        <Suspense fallback={<span className="block h-[1240px] sm:h-[1065px] md:h-[945px] lg:h-[730px]" />}>
           <HomeMore boot={boot} />
         </Suspense>
       </Later>
-      <Later place="h-[2070px] md:h-[1640px] lg:h-[1210px]">
-        <Suspense fallback={<span className="block h-[2070px] md:h-[1640px] lg:h-[1210px]" />}>
+      <Later place="h-[1690px] sm:h-[1385px] md:h-[1360px] lg:h-[1130px] xl:h-[975px]">
+        <Suspense fallback={<span className="block h-[1690px] sm:h-[1385px] md:h-[1360px] lg:h-[1130px] xl:h-[975px]" />}>
           <LandingMore />
         </Suspense>
       </Later>

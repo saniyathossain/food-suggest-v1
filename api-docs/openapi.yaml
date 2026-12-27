@@ -17,6 +17,9 @@ info:
     filters are query parameters, never client logic, so a mobile app can page the same endpoints. JSON request bodies are
     cleaned on arrival: HTML tags, control characters and script URLs are stripped from every string (secret fields such as
     passwords and keys are left untouched).
+
+    Limits: a JSON body may be 256 KB (7 MB on the admin import routes), else 413 `too_long`; one that has not arrived whole
+    after 15 seconds (import: 120) is answered 408 `too_slow`. Too many tries: 429. `page` of an admin table stops at 1000000.
 servers:
   - url: http://127.0.0.1:8100
     description: Local Docker
@@ -30,15 +33,51 @@ paths:
   /api/v1/tiers:
     get: { summary: 'Tiers and what each includes (counts: -1 unlimited; switches 1/0)', responses: { '200': { description: Tiers } } }
   /api/v1/auth/register:
-    post: { summary: Create an account and sign in (HttpOnly session cookie), requestBody: { content: { application/json: { schema: { type: object, required: [email, password, name], properties: { email: { type: string }, password: { type: string, minLength: 8, maxLength: 128 }, name: { type: string }, locale: { type: string, enum: [en, bn] } } } } } }, responses: { '201': { description: Me }, '422': { description: Field errors } } }
+    post: { summary: Create an account and sign in (HttpOnly session cookie), requestBody: { content: { application/json: { schema: { type: object, required: [email, password, name], properties: { email: { type: string }, password: { type: string, minLength: 8, maxLength: 128 }, name: { type: string }, locale: { type: string, enum: [en, bn] } } } } } }, responses: { '201': { description: Me }, '422': { description: Field errors }, '429': { description: 'More than 40 new accounts from one address in 15 minutes' } } }
   /api/v1/auth/login:
     post: { summary: 'Sign in; 5 tries per 15 minutes for one device or address, then 429. A device that signed in before (pathya_device cookie) has its own count', requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string }, password: { type: string } } } } } }, responses: { '200': { description: Me (sets cookie) }, '422': { description: Wrong email or password }, '429': { description: Too many attempts } } }
+  /api/v1/auth/token:
+    post:
+      summary: Sign in from the phone app
+      description: 'The same tries and answers as /auth/login, but the token comes in the body (Cache-Control: no-store) and no cookie is set. Send it as `Authorization: Bearer`. An app token never opens /admin, and is not taken as a cookie. `X-Device-ID` (16-64 letters, digits, hyphens; made by the app at install): signing in again from the same phone replaces its old session. `seal` from an earlier answer keeps this phone''s own count of tries.'
+      parameters: [{ name: X-Device-ID, in: header, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string }, device_name: { type: string, maxLength: 80 }, seal: { type: string } } } } } }
+      responses: { '200': { description: 'AppSessionDto { token, expires_at (unix seconds), seal, me }' }, '422': { description: Wrong email or password }, '429': { description: Too many attempts } }
+  /api/v1/auth/token/register:
+    post: { summary: Open an account from the phone app; the body of /auth/register, responses: { '201': { description: AppSessionDto }, '422': { description: Validation failed }, '429': { description: 'More than 40 new accounts from one address in 15 minutes' } } }
+  /api/v1/app/config:
+    get:
+      summary: Settings the phone app reads at start
+      description: 'In one language. The app holds built-in values for each and never lets an answer loosen its build.'
+      parameters: [{ $ref: '#/components/parameters/Lang' }]
+      responses: { '200': { description: 'AppConfigDto { min_version, latest_version, links { app_store, play_store, privacy }, request_timeout_ms, features, counting { is_on, screens, batch, every_seconds, keep }, notice, security { lock_after_minutes, rooted: nothing|warn|no_personal_data } }' } }
+  /api/v1/app/events:
+    post:
+      summary: Counts of the phone app
+      description: 'Summed per day, event, screen, platform and version. No account, device or address is kept. 1-50 events; `screen` only with the event `screen`; a version that was never shipped is counted without its name. Dropped while counting is off. Names: opened, screen, call_failed, crashed, update_shown, rooted (once in a start on a phone whose protection was taken off).'
+      requestBody: { required: true, content: { application/json: { example: { platform: ios, version: 0.1.0, events: [{ name: opened, count: 1 }, { name: screen, screen: foods, count: 3 }] } } } }
+      responses: { '204': { description: Taken }, '422': { description: Validation failed }, '429': { description: Too many sendings } }
+  /api/v1/me:
+    delete:
+      summary: Delete my account and all of my data, for good
+      description: 'Asks for the password again (5 tries in 15 minutes). Profiles, conditions, medicines, lab values, meals, shares and sessions are deleted; payments stay in the books without the person.'
+      security: [{ session: [] }, { app: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [password], properties: { password: { type: string } } } } } }
+      responses: { '204': { description: Deleted }, '422': { description: 'Wrong password, or the only super admin' }, '429': { description: Too many attempts } }
+  /api/v1/me/devices:
+    get: { summary: 'Where I am signed in: DeviceDto[] { id, kind: web|app, name ("iPhone", "Chrome · Windows"), last_seen_on, is_this }', security: [{ session: [] }, { app: [] }], responses: { '200': { description: Devices } } }
+    delete: { summary: Sign out everywhere but here, security: [{ session: [] }, { app: [] }], responses: { '204': { description: Done } } }
+  /api/v1/me/devices/{id}:
+    delete: { summary: Sign one device out, security: [{ session: [] }, { app: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { '204': { description: Done }, '404': { description: Not a device of mine } } }
+  /api/v1/admin/app:
+    get: { summary: 'Settings of the phone app and its counts of the last 30 days (admin)', security: [{ admin: [] }, { session: [] }], responses: { '200': { description: 'AppAdminDto { settings, counts[{ name, screen, hits }] }' } } }
+    put: { summary: 'Save the settings of the phone app (admin, audited)', security: [{ admin: [] }, { session: [] }], responses: { '200': { description: AppSettingsDto }, '422': { description: 'Validation failed, field by field' } } }
   /api/v1/auth/logout:
-    post: { summary: Sign out (clears cookie), responses: { '204': { description: Done } } }
+    post: { summary: 'Sign out (clears cookie; ends the app token sent as a bearer)', responses: { '204': { description: Done } } }
   /api/v1/auth/me:
     get: { summary: The signed-in account with its tier and features, or null, responses: { '200': { description: Me or null } } }
   /api/v1/auth/forgot:
-    post: { summary: 'Mail a one-hour reset link (204 whether or not the email exists)', responses: { '204': { description: Done }, '503': { description: 'no_mail: no mail account is set up (bootstrap.can_mail is false)' } } }
+    post: { summary: 'Mail a one-hour reset link (204 whether or not the email exists; past 3 links to one mailbox in 15 minutes the answer is the same and nothing is sent)', responses: { '204': { description: Done }, '429': { description: 'More than 20 askings from one address in 15 minutes' }, '503': { description: 'no_mail: no mail account is set up (bootstrap.can_mail is false)' } } }
   /api/v1/auth/reset:
     post: { summary: Set a new password with the link's token (ends all sessions), responses: { '204': { description: Done }, '422': { description: Expired token or bad password } } }
   /api/v1/me/profiles:
@@ -70,7 +109,7 @@ paths:
         '404': { description: Not your profile }
     post:
       summary: 'Log a food (tier: meal_log)'
-      description: 'grams 1-3000; `eaten_on` defaults to today, may not be before 2020 or after tomorrow; `variant` is a variant slug of that food (the way it was cooked), absent = the usual form; at most 60 entries per profile per day.'
+      description: 'grams 1-3000; `eaten_on` defaults to today, may not be before 2020 or after tomorrow; `variant` is a variant slug of that food (the way it was cooked), absent = the usual form; at most 60 entries per profile per day. `Idempotency-Key` (8-64 letters, digits, hyphens): the same entry sent again with the same key is not logged twice and answers with its id. No other call takes such a key.'
       security: [{ session: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
       requestBody:
@@ -597,6 +636,7 @@ paths:
     get:
       tags: [catalog]
       summary: Search foods (English or Bangla) with the verdict per condition
+      description: Words that are in no name are read again as a misspelling and the nearest names are returned ("brocolli" finds broccoli).
       parameters:
         - { name: q, in: query, schema: { type: string, example: ilish } }
         - { name: category, in: query, schema: { type: string, example: proteins } }
@@ -604,14 +644,14 @@ paths:
         - { $ref: '#/components/parameters/Lang' }
       responses:
         '200':
-          description: Up to 80 foods
+          description: The foods that match, or all of them without q
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/FoodSearch' } }
   /api/v1/foods/{slug}:
     get:
       tags: [catalog]
-      summary: 'One food: verdict per condition, food types with nutrients per 100 g (USDA-cited), season, meals, swaps, sources'
+      summary: 'One food: verdict per condition, food types with nutrients per 100 g (cited from USDA or the Bangladesh table), season, meals, swaps, sources'
       parameters:
         - { name: slug, in: path, required: true, schema: { type: string, example: chicken } }
         - { $ref: '#/components/parameters/Lang' }
@@ -833,6 +873,7 @@ paths:
 components:
   securitySchemes:
     session: { type: apiKey, in: cookie, name: pathya_session }
+    app: { type: http, scheme: bearer, description: 'The token of /auth/token. Good wherever `session` is, except under /admin' }
     admin: { type: http, scheme: bearer, description: 'ADMIN_TOKEN from docker/.envs/app.env, at least 16 chars' }
   parameters:
     Lang:
@@ -849,7 +890,7 @@ components:
             required: [error, code]
             properties:
               error: { type: string }
-              code: { type: string, enum: [not_found, unauthorized, validation_failed, server_error] }
+              code: { type: string, enum: [not_found, unauthorized, validation_failed, too_long, too_slow, too_many_attempts, server_error] }
               fields: { type: object, additionalProperties: { type: string } }
   schemas:
     DietMode:
@@ -1027,6 +1068,7 @@ components:
         season: { type: array, items: { type: integer } }
         in_season: { type: boolean }
         category: { type: string }
+        has_swaps: { type: boolean, description: 'its page offers better choices from the same group (`swaps`)' }
         verdicts:
           type: array
           items: { type: object, properties: { condition: { type: string }, verdict: { $ref: '#/components/schemas/Verdict' }, reason: { type: string } } }

@@ -2,8 +2,8 @@
 use crate::app::models::{audience_note, condition, condition_detail, country, criteria_note, diet_mode, diet_mode_caution, diet_mode_condition, diet_mode_dish, diet_mode_slot, diet_mode_tip, diet_mode_treat, district, fast_day, fast_day_note, fast_season, food, food_allergen, food_category, food_media, food_pair, food_rule, food_subcategory, food_variant, food_variant_rule, habit, hijri_month, link, meal_slot, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, source, source_link, tier, tier_feature, time_method, timing_rule, treat_ask_first, treat_dish};
 use serde::{Deserialize, Serialize};
 
-/// The whole (small) catalog in one cacheable value. Services compute every response from it,
-/// so a page view costs one cache read and zero queries.
+/// The whole (small) catalog in one value, held in memory and shared. Services compute every response from it,
+/// so a page view costs zero queries.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CatalogSnapshot {
     pub countries: Vec<country::Model>,

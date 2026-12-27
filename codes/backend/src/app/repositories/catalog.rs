@@ -6,32 +6,31 @@ use crate::app::models::{
     audience_note, treat_ask_first, treat_dish, condition, condition_detail, criteria_note, food_allergen, food_pair, country, diet_mode, diet_mode_caution, diet_mode_condition, diet_mode_dish, diet_mode_treat, district, fast_day, fast_day_note, fast_season, hijri_month, time_method, diet_mode_slot, diet_mode_tip, food, food_subcategory, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, tier, tier_feature, food_category, food_media, food_rule, food_variant, food_variant_rule, habit, link, meal_slot, source,
     source_link, timing_rule,
 };
-use crate::app::support::cache::remember;
+use crate::app::support::cache::Held;
 use sea_orm::ActiveValue::{NotSet, Set};
 use sea_orm::{ConnectionTrait, ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, TransactionTrait};
 use std::sync::Arc;
 use std::time::Duration;
 
-const SNAPSHOT_KEY: &str = "catalog:snapshot:v21";
+const SNAPSHOT_KEY: &str = "catalog:stamp";
 
 pub struct CatalogRepository {
     pub(super) db: DatabaseConnection,
-    cache: Arc<dyn CacheStore>,
-    ttl: Duration,
+    held: Held<CatalogSnapshot>,
 }
 
 impl CatalogRepository {
     pub fn new(db: DatabaseConnection, cache: Arc<dyn CacheStore>, ttl: Duration) -> Self {
-        Self { db, cache, ttl }
+        Self { db, held: Held::new(cache, SNAPSHOT_KEY, ttl) }
     }
 
-    pub async fn snapshot(&self) -> Result<CatalogSnapshot, AppError> {
-        remember(self.cache.as_ref(), SNAPSHOT_KEY, self.ttl, || self.load()).await
+    pub async fn snapshot(&self) -> Result<Arc<CatalogSnapshot>, AppError> {
+        self.held.get(|| self.load()).await
     }
 
     /// Bump after every write (after commit) so readers see fresh data.
     pub async fn flush(&self) {
-        self.cache.forget(SNAPSHOT_KEY).await;
+        self.held.forget().await;
     }
 
     /// Articles and recipes whose scheduled day has come go live (idempotent; runs whenever the snapshot is rebuilt).

@@ -92,12 +92,12 @@ pub async fn import_rules(State(state): State<AppState>, Extension(actor): Exten
 pub async fn coverage(State(state): State<AppState>, Extension(actor): Extension<AdminActor>) -> Result<Json<CoverageDto>, AppError> {
     actor.require(Role::MedicalReviewer)?;
     state.catalog.flush().await;
-    Ok(Json(ops::coverage(&state.catalog.snapshot().await?)))
+    Ok(Json(ops::coverage(&*state.catalog.snapshot().await?)))
 }
 
 pub async fn audit(State(state): State<AppState>, Extension(actor): Extension<AdminActor>, Query(query): Query<AuditQuery>) -> Result<Json<PageDto<AuditRowDto>>, AppError> {
     actor.require(Role::Admin)?;
-    let page = query.page.unwrap_or(0);
+    let page = crate::app::support::page::page(query.page);
     let per_page = crate::app::support::page::per_page(query.per_page);
     let (items, total) = state.stats.audit_page(query.action.as_deref(), query.q.as_deref(), page, per_page).await?;
     Ok(Json(PageDto { items, total, page, per_page }))
@@ -105,7 +105,7 @@ pub async fn audit(State(state): State<AppState>, Extension(actor): Extension<Ad
 
 pub async fn calendar(State(state): State<AppState>, Extension(actor): Extension<AdminActor>) -> Result<Json<Vec<CalendarItemDto>>, AppError> {
     actor.require(Role::Editor)?;
-    Ok(Json(ops::calendar(&state.catalog.snapshot().await?, &today())))
+    Ok(Json(ops::calendar(&*state.catalog.snapshot().await?, &today())))
 }
 
 /// What saving these values would change for the tier, and how many accounts are on it (nothing is saved).

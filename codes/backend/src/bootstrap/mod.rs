@@ -1,10 +1,11 @@
 //! Wires config -> providers -> container -> router (Laravel's bootstrap/app.php).
 pub mod console;
+mod listen;
 
 use crate::app::contracts::{CacheStore, StorageDisk};
 use crate::app::http::middleware::request_log;
 use crate::app::providers;
-use crate::app::repositories::{AccountRepository, CatalogRepository, MealLogRepository, MedicineRepository, ProfileRepository, ShareRepository, StatsRepository};
+use crate::app::repositories::{AccountRepository, CatalogRepository, MealLogRepository, MedicineRepository, PhoneAppRepository, ProfileRepository, ShareRepository, StatsRepository};
 use crate::app::services::MediaService;
 use crate::config::AppConfig;
 use crate::routes;
@@ -15,6 +16,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tower_http::compression::CompressionLayer;
 use tower_http::cors::{AllowOrigin, Any, CorsLayer};
+use tower_http::timeout::{RequestBodyDeadlineLayer, RequestBodyTimeoutLayer};
 use tower_http::set_header::SetResponseHeaderLayer;
 use axum::http::header::{HeaderName, CONTENT_SECURITY_POLICY, REFERRER_POLICY, X_CONTENT_TYPE_OPTIONS, X_FRAME_OPTIONS};
 
@@ -33,6 +35,7 @@ pub struct AppState {
     pub meals: Arc<MealLogRepository>,
     pub shares: Arc<ShareRepository>,
     pub stats: Arc<StatsRepository>,
+    pub phone_app: Arc<PhoneAppRepository>,
     pub sync_repo: Arc<crate::app::repositories::SyncRepository>,
     pub sync: Arc<crate::app::services::sync::SyncService>,
     pub billing: Arc<crate::app::repositories::BillingRepository>,
@@ -55,22 +58,36 @@ pub async fn container(config: AppConfig) -> Result<AppState, String> {
     let meals = Arc::new(MealLogRepository::new(db.clone()));
     let shares = Arc::new(ShareRepository::new(db.clone()));
     let stats = Arc::new(StatsRepository::new(db.clone()));
-    spawn_traffic_flush(stats.clone());
+    spawn_upkeep(stats.clone(), accounts.clone());
+    let phone_app = Arc::new(PhoneAppRepository::new(db.clone()));
     let billing = Arc::new(crate::app::repositories::BillingRepository::new(db.clone()));
     let sync_repo = Arc::new(crate::app::repositories::SyncRepository::new(db.clone()));
     let sync = Arc::new(crate::app::services::sync::SyncService::new(sync_repo.clone(), medicines.clone(), catalog.clone(), config.auth.app_key, config.app.sync_allow_private));
     let mailer = providers::mail::make(&config.mail).map_err(|error| format!("mail: {error}"))?;
     let throttle = Arc::new(crate::app::support::throttle::Throttle::default());
     let bundle = Arc::new(crate::app::support::bundle::Bundle::read(&config.app.web_root));
-    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, sync_repo, sync, billing, mailer, throttle, bundle })
+    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, phone_app, sync_repo, sync, billing, mailer, throttle, bundle })
 }
 
-/// Write the counted hits to the database every five minutes (the admin dashboard also flushes before it reads).
-fn spawn_traffic_flush(stats: Arc<StatsRepository>) {
+const FLUSH_EVERY: Duration = Duration::from_secs(300);
+/// in turns of the flush: every six hours
+const PRUNE_EVERY: u32 = 72;
+
+/// Every five minutes the counted hits go to the database (the admin dashboard also flushes before it reads); now and then the sign-ins and
+/// reset links that have run out are taken away.
+fn spawn_upkeep(stats: Arc<StatsRepository>, accounts: Arc<AccountRepository>) {
     tokio::spawn(async move {
-        let mut tick = tokio::time::interval(Duration::from_secs(300));
-        loop {
+        let mut tick = tokio::time::interval(FLUSH_EVERY);
+        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        for turn in (0..PRUNE_EVERY).cycle() {
             tick.tick().await;
+            // not at once: the tables may still be on their way (first start)
+            if turn == 1 {
+                match accounts.prune().await {
+                    Ok(gone) => tracing::info!(what = "sessions.pruned", gone),
+                    Err(error) => tracing::warn!(what = "sessions.prune_failed", why = %error),
+                }
+            }
             if let Err(error) = stats.add_traffic(&crate::app::support::traffic::drain()).await {
                 tracing::warn!(what = "traffic.flush_failed", why = %error);
             }
@@ -91,6 +108,9 @@ pub fn app(state: AppState) -> Router {
         .layer(axum::middleware::from_fn(crate::app::http::middleware::sanitize_json))
         .layer(axum::middleware::from_fn(crate::app::http::middleware::reader_language))
         .layer(axum::middleware::from_fn(request_log))
+        // an upload that stands still, or never ends (JSON has tighter limits: middleware/sanitize.rs)
+        .layer(RequestBodyTimeoutLayer::new(Duration::from_secs(20)))
+        .layer(RequestBodyDeadlineLayer::new(Duration::from_secs(300)))
         .layer(CompressionLayer::new())
         .layer(cors)
         .layer(header(CONTENT_SECURITY_POLICY, CSP))

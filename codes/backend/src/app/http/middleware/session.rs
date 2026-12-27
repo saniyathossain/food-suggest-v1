@@ -1,11 +1,13 @@
-//! Who is signed in: the `pathya_session` cookie (HttpOnly, SameSite=Lax) -> SHA-256 -> a live session -> the user.
+//! Who is signed in: the browser's `pathya_session` cookie (HttpOnly, SameSite=Lax) or the phone app's bearer token -> SHA-256 -> a live
+//! session of that kind -> the user.
 //! `Viewer` rejects with 401 when nobody is signed in; `MaybeViewer` lets public pages read it when present.
+use crate::app::enums::ClientKind;
 use crate::app::exceptions::AppError;
 use crate::app::models::user;
 use crate::app::support::secrets::token_hash;
 use crate::bootstrap::AppState;
 use axum::extract::FromRequestParts;
-use axum::http::header::COOKIE;
+use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::request::Parts;
 use axum::http::HeaderMap;
 
@@ -25,8 +27,45 @@ pub fn cookie(headers: &HeaderMap, wanted: &str) -> Option<String> {
         .map(|(_, value)| value.to_owned())
 }
 
+fn is_token(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
 pub fn cookie_token(parts: &Parts) -> Option<String> {
-    cookie(&parts.headers, COOKIE_NAME).filter(|value| value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit()))
+    cookie(&parts.headers, COOKIE_NAME).filter(|value| is_token(value))
+}
+
+/// The phone app's token.
+pub fn bearer_token(parts: &Parts) -> Option<String> {
+    let given = parts.headers.get(AUTHORIZATION)?.to_str().ok()?.strip_prefix("Bearer ")?;
+    is_token(given).then(|| given.to_owned())
+}
+
+/// The account behind a request, with the number of its session. A token is only good in the place it was made for: an app token in a cookie
+/// or a cookie's token as a bearer opens nothing.
+async fn find(parts: &Parts, state: &AppState) -> Result<Option<(user::Model, i64)>, AppError> {
+    for (token, kind) in [(bearer_token(parts), ClientKind::App), (cookie_token(parts), ClientKind::Web)] {
+        let Some(token) = token else { continue };
+        if let Some(found) = state.accounts.session_user(&token_hash(&token), kind).await? {
+            return Ok(Some(found));
+        }
+    }
+    Ok(None)
+}
+
+/// The signed-in user and the session they came by (401 otherwise).
+pub struct SignedIn {
+    pub user: user::Model,
+    pub session_id: i64,
+}
+
+impl FromRequestParts<AppState> for SignedIn {
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
+        let (user, session_id) = find(parts, state).await?.ok_or(AppError::Unauthorized)?;
+        Ok(Self { user, session_id })
+    }
 }
 
 /// The signed-in user (401 otherwise).
@@ -36,9 +75,7 @@ impl FromRequestParts<AppState> for Viewer {
     type Rejection = AppError;
 
     async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
-        let token = cookie_token(parts).ok_or(AppError::Unauthorized)?;
-        let found = state.accounts.session_user(&token_hash(&token)).await?.ok_or(AppError::Unauthorized)?;
-        Ok(Self(found))
+        SignedIn::from_request_parts(parts, state).await.map(|found| Self(found.user))
     }
 }
 
@@ -49,7 +86,6 @@ impl FromRequestParts<AppState> for MaybeViewer {
     type Rejection = AppError;
 
     async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
-        let Some(token) = cookie_token(parts) else { return Ok(Self(None)) };
-        Ok(Self(state.accounts.session_user(&token_hash(&token)).await?))
+        Ok(Self(find(parts, state).await?.map(|(user, _)| user)))
     }
 }

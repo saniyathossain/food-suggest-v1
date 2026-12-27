@@ -24,7 +24,7 @@ pub async fn users(State(state): State<AppState>, Extension(actor): Extension<Ad
     let snapshot = state.catalog.snapshot().await?;
     let tier_id = query.tier.as_deref().and_then(|slug| snapshot.tiers.iter().find(|item| item.slug == slug)).map(|item| item.id);
     let role = query.role.as_deref().and_then(|value| serde_json::from_value::<Role>(json!(value)).ok());
-    let page = query.page.unwrap_or(0);
+    let page = crate::app::support::page::page(query.page);
     let per_page = crate::app::support::page::per_page(query.per_page);
     let (rows, total) = state.accounts.list(&UserFilter { query: query.q, role, tier_id, page, per_page }).await?;
     let tier_slug = |id: Option<i32>| id.and_then(|id| snapshot.tiers.iter().find(|item| item.id == id)).map(|item| item.slug.clone());
@@ -141,7 +141,7 @@ pub async fn medicines(State(state): State<AppState>, Extension(actor): Extensio
     actor.require(Role::Editor)?;
     let snapshot = state.catalog.snapshot().await?;
     let generic_id = query.generic.as_deref().and_then(|slug| snapshot.generics.iter().find(|item| item.slug == slug)).map(|item| item.id);
-    let page = query.page.unwrap_or(0);
+    let page = crate::app::support::page::page(query.page);
     let per_page = crate::app::support::page::per_page(query.per_page);
     let (rows, total) = state.medicines.page(query.q.as_deref(), generic_id, page, per_page).await?;
     let name = |id: i32| snapshot.generics.iter().find(|item| item.id == id).map(|item| item.name.clone()).unwrap_or_default();
