@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/kit/glyph.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
 import 'package:pathya/shared/tokens.dart';
@@ -35,6 +36,7 @@ class WordKey extends StatelessWidget {
         opacity: isBusy ? 0.55 : 1,
         duration: paceOf(context, Pace.quick),
         child: Press(
+          ink: InkRoom.pill,
           onPressed: onPressed,
           child: DecoratedBox(
             decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(Corner.full)),

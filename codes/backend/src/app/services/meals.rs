@@ -41,7 +41,7 @@ fn tenth(value: f32) -> f32 {
 }
 
 /// The dataset's figures for a food in the form logged: the named variant of this food, else its usual (default) form.
-fn variant_of<'a>(variants: &[&'a food_variant::Model], variant_id: Option<i32>) -> Option<&'a food_variant::Model> {
+pub fn variant_of<'a>(variants: &[&'a food_variant::Model], variant_id: Option<i32>) -> Option<&'a food_variant::Model> {
     variant_id
         .and_then(|id| variants.iter().find(|item| item.id == id))
         .or_else(|| variants.iter().find(|item| item.is_default))
@@ -83,6 +83,24 @@ pub fn sum(portions: &[&NutrientsDto]) -> NutrientsDto {
         potassium_mg: add(|item| item.potassium_mg),
         iron_mg: add(|item| item.iron_mg),
         calcium_mg: add(|item| item.calcium_mg),
+    }
+}
+
+/// Totals divided evenly: over the servings of a dish, or the days of a week.
+pub fn shared(totals: &NutrientsDto, by: f32) -> NutrientsDto {
+    let mean = |value: Option<f32>| value.map(|amount| tenth(amount / by));
+    NutrientsDto {
+        kcal: mean(totals.kcal),
+        protein_g: mean(totals.protein_g),
+        fat_g: mean(totals.fat_g),
+        carb_g: mean(totals.carb_g),
+        fibre_g: mean(totals.fibre_g),
+        sugar_g: mean(totals.sugar_g),
+        sat_fat_g: mean(totals.sat_fat_g),
+        sodium_mg: mean(totals.sodium_mg),
+        potassium_mg: mean(totals.potassium_mg),
+        iron_mg: mean(totals.iron_mg),
+        calcium_mg: mean(totals.calcium_mg),
     }
 }
 
@@ -190,7 +208,7 @@ pub fn range(snapshot: &CatalogSnapshot, from: &str, to: &str, logs: &[meal_log:
     MealRangeDto { from: from.to_owned(), to: to.to_owned(), days, references: references() }
 }
 
-fn note(index: &CatalogIndex<'_>) -> String {
+pub fn note(index: &CatalogIndex<'_>) -> String {
     if index.locale == crate::app::enums::Locale::Bn { NOTE_BN } else { NOTE_EN }.to_owned()
 }
 
@@ -200,21 +218,7 @@ pub fn week(index: &CatalogIndex<'_>, profile_id: i32, from: &str, to: &str, log
     let logged = span.days.len();
     let divisor = logged.max(1) as f32;
     let all: Vec<&NutrientsDto> = span.days.iter().map(|day| &day.totals).collect();
-    let totals = sum(&all);
-    let mean = |value: Option<f32>| value.map(|amount| tenth(amount / divisor));
-    let average = NutrientsDto {
-        kcal: mean(totals.kcal),
-        protein_g: mean(totals.protein_g),
-        fat_g: mean(totals.fat_g),
-        carb_g: mean(totals.carb_g),
-        fibre_g: mean(totals.fibre_g),
-        sugar_g: mean(totals.sugar_g),
-        sat_fat_g: mean(totals.sat_fat_g),
-        sodium_mg: mean(totals.sodium_mg),
-        potassium_mg: mean(totals.potassium_mg),
-        iron_mg: mean(totals.iron_mg),
-        calcium_mg: mean(totals.calcium_mg),
-    };
+    let average = shared(&sum(&all), divisor);
     let over_days = SPECS
         .iter()
         .filter(|spec| spec.kind == MeterKind::Limit)

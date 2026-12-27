@@ -1,6 +1,7 @@
 // How fast foods turn into blood sugar, side by side: foods of the person's own plan on one scale from 0 to 100, slowest first. The two marks
 // are the published borders of low and high. Only measured foods stand here.
 import type { CSSProperties } from 'react';
+import { ChartLine } from '@/components/icons/page';
 import { RowsShape } from '@/components/kit/shapes';
 import { FoodThumb } from '@/components/FoodRow';
 import { useI18n } from '@/lib/i18n';
@@ -38,7 +39,7 @@ export function GiLadder({ foods, good, careful, className }: Props) {
   const bandOf = (gi: number) => (gi <= LOW ? 'low' : gi < HIGH ? 'medium' : 'high');
   if (foods && rows.length === 0) return null;
   return (
-    <Pane id="gi-title" fruit="papaya" title={translate('dash.gi')} lead={translate('dash.giLead')} className={className}>
+    <Pane icon={ChartLine} id="gi-title" fruit="papaya" title={translate('dash.gi')} lead={translate('dash.giLead')} className={className}>
       {!foods && <RowsShape rows={5} className="flex-1" />}
       <ul className="gi-ladder">
         {rows.map((food, index) => (

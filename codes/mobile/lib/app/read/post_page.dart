@@ -10,6 +10,7 @@ import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/articles.dart';
 import 'package:pathya/domain/day_words.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/bones.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
@@ -39,6 +40,7 @@ class PostPage extends ConsumerWidget {
         if (other.slug != post.slug) other,
     ].take(_more).toList();
     return SubPage(
+      screen: AppScreen.article,
       title: known?.title ?? post.title,
       note: [
         readingTime(translate, post.readingMinutes, isBangla: look.language.isBangla),
@@ -72,10 +74,11 @@ class PostPage extends ConsumerWidget {
               if (known.sources.isNotEmpty)
                 Pane(
                   title: translate('blog.sources'),
+                  glyph: Glyphs.source,
                   child: SourceList(sources: known.sources),
                 ),
               const Fineprint(),
-              if (others.isNotEmpty) PartTitle(translate('blog.more')),
+              if (others.isNotEmpty) PartTitle(translate('blog.more'), glyph: Glyphs.news),
               for (final (at, other) in others.indexed)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Space.lg),

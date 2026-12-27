@@ -8,16 +8,20 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pathya/config/build.dart';
 import 'package:pathya/domain/reminders.dart';
+import 'package:pathya/infra/awake.dart';
 import 'package:pathya/infra/bell.dart';
 import 'package:pathya/infra/copies.dart';
 import 'package:pathya/infra/guard.dart';
 import 'package:pathya/infra/notes.dart';
 import 'package:pathya/infra/phone.dart';
+import 'package:pathya/infra/pictures.dart';
 import 'package:pathya/infra/vault.dart';
+import 'package:pathya/state/connection.dart';
 import 'package:pathya/state/guard.dart';
 import 'package:pathya/state/phone.dart';
 import 'package:pathya/state/reminders.dart';
 import 'package:pathya/state/server.dart';
+import 'package:pathya/state/timers.dart';
 
 // the other tests make answers with these; a real client stays out of their reach
 export 'package:http/http.dart' show ClientException, Request, Response;
@@ -55,6 +59,20 @@ class NoCopies extends Copies {
   Future<void> forgetOpened() async {}
 }
 
+/// Pictures that never come: a page test shows the sign in their place.
+class NoPictures extends Pictures {
+  NoPictures() : super(folder: Directory('/nowhere'));
+
+  @override
+  Future<Uint8List> read(String address, {required int width}) async => throw http.ClientException('no pictures in a test');
+
+  @override
+  Future<void> sweep() async {}
+
+  @override
+  Future<void> forget() async {}
+}
+
 /// Waits until [isSo], for what comes over a real disk: how long that takes is up to what else the computer does.
 Future<void> until(bool Function() isSo) async {
   for (var tries = 0; !isSo() && tries < 500; tries += 1) {
@@ -65,7 +83,15 @@ Future<void> until(bool Function() isSo) async {
 /// A phone for a page test, with nobody or [session] on it.
 Phone pagePhone({String? session, MemoryStore? store, bool isLocked = false}) {
   final vault = Vault(store ?? MemoryStore());
-  return Phone(device: 'test', session: session, isLocked: isLocked, vault: vault, copies: NoCopies(vault), notes: Notes(File('/nowhere/choices.json')));
+  return Phone(
+    device: 'test',
+    session: session,
+    isLocked: isLocked,
+    vault: vault,
+    copies: NoCopies(vault),
+    pictures: NoPictures(),
+    notes: Notes(File('/nowhere/choices.json')),
+  );
 }
 
 /// A phone with a disk of its own, for what is kept and wiped.
@@ -79,17 +105,34 @@ class RealPhone {
 
   Future<Phone> open() => Phone.openIn(support: Directory('${folder.path}/support'), cache: Directory('${folder.path}/cache'), store: store);
 
+  /// Waits until a copy with [words] lies there whole; the part file it is written to first does not count.
+  Future<void> keeps(String words) => until(
+    () => folder
+        .listSync(recursive: true)
+        .whereType<File>()
+        .any((file) => !file.path.endsWith('.part') && file.existsSync() && file.readAsStringSync().contains(words)),
+  );
+
   /// everything that lies readable on the disk
   String get readable =>
       [for (final file in folder.listSync(recursive: true).whereType<File>()) '${file.path}\n${utf8.decode(file.readAsBytesSync(), allowMalformed: true)}']
           .join('\n');
 }
 
+/// Less motion: the counter to the next try never comes to rest otherwise, and a test that waits for rest would wait for ever.
+void calm(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
 /// A bell that only remembers what it was told to ring.
 class QuietBell implements Bell {
   bool isAllowed = true;
   int asked = 0;
-  List<Ring> rings = const [];
+  final Map<RingKind, List<Ring>> _set = {};
+
+  List<Ring> get rings => _set[RingKind.meal] ?? const [];
+  List<Ring> get timers => _set[RingKind.timer] ?? const [];
 
   @override
   Future<bool> ask() async {
@@ -101,10 +144,18 @@ class QuietBell implements Bell {
   Future<bool> mayRing() async => isAllowed;
 
   @override
-  Future<void> set(List<Ring> rings) async => this.rings = rings;
+  Future<void> set(RingKind kind, List<Ring> rings) async => _set[kind] = rings;
 
   @override
   Future<void> openSettings() async {}
+}
+
+/// A screen that only remembers whether it was told to stay on.
+class QuietScreen implements Awake {
+  bool isOn = false;
+
+  @override
+  Future<void> keep({required bool isOn}) async => this.isOn = isOn;
 }
 
 /// A phone that answers its own question as [isOwner] says.
@@ -130,11 +181,20 @@ class QuietGuard implements Guard {
 }
 
 /// What every app test needs: a build, a phone, and a server that answers with [answer] or cannot be reached.
-List<Override> onPhone(Phone phone, {Build build = testBuild, Bell? bell, Guard? guard, Future<http.Response> Function(http.Request request)? answer}) => [
+List<Override> onPhone(
+  Phone phone, {
+  Build build = testBuild,
+  Bell? bell,
+  Guard? guard,
+  Awake? awake,
+  Future<http.Response> Function(http.Request request)? answer,
+}) => [
   buildProvider.overrideWithValue(build),
   phoneProvider.overrideWithValue(phone),
   bellProvider.overrideWithValue(bell ?? QuietBell()),
   guardProvider.overrideWithValue(guard ?? QuietGuard()),
+  awakeProvider.overrideWithValue(awake ?? QuietScreen()),
+  networkProvider.overrideWithValue(() async => true),
   clientProvider.overrideWithValue(MockClient(answer ?? (_) async => throw http.ClientException('no server in this test'))),
 ];
 

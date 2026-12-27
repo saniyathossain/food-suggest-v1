@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiError, send } from '@/lib/api';
 import { nextPath, signIn, signUp } from '@/lib/auth';
+import { carryFasting } from '@/lib/guestfasts';
 import { readPrefs } from '@/lib/prefs';
 import { useI18n, type Translate } from '@/lib/i18n';
 import { navigate, onLink } from '@/lib/router';
@@ -98,8 +99,10 @@ export default function Auth({ mode, canMail = true }: { mode: AuthMode; canMail
             allergies: [],
             surgeries: [],
             conditions: draft.conditions.map((slug) => ({ slug })),
+            ...(draft.place ? { place: draft.place } : {}),
           };
-          const saved = await send('/api/v1/me/profiles', 'POST', body).then(() => true).catch(() => false);
+          const saved = await send<{ id: number }>('/api/v1/me/profiles', 'POST', body).catch(() => null);
+          if (saved) await carryFasting(saved.id);
           navigate(saved ? nextPath('/plan') : '/welcome');
         } else {
           navigate('/welcome');

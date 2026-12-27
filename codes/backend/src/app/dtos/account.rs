@@ -1,7 +1,7 @@
 //! Accounts, tiers, profiles, history and medicines over HTTP.
 use crate::app::dtos::catalog::{ConditionTagDto, SourceDto};
 use crate::app::dtos::plan::{MealItemDto, PlanDto};
-use crate::app::enums::{Activity, Allergen, Budget, FeatureKey, FoodTiming, Gender, Kinship, LabKind, Madhab, MedicineForm, NightRule, Pregnancy, Role, Severity};
+use crate::app::enums::{Activity, Allergen, Budget, DayPart, FeatureKey, FoodTiming, Gender, Kinship, LabKind, Madhab, MedicineForm, NightRule, Pregnancy, Role, Severity};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -133,13 +133,14 @@ pub struct ProfileConditionDto {
 pub struct GenericBriefDto {
     pub slug: String,
     pub name: String,
+    pub group_slug: String,
     pub group: String,
     pub food_timing: FoodTiming,
     pub how_to_take: String,
     pub source: Option<SourceDto>,
 }
 
-#[derive(Debug, Serialize, TS)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[ts(export)]
 pub struct ProfileMedicineDto {
     pub id: i32,
@@ -151,7 +152,7 @@ pub struct ProfileMedicineDto {
     pub form: Option<MedicineForm>,
     /// as the person's doctor prescribed, in their words
     pub dose_text: String,
-    pub times: Vec<String>,
+    pub times: Vec<DayPart>,
     pub food_timing: FoodTiming,
     pub started_on: Option<String>,
     pub stopped_on: Option<String>,
@@ -229,7 +230,7 @@ pub struct MedicineInputDto {
     #[serde(default)]
     pub dose_text: String,
     #[serde(default)]
-    pub times: Vec<String>,
+    pub times: Vec<DayPart>,
     pub food_timing: FoodTiming,
     #[ts(optional)]
     pub started_on: Option<String>,
@@ -263,6 +264,8 @@ pub struct MedicineHitDto {
 pub struct DrugConflictDto {
     pub first: String,
     pub second: String,
+    pub first_slug: String,
+    pub second_slug: String,
     pub severity: Severity,
     pub reason: String,
     pub source: Option<SourceDto>,
@@ -289,6 +292,30 @@ pub struct MedicineTimingDto {
     pub food_timing: FoodTiming,
     pub how_to_take: String,
     pub source: Option<SourceDto>,
+}
+
+/// One of the four times of a day, with what is taken then.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct MedicineDayPartDto {
+    pub part: DayPart,
+    pub medicines: Vec<ProfileMedicineDto>,
+}
+
+/// A person's medicines as their page shows them.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct MyMedicinesDto {
+    pub profile_id: i32,
+    /// how many they take now
+    pub taking: u32,
+    /// all four times, also the empty ones; within one, by how it stands to food
+    pub day: Vec<MedicineDayPartDto>,
+    /// taken now, with no time of day written down
+    pub no_time: Vec<ProfileMedicineDto>,
+    pub stopped: Vec<ProfileMedicineDto>,
+    /// what is recorded among them and with food (`in_plan` stays empty here; the plan fills it)
+    pub checks: MedicationReportDto,
 }
 
 #[derive(Debug, Serialize, Default, TS)]

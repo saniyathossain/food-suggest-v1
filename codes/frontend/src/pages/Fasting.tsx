@@ -1,14 +1,15 @@
 // Fasting all year: the next fast (or a chosen day) with its sehri and iftar, the month with its lunar days, the sunnah fasts to keep, the
 // days without fasting, and the school of law. Open to everybody. Nothing is counted or scored, and the page gives no rulings: what a
 // school says is shown only after a scholar has read it.
+import { Heading } from '@/components/kit/heading';
 import { CardsShape } from '@/components/kit/shapes';
 import { useMemo, useState } from 'react';
 import { ClosedList, KeepList } from '@/components/fasting/FastList';
 import { DayPane } from '@/components/fasting/DayPane';
 import { gridStart, MonthGrid, monthOf } from '@/components/fasting/MonthGrid';
 import { TimeRules } from '@/components/fasting/TimeRules';
-import { Moon, UserRound } from '@/components/icons';
-import { Stethoscope } from '@/components/icons/page';
+import { Moon, UserRound, Book } from '@/components/icons';
+import { Stethoscope, Ban } from '@/components/icons/page';
 import { ErrorBox } from '@/components/kit/loaderror';
 import { PageHead } from '@/components/kit/pagehead';
 import { Reasons } from '@/components/plan/DoctorFirst';
@@ -28,7 +29,7 @@ function DoctorNote({ reasons }: { reasons: FastingReason[] }) {
       <div className="flex items-start gap-3.5">
         <span className="tile size-10 shrink-0 rounded-xl [--tone:var(--coral)]" aria-hidden><Stethoscope size={20} /></span>
         <div className="grid gap-1">
-          <h2 id="fasting-doctor" className="text-headline">{translate('fastYear.doctorTitle')}</h2>
+          <Heading icon={Stethoscope} as="h2" id="fasting-doctor">{translate('fastYear.doctorTitle')}</Heading>
           <p className="max-w-[68ch] text-subhead text-muted-foreground">{translate('fastYear.doctorGeneral')}</p>
         </div>
       </div>
@@ -41,7 +42,7 @@ function Schools({ value, hasNote, onChange }: { value: Madhab | null; hasNote: 
   const { translate } = useI18n();
   return (
     <section aria-labelledby="fasting-madhab" className="grid gap-3">
-      <h2 id="fasting-madhab" className="text-title-2">{translate('fastYear.madhab')}</h2>
+      <Heading icon={Book} as="h2" id="fasting-madhab" className="text-title-2">{translate('fastYear.madhab')}</Heading>
       <p className="max-w-[62ch] text-subhead text-muted-foreground">{translate('fastYear.madhabLead')}</p>
       <div role="group" aria-labelledby="fasting-madhab" className="flex flex-wrap gap-2">
         {MADHABS.map((madhab) => (
@@ -96,7 +97,7 @@ export default function Fasting() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-12">
             <section aria-labelledby="fasting-keep" className="grid content-start gap-4">
               <div className="grid gap-1">
-                <h2 id="fasting-keep" className="text-title-2">{translate('fastYear.keep')}</h2>
+                <Heading icon={Moon} as="h2" id="fasting-keep" className="text-title-2">{translate('fastYear.keep')}</Heading>
                 <p className="max-w-[62ch] text-subhead text-muted-foreground">{translate('fastYear.keepLead')}</p>
               </div>
               <KeepList kinds={sunnah} kept={choice.fasts} onKeep={(fasts) => void change({ fasts })} />
@@ -105,7 +106,7 @@ export default function Fasting() {
               <TimeRules calendar={data} choice={choice} onChange={(patch) => void change(patch)} />
               <Schools value={choice.madhab} hasNote={sunnah.some((kind) => kind.note !== null)} onChange={(madhab) => void change({ madhab })} />
               <section aria-labelledby="fasting-closed" className="grid gap-4">
-                <h2 id="fasting-closed" className="text-title-2">{translate('fastYear.closedTitle')}</h2>
+                <Heading icon={Ban} as="h2" id="fasting-closed" className="text-title-2">{translate('fastYear.closedTitle')}</Heading>
                 <ClosedList kinds={closed} />
               </section>
             </div>

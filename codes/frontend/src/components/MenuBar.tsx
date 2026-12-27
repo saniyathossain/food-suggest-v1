@@ -2,7 +2,7 @@
 // the links fold into a sheet that drops from the bar. Brand, the main links, the Conditions menu (Radix, its own chunk, loaded after first paint), Spotlight, the clock,
 // language and theme, and the account menu under the round picture.
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Book, CalendarDays, ChevronDown, Home, LayoutGrid, ListChecks, Menu, Moon, Close, Pill, Scale, Search, Utensils, type AppIcon } from '@/components/icons';
+import { Book, CalendarDays, ChefHat, ChevronDown, Foods, Home, LayoutGrid, ListChecks, Menu, Moon, Close, Pill, Scale, Search, type AppIcon } from '@/components/icons';
 import { AccountLink } from '@/components/AccountLink';
 import { LiquidPill, useLiquid } from '@/components/kit/liquid';
 import { LanguageButton, PreferenceButtons } from '@/components/Preferences';
@@ -33,12 +33,12 @@ export function useLinks(): NavLink[] {
     { href: '/', label: translate('nav.today'), Glyph: Home },
     { href: '/plan', label: translate('nav.plan'), Glyph: CalendarDays },
     { href: '/planner', label: translate('nav.meals'), Glyph: ListChecks },
-    { href: '/foods', label: translate('nav.foods'), Glyph: Search },
-    { href: '/recipes', label: translate('nav.recipes'), Glyph: Utensils },
+    { href: '/foods', label: translate('nav.foods'), Glyph: Foods },
+    { href: '/recipes', label: translate('nav.recipes'), Glyph: ChefHat },
     { href: '/read', label: translate('nav.read'), Glyph: Book },
+    { href: '/medicines', label: translate('nav.medicines'), Glyph: Pill },
     { href: '/fasting', label: translate('nav.fasting'), Glyph: Moon, menuOnly: true },
-    { href: '/medicines', label: translate('nav.medicines'), Glyph: Pill, menuOnly: true },
-    { href: '/tools/bmi', label: translate('nav.bmi'), Glyph: Scale },
+    { href: '/tools/bmi', label: translate('nav.bmi'), Glyph: Scale, menuOnly: true },
   ];
 }
 
@@ -51,7 +51,7 @@ export function ConditionsTrigger() {
   const path = usePath();
   return (
     <button type="button" className={navItem} aria-current={path.startsWith('/condition/') ? 'page' : undefined}>
-      <LayoutGrid size={17} className="@max-[1359px]/bar:hidden" /> {translate('nav.conditions')} <ChevronDown size={14} />
+      <LayoutGrid size={17} className="@max-[1459px]/bar:hidden" /> {translate('nav.conditions')} <ChevronDown size={14} />
     </button>
   );
 }
@@ -89,7 +89,7 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           <LiquidPill pill={liquid.pill} />
           {links.filter((link) => !link.menuOnly).map((link) => (
             <a key={link.href} href={link.href} onClick={onLink} className={navItem} aria-current={section === link.href ? 'page' : undefined}>
-              <link.Glyph size={17} className="@max-[1359px]/bar:hidden" /> {link.label}
+              <link.Glyph size={17} className="@max-[1459px]/bar:hidden" /> {link.label}
             </a>
           ))}
           {settled ? (
@@ -101,10 +101,10 @@ export function MenuBar({ boot }: { boot: Bootstrap | undefined }) {
           )}
         </nav>
         <span className="flex-1" />
-        <button type="button" onClick={openSpotlight} aria-label={translate('spotlight.button')} className="key press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1360px]/bar:min-w-44 @min-[1360px]/bar:justify-start @min-[1360px]/bar:px-3.5 @min-[1360px]/bar:pr-2">
+        <button type="button" onClick={openSpotlight} aria-label={translate('spotlight.button')} className="key press flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-[14.5px] text-muted-foreground @min-[1460px]/bar:min-w-44 @min-[1460px]/bar:justify-start @min-[1460px]/bar:px-3.5 @min-[1460px]/bar:pr-2">
           <Search size={18} />
-          <span className="hidden flex-1 text-start @min-[1360px]/bar:inline">{translate('spotlight.button')}</span>
-          <kbd className="hidden rounded-full bg-[var(--track)] px-2 py-0.5 text-caption font-medium @min-[1360px]/bar:inline">⌘K</kbd>
+          <span className="hidden flex-1 text-start @min-[1460px]/bar:inline">{translate('spotlight.button')}</span>
+          <kbd className="hidden rounded-full bg-[var(--track)] px-2 py-0.5 text-caption font-medium @min-[1460px]/bar:inline">⌘K</kbd>
         </button>
         <LanguageButton className="hidden @min-[320px]/bar:max-xl:grid" />
         <PreferenceButtons className="max-xl:hidden" />

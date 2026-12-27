@@ -4,6 +4,7 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/forms.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/infra/api.dart';
 import 'package:pathya/kit/choices.dart';
 import 'package:pathya/kit/field.dart';
@@ -132,6 +133,7 @@ class _AboutYouPageState extends ConsumerState<AboutYouPage> {
             if (start != null) ...[
               Pane(
                 title: translate('profile.conditions'),
+                glyph: Glyphs.health,
                 lead: translate('profile.conditionsHint'),
                 child: Picks(
                   options: {for (final condition in start.conditions) condition.slug: condition.name},
@@ -141,6 +143,7 @@ class _AboutYouPageState extends ConsumerState<AboutYouPage> {
               ),
               Pane(
                 title: translate('account.allergies'),
+                glyph: Glyphs.allergy,
                 lead: translate('account.parts.allergies.hint'),
                 child: Picks(
                   options: {

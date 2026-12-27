@@ -45,6 +45,7 @@ class _FoodPageState extends ConsumerState<FoodPage> {
     final food = found.shown;
     final way = food?.variants.where((variant) => variant.slug == _way).firstOrNull ?? food?.variants.where((variant) => variant.isDefault).firstOrNull;
     return SubPage(
+      screen: AppScreen.food,
       title: food?.name ?? widget.food.name,
       onRefresh: () => ref.read(shelfProvider).afresh(() => ref.refresh(asked.future)),
       slivers: [
@@ -92,6 +93,7 @@ class _FoodPageState extends ConsumerState<FoodPage> {
       if (food.verdicts.isNotEmpty)
         Pane(
           title: translate('food.byCondition'),
+          glyph: Glyphs.doctor,
           child: _Verdicts(verdicts: food.verdicts),
         ),
       if (way != null) NutritionPane(food: food, way: way, onWay: (slug) => setState(() => _way = slug)),
@@ -99,21 +101,24 @@ class _FoodPageState extends ConsumerState<FoodPage> {
       if (good.isNotEmpty)
         Pane(
           title: translate('pairs.goodTitle'),
+          glyph: Glyphs.good,
           child: _Pairs(pairs: good),
         ),
       if (bad.isNotEmpty)
         Pane(
           title: translate('pairs.cautionTitle'),
+          glyph: Glyphs.warning,
           child: _Pairs(pairs: bad),
         ),
       if (food.swaps.isNotEmpty) ...[
-        PartTitle(translate('food.swaps')),
+        PartTitle(translate('food.swaps'), glyph: Glyphs.swap),
         FoodRail(foods: [for (final swap in food.swaps) (slug: swap.slug, name: swap.name, image: swap.image, cutout: swap.cutout, group: food.category.slug)]),
         const SizedBox(height: Space.xl),
       ],
       if (food.sources.isNotEmpty)
         Pane(
           title: translate('sources.title'),
+          glyph: Glyphs.source,
           child: SourceList(sources: food.sources),
         ),
       const Fineprint(),

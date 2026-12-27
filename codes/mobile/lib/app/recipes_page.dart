@@ -1,13 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/idea/idea_page.dart';
+import 'package:pathya/app/maker/maker_page.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/recipe/recipe_card.dart';
 import 'package:pathya/app/said.dart';
+import 'package:pathya/app/sub_page.dart';
+import 'package:pathya/app/way_row.dart';
 import 'package:pathya/domain/recipes.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/bones.dart';
 import 'package:pathya/kit/field.dart';
+import 'package:pathya/kit/line.dart';
+import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/pick_sheet.dart';
 import 'package:pathya/kit/strip.dart';
 import 'package:pathya/shared/tokens.dart';
@@ -102,6 +108,22 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
             onChanged: (words) => _narrow(words: words),
           ),
         ),
+        const SizedBox(height: Space.md),
+        _Maker(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              WayRow(glyph: Glyphs.idea, name: translate('idea.open'), note: translate('idea.openLead'), onPressed: () => openPage(context, const IdeaPage())),
+              const Hairline(),
+              WayRow(
+                glyph: Glyphs.pot,
+                name: translate('maker.open'),
+                note: translate('maker.openLead'),
+                onPressed: () => openPage(context, const MakerPage()),
+              ),
+            ],
+          ),
+        ),
         Strip(
           children: [
             if (hasMine)
@@ -113,6 +135,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
               ),
             for (final kind in recipeKinds)
               StripPick(
+                glyph: kindGlyphs[kind.wire],
                 words: translate('recipes.kinds.${kind.wire}'),
                 isOn: filter.kind == kind,
                 onPressed: () => _narrow(kind: () => filter.kind == kind ? null : kind),
@@ -144,4 +167,23 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
       yield bone(Space.lg, top + width / dishShape + 44, width * 0.45, 12, Corner.sm);
     }
   }
+}
+
+/// The way to a recipe of one's own, on a low pane under the search.
+class _Maker extends StatelessWidget {
+  const _Maker({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: Look.of(context).palette.pane, borderRadius: BorderRadius.circular(Corner.pane)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
+        child: child,
+      ),
+    ),
+  );
 }

@@ -1,0 +1,139 @@
+/* ---- the round counter (kit/countdown.tsx) and the card it stands on ---- */
+.dial {
+  --dial: var(--primary);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12rem;
+  aspect-ratio: 1;
+}
+.dial[data-state='done'] {
+  --dial: var(--recommended);
+}
+.dial > svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  /* it starts at twelve o'clock */
+  transform: rotate(-90deg);
+}
+.dial-marks {
+  stroke: color-mix(in oklab, var(--foreground) 26%, transparent);
+  stroke-width: 4;
+  stroke-dasharray: 0.7 5.3;
+}
+.dial-track {
+  stroke: var(--track);
+  stroke-width: 9;
+}
+.dial-arc,
+.dial-still,
+.dial-sweep,
+.dial-full {
+  stroke: var(--dial);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+}
+.dial-still {
+  opacity: 0.55;
+}
+.dial-arc {
+  animation: dial-drain linear forwards;
+}
+.dial-head {
+  fill: var(--card);
+  stroke: var(--dial);
+  stroke-width: 5;
+  transform: rotate(90deg);
+  transform-origin: 100px 100px;
+  animation: dial-turn linear forwards;
+}
+.dial-sweep {
+  stroke-dasharray: 22 78;
+  transform-origin: 100px 100px;
+  animation: dial-sweep 1.1s linear infinite;
+}
+.dial-full {
+  animation: dial-close 420ms var(--ease-out) both;
+}
+.dial-words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  max-width: 7.5rem;
+  color: var(--dial);
+  text-align: center;
+}
+.dial-words .numeral {
+  color: var(--foreground);
+  font-size: 3.25rem;
+  line-height: 1;
+}
+.dial-words small {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+@keyframes dial-drain {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes dial-turn {
+  to {
+    transform: rotate(-270deg);
+  }
+}
+@keyframes dial-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dial-close {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial-arc,
+  .dial-full,
+  .dial-sweep {
+    animation: none;
+  }
+  .dial-head {
+    display: none;
+  }
+}
+
+.outage-card {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 28rem;
+  padding: 2rem 1.5rem 1.5rem;
+  border-radius: 1.75rem;
+  text-align: center;
+}
+.outage-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.outage-facts > div {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.outage-facts > div + div {
+  padding-inline-start: 0.875rem;
+}
+.outage-facts dd {
+  color: var(--foreground);
+  font-weight: 600;
+}

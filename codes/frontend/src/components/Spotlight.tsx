@@ -1,9 +1,9 @@
 // macOS-style Spotlight: ⌘K / Ctrl+K / "/" from anywhere. Pages, conditions and actions are instant; foods come from the API as you
 // type. ↑ ↓ to move, Enter to open, Esc to close. A custom overlay (not Radix Dialog), so it writes no <style> element under the
 // strict CSP; focus stays in the field (aria-activedescendant), the page behind is inert while it is open.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Search } from '@/components/icons';
-import { CornerDownLeft } from '@/components/icons/page';
+import { CornerDownLeft, X } from '@/components/icons/page';
 import { remember, useHits, type Hit } from '@/components/spotlightHits';
 import { useI18n } from '@/lib/i18n';
 import type { Bootstrap } from '@/lib/types';
@@ -15,6 +15,18 @@ function useInert(open: boolean) {
     roots.forEach((node) => (node.inert = open));
     return () => roots.forEach((node) => (node.inert = false));
   }, [open]);
+}
+
+/** The height left above a phone's keyboard, kept in --room: the keyboard covers the page without making it smaller. */
+function useRoomAboveKeys(pane: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const seen = window.visualViewport;
+    if (!seen) return;
+    const measure = () => pane.current?.style.setProperty('--room', `${Math.round(seen.height)}px`);
+    measure();
+    seen.addEventListener('resize', measure);
+    return () => seen.removeEventListener('resize', measure);
+  }, [pane]);
 }
 
 function HitRow({ hit, index, active, onHover, onChoose }: { hit: Hit; index: number; active: boolean; onHover: () => void; onChoose: () => void }) {
@@ -46,6 +58,9 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const pane = useRef<HTMLDivElement>(null);
+  useRoomAboveKeys(pane);
   const hits = useHits(boot, query, true);
   useInert(true);
   // the key that opened the search gets the focus back when it closes
@@ -73,14 +88,25 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
     Enter: () => choose(hits[active]),
     Escape: onClose,
   };
+  // under a finger: the first press empties the field, the next one closes
+  const onCross = () => {
+    if (!query) return onClose();
+    setQuery('');
+    field.current?.focus();
+  };
   let lastGroup = '';
   return (
-    <div data-spotlight className="anim-fade fixed inset-0 z-50 grid items-start justify-items-center bg-black/25 px-3 pt-[12vh]" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={translate('spotlight.title')} className="glass glass-dense anim-dialog w-full max-w-[640px] overflow-hidden rounded-2xl" onMouseDown={(event) => event.stopPropagation()}>
-        <label className="flex items-center gap-3 border-b px-5 py-4">
+    <div ref={pane} data-spotlight className="anim-fade fixed inset-0 z-50 bg-black/25 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[12vh]" onMouseDown={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={translate('spotlight.title')} className="glass glass-dense anim-dialog mx-auto flex max-h-[calc(var(--room,100dvh)-1.5rem-env(safe-area-inset-top))] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl" onMouseDown={(event) => event.stopPropagation()}>
+        <label className="flex items-center gap-3 border-b px-5 py-4 pointer-coarse:py-2 pointer-coarse:pr-2">
           <Search size={24} className="text-muted-foreground" />
           <input
+            ref={field}
             autoFocus
+            enterKeyHint="go"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             value={query}
             placeholder={translate('spotlight.placeholder')}
             aria-label={translate('spotlight.title')}
@@ -95,9 +121,12 @@ export function Spotlight({ boot, onClose }: { boot: Bootstrap | undefined; onCl
             }}
             className="min-w-0 flex-1 bg-transparent text-title-3 outline-none placeholder:text-faint-foreground"
           />
-          <kbd className="rounded-md border bg-card px-2 py-0.5 text-caption font-semibold text-muted-foreground">esc</kbd>
+          <kbd className="rounded-md border bg-card px-2 py-0.5 text-caption font-semibold text-muted-foreground pointer-coarse:hidden">esc</kbd>
+          <button type="button" onClick={onCross} aria-label={translate(query ? 'list.clearSearch' : 'kit.dialog.close')} className="hidden size-11 shrink-0 place-items-center pointer-coarse:grid">
+            <span className="grid size-7 place-items-center rounded-full bg-accent text-muted-foreground"><X size={14} /></span>
+          </button>
         </label>
-        <div id="spotlight-results" ref={list} role="listbox" aria-label={translate('spotlight.title')} className="max-h-[min(60vh,460px)] overflow-y-auto overscroll-contain p-2">
+        <div id="spotlight-results" ref={list} role="listbox" aria-label={translate('spotlight.title')} className="min-h-0 flex-1 overflow-y-auto sm:max-h-[min(60vh,460px)] overscroll-contain p-2">
           {hits.every((hit) => hit.id === 'locked') && <p className="px-3 py-8 text-center text-subhead text-muted-foreground">{translate('spotlight.none')}</p>}
           {hits.map((hit, index) => {
             const heading = hit.group !== lastGroup ? hit.group : null;

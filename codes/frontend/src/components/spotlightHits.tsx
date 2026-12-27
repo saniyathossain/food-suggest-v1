@@ -1,8 +1,8 @@
 // What Spotlight can find: pages, conditions and actions (instant, local), foods (from the API as you type, debounced and cached),
 // and the last five things opened. Kept apart from the panel so each stays small.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CalendarDays, CategoryIcon, Home, Icon, KeyRound, LayoutGrid, Moon, Scale, Search, Sun } from '@/components/icons';
-import { BookOpen, Cake, ListChecks, Pill, ChefHat, Languages, Lock } from '@/components/icons/page';
+import { CalendarDays, CategoryIcon, Home, Icon, KeyRound, LayoutGrid, Moon, Scale, Foods, Sparkles, Sun } from '@/components/icons';
+import { BookOpen, Cake, CookingPot, ListChecks, Pill, ChefHat, Languages, Lock } from '@/components/icons/page';
 import { endpoints, getJson } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
@@ -97,8 +97,10 @@ export function useHits(boot: Bootstrap | undefined, query: string, open: boolea
       { id: 'p-plan', group: translate('spotlight.pages'), label: translate('nav.plan'), icon: <CalendarDays size={19} />, run: go('/plan') },
       { id: 'p-treat', group: translate('spotlight.pages'), label: translate('treat.title'), hint: translate('treat.lead'), words: translate('treat.search'), icon: <Cake size={19} />, run: go('/plan#plan-treat') },
       { id: 'p-fasting', group: translate('spotlight.pages'), label: translate('fastYear.title'), icon: <Moon size={19} />, run: go('/fasting') },
-      { id: 'p-foods', group: translate('spotlight.pages'), label: translate('nav.foods'), icon: <Search size={19} />, run: go('/foods') },
+      { id: 'p-foods', group: translate('spotlight.pages'), label: translate('nav.foods'), icon: <Foods size={19} />, run: go('/foods') },
       { id: 'p-recipes', group: translate('spotlight.pages'), label: translate('nav.recipes'), icon: <ChefHat size={19} />, run: go('/recipes') },
+      { id: 'p-make', group: translate('spotlight.pages'), label: translate('maker.title'), hint: translate('maker.openLead'), icon: <CookingPot size={19} />, run: go('/recipes/make') },
+      { id: 'p-idea', group: translate('spotlight.pages'), label: translate('idea.title'), hint: translate('idea.openLead'), words: translate('idea.search'), icon: <Sparkles size={19} />, run: go('/recipes/idea') },
       { id: 'p-read', group: translate('spotlight.pages'), label: translate('nav.read'), icon: <BookOpen size={19} />, run: go('/read') },
       { id: 'p-bmi', group: translate('spotlight.pages'), label: translate('bmi.title'), icon: <Scale size={19} />, run: go('/tools/bmi') },
       { id: 'p-medicines', group: translate('spotlight.pages'), label: translate('nav.medicines'), icon: <Pill size={19} />, run: go('/medicines') },

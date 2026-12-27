@@ -1,7 +1,7 @@
 //! Profiles on an account (self and family) with their conditions, medicines and lab history. Loading an account's
 //! profiles is five queries in total (profiles, then conditions / medicines / labs / fasts for all of them with IN), never one per
 //! profile. Every write checks the profile belongs to the account.
-use crate::app::enums::{Activity, Allergen, Budget, FoodTiming, Gender, Kinship, LabKind, Madhab, NightRule, Pregnancy};
+use crate::app::enums::{Activity, Allergen, Budget, DayPart, FoodTiming, Gender, Kinship, LabKind, Madhab, NightRule, Pregnancy};
 use crate::app::exceptions::AppError;
 use crate::app::models::{lab_result, profile, profile_condition, profile_fast, profile_medicine, user};
 use sea_orm::ActiveValue::{NotSet, Set};
@@ -63,7 +63,7 @@ pub struct MedicineFields {
     pub generic_id: Option<i32>,
     pub custom_name: String,
     pub dose_text: String,
-    pub times: Vec<String>,
+    pub times: Vec<DayPart>,
     pub food_timing: FoodTiming,
     pub started_on: Option<String>,
     pub note: String,

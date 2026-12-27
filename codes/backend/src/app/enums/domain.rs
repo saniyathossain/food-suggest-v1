@@ -454,6 +454,31 @@ impl GlycemicBand {
     }
 }
 
+/// When in the day a medicine is taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum DayPart {
+    Morning,
+    Noon,
+    Evening,
+    Night,
+}
+
+impl DayPart {
+    /// in the order of a day
+    pub const ALL: [Self; 4] = [Self::Morning, Self::Noon, Self::Evening, Self::Night];
+}
+
+/// The spoons of a kitchen, by which oil is added.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum Spoon {
+    Tea,
+    Table,
+}
+
 /// What a recipe is for in the day.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, DeriveActiveEnum, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -1197,4 +1222,14 @@ pub enum DetailKind {
 impl DetailKind {
     /// The order the page shows them in.
     pub const ALL: [Self; 5] = [Self::About, Self::Symptoms, Self::Causes, Self::SeeDoctor, Self::Urgent];
+}
+
+/// Why a food is in a dish that was put together (services/ideas).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum IdeaReason {
+    AtHome,
+    Season,
+    Advised,
 }

@@ -195,7 +195,8 @@
 
 /* ---- chips ------------------------------------------------------------------------ */
 
-/* a small rounded choice or tag: a glass capsule; the chosen one takes the accent (or its own --chip-fg) as a soft ground */
+/* a small rounded choice or tag: a soft capsule without an edge, its sign quieter than its words; the chosen one takes the accent (or its
+   own --chip-fg) as a wash and as the drop its tick stands on */
 @utility chip {
   --fg: var(--chip-fg, var(--primary));
   display: inline-flex;
@@ -204,27 +205,31 @@
   min-height: 2.25rem;
   padding: 0.25rem 0.875rem;
   border-radius: 999px;
-  border: 1px solid var(--input);
-  background: var(--key) border-box;
+  background: var(--chip-ground);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   color: var(--foreground);
   transition:
-    border-color 150ms,
     background-color 150ms,
     color 150ms,
     transform 100ms ease-out;
+  & > :is(svg, .anim-icon) {
+    color: var(--muted-foreground);
+  }
   &:is(button, a):hover:not(:disabled) {
-    border-color: var(--edge-near);
+    background: var(--chip-ground-near);
   }
   &:is(button, a):active {
     transform: scale(0.97);
   }
   &:is([aria-pressed='true'], [aria-checked='true'], [data-on='true']) {
-    border-color: color-mix(in oklab, var(--fg) 38%, transparent);
-    background: color-mix(in oklab, var(--fg) 13%, var(--card));
-    color: color-mix(in oklab, var(--fg) 62%, var(--foreground));
+    background: color-mix(in oklab, var(--fg) 17%, var(--card));
+    color: color-mix(in oklab, var(--fg) 40%, var(--foreground));
+    font-weight: 600;
+    & > :is(svg, .anim-icon) {
+      color: inherit;
+    }
   }
 }
 
@@ -342,9 +347,6 @@
 }
 @utility halo {
   animation: halo 1.8s ease-out 4;
-}
-@utility ring-drain {
-  animation: ring-drain linear forwards;
 }
 @utility breathe {
   animation: breathe 3s ease-in-out infinite;

@@ -1,7 +1,8 @@
 //! The settings the phone app reads at start: what may be saved, and what the app is told. They can only make the app stricter than its
 //! build: nothing here can name a server, allow plain http or open the debug tools.
 use crate::app::dtos::app::{AppConfigDto, AppEventDto, AppSettingsDto};
-use crate::app::enums::{AppEventKind, Locale};
+use crate::app::contracts::CountedLine;
+use crate::app::enums::Locale;
 use crate::app::exceptions::AppError;
 use std::collections::BTreeMap;
 
@@ -55,7 +56,7 @@ pub fn check(settings: &AppSettingsDto) -> Result<(), AppError> {
 }
 
 /// What the app gets, in the reader's language.
-pub fn told(settings: AppSettingsDto, locale: Locale) -> AppConfigDto {
+pub fn told(settings: AppSettingsDto, passes_to: Option<String>, locale: Locale) -> AppConfigDto {
     let notice = if locale == Locale::Bn { settings.notice_bn } else { settings.notice_en };
     AppConfigDto {
         min_version: settings.min_version,
@@ -63,6 +64,7 @@ pub fn told(settings: AppSettingsDto, locale: Locale) -> AppConfigDto {
         links: settings.links,
         request_timeout_ms: settings.request_timeout_ms,
         features: settings.features,
+        passes_to: passes_to.filter(|_| settings.counting.is_on),
         counting: settings.counting,
         notice: Some(notice.trim().to_owned()).filter(|words| !words.is_empty()),
         security: settings.security,
@@ -77,18 +79,32 @@ pub fn counted_version(settings: &AppSettingsDto, given: &str) -> String {
 
 /// Refuses a sending that is too long or says something odd.
 pub fn check_events(events: &[AppEventDto]) -> Result<(), AppError> {
-    let is_good = |event: &AppEventDto| (1..=MOST_COUNT).contains(&event.count) && event.screen.is_some() == (event.name == AppEventKind::Screen);
+    let is_good = |event: &AppEventDto| (1..=MOST_COUNT).contains(&event.count) && event.screen.is_some() == event.name.names_screen() && event.grade.is_some() == event.name.is_graded();
     if events.is_empty() || events.len() > MOST_EVENTS || !events.iter().all(is_good) {
-        return Err(AppError::field("events", "1 to 50 events, each with a count of 1 to 1000; only `screen` names a screen"));
+        return Err(AppError::field("events", "1 to 50 events, each with a count of 1 to 1000; `screen` and the speeds name a screen, only the speeds a grade"));
     }
     Ok(())
 }
 
+/// What is counted of a sending: pages only while the admin wants them.
+pub fn counted_lines(settings: &AppSettingsDto, events: &[AppEventDto]) -> Vec<CountedLine> {
+    let counting = &settings.counting;
+    let is_wanted = |event: &&AppEventDto| counting.is_on && (counting.screens || !event.name.names_screen());
+    events.iter().filter(is_wanted).map(|event| CountedLine { name: event.name, screen: event.screen, grade: event.grade, count: event.count }).collect()
+}
+
+/// The number of a visit, when the counts may be passed on: the person said yes (only then does the app send one), it is written as we make
+/// them, and the browser does not ask to be left alone (Global Privacy Control).
+pub fn visit_to_pass(visit: Option<&str>, asks_privacy: bool) -> Option<&str> {
+    let is_ours = |text: &&str| (16..=64).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-');
+    visit.filter(is_ours).filter(|_| !asks_privacy)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{check, check_events, counted_version, told, version};
-    use crate::app::dtos::app::{AppEventDto, AppSettingsDto};
-    use crate::app::enums::{AppEventKind, AppScreen, Locale};
+    use super::{check, check_events, counted_lines, counted_version, told, version, visit_to_pass};
+    use crate::app::dtos::app::{AppEventDto, AppEventsDto, AppSettingsDto};
+    use crate::app::enums::{AppEventKind, AppGrade, AppScreen, Locale};
     use crate::app::exceptions::AppError;
 
     fn wrong(settings: &AppSettingsDto) -> Vec<String> {
@@ -129,8 +145,8 @@ mod tests {
     #[test]
     fn the_app_hears_one_language_and_no_empty_notice() {
         let settings = AppSettingsDto { notice_en: "Back at 6".to_owned(), notice_bn: "৬টায় ফিরব".to_owned(), ..AppSettingsDto::default() };
-        assert_eq!(told(settings, Locale::Bn).notice.as_deref(), Some("৬টায় ফিরব"));
-        assert!(told(AppSettingsDto::default(), Locale::En).notice.is_none());
+        assert_eq!(told(settings, None, Locale::Bn).notice.as_deref(), Some("৬টায় ফিরব"));
+        assert!(told(AppSettingsDto::default(), None, Locale::En).notice.is_none());
     }
 
     #[test]
@@ -139,11 +155,46 @@ mod tests {
         assert_eq!(counted_version(&settings, "0.2.4"), "0.2.4");
         assert_eq!(counted_version(&settings, "0.4.0"), "");
         assert_eq!(counted_version(&settings, "x"), "");
-        let event = |name, screen, count| AppEventDto { name, screen, count };
+        let event = |name, screen, count| AppEventDto { name, screen, grade: None, count };
         assert!(check_events(&[event(AppEventKind::Screen, Some(AppScreen::Foods), 3), event(AppEventKind::Opened, None, 1)]).is_ok());
         assert!(check_events(&[event(AppEventKind::Opened, Some(AppScreen::Foods), 1)]).is_err());
         assert!(check_events(&[event(AppEventKind::Screen, None, 1)]).is_err());
         assert!(check_events(&[event(AppEventKind::Opened, None, 0)]).is_err());
         assert!(check_events(&[]).is_err());
+        let speed = |screen, grade| AppEventDto { name: AppEventKind::SpeedPaint, screen, grade, count: 1 };
+        assert!(check_events(&[speed(Some(AppScreen::Food), Some(AppGrade::Good))]).is_ok());
+        assert!(check_events(&[speed(Some(AppScreen::Food), None)]).is_err());
+        assert!(check_events(&[speed(None, Some(AppGrade::Good))]).is_err());
+    }
+
+    #[test]
+    fn pages_are_counted_only_while_the_admin_wants_them() {
+        let events = [AppEventDto { name: AppEventKind::Opened, screen: None, grade: None, count: 1 }, AppEventDto { name: AppEventKind::Screen, screen: Some(AppScreen::Food), grade: None, count: 2 }];
+        let mut settings = AppSettingsDto::default();
+        assert_eq!(counted_lines(&settings, &events).len(), 2);
+        settings.counting.screens = false;
+        assert_eq!(counted_lines(&settings, &events).iter().map(|line| line.name).collect::<Vec<_>>(), [AppEventKind::Opened]);
+        settings.counting.is_on = false;
+        assert!(counted_lines(&settings, &events).is_empty() && told(settings, Some("Google Analytics".to_owned()), Locale::En).passes_to.is_none());
+    }
+
+    #[test]
+    fn a_visit_is_passed_on_only_after_a_yes_and_never_against_the_browsers_wish() {
+        let visit = Some("5f0c2f52-6a3e-4a55-9a51-2f4f7a1f0c11");
+        assert_eq!(visit_to_pass(visit, false), visit);
+        assert!(visit_to_pass(visit, true).is_none());
+        for odd in [None, Some(""), Some("somebody@example.test"), Some("short")] {
+            assert!(visit_to_pass(odd, false).is_none());
+        }
+    }
+
+    /// Whatever else somebody writes into a sending is not even read: an address of a page, a name, a search.
+    #[test]
+    fn a_sending_can_hold_closed_words_only() {
+        let read = |event: &str| serde_json::from_str::<AppEventsDto>(&format!(r#"{{"platform":"web","email":"a@b.test","events":[{event}]}}"#));
+        assert!(read(r#"{"name":"screen","screen":"condition","count":1}"#).is_ok());
+        for odd in [r#"{"name":"screen","screen":"/condition/diabetes","count":1}"#, r#"{"name":"screen","screen":"condition:diabetes","count":1}"#, r#"{"name":"ate rice","count":1}"#, r#"{"name":"speed_paint","screen":"food","grade":"2300 ms","count":1}"#] {
+            assert!(read(odd).is_err(), "{odd}");
+        }
     }
 }

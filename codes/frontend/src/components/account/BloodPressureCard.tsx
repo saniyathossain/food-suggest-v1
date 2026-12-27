@@ -2,6 +2,8 @@
 // kinds the engine already reads), and the finding comes back from the plan: low, in the usual range, a little high or high, with the
 // cited words and a pointer to the matching condition page. The thresholds live in the API (services/criteria.rs), never here.
 import { useCallback, useEffect, useState } from 'react';
+import { Heading } from '@/components/kit/heading';
+import { Activity } from '@/components/icons/page';
 import { UpgradeCard } from '@/components/account/Upgrade';
 import { DatePicker } from '@/components/kit/datepicker';
 import { CountUp } from '@/components/kit/countup';
@@ -10,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { send } from '@/lib/api';
 import { feature } from '@/lib/auth';
+import { today } from '@/components/planner/portion';
 import { useI18n } from '@/lib/i18n';
 import { whyRefused } from '@/lib/refusal';
 import { onLink } from '@/lib/router';
@@ -38,7 +41,7 @@ export function BloodPressureCard({ me, person, onChanged }: { me: Me; person: P
   const { translate, lang } = useI18n();
   const [top, setTop] = useState('');
   const [bottom, setBottom] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(today());
   const [error, setError] = useState('');
   const [plan, setPlan] = useState<PersonalPlan | null>(null);
   const pressures = (kind: Lab['kind']) => person.labs.filter((row) => row.kind === kind).sort((first, second) => first.taken_on.localeCompare(second.taken_on));
@@ -81,7 +84,7 @@ export function BloodPressureCard({ me, person, onChanged }: { me: Me; person: P
   return (
     <section aria-labelledby="bp-title" className="surface grid gap-5 rounded-xl p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="grid content-start gap-4">
-        <h3 id="bp-title" className="text-title-3 font-bold">{translate('bp.title')}</h3>
+        <Heading icon={Activity} id="bp-title" className="text-title-3 font-bold">{translate('bp.title')}</Heading>
         {upper && lower ? (
           <div className="grid gap-3">
             <p className="flex flex-wrap items-baseline gap-2">
@@ -128,7 +131,7 @@ export function BloodPressureCard({ me, person, onChanged }: { me: Me; person: P
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="bp-date">{translate('bp.date')}</Label>
-          <DatePicker id="bp-date" label={translate('bp.date')} value={date} max={new Date().toISOString().slice(0, 10)} onChange={setDate} />
+          <DatePicker id="bp-date" label={translate('bp.date')} value={date} max={today()} onChange={setDate} />
         </div>
         {error && <p role="alert" className="text-footnote font-semibold text-avoid-ink">{error}</p>}
         <ActionButton onClick={save} className="w-fit">{translate('bp.save')}</ActionButton>

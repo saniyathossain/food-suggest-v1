@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// A few choices that say nothing about a person (language, light or dark), in one small file that is read before the first page is drawn.
+/// What is no secret and belongs to this phone, not to an account: the language, light or dark, and the dishes somebody puts together. One small
+/// file, read before the first page is drawn.
 class Notes {
   Notes(this._file) : _known = _read(_file);
 

@@ -16,6 +16,8 @@ import 'package:pathya/state/preferences.dart';
 /// The little a list knows of a recipe: enough to open its page with its name and picture already there.
 typedef RecipeBrief = ({String slug, String title, String? image});
 
+RecipeBrief recipeBriefOf(RecipeCardDto recipe) => (slug: recipe.slug, title: recipe.title, image: recipe.image);
+
 void openRecipe(BuildContext context, RecipeBrief recipe) => openPage(context, RecipePage(recipe: recipe));
 
 /// the shape of a dish's picture
@@ -33,7 +35,7 @@ class RecipeCard extends ConsumerWidget {
     final translate = ref.watch(translateProvider);
     String number(num value) => digits('$value', isBangla: look.language.isBangla);
     return Press(
-      onPressed: () => openRecipe(context, (slug: recipe.slug, title: recipe.title, image: recipe.image)),
+      onPressed: () => openRecipe(context, recipeBriefOf(recipe)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

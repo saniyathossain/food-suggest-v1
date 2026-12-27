@@ -1,5 +1,5 @@
 //! Reads env once at boot. Every tunable has a safe default and is documented in docker/.envs/app.env.example.
-use crate::app::enums::{AppEnv, CacheDriver, Locale, LogChannel, LogFormat, MailDriver, MailEncryption, StorageDriver};
+use crate::app::enums::{AnalyticsDriver, AppEnv, CacheDriver, Locale, LogChannel, LogFormat, MailDriver, MailEncryption, StorageDriver};
 use std::env;
 use std::str::FromStr;
 
@@ -13,6 +13,8 @@ pub struct AppConfig {
     pub admin: AdminSection,
     pub auth: AuthSection,
     pub mail: MailSection,
+    pub analytics: AnalyticsSection,
+    pub seo: SeoSection,
 }
 
 #[derive(Debug, Clone)]
@@ -111,6 +113,34 @@ impl std::fmt::Debug for MailSection {
     }
 }
 
+/// Where the counts are passed on to (our own counts are kept in any case).
+#[derive(Clone)]
+pub struct AnalyticsSection {
+    pub driver: AnalyticsDriver,
+    pub ga4_measurement_id: String,
+    pub ga4_api_secret: String,
+    /// Google's address, or its European one, or a stand-in while developing
+    pub ga4_url: String,
+    pub http_url: String,
+    pub http_token: String,
+}
+
+/// Debug never prints the secret or the token.
+impl std::fmt::Debug for AnalyticsSection {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("AnalyticsSection").field("driver", &self.driver).finish_non_exhaustive()
+    }
+}
+
+/// What search engines are told.
+#[derive(Debug, Clone)]
+pub struct SeoSection {
+    /// false keeps the whole site out of every search engine (a test server)
+    pub is_open: bool,
+    pub google_verification: String,
+    pub bing_verification: String,
+}
+
 impl AppConfig {
     pub fn from_env() -> Result<Self, String> {
         Ok(Self {
@@ -168,6 +198,19 @@ impl AppConfig {
                 username: text("MAIL_USERNAME", ""),
                 password: text("MAIL_PASSWORD", ""),
                 from: text("MAIL_FROM", ""),
+            },
+            analytics: AnalyticsSection {
+                driver: parsed("ANALYTICS_DRIVER", AnalyticsDriver::None)?,
+                ga4_measurement_id: text("ANALYTICS_GA4_MEASUREMENT_ID", ""),
+                ga4_api_secret: text("ANALYTICS_GA4_API_SECRET", ""),
+                ga4_url: text("ANALYTICS_GA4_URL", "https://www.google-analytics.com").trim_end_matches('/').to_owned(),
+                http_url: text("ANALYTICS_HTTP_URL", ""),
+                http_token: text("ANALYTICS_HTTP_TOKEN", ""),
+            },
+            seo: SeoSection {
+                is_open: flag("SEO_INDEX", true),
+                google_verification: text("SEO_GOOGLE_VERIFICATION", ""),
+                bing_verification: text("SEO_BING_VERIFICATION", ""),
             },
         })
     }

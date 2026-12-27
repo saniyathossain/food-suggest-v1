@@ -14,6 +14,7 @@ class Settings {
     this.lockAfter = const Duration(minutes: 5),
     this.rooted = RootedPolicy.warn,
     this.counting = const Counting(),
+    this.passesTo = '',
   });
 
   factory Settings.from(AppConfigDto said) {
@@ -31,6 +32,7 @@ class Settings {
       lockAfter: Duration(minutes: _within(said.security.lockAfterMinutes, 0, usual.lockAfter.inMinutes) ?? usual.lockAfter.inMinutes),
       rooted: said.security.rooted == RootedPolicy.unknown ? usual.rooted : said.security.rooted,
       counting: Counting.from(said.counting),
+      passesTo: said.passesTo?.trim() ?? '',
     );
   }
 
@@ -53,18 +55,22 @@ class Settings {
   /// what the app does on a phone whose protection was taken off
   final RootedPolicy rooted;
   final Counting counting;
+
+  /// the service the server passes counts on to, or empty; nothing is passed on without a yes
+  final String passesTo;
 }
 
 int? _within(num number, int least, int most) => number >= least && number <= most ? number.round() : null;
 
 /// Whether the server counts what the app does, and how the app hands it over.
 class Counting {
-  const Counting({this.isOn = false, this.batch = 20, this.every = const Duration(minutes: 2), this.keep = 300});
+  const Counting({this.isOn = false, this.hasScreens = false, this.batch = 20, this.every = const Duration(minutes: 2), this.keep = 300});
 
   factory Counting.from(AppCountingDto said) {
     const usual = Counting();
     return Counting(
       isOn: said.isOn,
+      hasScreens: said.screens,
       batch: _within(said.batch, 1, 50) ?? usual.batch,
       every: Duration(seconds: _within(said.everySeconds, 10, 3600) ?? usual.every.inSeconds),
       keep: _within(said.keep, 1, 1000) ?? usual.keep,
@@ -72,6 +78,9 @@ class Counting {
   }
 
   final bool isOn;
+
+  /// which kind of page is opened counts too
+  final bool hasScreens;
   final int batch;
   final Duration every;
 

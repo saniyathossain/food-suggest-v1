@@ -7,11 +7,11 @@
 //               <Icon>, <CategoryIcon>, <MealIcon>, <VerdictIcon> below hold a same-size blank until it arrives.
 import { useEffect, useState } from 'react';
 import {
-  Alert02Icon, ArrowLeft01Icon, ArrowRight01Icon, CheckListIcon, PillIcon, BodyWeightIcon, BookOpen01Icon, UserIcon, Calendar03Icon, Cancel01Icon, ChevronDownIcon, Home01Icon, Key01Icon, LayoutGridIcon, Loading03Icon, Menu01Icon, MonitorIcon, Moon02Icon, Refresh01Icon, RestaurantIcon, Search01Icon, SparklesIcon, Sun01Icon,
+  Alert02Icon, ArrowLeft01Icon, ArrowRight01Icon, CheckListIcon, PillIcon, BodyWeightIcon, BookOpen01Icon, UserIcon, Calendar03Icon, Cancel01Icon, ChefHatIcon, ChevronDownIcon, Home01Icon, Key01Icon, OrganicFoodIcon, LayoutGridIcon, Loading03Icon, Menu01Icon, MonitorIcon, Moon02Icon, Refresh01Icon, SpoonAndForkIcon, Search01Icon, SparklesIcon, Sun01Icon,
 } from '@hugeicons/core-free-icons';
 import { animated } from '@/components/icons/animated';
 import { STROKE, icon } from '@/components/icons/make';
-import type { Verdict } from '@/lib/types';
+import type { RecipeKind, Verdict } from '@/lib/types';
 
 export { STROKE, icon, type AppIcon, type IconProps } from '@/components/icons/make';
 
@@ -30,7 +30,9 @@ export const Close = /* @__PURE__ */ icon(Cancel01Icon, 'Close');
 export const Loader = /* @__PURE__ */ icon(Loading03Icon, 'Loader');
 export const Monitor = /* @__PURE__ */ icon(MonitorIcon, 'Monitor');
 export const Scale = /* @__PURE__ */ icon(BodyWeightIcon, 'Scale');
-export const Utensils = /* @__PURE__ */ icon(RestaurantIcon, 'Utensils');
+export const Utensils = /* @__PURE__ */ icon(SpoonAndForkIcon, 'Utensils');
+export const Foods = /* @__PURE__ */ icon(OrganicFoodIcon, 'Foods');
+export const ChefHat = /* @__PURE__ */ icon(ChefHatIcon, 'ChefHat');
 export const Book = /* @__PURE__ */ icon(BookOpen01Icon, 'Book');
 export const UserRound = /* @__PURE__ */ icon(UserIcon, 'UserRound');
 export const ListChecks = /* @__PURE__ */ animated(CheckListIcon, 'ListChecks', () => import('@animateicons/react/huge/check-list-icon').then((loaded) => loaded.CheckListIcon), STROKE);
@@ -86,6 +88,13 @@ export function MealIcon({ slug, size = 18, className }: Sized & { slug: string 
   const loaded = useNames();
   if (!loaded) return <Blank size={size} />;
   const Glyph = loaded.mealIcon(slug);
+  return <Glyph size={size} {...(className ? { className } : {})} />;
+}
+
+export function KindIcon({ kind, size = 18, className }: Sized & { kind: RecipeKind }) {
+  const loaded = useNames();
+  if (!loaded) return <Blank size={size} />;
+  const Glyph = loaded.kindIcon(kind);
   return <Glyph size={size} {...(className ? { className } : {})} />;
 }
 

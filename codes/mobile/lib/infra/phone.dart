@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:pathya/infra/copies.dart';
 import 'package:pathya/infra/notes.dart';
+import 'package:pathya/infra/pictures.dart';
 import 'package:pathya/infra/vault.dart';
 import 'package:pathya/shared/made_up.dart';
 
@@ -12,6 +13,7 @@ class Phone {
     required this.device,
     required this.vault,
     required this.copies,
+    required this.pictures,
     required this.notes,
     this._session,
     this._leaving,
@@ -28,6 +30,7 @@ class Phone {
   bool _isLocked;
   final Vault vault;
   final Copies copies;
+  final Pictures pictures;
   final Notes notes;
 
   static const sessionName = 'session';
@@ -59,6 +62,7 @@ class Phone {
       isLocked: lock != null,
       vault: vault,
       copies: Copies(folder: Directory('${cache.path}/seen'), vault: vault),
+      pictures: Pictures(folder: Directory('${cache.path}/pictures')),
       notes: notes,
     );
   }
@@ -103,6 +107,6 @@ class Phone {
     await vault.clear();
     await vault.write(_deviceName, device);
     if (seal != null) await vault.write(_sealName, seal);
-    await copies.forgetOpened();
+    await (copies.forgetOpened(), pictures.forget()).wait;
   }
 }

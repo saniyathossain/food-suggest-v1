@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/glyph.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
 import 'package:pathya/shared/tokens.dart';
@@ -18,6 +19,7 @@ class WayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = Look.of(context);
     return Press(
+      ink: InkRoom.inset,
       onPressed: onPressed,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),

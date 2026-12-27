@@ -4,12 +4,15 @@
 //   · the graphs (components/dash): two weeks of meals (with a tier that has the meal log) or the plan by group, today's meals on the sun's
 //     way, the week's water, the year of the bazaar, the blood sugar ladder, their readings, and the foods to eat more of.
 // Every number is real: the catalogue, the clock, their meal log and readings, this device's water log. Nothing here is invented.
+import { Heading } from '@/components/kit/heading';
+import { ListChecks } from '@/components/icons';
 import { ArrowRight } from '@/components/icons/page';
 import { UpgradeCard } from '@/components/account/Upgrade';
 import { DayPlan } from '@/components/dash/DayPlan';
 import { FoodsRail } from '@/components/dash/FoodsRail';
 import { GiLadder } from '@/components/dash/GiLadder';
 import { GoodGroups, PlanShape } from '@/components/dash/PlanShape';
+import { MedicinesToday } from '@/components/dash/MedicinesToday';
 import { Readings } from '@/components/dash/Readings';
 import { SeasonYear } from '@/components/dash/SeasonYear';
 import { WaterWeek } from '@/components/dash/WaterWeek';
@@ -53,7 +56,7 @@ function FinishProfile({ className }: { className?: string }) {
   return (
     <section className={cn('promo grid content-between gap-6 p-6', className)}>
       <div className="grid gap-2">
-        <h2 className="text-title-3">{translate('dash.finishTitle')}</h2>
+        <Heading icon={ListChecks} as="h2" className="text-title-3">{translate('dash.finishTitle')}</Heading>
         <p className="text-subhead text-muted-foreground">{translate('dash.finishLead')}</p>
       </div>
       <a href="/welcome" onClick={onLink} className="press inline-flex h-11 w-fit items-center gap-2 main-key rounded-full px-5 text-subhead font-bold">
@@ -85,6 +88,7 @@ function Graphs({ boot, foods, plan, fasting, day }: GraphsProps) {
       {hasMeals && shape}
       {hasReadings && <Readings profile={plan.profile_id} className={hasMeals ? 'md:col-span-2 xl:col-span-4' : FULL} />}
       {!plan && advised && <GoodGroups boot={boot} foods={advised} className={FULL} />}
+      {plan?.medication && <MedicinesToday profile={plan.profile_id} className={FULL} />}
       <FoodsRail foods={plan?.plan.foods.recommended ?? advised} className={FULL} />
       {plan && !(hasMeals && hasReadings) && <UpgradeCard text={hasMeals ? translate('dash.moreReadings') : translate('dash.moreGraphs')} className={FULL} />}
     </div>

@@ -1,5 +1,6 @@
 // The shape of a page until its code and first data are here, on the first visit and on the way to another page: the page's own panes in their
 // own places (the member's Today, a page about one thing, a list), painted by one layer (kit/ink.tsx). In the first bundle, so kept short.
+import { isCooking } from '@/lib/section';
 import { Bone, Bones, HillBone, Say } from '@/components/kit/ink';
 import { wasSignedIn } from '@/lib/auth';
 import { checklistHidden, planSeen } from '@/lib/firstrun';
@@ -22,7 +23,7 @@ const TileShapes = ({ tiles, member }: { tiles: readonly Tile[]; member?: boolea
 );
 
 /** A pane of the member's page: its name, and a chart or rows. */
-function PaneShape({ className, rows, chart = 'min-h-40' }: Readonly<{ className: string; rows?: number; chart?: string }>) {
+export function PaneShape({ className, rows, chart = 'min-h-40' }: Readonly<{ className: string; rows?: number; chart?: string }>) {
   return (
     <div className={cn('dash-pane surface rounded-xl', className)}>
       <header><Say as="h2" size={16} /><Say as="p" size={34} /></header>
@@ -126,6 +127,16 @@ const ListBones = ({ path }: { path: string }) => (
   </Bones>
 );
 
+/** pages/Medicines.tsx for a member: the parts, the day, the list and the form. */
+const MedicinesBones = () => (
+  <Bones name="page" className="grid gap-6">
+    <HeadShape />
+    <Bone className="h-11 w-80 max-w-full rounded-full" />
+    <PaneShape className="min-h-64" rows={4} />
+    <PaneShape className="" rows={3} />
+  </Bones>
+);
+
 /** kit/pagehead.tsx. */
 const HeadShape = () => (
   <div className="page-head">
@@ -171,7 +182,37 @@ const FormBones = () => (
   </Bones>
 );
 
+/** Make a recipe: its pot beside the sum. */
+const MakerBones = () => (
+  <Bones name="page" className="grid gap-6">
+    <HeadShape />
+    <div className="maker"><PaneShape className="min-h-96" rows={5} /><div className="surface flex items-center gap-6 rounded-xl p-5"><Bone className="size-34 shrink-0 rounded-full" /><Say size={40} /></div></div>
+  </Bones>
+);
+
+/** Cook mode: the step in large type beside what goes in. */
+const CookBones = () => (
+  <Bones name="page" className="cook">
+    <div className="cook-top"><Bone className="size-11 rounded-full" /><Say as="p" size={20} className="text-headline" /></div>
+    <Bone className="cook-way h-1.5 rounded-full" />
+    <div className="surface cook-stage"><Say size={11} className="text-subhead" /><Say as="p" size={120} className="cook-words" /></div>
+    <div className="cook-side"><PaneShape className="" rows={6} /></div>
+  </Bones>
+);
+
+/** An idea for a dish: the question over the dish and its sum. */
+const IdeaBones = () => (
+  <Bones name="page" className="grid gap-6">
+    <HeadShape />
+    <PaneShape className="min-h-60" rows={3} />
+  </Bones>
+);
+
 function shapeOf(path: string) {
+  if (isCooking(path)) return <CookBones />;
+  if (path === '/recipes/idea') return <IdeaBones />;
+  if (path === '/recipes/make') return <MakerBones />;
+  if (path === '/medicines' && wasSignedIn()) return <MedicinesBones />;
   if (/^\/(condition|food|recipe|read|medicines)\/[^/]+$/.test(path)) return <ThingBones />;
   if (/^\/(login|register|forgot|reset)$/.test(path)) return <FormBones />;
   if (/^\/(plan|planner|fasting|pricing|account|welcome|admin|tools)(\/|$)/.test(path)) return <OwnBones path={path} />;

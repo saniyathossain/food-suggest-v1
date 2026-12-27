@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/domain/recipes.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/verdict_chip.dart';
@@ -22,6 +23,7 @@ class FitPane extends ConsumerWidget {
     final translate = ref.watch(translateProvider);
     return Pane(
       title: translate('recipes.fit'),
+      glyph: Glyphs.health,
       lead: translate('recipes.fitLead'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,20 +1,18 @@
 //! The medicine library: a filtered, sorted, cursor-paged list of generics from the catalogue snapshot (so no query per page), and one
 //! medicine's detail with its food notes and medicine conflicts. Pure over the snapshot except for the brands the caller passes in.
-use crate::app::dtos::library::{BrandDto, LibraryQuery, MedicineCardDto, MedicineDetailDto, MedicineGroupDto, MedicinePageDto, MedicineWhenDto};
+use crate::app::dtos::account::DrugConflictDto;
+use crate::app::dtos::library::{BrandDto, MedicineCheckDto, LibraryQuery, MedicineCardDto, MedicineDetailDto, MedicineGroupDto, MedicinePageDto, MedicineWhenDto};
 use crate::app::enums::{FoodTiming, Locale};
 use crate::app::exceptions::AppError;
 use crate::app::models::{medicine, medicine_generic};
-use crate::app::repositories::{slug_of, CatalogSnapshot};
+use crate::app::repositories::CatalogSnapshot;
 use crate::app::services::catalog::media_url;
-use crate::app::services::{medication, CatalogIndex};
+use crate::app::services::medication::{self, group_slug};
+use crate::app::services::CatalogIndex;
 use std::collections::{HashMap, HashSet};
 
 const DEFAULT_LIMIT: usize = 24;
 const MAX_LIMIT: usize = 60;
-
-fn group_slug(item: &medicine_generic::Model) -> String {
-    slug_of(item.group_name.get("en").and_then(serde_json::Value::as_str).unwrap_or_default())
-}
 
 fn timing_of(text: &str) -> Option<FoodTiming> {
     match text {
@@ -105,17 +103,51 @@ pub fn page(snapshot: &CatalogSnapshot, query: &LibraryQuery, locale: Locale) ->
     }
 }
 
+/// How many medicines can be looked at together.
+const MOST_TOGETHER: usize = 10;
+
+/// What is recorded among some medicines, and between each and food.
+pub fn check(snapshot: &CatalogSnapshot, with: &str, locale: Locale) -> Result<MedicineCheckDto, AppError> {
+    let mut asked: Vec<&str> = Vec::new();
+    for slug in with.split(',').map(str::trim).filter(|slug| !slug.is_empty()) {
+        if !asked.contains(&slug) {
+            asked.push(slug);
+        }
+    }
+    if asked.len() > MOST_TOGETHER {
+        return Err(AppError::field("with", &format!("at most {MOST_TOGETHER} medicines")));
+    }
+    let known = |slug: &str| snapshot.generics.iter().find(|item| item.active && item.slug == slug);
+    let index = CatalogIndex::new(snapshot, locale);
+    let (food, drug) = counts(snapshot);
+    let found: Vec<&medicine_generic::Model> = asked.iter().filter_map(|slug| known(slug)).collect();
+    Ok(MedicineCheckDto {
+        medicines: found.iter().map(|item| card(&index, item, &food, &drug)).collect(),
+        unknown: asked.iter().filter(|slug| known(slug).is_none()).map(|slug| (*slug).to_owned()).collect(),
+        report: medication::report(&index, &found.iter().map(|item| item.id).collect::<Vec<_>>(), &HashSet::new()),
+    })
+}
+
 pub fn detail(snapshot: &CatalogSnapshot, slug: &str, locale: Locale, brands: Vec<medicine::Model>) -> Result<MedicineDetailDto, AppError> {
     let item = snapshot.generics.iter().find(|item| item.active && item.slug == slug).ok_or(AppError::NotFound("medicine"))?;
     let index = CatalogIndex::new(snapshot, locale);
     let (food, drug) = counts(snapshot);
-    let name_of = |id: i32| snapshot.generics.iter().find(|other| other.id == id).map(|other| other.name.clone());
+    let named = |id: i32| snapshot.generics.iter().find(|other| other.id == id);
     let drugs = snapshot
         .medicine_interactions
         .iter()
         .filter(|row| row.first_id == item.id || row.second_id == item.id)
         .filter_map(|row| {
-            Some(crate::app::dtos::account::DrugConflictDto { first: name_of(row.first_id)?, second: name_of(row.second_id)?, severity: row.severity, reason: index.text(&row.reason), source: index.source(row.source_id) })
+            let (first, second) = (named(row.first_id)?, named(row.second_id)?);
+            Some(DrugConflictDto {
+                first: first.name.clone(),
+                second: second.name.clone(),
+                first_slug: first.slug.clone(),
+                second_slug: second.slug.clone(),
+                severity: row.severity,
+                reason: index.text(&row.reason),
+                source: index.source(row.source_id),
+            })
         })
         .collect();
     let group = group_slug(item);
@@ -135,4 +167,39 @@ pub fn detail(snapshot: &CatalogSnapshot, slug: &str, locale: Locale, brands: Ve
         brands: brands.into_iter().map(|row| BrandDto { id: row.id, brand: row.brand, company: row.company, strength: row.strength, form: row.form }).collect(),
         related,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn data() -> CatalogSnapshot {
+        let generic = |id: i32, slug: &str, active: bool| json!({ "id": id, "slug": slug, "name": slug, "group_name": { "en": "Group" }, "food_timing": "any", "how_to_take": {}, "source_id": null, "label_set_id": null, "label_synced": null, "label_text": null, "active": active });
+        serde_json::from_value(json!({
+            "countries": [], "timing": [], "habits": [], "meal_slots": [], "notes": [], "conditions": [], "categories": [], "foods": [], "rules": [],
+            "generics": [generic(1, "one", true), generic(2, "two", true), generic(3, "three", true), generic(4, "hidden", false)],
+            "medicine_interactions": [{ "id": 1, "first_id": 1, "second_id": 2, "severity": "serious", "reason": { "en": "Together they" }, "source_id": null }],
+            "medicine_foods": [{ "id": 1, "generic_id": 1, "item": { "en": "Alcohol" }, "foods": [], "severity": "caution", "advice": { "en": "Little" }, "source_id": null, "sort": 1 }]
+        }))
+        .expect("snapshot")
+    }
+
+    #[test]
+    fn a_conflict_shows_only_when_both_are_there() {
+        let data = data();
+        let both = check(&data, "one, two,one", Locale::En).expect("a check");
+        assert_eq!(both.medicines.len(), 2, "named twice, taken once");
+        assert_eq!((both.report.drugs.len(), both.report.foods.len()), (1, 1));
+        let other = check(&data, "one,three", Locale::En).expect("a check");
+        assert_eq!((other.report.drugs.len(), other.report.foods.len()), (0, 1));
+    }
+
+    #[test]
+    fn what_the_library_does_not_have_is_named() {
+        let found = check(&data(), "one,hidden,nope", Locale::En).expect("a check");
+        assert_eq!(found.unknown, ["hidden", "nope"]);
+        assert!(check(&data(), "", Locale::En).expect("a check").medicines.is_empty());
+        assert!(check(&data(), "a,b,c,d,e,f,g,h,i,j,k", Locale::En).is_err());
+    }
 }

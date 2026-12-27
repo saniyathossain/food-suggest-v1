@@ -42,7 +42,7 @@ function useStuck() {
   return { bar, stuck };
 }
 
-function Pill({ field, onOpen }: { field: FilterField; onOpen: () => void }) {
+export function AskedPill({ field, onOpen }: { field: FilterField; onOpen: () => void }) {
   const { translate, num } = useI18n();
   const names = field.picked.map((value) => field.options.find((option) => option.value === value)?.label ?? value);
   const rest = names.length - NAMED;
@@ -105,7 +105,7 @@ export function FilterBar<Sort extends string>({ label, query, onQuery, placehol
             {asked.length > 0 && (
               <ul className="asked-pills" aria-label={translate('list.now')}>
                 {asked.map((field) => (
-                  <Pill key={field.key} field={field} onOpen={() => setOpened(field.key)} />
+                  <AskedPill key={field.key} field={field} onOpen={() => setOpened(field.key)} />
                 ))}
               </ul>
             )}

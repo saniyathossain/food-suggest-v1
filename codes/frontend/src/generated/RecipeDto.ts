@@ -3,8 +3,17 @@ import type { Difficulty } from "./Difficulty";
 import type { IngredientDto } from "./IngredientDto";
 import type { RecipeFitDto } from "./RecipeFitDto";
 import type { RecipeKind } from "./RecipeKind";
+import type { StepTimerDto } from "./StepTimerDto";
 
-export type RecipeDto = { ingredients: Array<IngredientDto>, steps: Array<string>, tips: Array<string>, video_url: string | null, 
+export type RecipeDto = { 
+/**
+ * how many people `ingredients` is for: `?servings=`, else the recipe's own number
+ */
+amounts_for: number, ingredients: Array<IngredientDto>, steps: Array<string>, 
+/**
+ * the times the steps name, in their order; not longer for more people
+ */
+timers: Array<StepTimerDto>, tips: Array<string>, video_url: string | null, 
 /**
  * who made the video (credit)
  */

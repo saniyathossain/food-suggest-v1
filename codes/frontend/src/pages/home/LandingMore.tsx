@@ -1,6 +1,7 @@
 // More of the front page for a visitor: a shelf of articles, the sources it is
 // built on, and common questions. Its own chunk, loaded after the first paint.
-import { ArrowRight, BookOpen, Check, ShieldKey } from '@/components/icons/page';
+import { Heading } from '@/components/kit/heading';
+import { ArrowRight, BookOpen, Check, ShieldKey, Info } from '@/components/icons/page';
 import { Carousel } from '@/components/kit/carousel';
 import { SectionTitle } from '@/components/kit/section';
 import { ArticleCard } from '@/components/ArticleCard';
@@ -16,7 +17,7 @@ function Articles() {
   const { translate, lang } = useI18n();
   const { data, error } = useResource<PostCard[]>(endpoints.posts(lang));
   // its place is held while the list is on its way, so what stands below does not jump
-  if (!data && !error) return <span aria-hidden className="block h-[560px] md:h-[520px]" />;
+  if (!data && !error) return <span aria-hidden className="block h-[588px] min-[375px]:h-[575px] md:h-[520px]" />;
   if (!data || data.length === 0) return null;
   return (
     <section aria-labelledby="articles-title">
@@ -42,7 +43,7 @@ function Trust() {
     <section aria-labelledby="trust-title" data-fruit="water" className="juice grid content-start gap-5 p-5 sm:p-6">
       <div className="grid gap-3">
         <span aria-hidden className="tile size-11 rounded-lg" style={tone('var(--river)')}><ShieldKey size={22} /></span>
-        <h2 id="trust-title" className="text-title-2">{translate('more.trustTitle')}</h2>
+        <Heading icon={ShieldKey} as="h2" id="trust-title" className="text-title-2">{translate('more.trustTitle')}</Heading>
         <p className="text-subhead text-muted-foreground">{translate('more.trustLead')}</p>
       </div>
       <ul className="flex flex-wrap gap-2">
@@ -62,7 +63,7 @@ function Questions() {
   return (
     <section aria-labelledby="faq-title" className="surface grid content-start gap-3 rounded-xl p-5 sm:p-6">
       <div className="grid gap-1">
-        <h2 id="faq-title" className="text-title-2">{translate('more.faqTitle')}</h2>
+        <Heading icon={Info} as="h2" id="faq-title" className="text-title-2">{translate('more.faqTitle')}</Heading>
         <p className="text-subhead text-muted-foreground">{translate('more.faqLead')}</p>
       </div>
       <div className="divide-y">

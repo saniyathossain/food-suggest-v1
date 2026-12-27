@@ -1,6 +1,8 @@
 // A person's results over time: add a dated value (HbA1c, fasting sugar, TSH, ALT, haemoglobin, weight, blood pressure);
 // each measure shows its latest value, the change since the first, and a small line of every reading. Values are the
 // person's own; the app does not judge them.
+import { Heading } from '@/components/kit/heading';
+import { Plus } from '@/components/icons/page';
 import { Select } from '@/components/ui/select';
 import { useState } from 'react';
 import { UpgradeCard } from '@/components/account/Upgrade';
@@ -11,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { send } from '@/lib/api';
 import { feature } from '@/lib/auth';
+import { today } from '@/components/planner/portion';
 import { useI18n } from '@/lib/i18n';
 import { whyRefused } from '@/lib/refusal';
 import type { Lab, LabKind, Me, Person } from '@/lib/types';
@@ -36,7 +39,7 @@ export function LabsPanel({ me, person, onChanged }: { me: Me; person: Person; o
   const { translate, num } = useI18n();
   const [kind, setKind] = useState<LabKind>('hba1c');
   const [value, setValue] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(today());
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   if (feature(me, 'history') === 0) return <UpgradeCard />;
@@ -82,7 +85,7 @@ export function LabsPanel({ me, person, onChanged }: { me: Me; person: Person; o
         })}
       </ul>
       <section className="surface grid gap-4 rounded-2xl p-5">
-        <h3 className="text-headline">{translate('labs.add')}</h3>
+        <Heading icon={Plus}>{translate('labs.add')}</Heading>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="grid gap-1.5">
             <Label htmlFor="lab-kind">{translate('labs.title')}</Label>
@@ -98,7 +101,7 @@ export function LabsPanel({ me, person, onChanged }: { me: Me; person: Person; o
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="lab-date">{translate('labs.date')}</Label>
-            <DatePicker id="lab-date" label={translate('labs.date')} value={date} max={new Date().toISOString().slice(0, 10)} onChange={setDate} />
+            <DatePicker id="lab-date" label={translate('labs.date')} value={date} max={today()} onChange={setDate} />
           </div>
         </div>
         {error && <p role="alert" className="text-footnote text-avoid-ink">{error}</p>}

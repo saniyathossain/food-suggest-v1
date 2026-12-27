@@ -36,6 +36,8 @@ pub struct AppState {
     pub shares: Arc<ShareRepository>,
     pub stats: Arc<StatsRepository>,
     pub phone_app: Arc<PhoneAppRepository>,
+    /// counts on their way to another service (ANALYTICS_DRIVER)
+    pub passing_on: Arc<crate::app::services::passing_on::PassingOn>,
     pub sync_repo: Arc<crate::app::repositories::SyncRepository>,
     pub sync: Arc<crate::app::services::sync::SyncService>,
     pub billing: Arc<crate::app::repositories::BillingRepository>,
@@ -58,24 +60,29 @@ pub async fn container(config: AppConfig) -> Result<AppState, String> {
     let meals = Arc::new(MealLogRepository::new(db.clone()));
     let shares = Arc::new(ShareRepository::new(db.clone()));
     let stats = Arc::new(StatsRepository::new(db.clone()));
-    spawn_upkeep(stats.clone(), accounts.clone());
     let phone_app = Arc::new(PhoneAppRepository::new(db.clone()));
+    spawn_upkeep(stats.clone(), accounts.clone(), phone_app.clone());
+    let sink = providers::analytics::make(&config.analytics).map_err(|error| format!("analytics: {error}"))?;
+    let passing_on = Arc::new(crate::app::services::passing_on::PassingOn::start(sink));
     let billing = Arc::new(crate::app::repositories::BillingRepository::new(db.clone()));
     let sync_repo = Arc::new(crate::app::repositories::SyncRepository::new(db.clone()));
     let sync = Arc::new(crate::app::services::sync::SyncService::new(sync_repo.clone(), medicines.clone(), catalog.clone(), config.auth.app_key, config.app.sync_allow_private));
     let mailer = providers::mail::make(&config.mail).map_err(|error| format!("mail: {error}"))?;
     let throttle = Arc::new(crate::app::support::throttle::Throttle::default());
     let bundle = Arc::new(crate::app::support::bundle::Bundle::read(&config.app.web_root));
-    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, phone_app, sync_repo, sync, billing, mailer, throttle, bundle })
+    Ok(AppState { config: Arc::new(config), db, cache, disk, catalog, media, accounts, profiles, medicines, meals, shares, stats, phone_app, passing_on, sync_repo, sync, billing, mailer, throttle, bundle })
 }
 
 const FLUSH_EVERY: Duration = Duration::from_secs(300);
 /// in turns of the flush: every six hours
 const PRUNE_EVERY: u32 = 72;
 
+/// Counts are kept for 13 months, so that a month can be laid beside the same one a year before.
+const COUNTS_KEPT_DAYS: i64 = 396;
+
 /// Every five minutes the counted hits go to the database (the admin dashboard also flushes before it reads); now and then the sign-ins and
-/// reset links that have run out are taken away.
-fn spawn_upkeep(stats: Arc<StatsRepository>, accounts: Arc<AccountRepository>) {
+/// reset links that have run out, and counts that are too old, are taken away.
+fn spawn_upkeep(stats: Arc<StatsRepository>, accounts: Arc<AccountRepository>, phone_app: Arc<PhoneAppRepository>) {
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(FLUSH_EVERY);
         tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -86,6 +93,10 @@ fn spawn_upkeep(stats: Arc<StatsRepository>, accounts: Arc<AccountRepository>) {
                 match accounts.prune().await {
                     Ok(gone) => tracing::info!(what = "sessions.pruned", gone),
                     Err(error) => tracing::warn!(what = "sessions.prune_failed", why = %error),
+                }
+                let first = crate::app::support::clock::add_days(&crate::app::support::clock::today(), -COUNTS_KEPT_DAYS).unwrap_or_default();
+                if let Err(error) = phone_app.prune(&first).await {
+                    tracing::warn!(what = "counts.prune_failed", why = %error);
                 }
             }
             if let Err(error) = stats.add_traffic(&crate::app::support::traffic::drain()).await {
@@ -98,7 +109,8 @@ fn spawn_upkeep(stats: Arc<StatsRepository>, accounts: Arc<AccountRepository>) {
 pub fn app(state: AppState) -> Router {
     let cors = cors(&state.config.app.cors_origins);
     Router::new()
-        .nest("/api/v1", routes::api::router(&state))
+        // the pages are for search engines, the bare answers behind them are not
+        .nest("/api/v1", routes::api::router(&state).layer(header(HeaderName::from_static("x-robots-tag"), "noindex")))
         .route("/media/{id}", axum::routing::get(crate::app::http::controllers::media::show))
         .route("/readyz", axum::routing::get(crate::app::http::controllers::health::ready))
         .route("/robots.txt", axum::routing::get(crate::app::http::controllers::seo::robots))

@@ -1,5 +1,6 @@
 // Seven glasses, one a day, as full as was drunk: the counts this device has kept. A day without a count is an empty glass, not a zero.
 import type { CSSProperties } from 'react';
+import { GlassWater } from '@/components/icons/page';
 import { GOAL, useGlasses } from '@/lib/glasses';
 import { shift } from '@/components/planner/portion';
 import { useI18n } from '@/lib/i18n';
@@ -17,7 +18,7 @@ export function WaterWeek({ fasting, className }: { fasting: Fasting | null | un
   const sum = counted.reduce((total, item) => total + (item.glasses ?? 0), 0);
   const write = (date: string, weekday: 'short' | 'long') => new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday });
   return (
-    <Pane id="water-week-title" fruit="water" title={translate('dash.waterWeek')} lead={counted.length > 0 ? translate('dash.waterSum', { n: num(sum), days: num(counted.length) }) : translate('dash.waterNone')} className={className}>
+    <Pane icon={GlassWater} id="water-week-title" fruit="water" title={translate('dash.waterWeek')} lead={counted.length > 0 ? translate('dash.waterSum', { n: num(sum), days: num(counted.length) }) : translate('dash.waterNone')} className={className}>
       <ol className="water-week">
         {days.map(({ date, glasses }, index) => (
           <li key={date} style={{ '--turn': index } as CSSProperties} aria-current={date === day ? 'date' : undefined}>

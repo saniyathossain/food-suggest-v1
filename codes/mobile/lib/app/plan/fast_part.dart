@@ -5,6 +5,7 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/plan/meals_part.dart';
 import 'package:pathya/app/recipe/recipe_card.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
@@ -34,6 +35,7 @@ class FastPart extends ConsumerWidget {
     if (meals.isEmpty) return const SizedBox.shrink();
     return Pane(
       title: translate('fastMenu.title'),
+      glyph: Glyphs.cutlery,
       lead: translate('fastMenu.lead'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,6 +1,7 @@
 // Tiny fetch layer: in-memory cache + in-flight dedupe, abortable. No client library needed.
 import { useEffect, useState } from 'react';
-import { forgetAnswers, isKept, isOld, keep, peek } from './answers';
+import { ageAnswers, forgetAnswers, forgetOwnAnswers, isKept, isOld, isOwn, keep, peek } from './answers';
+import { note } from './note';
 import { suspectOutage } from './outage';
 
 export class ApiError extends Error {
@@ -32,9 +33,12 @@ async function request<Body>(url: string, init?: RequestInit): Promise<Body> {
   // a write names the reader's language, so a refusal comes back in it; a read carries `lang=` in its address
   const language: Record<string, string> = init?.method ? { 'Accept-Language': document.documentElement.lang } : {};
   const response = await fetch(url, { signal: AbortSignal.timeout(patienceFor(url)), ...init, headers: { 'Content-Type': 'application/json', ...language, ...init?.headers } }).catch((error: unknown) => {
+    // given up by the page itself (another question overtook it) is no failure
+    if (!init?.signal?.aborted) note({ name: 'call_failed' });
     suspectOutage();
     throw error;
   });
+  if (response.status >= 500) note({ name: 'call_failed' });
   if (OUTAGE_STATUS.has(response.status)) suspectOutage(response.headers.get('x-request-id') ?? '');
   if (response.status === 204) return undefined as Body;
   const payload: unknown = await response.json().catch((error: unknown) => {
@@ -72,10 +76,42 @@ export function prefetch(url: string): void {
   void getJson(url).catch(() => undefined);
 }
 
-export function send<Body>(url: string, method: string, body?: unknown, token?: string): Promise<Body> {
+export async function send<Body>(url: string, method: string, body?: unknown, token?: string): Promise<Body> {
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-  return request<Body>(url, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  const answer = await request<Body>(url, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  if (method !== 'GET') written(url);
+  return answer;
 }
+
+const CHANGED = 'pathya.changed';
+
+/** After a write nothing read before it is trusted: a plan made for the old conditions must not show on another page or in another tab. */
+function written(url: string): void {
+  if (url.startsWith('/api/v1/admin/')) clearCache();
+  if (!isOwn(url)) return;
+  dropOwn(isMeal(url));
+  try {
+    localStorage.setItem(CHANGED, `${Date.now()} ${isMeal(url) ? 'meal' : 'profile'}`);
+  } catch {
+    // storage blocked: the other tabs ask again when somebody comes back to them
+  }
+}
+
+/** A meal changes the days and their sums, not the plan: what was read stays on show while it is asked for again. */
+const isMeal = (url: string): boolean => /\/meals(\/|$)/.test(url);
+
+function dropOwn(isMealOnly: boolean): void {
+  age += 1;
+  for (const url of inflight.keys()) if (isOwn(url)) inflight.delete(url);
+  if (isMealOnly) ageAnswers(isOwn);
+  else forgetOwnAnswers();
+}
+
+window.addEventListener('storage', ({ key, newValue }) => {
+  if (key !== CHANGED || newValue === null) return;
+  dropOwn(newValue.endsWith('meal'));
+  if (!document.hidden) lookAgain();
+});
 
 export function clearCache(): void {
   age += 1;
@@ -96,10 +132,26 @@ function watch(url: string, look: () => void): () => void {
   };
 }
 
-/** A tab that comes to the front again after a while asks anew for what it shows. */
+/** Asks anew for what is on screen and no longer fresh. */
+function lookAgain(): void {
+  watched.forEach((looking, url) => (!isKept(url) || isOld(url)) && looking.forEach((look) => look()));
+}
+
+/** A tab that comes to the front again after a while, also one the browser had put to sleep whole. */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) watched.forEach((looking, url) => isKept(url) && isOld(url) && looking.forEach((look) => look()));
+  if (!document.hidden) lookAgain();
 });
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) lookAgain();
+});
+
+/** The server's word of now for an address on screen, after a write: what stands there stays until it is here. */
+export async function refresh(url: string): Promise<void> {
+  inflight.delete(url);
+  ageAnswers((kept) => kept === url);
+  await ask(url);
+  watched.get(url)?.forEach((look) => look());
+}
 
 /** Fetch everything on screen in language `to` (settles after `wait` ms at the latest), so the switch shows translated text
  *  at once instead of skeletons. Responses are keyed by their `lang=`, so the other language stays cached for switching back. */
@@ -134,7 +186,8 @@ export function useResource<Body>(url: string | null): Resource<Body> & { previo
         .then((data) => live && setHeld((now) => (now.url === url && now.data === data && !now.error ? now : { url, data, error: undefined })))
         .catch((error: unknown) => {
           const failure = error instanceof ApiError ? error : new ApiError(0, String(error));
-          if (live && kept === undefined) setHeld({ url, data: undefined, error: failure });
+          const isAway = failure.status === 0 || failure.status >= 500;
+          if (live && kept === undefined) setHeld((now) => (isAway && now.url === url && now.data !== undefined ? now : { url, data: undefined, error: failure }));
         });
     };
     const release = watch(url, look);
@@ -168,10 +221,17 @@ export const endpoints = {
   fastCalendar: (lang: string, ask: { place: string | null; method: string | null; night: string | null; madhab: string | null; fasts: string[]; from: string }) =>
     `/api/v1/fasting/calendar?lang=${lang}&from=${ask.from}&days=42&place=${encodeURIComponent(ask.place ?? '')}${timeRules(ask)}${ask.madhab ? `&madhab=${ask.madhab}` : ''}&keep=${ask.fasts.map(encodeURIComponent).join(',')}`,
   recipes: (lang: string) => `/api/v1/recipes?lang=${lang}`,
+  moods: (lang: string) => `/api/v1/kitchen/moods?lang=${lang}`,
+  idea: (lang: string) => `/api/v1/kitchen/idea?lang=${lang}`,
+  dishFigures: (lang: string) => `/api/v1/recipes/figures?lang=${lang}`,
   searchIndex: (lang: string) => `/api/v1/search-index?lang=${lang}`,
   tiers: (lang: string) => `/api/v1/tiers?lang=${lang}`,
   gateways: (lang: string) => `/api/v1/billing/gateways?lang=${lang}`,
-  recipe: (slug: string, lang: string) => `/api/v1/recipes/${encodeURIComponent(slug)}?lang=${lang}`,
+  recipe: (slug: string, lang: string, servings: number | null = null) => `/api/v1/recipes/${encodeURIComponent(slug)}?lang=${lang}${servings === null ? '' : `&servings=${servings}`}`,
+  medicine: (slug: string, lang: string) => `/api/v1/library/medicines/${encodeURIComponent(slug)}?lang=${lang}`,
+  medicineCheck: (slugs: readonly string[], lang: string) => `/api/v1/library/medicines/check?lang=${lang}&with=${slugs.map(encodeURIComponent).join(',')}`,
+  people: (lang: string) => `/api/v1/me/profiles?lang=${lang}`,
+  myMedicines: (profile: number, lang: string) => `/api/v1/me/profiles/${profile}/medicines?lang=${lang}`,
   posts: (lang: string) => `/api/v1/posts?lang=${lang}`,
   post: (slug: string, lang: string) => `/api/v1/posts/${encodeURIComponent(slug)}?lang=${lang}`,
 };

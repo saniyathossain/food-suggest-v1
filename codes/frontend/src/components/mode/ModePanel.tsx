@@ -1,7 +1,8 @@
 // The plan's way of eating: the day as a timeline (the mode's own meals, or the everyday ones) with the gap between meals, which
 // food to eat first, do / go easy / safety tips with their sources, and how the mode fits the person.
+import { Heading } from '@/components/kit/heading';
 import { CategoryIcon, MealIcon, TriangleAlert } from '@/components/icons';
-import { Check } from '@/components/icons/page';
+import { Check, Clock } from '@/components/icons/page';
 import { FitList } from '@/components/mode/FitList';
 import { SourceLink } from '@/components/mode/SourceLink';
 import { clock, digits, useI18n } from '@/lib/i18n';
@@ -62,7 +63,7 @@ function EatingOrder({ text, source }: { text: string; source: Source | null }) 
   const icons = ['vegetables', 'proteins', 'grains'];
   return (
     <div className="grid gap-4 rounded-2xl border bg-card p-5">
-      <h3 className="text-headline">{translate('modes.order')}</h3>
+      <Heading icon={Clock}>{translate('modes.order')}</Heading>
       <ol className="flex flex-wrap items-center gap-2">
         {words.modes.orderSteps.map((step, index) => (
           <li key={step} className="flex items-center gap-2">

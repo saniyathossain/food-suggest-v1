@@ -33,6 +33,7 @@ class _VideoPaneState extends ConsumerState<VideoPane> {
     final translate = ref.watch(translateProvider);
     return Pane(
       title: translate('video.label'),
+      glyph: Glyphs.video,
       lead: widget.channel.isEmpty ? '' : translate('video.by', {'channel': widget.channel}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

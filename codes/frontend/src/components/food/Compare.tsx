@@ -1,6 +1,8 @@
 // Every way of having a food side by side: one bar per variant, scaled to the largest, the chosen one filled in the brand colour and the
 // rest quiet. A row is a button: it picks that variant for the page (nutrition, gallery). Energy by default; the switch swaps in fat.
 import { useState } from 'react';
+import { Heading } from '@/components/kit/heading';
+import { ArrowUpDown } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
 import type { FoodVariant } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -27,7 +29,7 @@ export function Compare({ variants, chosen, onChoose }: { variants: FoodVariant[
   return (
     <div className="grid content-start gap-3 rounded-2xl border bg-muted/40 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-headline">{translate('food.compare')}</h3>
+        <Heading icon={ArrowUpDown}>{translate('food.compare')}</Heading>
         <div role="group" aria-label={translate('food.compare')} className="flex gap-1 rounded-full bg-muted p-0.5">
           {measures.map((item) => (
             <button key={item.key} type="button" aria-pressed={measure === item.key} onClick={() => setMeasure(item.key)} className={cn('press h-7 rounded-full px-2.5 text-caption font-semibold transition-colors', measure === item.key ? 'bg-card text-foreground shadow-[var(--sh-xs)]' : 'text-muted-foreground hover:text-foreground')}>

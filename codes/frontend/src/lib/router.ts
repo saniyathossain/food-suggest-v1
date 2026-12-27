@@ -11,16 +11,17 @@ const notify = () => listeners.forEach((listener) => listener());
 export function depthOf(path: string): number {
   const clean = path.split('?')[0] ?? path;
   if (clean === '/' || clean === '') return 0;
-  return /^\/(condition|food|recipe|read)\/[^/]+/.test(clean) || /^\/(welcome|reset)/.test(clean) ? 2 : 1;
+  if (/^\/(recipe\/[^/]+|recipes\/idea)\/cook$/.test(clean)) return 3;
+  return /^\/(condition|food|recipes?|read|medicines)\/[^/]+/.test(clean) || /^\/(welcome|reset)/.test(clean) ? 2 : 1;
 }
 
 let previous = location.pathname;
 let inApp = false;
 const doc = document as Document & { startViewTransition?: (callback: () => void | Promise<void>) => { finished: Promise<void> } };
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The order of the links in the bars: a page further along comes in from that side. */
-const ORDER = ['/', '/plan', '/planner', '/foods', '/recipes', '/read', '/fasting', '/medicines', '/tools/bmi'];
+const ORDER = ['/', '/plan', '/planner', '/foods', '/recipes', '/read', '/medicines', '/fasting', '/tools/bmi'];
 
 function direction(from: string, to: string): 'deeper' | 'shallower' | 'next' | 'before' | 'peer' {
   const [left, right] = [ORDER.indexOf(from), ORDER.indexOf(to.split(/[?#]/)[0] ?? to)];

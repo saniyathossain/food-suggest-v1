@@ -1,5 +1,5 @@
-use crate::app::dtos::catalog::{BootstrapDto, ConditionDetailDto, FoodDetailDto, FoodSearchDto, FoodSearchQuery, SearchIndexDto};
-use crate::app::dtos::content::{PostCardDto, PostDto, PostQuery, RecipeCardDto, RecipeDto, RecipeQuery};
+use crate::app::dtos::catalog::{BootstrapDto, ConditionDetailDto, FoodDetailDto, FoodSearchDto, FoodSearchQuery, SearchIndexDto, WebCountingDto};
+use crate::app::dtos::content::{CookQuery, PostCardDto, PostDto, PostQuery, RecipeCardDto, RecipeDto, RecipeQuery};
 use crate::app::dtos::mode::DietModeDto;
 use crate::app::dtos::LocaleQuery;
 use crate::app::enums::Locale;
@@ -7,23 +7,25 @@ use crate::app::exceptions::AppError;
 use crate::app::enums::FeatureKey;
 use crate::app::http::middleware::MaybeViewer;
 use crate::app::services::entitlements::Entitlements;
-use crate::app::services::{billing, content, diet_mode, CatalogIndex, CatalogService};
+use crate::app::services::{billing, content, cooking, diet_mode, CatalogIndex, CatalogService};
 use crate::bootstrap::AppState;
 use axum::extract::{Path, Query, State};
 use axum::http::header::CACHE_CONTROL;
 use axum::Json;
 
-type Cached<Body> = ([(axum::http::HeaderName, &'static str); 1], Json<Body>);
+pub type Cached<Body> = ([(axum::http::HeaderName, &'static str); 1], Json<Body>);
 
 const PUBLIC_CACHE: &str = "public, max-age=60, stale-while-revalidate=600";
 
-fn cached<Body>(body: Body) -> Cached<Body> {
+pub fn cached<Body>(body: Body) -> Cached<Body> {
     ([(CACHE_CONTROL, PUBLIC_CACHE)], Json(body))
 }
 
 pub async fn bootstrap(State(state): State<AppState>, Query(query): Query<LocaleQuery>) -> Result<Cached<BootstrapDto>, AppError> {
-    let snapshot = state.catalog.snapshot().await?;
-    Ok(cached(CatalogService::bootstrap(&snapshot, query.locale(state.config.app.locale), state.mailer.delivers())))
+    let (snapshot, settings) = tokio::try_join!(state.catalog.snapshot(), state.phone_app.settings())?;
+    let is_on = settings.counting.is_on;
+    let counting = WebCountingDto { is_on, passes_to: state.passing_on.service().filter(|_| is_on) };
+    Ok(cached(CatalogService::bootstrap(&snapshot, query.locale(state.config.app.locale), state.mailer.delivers(), counting)))
 }
 
 /// Habits and medicine generics for the in-app search, one language, cacheable.
@@ -79,11 +81,11 @@ pub async fn recipes(State(state): State<AppState>, Query(query): Query<RecipeQu
     Ok(cached(content::search(&index, query.q.as_deref(), query.kind.as_deref(), query.food.as_deref(), query.condition.as_deref())))
 }
 
-pub async fn recipe(State(state): State<AppState>, Path(slug): Path<String>, Query(query): Query<LocaleQuery>) -> Result<Cached<RecipeDto>, AppError> {
+pub async fn recipe(State(state): State<AppState>, Path(slug): Path<String>, Query(query): Query<CookQuery>) -> Result<Cached<RecipeDto>, AppError> {
     let snapshot = state.catalog.snapshot().await?;
-    let index = CatalogIndex::new(&snapshot, query.locale(state.config.app.locale));
+    let index = CatalogIndex::new(&snapshot, Locale::parse(query.lang.as_deref(), state.config.app.locale));
     let item = snapshot.recipes.iter().find(|item| item.published && item.slug == slug).ok_or(AppError::NotFound("recipe"))?;
-    Ok(cached(content::detail(&index, item)))
+    Ok(cached(content::detail(&index, item, cooking::servings(query.servings, item.servings)?)))
 }
 
 pub async fn posts(State(state): State<AppState>, Query(query): Query<PostQuery>) -> Result<Cached<Vec<PostCardDto>>, AppError> {

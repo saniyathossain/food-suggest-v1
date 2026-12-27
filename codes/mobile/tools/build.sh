@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 . tools/sdk.sh
 variant=$1; place=$2; server=${3:-}
 node tools/variant.mjs "$variant" ${server:+"$server"}
-common="-t lib/main_$variant.dart --dart-define-from-file=config/build.json"
+# DRESS=android wears the Android look on the simulator (debug build only)
+common="-t lib/main_$variant.dart --dart-define-from-file=config/build.json ${DRESS:+--dart-define=DRESS=$DRESS}"
 
 # no path of this machine in the app: tools/nameless.mjs
 flutter pub get >/dev/null
@@ -32,6 +33,6 @@ fi
 node tools/check-bundle.mjs "$variant" "$app"
 if [ "$place" = simulator ]; then
   id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
-  xcrun simctl install booted "$app"
-  xcrun simctl launch booted "$id"
+  xcrun simctl install "${SIM:-booted}" "$app"
+  xcrun simctl launch "${SIM:-booted}" "$id"
 fi

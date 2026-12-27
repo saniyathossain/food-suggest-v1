@@ -1,51 +1,49 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/glyph.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
+import 'package:pathya/kit/sheet.dart';
 import 'package:pathya/shared/tokens.dart';
 
 /// One of a longer list, on our own sheet from the bottom, with a tick on the one that holds now. Null when it is put away without a choice.
 Future<Value?> pickOne<Value extends Object>(BuildContext context, {required String title, required Map<Value, String> options, required Value? chosen}) =>
-    showModalBottomSheet<Value>(
-      context: context,
-      isScrollControlled: true,
-      barrierLabel: title,
-      backgroundColor: Look.of(context).palette.popover,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Corner.pane))),
+    openSheet<Value>(
+      context,
+      away: title,
       builder: (context) {
         final look = Look.of(context);
-        return SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(header: true, child: Text(title, style: look.title)),
-                  const SizedBox(height: Space.sm),
-                  for (final (at, MapEntry(key: value, value: words)) in options.entries.indexed) ...[
-                    if (at > 0) const Hairline(),
-                    Press(
-                      onPressed: () => Navigator.pop(context, value),
-                      isSelected: value == chosen,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: Space.md),
-                        child: Row(
-                          spacing: Space.md,
-                          children: [
-                            Expanded(child: Text(words, style: look.body)),
-                            if (value == chosen) Glyph(Glyphs.tick, size: 20, color: look.palette.primary),
-                          ],
-                        ),
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(header: true, child: Text(title, style: look.title)),
+                const SizedBox(height: Space.sm),
+                for (final (at, MapEntry(key: value, value: words)) in options.entries.indexed) ...[
+                  if (at > 0) const Hairline(),
+                  Press(
+                    onPressed: () => Navigator.pop(context, value),
+                    isSelected: value == chosen,
+                    ink: InkRoom.inset,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.md),
+                      child: Row(
+                        spacing: Space.md,
+                        children: [
+                          Expanded(child: Text(words, style: look.body)),
+                          if (value == chosen) Glyph(Glyphs.tick, size: 20, color: look.palette.primary),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         );
@@ -84,6 +82,7 @@ class ChosenRow extends StatelessWidget {
     final palette = look.palette;
     return Press(
       onPressed: onPressed,
+      ink: InkRoom.inset,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(

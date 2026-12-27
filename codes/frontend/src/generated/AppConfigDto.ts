@@ -7,4 +7,8 @@ import type { AppSecurityDto } from "./AppSecurityDto";
 /**
  * The same for the app, in one language.
  */
-export type AppConfigDto = { min_version: string, latest_version: string, links: AppLinksDto, request_timeout_ms: number, features: AppFeaturesDto, counting: AppCountingDto, notice: string | null, security: AppSecurityDto, };
+export type AppConfigDto = { min_version: string, latest_version: string, links: AppLinksDto, request_timeout_ms: number, features: AppFeaturesDto, counting: AppCountingDto, 
+/**
+ * the other service the counts can be passed on to, by name: ask the person once, and send `visit` only after a yes
+ */
+passes_to: string | null, notice: string | null, security: AppSecurityDto, };

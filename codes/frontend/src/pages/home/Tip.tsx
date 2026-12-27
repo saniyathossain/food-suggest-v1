@@ -1,5 +1,6 @@
 // Today's tip: one habit from the plan for the saved profile (or general guidance without one), picked by the date, on an
 // papaya pane.
+import { Heading } from '@/components/kit/heading';
 import { Icon } from '@/components/icons';
 import { Lightbulb } from '@/components/icons/page';
 import { TextBone } from '@/components/kit/bones';
@@ -24,7 +25,7 @@ export function Tip() {
         {habit ? <Icon name={habit.icon} size={22} /> : <Lightbulb size={22} />}
       </span>
       <div className="grid min-w-0 gap-1.5">
-        <h2 id="tip-title" className="text-footnote font-semibold text-muted-foreground">{translate('home.tip')}</h2>
+        <Heading icon={Lightbulb} as="h2" id="tip-title" className="text-footnote font-semibold text-muted-foreground">{translate('home.tip')}</Heading>
         {!habit && (
           <>
             <Bone className="h-6 w-2/3" />

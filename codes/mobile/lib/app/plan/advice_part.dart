@@ -148,6 +148,7 @@ class TimingPane extends ConsumerWidget {
     final translate = ref.watch(translateProvider);
     return Pane(
       title: title,
+      glyph: Glyphs.clock,
       child: AdviceColumn(
         children: [
           for (final item in items)
@@ -184,6 +185,7 @@ class HabitsPart extends ConsumerWidget {
         if (plan.habits.isNotEmpty)
           Pane(
             title: translate('plan.habits'),
+            glyph: Glyphs.footsteps,
             child: AdviceColumn(
               children: [
                 for (final habit in plan.habits)
@@ -200,11 +202,13 @@ class HabitsPart extends ConsumerWidget {
         if (plan.notes.isNotEmpty)
           Pane(
             title: translate('plan.notes'),
+            glyph: Glyphs.note,
             child: AdviceColumn(children: [for (final note in plan.notes) Text(note, style: look.body)]),
           ),
         if (plan.sources.isNotEmpty)
           Pane(
             title: translate('sources.title'),
+            glyph: Glyphs.source,
             child: SourceList(sources: plan.sources),
           ),
       ],

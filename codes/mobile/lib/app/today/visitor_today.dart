@@ -5,7 +5,7 @@ import 'package:pathya/app/food_tile.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/picture.dart';
 import 'package:pathya/app/said.dart';
-import 'package:pathya/app/search_page.dart';
+import 'package:pathya/app/spotlight/ways_in.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/bones.dart';
@@ -40,7 +40,7 @@ class VisitorToday extends ConsumerWidget {
         AsyncValue(shown: final BootstrapDto known) => [
           SliverToBoxAdapter(child: _Lead(pick: known.front.pick)),
           const SliverToBoxAdapter(child: _Season()),
-          SliverToBoxAdapter(child: PartTitle(translate('front.conditions'))),
+          SliverToBoxAdapter(child: PartTitle(translate('front.conditions'), glyph: Glyphs.health)),
           ConditionRows(conditions: known.conditions),
         ],
         AsyncValue(:final error) => [
@@ -95,7 +95,11 @@ class _Lead extends ConsumerWidget {
                   ),
                   const SizedBox(height: Space.md),
                   Text(food.name, style: look.title),
-                  SignedWords(glyph: Glyphs.season, words: translate('front.helps', {'n': food.helps}), color: look.palette.recommendedInk),
+                  SignedWords(
+                    glyph: Glyphs.season,
+                    words: translate(food.helps == 1 ? 'front.helpsOne' : 'front.helps', {'n': food.helps}),
+                    color: look.palette.recommendedInk,
+                  ),
                 ],
               ),
             ),
@@ -121,7 +125,7 @@ class _Season extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PartTitle(ref.watch(translateProvider)('home.seasonTitle')),
+        PartTitle(ref.watch(translateProvider)('home.seasonTitle'), glyph: Glyphs.season),
         FoodRail(foods: [for (final food in foods) briefOf(food)], size: tile),
       ],
     );

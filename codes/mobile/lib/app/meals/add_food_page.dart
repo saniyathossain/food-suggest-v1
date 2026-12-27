@@ -2,29 +2,22 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pathya/app/food_row.dart';
+import 'package:pathya/app/food_finder.dart';
 import 'package:pathya/app/food_tile.dart';
-import 'package:pathya/app/page_frame.dart';
-import 'package:pathya/app/said.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/portions.dart';
 import 'package:pathya/domain/waiting.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
-import 'package:pathya/kit/bones.dart';
 import 'package:pathya/kit/field.dart';
-import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/picks.dart';
-import 'package:pathya/kit/press.dart';
 import 'package:pathya/kit/word_key.dart';
 import 'package:pathya/shared/digits.dart';
 import 'package:pathya/shared/made_up.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/meal_log.dart';
 import 'package:pathya/state/preferences.dart';
-import 'package:pathya/state/search.dart';
-import 'package:pathya/state/shelf.dart';
 import 'package:pathya/state/waiting.dart';
 
 /// Adds a food to a day: first which one, then to which meal and how much of it.
@@ -42,24 +35,7 @@ class AddFoodPage extends ConsumerStatefulWidget {
 }
 
 class _AddFoodPageState extends ConsumerState<AddFoodPage> {
-  final _typed = TextEditingController();
   late FoodSearchDto? _food = widget.food;
-  String _words = '';
-  Timer? _pause;
-
-  @override
-  void dispose() {
-    _pause?.cancel();
-    _typed.dispose();
-    super.dispose();
-  }
-
-  void _onTyped(String words) {
-    _pause?.cancel();
-    void search() => setState(() => _words = words.trim());
-    if (words.isEmpty) return search();
-    _pause = Timer(const Duration(milliseconds: 280), search);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,92 +44,19 @@ class _AddFoodPageState extends ConsumerState<AddFoodPage> {
     return SubPage(
       title: translate('planner.addFood'),
       slivers: food == null
-          ? _list(context)
+          ? [
+              FoodFinder(
+                hint: translate('planner.search'),
+                // one without a figure for its energy cannot be counted
+                isShown: (food) => food.macros != null,
+                onChosen: (food) => setState(() => _food = food),
+              ),
+            ]
           : [
               SliverToBoxAdapter(
                 child: _Portion(asked: widget.asked, meal: widget.meal, food: food, onOther: () => setState(() => _food = null)),
               ),
             ],
-    );
-  }
-
-  List<Widget> _list(BuildContext context) {
-    final translate = ref.watch(translateProvider);
-    final asked = foundFoodsProvider(_words);
-    final found = ref.watch(asked);
-    // one without a figure for its energy cannot be counted
-    final foods = found.shown?.where((food) => food.macros != null).toList();
-    return [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
-        sliver: SliverToBoxAdapter(
-          child: Field(
-            controller: _typed,
-            hint: translate('planner.search'),
-            glyph: Glyphs.search,
-            clearLabel: translate('list.clearSearch'),
-            onChanged: _onTyped,
-          ),
-        ),
-      ),
-      if (foods == null && found.isLoading)
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height,
-            child: Bones(shapes: _rows, label: translate('common.loading')),
-          ),
-        )
-      else if (foods == null)
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Failed(error: found.error, onRetry: () => ref.invalidate(asked)),
-        )
-      else if (foods.isEmpty)
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Said(glyph: Glyphs.nothing, words: translate('planner.noFood')),
-        )
-      else
-        SliverList.separated(
-          itemCount: foods.length,
-          separatorBuilder: (_, _) => const Hairline(indent: Space.lg + FoodFacts.thumb + Space.md),
-          itemBuilder: (_, index) => _Found(food: foods[index], onPressed: () => setState(() => _food = foods[index])),
-        ),
-    ];
-  }
-
-  static Iterable<RRect> _rows(Size size) sync* {
-    for (var top = 10.0; top < size.height; top += 73) {
-      yield bone(Space.lg, top, FoodFacts.thumb, FoodFacts.thumb, Corner.md);
-      yield bone(wordsStart, top + 8, size.width * 0.4, 14, Corner.sm);
-      yield bone(wordsStart, top + 31, size.width * 0.3, 11, Corner.sm);
-    }
-  }
-}
-
-class _Found extends ConsumerWidget {
-  const _Found({required this.food, required this.onPressed});
-
-  final FoodSearchDto food;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final look = Look.of(context);
-    return Press(
-      onPressed: onPressed,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-        child: FoodFacts(
-          food: briefOf(food),
-          children: [
-            Text(
-              '${digits('${food.macros!.kcal.round()}', isBangla: look.language.isBangla)} ${ref.watch(translateProvider)('foods.kcalPer')}',
-              style: look.small.copyWith(color: look.palette.mutedForeground),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -1,9 +1,10 @@
 // What to eat during the fast: the next three meals from now, or all of one fast with the arrows, and what belongs only to now and then.
 // The server chose every dish for this person (plan.menu); times come from the person's place and are left out without one.
 import { useState } from 'react';
+import { Heading } from '@/components/kit/heading';
 import { FoodThumb } from '@/components/FoodRow';
 import { Utensils } from '@/components/icons';
-import { ArrowLeft, ArrowRight } from '@/components/icons/page';
+import { ArrowLeft, ArrowRight, Cake } from '@/components/icons/page';
 import { SectionTitle } from '@/components/kit/section';
 import { DishLinks, MenuMealColumn } from '@/components/plan/MenuMeals';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ function Treats({ menu }: Readonly<{ menu: Menu }>) {
   return (
     <section aria-labelledby="menu-treats" data-fruit="papaya" className="juice menu-treats">
       <div className="grid gap-1">
-        <h3 id="menu-treats" className="text-headline">{translate('fastMenu.treats')}</h3>
+        <Heading icon={Cake} id="menu-treats">{translate('fastMenu.treats')}</Heading>
         <p className="text-subhead">{translate('fastMenu.treatsLead')}</p>
       </div>
       <ul>

@@ -1,7 +1,7 @@
 // The year of the bazaar: how many foods of the catalogue are in season in each month, with this month marked.
 import { ChartShape } from '@/components/kit/shapes';
 import { Trend } from '@/components/charts/Trend';
-import { ArrowRight } from '@/components/icons/page';
+import { ArrowRight, Leaf } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
 import type { FoodSearch } from '@/lib/types';
@@ -20,7 +20,7 @@ export function SeasonYear({ foods, className }: { foods: FoodSearch[] | undefin
   const richest = counts.indexOf(Math.max(...counts));
   const lead = richest === now ? translate('dash.richestNow') : translate('dash.richest', { month: nameOf(richest + 1, 'long'), n: num(counts[richest] ?? 0) });
   return (
-    <Pane id="season-title" fruit="lime" title={translate('dash.perMonth')} lead={foods && lead} className={className}
+    <Pane icon={Leaf} id="season-title" fruit="lime" title={translate('dash.perMonth')} lead={foods && lead} className={className}
       aside={<a href="/foods?season=now" onClick={onLink} className="dash-more">{translate('dash.nowCount', { n: num(counts[now] ?? 0) })} <ArrowRight size={16} /></a>}>
       {foods ? (
         <Trend

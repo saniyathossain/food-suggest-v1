@@ -79,6 +79,6 @@ final ringerProvider = Provider<void>((ref) {
           body: translate(reminder.isSuhoor ? 'app.remind.until' : 'app.remind.now', {'time': clock(reminder.time, isBangla: isBangla)}),
         ),
     ];
-    unawaited(ref.read(bellProvider).set(rings));
+    unawaited(ref.read(bellProvider).set(RingKind.meal, rings));
   });
 });

@@ -4,6 +4,7 @@ import 'package:pathya/app/food/food_page.dart';
 import 'package:pathya/app/picture.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
 import 'package:pathya/shared/tokens.dart';
@@ -91,6 +92,7 @@ class FoodLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Press(
+    ink: InkRoom.inset,
     onPressed: () => openFood(context, food),
     child: FoodFacts(food: food, children: children),
   );

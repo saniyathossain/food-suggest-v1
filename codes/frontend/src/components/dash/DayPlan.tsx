@@ -2,7 +2,7 @@
 // beside the names and times under it. It tells the time of meals, never whether they were eaten.
 import type { CSSProperties } from 'react';
 import { useNextSlot } from '@/components/NextMeal';
-import { Cake } from '@/components/icons/page';
+import { Cake, Clock } from '@/components/icons/page';
 import { clock, useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
 import type { Bootstrap } from '@/lib/types';
@@ -54,7 +54,7 @@ export function DayPlan({ boot, meals, needsPlace, treat, className }: Props) {
   const next = slots.find((slot) => minutesOf(slot.time) >= now) ?? slots[0];
   const date = new Date().toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
-    <Pane id="schedule-title" title={translate('dash.schedule')} lead={date} className={className}>
+    <Pane icon={Clock} id="schedule-title" title={translate('dash.schedule')} lead={date} className={className}>
       {needsPlace ? <p className="text-subhead text-muted-foreground">{translate('fastTimes.pickLead')}</p> : (
         <>
           <Arc slots={slots} now={now} />

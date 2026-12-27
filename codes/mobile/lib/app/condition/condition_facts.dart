@@ -9,6 +9,14 @@ import 'package:pathya/kit/points.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/preferences.dart';
 
+String _signOf(DetailKind kind) => switch (kind) {
+  DetailKind.symptoms => Glyphs.health,
+  DetailKind.causes => Glyphs.idea,
+  DetailKind.seeDoctor => Glyphs.doctor,
+  DetailKind.urgent => Glyphs.warning,
+  DetailKind.about || DetailKind.unknown => Glyphs.info,
+};
+
 /// What a condition is, how it shows, where it comes from, and when to see a doctor. What cannot wait stands first and on a pane of its own.
 class ConditionFacts extends ConsumerWidget {
   const ConditionFacts({required this.details, super.key});
@@ -67,7 +75,7 @@ class ConditionFacts extends ConsumerWidget {
               children: [
                 for (final (at, group) in calm.indexed) ...[
                   if (at > 0) const SizedBox(height: Space.xl),
-                  Semantics(header: true, child: Text(translate('conditionDetails.kinds.${group.kind.wire}'), style: look.strong)),
+                  SignedTitle(glyph: _signOf(group.kind), words: translate('conditionDetails.kinds.${group.kind.wire}'), style: look.strong),
                   const SizedBox(height: Space.sm),
                   if (group.kind == DetailKind.about)
                     for (final item in group.items) Text(item, style: look.body)

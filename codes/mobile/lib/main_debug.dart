@@ -15,6 +15,9 @@ import 'package:pathya/infra/phone.dart';
 import 'package:pathya/state/phone.dart';
 import 'package:pathya/state/server.dart';
 
+/// `--dart-define=DRESS=android` shows the Android look on the iPhone's simulator; the phone underneath stays what it is.
+const TargetPlatform? _dress = String.fromEnvironment('DRESS') == 'android' ? TargetPlatform.android : null;
+
 /// The app we test with: the same app under the debug tools.
 Future<void> main() async {
   setLimits();
@@ -43,6 +46,7 @@ Future<void> main() async {
         serverProvider.overrideWith((ref) => ref.watch(debugServersProvider).first),
       ],
       child: PathyaApp(
+        platform: _dress,
         over: (context, page) => DebugTools(calls: calls, speed: speed, child: page!),
       ),
     ),

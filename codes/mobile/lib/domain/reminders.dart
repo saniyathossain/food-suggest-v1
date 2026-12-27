@@ -23,10 +23,24 @@ class ReminderChoice {
 const leads = [15, 30, 45, 60];
 const usualLead = 45;
 
-/// An iPhone keeps 64 at most and drops the rest without a word.
-const mostReminders = 60;
+/// An iPhone keeps 64 at most and drops the rest without a word; the cooking timers need a few of them.
+const mostReminders = 56;
 
-/// One message at one moment. It says that it is time for a meal, and never why.
+/// What the phone rings for. Each has numbers of its own, so that one sort is set without a hair of the other being touched.
+enum RingKind {
+  meal(0),
+  timer(1000);
+
+  const RingKind(this.first);
+
+  final int first;
+
+  static const _room = 1000;
+
+  bool owns(int id) => id >= first && id < first + _room;
+}
+
+/// One message at one moment, by its number among those of its sort. It says that it is time for a meal or that a timer is done, and never why.
 typedef Ring = ({int id, DateTime at, String title, String body});
 
 typedef Reminder = ({DateTime at, bool isSuhoor, String time, String day});

@@ -2,18 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/cook/timer_strip.dart';
 import 'package:pathya/app/foods_page.dart';
 import 'package:pathya/app/more_page.dart';
-import 'package:pathya/app/notices.dart';
 import 'package:pathya/app/plan/plan_page.dart';
 import 'package:pathya/app/recipes_page.dart';
+import 'package:pathya/app/spotlight/ways_in.dart';
+import 'package:pathya/app/tab_bar.dart';
 import 'package:pathya/app/today/today_page.dart';
 import 'package:pathya/app/top_bar.dart';
 import 'package:pathya/generated/icons.dart';
-import 'package:pathya/kit/glass.dart';
-import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/look.dart';
-import 'package:pathya/kit/press.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/preferences.dart';
 import 'package:pathya/state/tab.dart';
@@ -64,10 +63,10 @@ class _ShellState extends ConsumerState<Shell> {
     AppTab.more => const MorePage(),
   };
 
-  static (String, String) _signOf(AppTab tab) => switch (tab) {
+  static (String word, String glyph) _signOf(AppTab tab) => switch (tab) {
     AppTab.today => ('nav.today', Glyphs.home),
     AppTab.plan => ('nav.plan', Glyphs.plan),
-    AppTab.foods => ('nav.foods', Glyphs.search),
+    AppTab.foods => ('nav.foods', Glyphs.foods),
     AppTab.recipes => ('nav.recipes', Glyphs.recipes),
     AppTab.more => ('nav.more', Glyphs.more),
   };
@@ -78,7 +77,9 @@ class _ShellState extends ConsumerState<Shell> {
     final at = ref.watch(tabProvider);
     final edges = MediaQuery.paddingOf(context);
     _opened.putIfAbsent(at, ScrollController.new);
-    return Scaffold(
+    final isAndroid = context.isAndroid;
+    final beside = isAndroid ? 0.0 : Space.lg;
+    final page = Scaffold(
       body: Stack(
         children: [
           Positioned.fill(
@@ -104,19 +105,23 @@ class _ShellState extends ConsumerState<Shell> {
             top: 0,
             left: 0,
             right: 0,
-            height: edges.top + Bars.top,
+            height: edges.top + Bars.topOf(context),
             child: TopBar(title: translate(_signOf(at).$1), isShown: _scrolled.contains(at)),
           ),
+          Positioned(top: edges.top + (Bars.topOf(context) - fingerOf(context)) / 2, right: isAndroid ? Space.xs : Space.md, child: const SearchDrop()),
           Positioned(
-            left: Space.lg,
-            right: Space.lg,
-            bottom: edges.bottom + Space.xs,
+            left: beside,
+            right: beside,
+            bottom: isAndroid ? 0 : edges.bottom + Space.xs,
             child: Column(
               spacing: Space.sm,
               children: [
-                const Notices(),
-                _TabBar(
-                  tabs: [for (final tab in AppTab.values) (translate(_signOf(tab).$1), _signOf(tab).$2)],
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: Space.lg - beside),
+                  child: const Afloat(),
+                ),
+                TabBarOfGlass(
+                  tabs: [for (final tab in AppTab.values) (word: translate(_signOf(tab).$1), glyph: _signOf(tab).$2)],
                   at: at.index,
                   onChosen: (index) => _onChosen(AppTab.values[index], at),
                 ),
@@ -126,83 +131,13 @@ class _ShellState extends ConsumerState<Shell> {
         ],
       ),
     );
-  }
-}
-
-class _TabBar extends StatelessWidget {
-  const _TabBar({required this.tabs, required this.at, required this.onChosen});
-
-  final List<(String, String)> tabs;
-  final int at;
-  final ValueChanged<int> onChosen;
-
-  @override
-  Widget build(BuildContext context) {
-    final look = Look.of(context);
-    return Glass(
-      radius: BorderRadius.circular(Corner.full),
-      child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedAlign(
-                alignment: Alignment(at / (tabs.length - 1) * 2 - 1, 0),
-                duration: paceOf(context, Pace.page),
-                curve: const Cubic(0.32, 0.72, 0, 1),
-                child: FractionallySizedBox(
-                  widthFactor: 1 / tabs.length,
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: look.palette.mainKey, borderRadius: BorderRadius.circular(Corner.full)),
-                  ),
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                for (final (index, (word, glyph)) in tabs.indexed)
-                  Expanded(
-                    child: Press(
-                      onPressed: () => onChosen(index),
-                      isSelected: index == at,
-                      child: _Tab(word: word, glyph: glyph, color: index == at ? look.palette.mainKeyInk : look.palette.mutedForeground),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
+    // Android's back leads to Today before it leaves the app
+    return PopScope(
+      canPop: at == AppTab.today,
+      onPopInvokedWithResult: (hasLeft, _) {
+        if (!hasLeft) ref.read(tabProvider.notifier).open(AppTab.today);
+      },
+      child: page,
     );
   }
-}
-
-class _Tab extends StatelessWidget {
-  const _Tab({required this.word, required this.glyph, required this.color});
-
-  final String word;
-  final String glyph;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Glyph(glyph, color: color),
-        // five names share one line: they grow a little with the reader's text, and a long one shrinks before it is cut
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            word,
-            maxLines: 1,
-            textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4),
-            style: Look.of(context).tab.copyWith(color: color),
-          ),
-        ),
-      ],
-    ),
-  );
 }

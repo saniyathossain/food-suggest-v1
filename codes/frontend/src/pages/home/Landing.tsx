@@ -3,7 +3,8 @@
 // (conditions, swaps, tip) and a band that invites them to keep it all with a free account. What lies
 // below the first screens arrives when the reader moves (components/kit/later).
 import { Suspense } from 'react';
-import { ArrowRight } from '@/components/icons';
+import { Heading } from '@/components/kit/heading';
+import { ArrowRight, ListChecks } from '@/components/icons';
 import { Sparkles } from '@/components/icons';
 import { Later } from '@/components/kit/later';
 import { PageDock } from '@/components/kit/dock';
@@ -25,7 +26,7 @@ function How() {
   const steps = translate('landing.steps').split(';').map((step) => step.split('|') as [string, string]);
   return (
     <section aria-labelledby="how-title" data-fruit="almond" className="juice grid gap-4 p-5 sm:p-6">
-      <h2 id="how-title" className="text-title-2">{translate('landing.howTitle')}</h2>
+      <Heading icon={ListChecks} as="h2" id="how-title" className="text-title-2">{translate('landing.howTitle')}</Heading>
       <ol className="rise grid gap-3 md:grid-cols-3">
         {steps.map(([title, detail], index) => (
           <li key={title} className="surface grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-3 gap-y-0.5 rounded-lg p-4">

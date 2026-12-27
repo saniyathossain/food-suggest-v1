@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/food_tile.dart';
+import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/choices.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
@@ -44,7 +46,7 @@ class _VerdictFoodsState extends ConsumerState<VerdictFoods> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: Space.md),
-                  child: Semantics(header: true, child: Text(widget.title, style: look.title)),
+                  child: SignedTitle(glyph: Glyphs.foods, words: widget.title),
                 ),
                 Choices(
                   options: {

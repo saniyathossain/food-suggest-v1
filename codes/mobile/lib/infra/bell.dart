@@ -12,8 +12,8 @@ abstract interface class Bell {
 
   Future<bool> mayRing();
 
-  /// These and no others.
-  Future<void> set(List<Ring> rings);
+  /// These and no others of their sort.
+  Future<void> set(RingKind kind, List<Ring> rings);
 
   Future<void> openSettings();
 }
@@ -28,14 +28,20 @@ class PhoneBell implements Bell {
   bool _isReady = false;
 
   static const _settings = InitializationSettings(
-    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    android: AndroidInitializationSettings('@drawable/ic_notification'),
     iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
   );
 
   /// the sign on a locked phone says no more than the message does
-  static const _details = NotificationDetails(
-    android: AndroidNotificationDetails('meals', 'Pathya', importance: Importance.high, priority: Priority.high, visibility: NotificationVisibility.private),
-    iOS: DarwinNotificationDetails(presentBadge: false, threadIdentifier: 'meals'),
+  static NotificationDetails _detailsOf(RingKind kind) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      kind == RingKind.meal ? 'meals' : 'timers',
+      'Pathya',
+      importance: Importance.high,
+      priority: Priority.high,
+      visibility: NotificationVisibility.private,
+    ),
+    iOS: DarwinNotificationDetails(presentBadge: false, threadIdentifier: kind.name),
   );
 
   /// one after another: a set that is overtaken by the next may not leave half of its reminders
@@ -70,16 +76,18 @@ class PhoneBell implements Bell {
   });
 
   @override
-  Future<void> set(List<Ring> rings) => _after<void>(null, () async {
-    await _plugin.cancelAllPendingNotifications();
+  Future<void> set(RingKind kind, List<Ring> rings) => _after<void>(null, () async {
+    for (final laid in await _plugin.pendingNotificationRequests()) {
+      if (kind.owns(laid.id)) await _plugin.cancel(id: laid.id);
+    }
     for (final ring in rings) {
       await _plugin.zonedSchedule(
-        id: ring.id,
+        id: kind.first + ring.id,
         title: ring.title,
         body: ring.body,
         // the moment itself, so no list of the world's time zones is needed
         scheduledDate: zones.TZDateTime.from(ring.at, zones.UTC),
-        notificationDetails: _details,
+        notificationDetails: _detailsOf(kind),
         // a few minutes late at worst, and no permission for exact alarms
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );

@@ -1,9 +1,9 @@
 // A number that counts up when it first comes into view, then glides from its old value to a new one when the value changes
-// (switching egg boiled → fried rolls 155 → 196). requestAnimationFrame, ~700 ms, ease-out cubic; tabular digits keep the width
-// steady so nothing beside it moves. Reduced motion shows the final number at once.
+// (switching egg boiled → fried rolls 155 → 196). requestAnimationFrame, ~700 ms, ease-out cubic; the last number
+// keeps the place, so nothing beside it moves. Reduced motion shows the final number at once.
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { reducedMotion } from '@/lib/utils';
+import { cn, reducedMotion } from '@/lib/utils';
 
 const DURATION_MS = 700;
 
@@ -62,9 +62,12 @@ export function CountUp({ value, digits = 0, className }: Readonly<Props>) {
       window.clearTimeout(settle);
     };
   }, [value, factor]);
+  const write = (figure: number) => num(digits > 0 ? Number(figure.toFixed(digits)) : figure);
+  // on its way, a figure may be longer than the one it ends on ("9.7" before "10"): the last one keeps the place, the moving one lies over it
   return (
-    <span ref={node} className={className} style={{ fontVariantNumeric: 'tabular-nums' }}>
-      {num(digits > 0 ? Number(shown.toFixed(digits)) : shown)}
+    <span ref={node} className={cn('relative inline-block', className)} style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <span className={shown === value ? undefined : 'invisible'}>{write(value)}</span>
+      {shown !== value && <span className="absolute inset-y-0 start-0 whitespace-nowrap">{write(shown)}</span>}
     </span>
   );
 }

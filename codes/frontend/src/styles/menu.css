@@ -76,3 +76,23 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* The quiet question about the counts: above the tab bar on a phone, in the corner on a wide screen. */
+.counts-ask {
+  position: fixed;
+  z-index: 35;
+  inset-inline: 12px;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 12px;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 16px;
+  border-radius: var(--radius-2xl, 24px);
+}
+@media (min-width: 1024px) {
+  .counts-ask {
+    inset-inline: auto 24px;
+    bottom: 24px;
+  }
+}

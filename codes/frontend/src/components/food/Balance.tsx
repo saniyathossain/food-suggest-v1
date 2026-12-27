@@ -1,6 +1,8 @@
 // "How 100 g fits a day": a tick gauge for energy, a radar of what it brings (protein, fibre, iron, calcium, potassium) and bars for
 // what to watch (sugar, saturated fat, sodium) against a daily limit with the overshoot hatched, and one plain sentence about it
 // (worked out from the numbers, never invented). Shares of a typical adult's day (lib/reference.ts): general guidance, not advice.
+import { Heading } from '@/components/kit/heading';
+import { Droplet } from '@/components/icons/page';
 import { LimitBars, Plate, Radar, TickGauge, type Axis, type LimitRow } from '@/components/charts';
 import { useI18n } from '@/lib/i18n';
 import { DAILY_KCAL, GET, share, WATCH } from '@/lib/reference';
@@ -45,7 +47,7 @@ export function Balance({ nutrients }: { nutrients: Nutrients }) {
   return (
     <section aria-labelledby="balance-title" className="grid gap-5 border-t pt-6">
       <div className="grid gap-1">
-        <h3 id="balance-title" className="text-headline">{translate('food.balance')}</h3>
+        <Heading icon={Droplet} id="balance-title">{translate('food.balance')}</Heading>
         <p className="text-subhead text-muted-foreground">{translate('food.balanceLead')}</p>
       </div>
       <div className="grid items-center gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)]">

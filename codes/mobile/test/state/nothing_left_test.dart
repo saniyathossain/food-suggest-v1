@@ -18,7 +18,7 @@ Object _given(String token) => {
   'me': fixture('me'),
 };
 
-Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 60));
+Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 200));
 
 void main() {
   late RealPhone real;

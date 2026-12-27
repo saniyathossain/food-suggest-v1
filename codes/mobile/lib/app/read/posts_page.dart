@@ -52,6 +52,7 @@ class _PostsPageState extends ConsumerState<PostsPage> {
     final all = found.shown;
     final shown = all == null ? null : narrowedPosts(all, _filter);
     return SubPage(
+      screen: AppScreen.readValue,
       title: translate('blog.title'),
       note: translate('blog.lead'),
       onRefresh: () => ref.read(shelfProvider).afresh(() => ref.refresh(postsProvider.future)),

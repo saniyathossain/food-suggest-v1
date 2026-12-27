@@ -1,10 +1,10 @@
 //! The signed-in person's own data: profiles (self and family) with conditions, allergies, pregnancy and surgeries; lab
 //! history; medicines as their doctor prescribed; medicine search; and their plan. Tier limits are enforced here, so a
 //! hidden button is never the only guard.
-use crate::app::dtos::account::{LabInputDto, MedicineHitDto, MedicineInputDto, PersonalPlanDto, PersonDto, ProfileInputDto, StopMedicineDto, TierDto};
+use crate::app::dtos::account::{LabInputDto, MedicineHitDto, MedicineInputDto, MyMedicinesDto, PersonalPlanDto, PersonDto, ProfileInputDto, StopMedicineDto, TierDto};
 use crate::app::dtos::admin::SavedDto;
 use crate::app::dtos::LocaleQuery;
-use crate::app::enums::{FeatureKey, Locale, Pregnancy};
+use crate::app::enums::{DayPart, FeatureKey, Locale, Pregnancy};
 use crate::app::exceptions::AppError;
 use crate::app::http::controllers::fasting::follow_season;
 use crate::app::http::controllers::places::{checked, chosen};
@@ -142,7 +142,15 @@ pub async fn delete_lab(State(state): State<AppState>, Viewer(viewer): Viewer, P
     Ok(StatusCode::NO_CONTENT)
 }
 
-const TIMES: [&str; 4] = ["morning", "noon", "evening", "night"];
+/// One person's medicines over their day, with what is recorded among them.
+pub async fn medicines(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, Query(query): Query<LocaleQuery>) -> Result<Json<MyMedicinesDto>, AppError> {
+    require(&state, &viewer, FeatureKey::Medicines, "medicines").await?;
+    let person = state.profiles.one(viewer.id, id).await?;
+    let brands = brands_for(&state, std::slice::from_ref(&person)).await?;
+    let snapshot = state.catalog.snapshot().await?;
+    let index = CatalogIndex::new(&snapshot, locale(&state, &query, &viewer));
+    Ok(Json(personal::my_medicines(&index, &person, &brands)))
+}
 
 pub async fn add_medicine(State(state): State<AppState>, Viewer(viewer): Viewer, Path(id): Path<i32>, Json(input): Json<MedicineInputDto>) -> Result<(StatusCode, Json<SavedDto>), AppError> {
     require(&state, &viewer, FeatureKey::Medicines, "medicines").await?;
@@ -156,7 +164,7 @@ pub async fn add_medicine(State(state): State<AppState>, Viewer(viewer): Viewer,
     if input.started_on.as_deref().is_some_and(|date| !iso_date(date)) {
         return Err(AppError::field("started_on", "enter the date (YYYY-MM-DD)"));
     }
-    let times: Vec<String> = input.times.iter().filter(|time| TIMES.contains(&time.as_str())).cloned().collect();
+    let times: Vec<DayPart> = DayPart::ALL.into_iter().filter(|part| input.times.contains(part)).collect();
     let fields = MedicineFields { medicine_id, generic_id, custom_name: input.custom_name.trim().to_owned(), dose_text: input.dose_text.trim().to_owned(), times, food_timing: input.food_timing, started_on: input.started_on, note: input.note };
     let saved = state.profiles.add_medicine(viewer.id, id, &fields).await?;
     Ok((StatusCode::CREATED, Json(SavedDto { id: saved })))

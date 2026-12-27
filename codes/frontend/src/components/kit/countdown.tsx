@@ -1,52 +1,74 @@
-// "Next check in 7": a ring that drains over the time it is given, with the time left ticking in its middle (Shell Console's
-// CountdownRing). The ring is one CSS animation set from the moment it was made for, so it is smooth and cheap.
-import { useState } from 'react';
+// The round counter: a dial of sixty marks with an arc that runs down to the moment waited for, a bead at its head and the seconds
+// rolling in the middle. While the answer is on its way the arc goes round; when it came, the dial closes with a check. Arc, bead and
+// sweep are CSS animations set going once per wait, so nothing is drawn by script between two seconds.
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Check } from '@/components/icons/page';
 import { Rolling } from '@/components/kit/rolling';
 import { secondsLeft, shareLeft, useNow } from '@/lib/countdown';
 import { cn } from '@/lib/utils';
 
-const RADIUS = 22;
-const LENGTH = 2 * Math.PI * RADIUS;
+export type CounterState = 'waiting' | 'paused' | 'checking' | 'done';
 
 type Props = Readonly<{
+  state: CounterState;
   until: number;
   total: number;
-  label?: string | undefined;
+  /** what the seconds are counted to */
+  label: string;
+  /** said while the answer is on its way */
+  checking: string;
+  /** a sign over the figure */
+  icon?: ReactNode;
   format?: ((seconds: number) => string) | undefined;
   className?: string | undefined;
 }>;
 
-export function CountdownRing({ until, total, label, format = String, className }: Props) {
-  const now = useNow();
-  const text = format(secondsLeft(until, now));
+function Arc({ until, total }: Readonly<{ until: number; total: number }>) {
+  // where it starts is worked out once, then the browser runs it on its own
+  const [delay] = useState(() => -(1 - shareLeft(until, total, Date.now())) * total);
+  const run: CSSProperties = { animationDuration: `${total}ms`, animationDelay: `${delay}ms` };
   return (
-    <div role="timer" aria-label={label ? `${label} ${text}` : text} className={cn('inline-grid justify-items-center gap-1.5', className)}>
-      <span className="relative grid size-14 shrink-0 place-items-center">
-        <svg viewBox="0 0 52 52" aria-hidden className="absolute inset-0 -rotate-90">
-          <circle cx="26" cy="26" r={RADIUS} fill="none" strokeWidth={3} className="stroke-muted" />
-          <Drain key={until} until={until} total={total} />
-        </svg>
-        <Rolling text={text} className="text-subhead font-semibold" />
-      </span>
-      {label && <span className="text-caption text-muted-foreground">{label}</span>}
-    </div>
+    <>
+      <circle cx="100" cy="100" r="84" pathLength={100} className="dial-arc" style={run} />
+      <g className="dial-head" style={run}>
+        <circle cx="100" cy="16" r="7" />
+      </g>
+    </>
   );
 }
 
-/** The draining arc of one wait: where it starts is worked out once, then the browser runs the animation on its own. */
-function Drain({ until, total }: Readonly<{ until: number; total: number }>) {
-  const [delay] = useState(() => -(1 - shareLeft(until, total, Date.now())) * total);
+/** The arc as it stood when the count was stopped. */
+function StillArc({ until, total }: Readonly<{ until: number; total: number }>) {
+  const [gone] = useState(() => 1 - shareLeft(until, total, Date.now()));
+  return <circle cx="100" cy="100" r="84" pathLength={100} className="dial-still" style={{ strokeDashoffset: gone * 100 }} />;
+}
+
+function Left({ until, label, icon, format }: Readonly<{ until: number; label: string; icon: ReactNode; format: (seconds: number) => string }>) {
+  const text = format(secondsLeft(until, useNow()));
   return (
-    <circle
-      cx="26"
-      cy="26"
-      r={RADIUS}
-      fill="none"
-      strokeWidth={3}
-      strokeLinecap="round"
-      strokeDasharray={LENGTH}
-      className="ring-drain stroke-primary"
-      style={{ ['--ring-len' as string]: LENGTH, animationDuration: `${total}ms`, animationDelay: `${delay}ms` }}
-    />
+    <span role="timer" aria-label={`${label}: ${text}`} className="swap-in dial-words">
+      {icon}
+      <Rolling text={text} className="numeral" />
+      <small>{label}</small>
+    </span>
+  );
+}
+
+export function RoundCounter({ state, until, total, label, checking, icon, format = String, className }: Props) {
+  return (
+    <div data-state={state} className={cn('dial', className)}>
+      <svg viewBox="0 0 200 200" aria-hidden>
+        <circle cx="100" cy="100" r="97" pathLength={360} className="dial-marks" />
+        <circle cx="100" cy="100" r="84" className="dial-track" />
+        {state === 'waiting' && <Arc key={`${until}/${total}`} until={until} total={total} />}
+        {state === 'paused' && <StillArc until={until} total={total} />}
+        {state === 'checking' && <circle cx="100" cy="100" r="84" pathLength={100} className="dial-sweep" />}
+        {state === 'done' && <circle cx="100" cy="100" r="84" pathLength={100} className="dial-full" />}
+      </svg>
+      {state === 'paused' && <span className="dial-words">{icon}<span className="numeral">{format(secondsLeft(until, Date.now()))}</span><small>{label}</small></span>}
+      {state === 'waiting' && <Left until={until} label={label} icon={icon} format={format} />}
+      {state === 'checking' && <span role="status" className="swap-in dial-words">{icon}<small>{checking}</small></span>}
+      {state === 'done' && <span className="swap-in dial-words"><Check size={56} strokeWidth={2} /></span>}
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import 'package:pathya/domain/day_words.dart';
 import 'package:pathya/domain/graphs.dart';
 import 'package:pathya/domain/numbers.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/generated/palette.dart';
 import 'package:pathya/kit/bones.dart';
 import 'package:pathya/kit/charts/trend.dart';
@@ -41,8 +42,9 @@ class WeekPane extends ConsumerWidget {
     final range = found.shown;
     return Pane(
       title: translate('dash.weekTitle'),
+      glyph: Glyphs.pie,
       child: switch (range) {
-        null when found.hasError && !found.isLoading => Failed(error: found.error, onRetry: () => ref.invalidate(asked)),
+        null when found.hasError && !found.isLoading => Failed(isInPane: true, error: found.error, onRetry: () => ref.invalidate(asked)),
         null => SizedBox(
           height: 260,
           child: Bones(

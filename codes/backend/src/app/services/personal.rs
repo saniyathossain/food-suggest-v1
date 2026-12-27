@@ -1,11 +1,11 @@
 //! A signed-in person's side: their profiles as DTOs, and their plan — the shared plan engine run for one profile, then
 //! shaped by the tier (conditions counted, suggestions cut from the "eat more" list only, never from avoid / go easy),
 //! with meal alternatives and medicine checks when the tier has them.
-use crate::app::dtos::account::{LabDto, LimitedDto, MealOptionsDto, PersonalPlanDto, ProfileConditionDto, PersonDto, ProfileMedicineDto};
+use crate::app::dtos::account::{LabDto, LimitedDto, MealOptionsDto, MedicineDayPartDto, MyMedicinesDto, PersonalPlanDto, ProfileConditionDto, PersonDto, ProfileMedicineDto};
 use crate::app::dtos::mode::FastingReasonDto;
 use crate::app::dtos::plan::{CriteriaDto, LabReadingDto, MealItemDto, PlanRequest};
 use crate::app::dtos::treat_day::{TreatDayInputDto, TreatNextDto};
-use crate::app::enums::{AgeGroup, Allergen, FeatureKey, Locale, Verdict};
+use crate::app::enums::{AgeGroup, Allergen, DayPart, FeatureKey, FoodTiming, Locale, Verdict};
 use crate::app::exceptions::AppError;
 use crate::app::models::{medicine, medicine_generic, place, profile_medicine};
 use crate::app::repositories::{CatalogSnapshot, FullProfile};
@@ -102,9 +102,8 @@ fn taking_names(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medici
         .collect()
 }
 
-pub fn profile_dto(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model], history: bool) -> PersonDto {
-    let item = &person.profile;
-    let medicines = person
+fn medicines_of(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model]) -> Vec<ProfileMedicineDto> {
+    person
         .medicines
         .iter()
         .map(|row| {
@@ -118,14 +117,50 @@ pub fn profile_dto(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[med
                 strength: brand.map(|found| found.strength.clone()),
                 form: brand.map(|found| found.form),
                 dose_text: row.dose_text.clone(),
-                times: strings(&row.times),
+                times: day_parts(&row.times),
                 food_timing: row.food_timing,
                 started_on: row.started_on.clone(),
                 stopped_on: row.stopped_on.clone(),
                 note: row.note.clone(),
             }
         })
-        .collect();
+        .collect()
+}
+
+/// The times of day saved with a medicine, in the order of the day (anything else in the column is ignored).
+fn day_parts(value: &Value) -> Vec<DayPart> {
+    let saved: Vec<DayPart> = value.as_array().into_iter().flatten().filter_map(|item| serde_json::from_value(item.clone()).ok()).collect();
+    DayPart::ALL.into_iter().filter(|part| saved.contains(part)).collect()
+}
+
+/// What comes before the plate stands before what comes after it.
+fn plate_order(timing: FoodTiming) -> u8 {
+    match timing {
+        FoodTiming::EmptyStomach => 0,
+        FoodTiming::BeforeFood => 1,
+        FoodTiming::WithFood => 2,
+        FoodTiming::AfterFood => 3,
+        FoodTiming::Any => 4,
+    }
+}
+
+/// A person's medicines laid out over their day, and what is recorded among them.
+pub fn my_medicines(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model]) -> MyMedicinesDto {
+    let (stopped, mut taking): (Vec<_>, Vec<_>) = medicines_of(index, person, brands).into_iter().partition(|item| item.stopped_on.is_some());
+    taking.sort_by_key(|item| plate_order(item.food_timing));
+    let at = |part: DayPart| taking.iter().filter(|item| item.times.contains(&part)).cloned().collect();
+    MyMedicinesDto {
+        profile_id: person.profile.id,
+        taking: u32::try_from(taking.len()).unwrap_or(u32::MAX),
+        day: DayPart::ALL.into_iter().map(|part| MedicineDayPartDto { part, medicines: at(part) }).collect(),
+        no_time: taking.iter().filter(|item| item.times.is_empty()).cloned().collect(),
+        checks: medication::report(index, &current_generics(person, brands), &HashSet::new()),
+        stopped,
+    }
+}
+
+pub fn profile_dto(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[medicine::Model], history: bool) -> PersonDto {
+    let item = &person.profile;
     PersonDto {
         id: item.id,
         name: item.name.clone(),
@@ -154,7 +189,7 @@ pub fn profile_dto(index: &CatalogIndex<'_>, person: &FullProfile, brands: &[med
             .iter()
             .filter_map(|row| index.condition(row.condition_id).map(|condition| ProfileConditionDto { condition: index.tag(condition), diagnosed_year: row.diagnosed_year }))
             .collect(),
-        medicines,
+        medicines: medicines_of(index, person, brands),
         labs: if history {
             person.labs.iter().map(|row| LabDto { id: row.id, kind: row.kind, value: row.value, unit: row.kind.unit().to_owned(), taken_on: row.taken_on.clone(), note: row.note.clone() }).collect()
         } else {

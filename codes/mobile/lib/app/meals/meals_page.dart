@@ -60,6 +60,7 @@ class _MealsPageState extends ConsumerState<MealsPage> {
     final found = ref.watch(dayLogProvider(asked));
     final people = ref.watch(peopleProvider).shown ?? const <PersonDto>[];
     return SubPage(
+      screen: AppScreen.log,
       title: translate('planner.title'),
       onRefresh: () => ref.read(shelfProvider).afresh(() => ref.refresh(dayLogProvider(asked).future)),
       slivers: [
@@ -129,7 +130,7 @@ class _MealsPageState extends ConsumerState<MealsPage> {
           ),
         ),
       if (advised.isNotEmpty) ...[
-        PartTitle(translate('planner.suggest')),
+        PartTitle(translate('planner.suggest'), glyph: Glyphs.idea),
         FoodRail(
           foods: [for (final food in advised) briefOf(food)],
           onPressed: (_, brief) => _add(asked, null, advised.firstWhere((food) => food.slug == brief.slug)),

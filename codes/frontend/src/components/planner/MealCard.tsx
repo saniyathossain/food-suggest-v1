@@ -66,7 +66,7 @@ export function MealCard({ meal, entries, foods, verdicts, suggestions, onAdd, o
               <ul className="flex flex-wrap gap-2">
                 {suggestions.map((food) => (
                   <li key={food.slug}>
-                    <button type="button" onClick={() => void onAdd(meal, food, 100)} className="chip press gap-2 py-1.5 ps-1.5">
+                    <button type="button" onClick={() => void onAdd(meal, food, 100).catch(() => undefined)} className="chip press gap-2 py-1.5 ps-1.5">
                       <FoodThumb image={food.image} cutout={food.cutout} name={food.name} category={food.category} size="size-7" />
                       <span className="max-w-[10rem] truncate">{food.name}</span>
                       <span className="text-caption text-muted-foreground tabular-nums">+{num(Math.round(bring(food, 100)?.kcal ?? 0))}</span>

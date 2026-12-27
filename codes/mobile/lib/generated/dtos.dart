@@ -81,7 +81,7 @@ enum Allergen {
 
 /// The same for the app, in one language.
 class AppConfigDto {
-  const AppConfigDto({required this.minVersion, required this.latestVersion, required this.links, required this.requestTimeoutMs, required this.features, required this.counting, this.notice, required this.security});
+  const AppConfigDto({required this.minVersion, required this.latestVersion, required this.links, required this.requestTimeoutMs, required this.features, required this.counting, this.passesTo, this.notice, required this.security});
 
   static AppConfigDto read(Object? json, String at) {
     final map = readObject(json, at);
@@ -92,6 +92,7 @@ class AppConfigDto {
       requestTimeoutMs: readNumber(map['request_timeout_ms'], '$at.request_timeout_ms'),
       features: AppFeaturesDto.read(map['features'], '$at.features'),
       counting: AppCountingDto.read(map['counting'], '$at.counting'),
+      passesTo: readMaybe(map['passes_to'], (json) => readText(json, '$at.passes_to')),
       notice: readMaybe(map['notice'], (json) => readText(json, '$at.notice')),
       security: AppSecurityDto.read(map['security'], '$at.security'),
     );
@@ -103,6 +104,8 @@ class AppConfigDto {
   final num requestTimeoutMs;
   final AppFeaturesDto features;
   final AppCountingDto counting;
+  /// the other service the counts can be passed on to, by name: ask the person once, and send `visit` only after a yes
+  final String? passesTo;
   final String? notice;
   final AppSecurityDto security;
 
@@ -113,12 +116,13 @@ class AppConfigDto {
     'request_timeout_ms': requestTimeoutMs,
     'features': features.toJson(),
     'counting': counting.toJson(),
+    'passes_to': passesTo,
     'notice': notice,
     'security': security.toJson(),
   };
 }
 
-/// How the app counts what it does.
+/// How website and app count what they do.
 class AppCountingDto {
   const AppCountingDto({required this.isOn, required this.screens, required this.batch, required this.everySeconds, required this.keep});
 
@@ -152,30 +156,34 @@ class AppCountingDto {
 }
 
 class AppEventDto {
-  const AppEventDto({required this.name, this.screen, required this.count});
+  const AppEventDto({required this.name, this.screen, this.grade, required this.count});
 
   static AppEventDto read(Object? json, String at) {
     final map = readObject(json, at);
     return AppEventDto(
       name: AppEventKind.read(map['name'], '$at.name'),
       screen: readMaybe(map['screen'], (json) => AppScreen.read(json, '$at.screen')),
+      grade: readMaybe(map['grade'], (json) => AppGrade.read(json, '$at.grade')),
       count: readNumber(map['count'], '$at.count'),
     );
   }
 
   final AppEventKind name;
-  /// only with `screen`
+  /// only with `screen` and the three speeds
   final AppScreen? screen;
+  /// only with the three speeds
+  final AppGrade? grade;
   final num count;
 
   Map<String, Object?> toJson() => {
     'name': name.wire,
     'screen': writeMaybe(screen, (value) => value.wire),
+    'grade': writeMaybe(grade, (value) => value.wire),
     'count': count,
   };
 }
 
-/// What the app counts. Never who, never what somebody ate or has.
+/// What website and app count. Never who, never what somebody ate or has.
 enum AppEventKind {
   opened('opened'),
   screen('screen'),
@@ -183,6 +191,14 @@ enum AppEventKind {
   crashed('crashed'),
   updateShown('update_shown'),
   rooted('rooted'),
+  signedUp('signed_up'),
+  planMade('plan_made'),
+  dishCounted('dish_counted'),
+  ideaMade('idea_made'),
+  installed('installed'),
+  speedPaint('speed_paint'),
+  speedReply('speed_reply'),
+  speedShift('speed_shift'),
 
   /// a value this version of the app does not know yet
   unknown('');
@@ -202,7 +218,7 @@ enum AppEventKind {
 }
 
 class AppEventsDto {
-  const AppEventsDto({required this.platform, required this.version, required this.events});
+  const AppEventsDto({required this.platform, required this.version, required this.events, this.visit});
 
   static AppEventsDto read(Object? json, String at) {
     final map = readObject(json, at);
@@ -210,17 +226,22 @@ class AppEventsDto {
       platform: AppPlatform.read(map['platform'], '$at.platform'),
       version: readText(map['version'], '$at.version'),
       events: readList(map['events'], '$at.events', (json, at) => AppEventDto.read(json, at)),
+      visit: readMaybe(map['visit'], (json) => readText(json, '$at.visit')),
     );
   }
 
   final AppPlatform platform;
+  /// of the app; empty on the website
   final String version;
   final List<AppEventDto> events;
+  /// a number made for this visit and kept nowhere, sent only by somebody who agreed that the counts are passed on
+  final String? visit;
 
   Map<String, Object?> toJson() => {
     'platform': platform.wire,
     'version': version,
     'events': [for (final item in events) item.toJson()],
+    'visit': visit,
   };
 }
 
@@ -246,6 +267,29 @@ class AppFeaturesDto {
     'graphs': graphs,
     'treat_day': treatDay,
   };
+}
+
+/// A speed against the limits of web.dev (Core Web Vitals).
+enum AppGrade {
+  good('good'),
+  fair('fair'),
+  poor('poor'),
+
+  /// a value this version of the app does not know yet
+  unknown('');
+
+  const AppGrade(this.wire);
+
+  /// the word the API uses
+  final String wire;
+
+  static AppGrade read(Object? json, String at) {
+    final text = readText(json, at);
+    for (final value in values) {
+      if (value.wire == text) return value;
+    }
+    return unknown;
+  }
 }
 
 class AppLinksDto {
@@ -274,6 +318,7 @@ class AppLinksDto {
 enum AppPlatform {
   ios('ios'),
   android('android'),
+  web('web'),
 
   /// a value this version of the app does not know yet
   unknown('');
@@ -292,15 +337,27 @@ enum AppPlatform {
   }
 }
 
+/// Kinds of pages. An illness, a medicine, a food or a dish is never named: `/condition/diabetes` is `condition`.
 enum AppScreen {
   today('today'),
   foods('foods'),
   food('food'),
   recipes('recipes'),
   recipe('recipe'),
+  cook('cook'),
+  maker('maker'),
+  idea('idea'),
   plan('plan'),
   log('log'),
   fasting('fasting'),
+  medicines('medicines'),
+  medicine('medicine'),
+  condition('condition'),
+  readValue('read'),
+  article('article'),
+  bmi('bmi'),
+  pricing('pricing'),
+  signIn('sign_in'),
   account('account'),
   more('more'),
 
@@ -395,7 +452,7 @@ enum Band {
 }
 
 class BootstrapDto {
-  const BootstrapDto({required this.locale, required this.countries, required this.conditions, required this.categories, required this.mealSlots, required this.modes, required this.subcategories, required this.ageGroups, required this.genders, required this.verdicts, required this.allergens, required this.front, required this.canMail});
+  const BootstrapDto({required this.locale, required this.countries, required this.conditions, required this.categories, required this.mealSlots, required this.modes, required this.subcategories, required this.ageGroups, required this.genders, required this.verdicts, required this.allergens, required this.front, required this.canMail, required this.counting});
 
   static BootstrapDto read(Object? json, String at) {
     final map = readObject(json, at);
@@ -413,6 +470,7 @@ class BootstrapDto {
       allergens: readList(map['allergens'], '$at.allergens', (json, at) => Allergen.read(json, at)),
       front: FrontDto.read(map['front'], '$at.front'),
       canMail: readSwitch(map['can_mail'], '$at.can_mail'),
+      counting: WebCountingDto.read(map['counting'], '$at.counting'),
     );
   }
 
@@ -434,6 +492,7 @@ class BootstrapDto {
   final FrontDto front;
   /// whether a forgotten password can be reset by email here
   final bool canMail;
+  final WebCountingDto counting;
 
   Map<String, Object?> toJson() => {
     'locale': locale.wire,
@@ -449,6 +508,36 @@ class BootstrapDto {
     'allergens': [for (final item in allergens) item.wire],
     'front': front.toJson(),
     'can_mail': canMail,
+    'counting': counting.toJson(),
+  };
+}
+
+class BrandDto {
+  const BrandDto({required this.id, required this.brand, required this.company, required this.strength, required this.form});
+
+  static BrandDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return BrandDto(
+      id: readNumber(map['id'], '$at.id'),
+      brand: readText(map['brand'], '$at.brand'),
+      company: readText(map['company'], '$at.company'),
+      strength: readText(map['strength'], '$at.strength'),
+      form: MedicineForm.read(map['form'], '$at.form'),
+    );
+  }
+
+  final num id;
+  final String brand;
+  final String company;
+  final String strength;
+  final MedicineForm form;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'brand': brand,
+    'company': company,
+    'strength': strength,
+    'form': form.wire,
   };
 }
 
@@ -878,6 +967,30 @@ class DayLogDto {
   };
 }
 
+/// When in the day a medicine is taken.
+enum DayPart {
+  morning('morning'),
+  noon('noon'),
+  evening('evening'),
+  night('night'),
+
+  /// a value this version of the app does not know yet
+  unknown('');
+
+  const DayPart(this.wire);
+
+  /// the word the API uses
+  final String wire;
+
+  static DayPart read(Object? json, String at) {
+    final text = readText(json, at);
+    for (final value in values) {
+      if (value.wire == text) return value;
+    }
+    return unknown;
+  }
+}
+
 /// One day in a range, for trend charts: the totals and which limits were passed.
 class DaySummaryDto {
   const DaySummaryDto({required this.date, required this.entries, required this.totals, required this.over});
@@ -1150,6 +1263,26 @@ enum Difficulty {
   }
 }
 
+class DishAskDto {
+  const DishAskDto({required this.servings, required this.parts});
+
+  static DishAskDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishAskDto(
+      servings: readNumber(map['servings'], '$at.servings'),
+      parts: readList(map['parts'], '$at.parts', (json, at) => DishPartAskDto.read(json, at)),
+    );
+  }
+
+  final num servings;
+  final List<DishPartAskDto> parts;
+
+  Map<String, Object?> toJson() => {
+    'servings': servings,
+    'parts': [for (final item in parts) item.toJson()],
+  };
+}
+
 /// Enough to name a dish and link to it.
 class DishBriefDto {
   const DishBriefDto({required this.kind, required this.slug, required this.name});
@@ -1225,6 +1358,76 @@ class DishDto {
   };
 }
 
+class DishFiguresDto {
+  const DishFiguresDto({required this.servings, required this.grams, required this.total, required this.each, required this.meters, required this.parts, required this.fit, required this.uncounted, required this.gone, required this.note});
+
+  static DishFiguresDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishFiguresDto(
+      servings: readNumber(map['servings'], '$at.servings'),
+      grams: readNumber(map['grams'], '$at.grams'),
+      total: NutrientsDto.read(map['total'], '$at.total'),
+      each: NutrientsDto.read(map['each'], '$at.each'),
+      meters: readList(map['meters'], '$at.meters', (json, at) => MeterDto.read(json, at)),
+      parts: readList(map['parts'], '$at.parts', (json, at) => DishPartDto.read(json, at)),
+      fit: readList(map['fit'], '$at.fit', (json, at) => RecipeFitDto.read(json, at)),
+      uncounted: readList(map['uncounted'], '$at.uncounted', (json, at) => readText(json, at)),
+      gone: readList(map['gone'], '$at.gone', (json, at) => readText(json, at)),
+      note: readText(map['note'], '$at.note'),
+    );
+  }
+
+  final num servings;
+  /// what goes in, as weighed; water lost in the pot changes the weight and not the energy
+  final num grams;
+  final NutrientsDto total;
+  final NutrientsDto each;
+  /// one serving against a typical adult's day, limits first then goals
+  final List<MeterDto> meters;
+  final List<DishPartDto> parts;
+  /// how the dish sits with each condition: its strictest ingredient decides
+  final List<RecipeFitDto> fit;
+  /// ingredients without a figure for their energy: the sum is too low by these
+  final List<String> uncounted;
+  /// asked for, but no longer in the catalogue
+  final List<String> gone;
+  final String note;
+
+  Map<String, Object?> toJson() => {
+    'servings': servings,
+    'grams': grams,
+    'total': total.toJson(),
+    'each': each.toJson(),
+    'meters': [for (final item in meters) item.toJson()],
+    'parts': [for (final item in parts) item.toJson()],
+    'fit': [for (final item in fit) item.toJson()],
+    'uncounted': uncounted,
+    'gone': gone,
+    'note': note,
+  };
+}
+
+/// A form the food has figures for.
+class DishFormDto {
+  const DishFormDto({required this.slug, required this.name});
+
+  static DishFormDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishFormDto(
+      slug: readText(map['slug'], '$at.slug'),
+      name: readText(map['name'], '$at.name'),
+    );
+  }
+
+  final String slug;
+  final String name;
+
+  Map<String, Object?> toJson() => {
+    'slug': slug,
+    'name': name,
+  };
+}
+
 /// What a dish of a menu is.
 enum DishKind {
   food('food'),
@@ -1247,14 +1450,109 @@ enum DishKind {
   }
 }
 
+class DishPartAskDto {
+  const DishPartAskDto({required this.food, this.form, required this.grams});
+
+  static DishPartAskDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishPartAskDto(
+      food: readText(map['food'], '$at.food'),
+      form: readMaybe(map['form'], (json) => readText(json, '$at.form')),
+      grams: readNumber(map['grams'], '$at.grams'),
+    );
+  }
+
+  final String food;
+  /// which form of the food was weighed (raw, boiled…); None = its usual one
+  final String? form;
+  final num grams;
+
+  Map<String, Object?> toJson() => {
+    'food': food,
+    'form': form,
+    'grams': grams,
+  };
+}
+
+class DishPartDto {
+  const DishPartDto({required this.food, required this.name, this.image, required this.category, this.form, required this.forms, required this.grams, required this.spoons, this.kcal, required this.share});
+
+  static DishPartDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishPartDto(
+      food: readText(map['food'], '$at.food'),
+      name: readText(map['name'], '$at.name'),
+      image: readMaybe(map['image'], (json) => readText(json, '$at.image')),
+      category: readText(map['category'], '$at.category'),
+      form: readMaybe(map['form'], (json) => readText(json, '$at.form')),
+      forms: readList(map['forms'], '$at.forms', (json, at) => DishFormDto.read(json, at)),
+      grams: readNumber(map['grams'], '$at.grams'),
+      spoons: readList(map['spoons'], '$at.spoons', (json, at) => DishSpoonDto.read(json, at)),
+      kcal: readMaybe(map['kcal'], (json) => readNumber(json, '$at.kcal')),
+      share: readNumber(map['share'], '$at.share'),
+    );
+  }
+
+  final String food;
+  final String name;
+  final String? image;
+  final String category;
+  /// the form the figures are for: it has to be weighed in this one
+  final String? form;
+  final List<DishFormDto> forms;
+  final num grams;
+  /// only for what is all fat: a spoon of anything else weighs what nobody has checked yet
+  final List<DishSpoonDto> spoons;
+  /// None = no source reports its energy
+  final num? kcal;
+  /// of the whole dish's energy (0 to 1)
+  final num share;
+
+  Map<String, Object?> toJson() => {
+    'food': food,
+    'name': name,
+    'image': image,
+    'category': category,
+    'form': form,
+    'forms': [for (final item in forms) item.toJson()],
+    'grams': grams,
+    'spoons': [for (final item in spoons) item.toJson()],
+    'kcal': kcal,
+    'share': share,
+  };
+}
+
+/// What one spoon of it weighs.
+class DishSpoonDto {
+  const DishSpoonDto({required this.spoon, required this.grams});
+
+  static DishSpoonDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return DishSpoonDto(
+      spoon: Spoon.read(map['spoon'], '$at.spoon'),
+      grams: readNumber(map['grams'], '$at.grams'),
+    );
+  }
+
+  final Spoon spoon;
+  final num grams;
+
+  Map<String, Object?> toJson() => {
+    'spoon': spoon.wire,
+    'grams': grams,
+  };
+}
+
 class DrugConflictDto {
-  const DrugConflictDto({required this.first, required this.second, required this.severity, required this.reason, this.source});
+  const DrugConflictDto({required this.first, required this.second, required this.firstSlug, required this.secondSlug, required this.severity, required this.reason, this.source});
 
   static DrugConflictDto read(Object? json, String at) {
     final map = readObject(json, at);
     return DrugConflictDto(
       first: readText(map['first'], '$at.first'),
       second: readText(map['second'], '$at.second'),
+      firstSlug: readText(map['first_slug'], '$at.first_slug'),
+      secondSlug: readText(map['second_slug'], '$at.second_slug'),
       severity: Severity.read(map['severity'], '$at.severity'),
       reason: readText(map['reason'], '$at.reason'),
       source: readMaybe(map['source'], (json) => SourceDto.read(json, '$at.source')),
@@ -1263,6 +1561,8 @@ class DrugConflictDto {
 
   final String first;
   final String second;
+  final String firstSlug;
+  final String secondSlug;
   final Severity severity;
   final String reason;
   final SourceDto? source;
@@ -1270,6 +1570,8 @@ class DrugConflictDto {
   Map<String, Object?> toJson() => {
     'first': first,
     'second': second,
+    'first_slug': firstSlug,
+    'second_slug': secondSlug,
     'severity': severity.wire,
     'reason': reason,
     'source': writeMaybe(source, (value) => value.toJson()),
@@ -2360,13 +2662,14 @@ enum Gender {
 }
 
 class GenericBriefDto {
-  const GenericBriefDto({required this.slug, required this.name, required this.group, required this.foodTiming, required this.howToTake, this.source});
+  const GenericBriefDto({required this.slug, required this.name, required this.groupSlug, required this.group, required this.foodTiming, required this.howToTake, this.source});
 
   static GenericBriefDto read(Object? json, String at) {
     final map = readObject(json, at);
     return GenericBriefDto(
       slug: readText(map['slug'], '$at.slug'),
       name: readText(map['name'], '$at.name'),
+      groupSlug: readText(map['group_slug'], '$at.group_slug'),
       group: readText(map['group'], '$at.group'),
       foodTiming: FoodTiming.read(map['food_timing'], '$at.food_timing'),
       howToTake: readText(map['how_to_take'], '$at.how_to_take'),
@@ -2376,6 +2679,7 @@ class GenericBriefDto {
 
   final String slug;
   final String name;
+  final String groupSlug;
   final String group;
   final FoodTiming foodTiming;
   final String howToTake;
@@ -2384,6 +2688,7 @@ class GenericBriefDto {
   Map<String, Object?> toJson() => {
     'slug': slug,
     'name': name,
+    'group_slug': groupSlug,
     'group': group,
     'food_timing': foodTiming.wire,
     'how_to_take': howToTake,
@@ -2473,6 +2778,161 @@ class HabitDto {
     'title': title,
     'detail': detail,
     'condition': writeMaybe(condition, (value) => value.toJson()),
+  };
+}
+
+/// `idea` None = nothing fits what was asked.
+class IdeaAnswerDto {
+  const IdeaAnswerDto({this.idea});
+
+  static IdeaAnswerDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return IdeaAnswerDto(
+      idea: readMaybe(map['idea'], (json) => IdeaDto.read(json, '$at.idea')),
+    );
+  }
+
+  final IdeaDto? idea;
+
+  Map<String, Object?> toJson() => {
+    'idea': writeMaybe(idea, (value) => value.toJson()),
+  };
+}
+
+class IdeaAskDto {
+  const IdeaAskDto({this.mood, this.kind, this.minutes, required this.servings, required this.conditions, required this.allergens, required this.without, required this.have, this.budget, this.seed, required this.seen});
+
+  static IdeaAskDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return IdeaAskDto(
+      mood: readMaybe(map['mood'], (json) => readText(json, '$at.mood')),
+      kind: readMaybe(map['kind'], (json) => RecipeKind.read(json, '$at.kind')),
+      minutes: readMaybe(map['minutes'], (json) => readNumber(json, '$at.minutes')),
+      servings: readNumber(map['servings'], '$at.servings'),
+      conditions: readList(map['conditions'], '$at.conditions', (json, at) => readText(json, at)),
+      allergens: readList(map['allergens'], '$at.allergens', (json, at) => Allergen.read(json, at)),
+      without: readList(map['without'], '$at.without', (json, at) => readText(json, at)),
+      have: readList(map['have'], '$at.have', (json, at) => readText(json, at)),
+      budget: readMaybe(map['budget'], (json) => Budget.read(json, '$at.budget')),
+      seed: readMaybe(map['seed'], (json) => readNumber(json, '$at.seed')),
+      seen: readList(map['seen'], '$at.seen', (json, at) => readText(json, at)),
+    );
+  }
+
+  /// None = any
+  final String? mood;
+  final RecipeKind? kind;
+  /// the most time there is, washing and cutting included
+  final num? minutes;
+  /// 1 to 12; 0 or left out = 2
+  final num servings;
+  /// slugs; nothing these conditions mark "avoid" goes in
+  final List<String> conditions;
+  final List<Allergen> allergens;
+  /// foods that must not be in it
+  final List<String> without;
+  /// foods that are at home and come first
+  final List<String> have;
+  final Budget? budget;
+  /// the same seed and the same question give the same dish; None = a new one
+  final num? seed;
+  /// patterns shown before, latest last: others come first
+  final List<String> seen;
+
+  Map<String, Object?> toJson() => {
+    'mood': mood,
+    'kind': writeMaybe(kind, (value) => value.wire),
+    'minutes': minutes,
+    'servings': servings,
+    'conditions': conditions,
+    'allergens': [for (final item in allergens) item.wire],
+    'without': without,
+    'have': have,
+    'budget': writeMaybe(budget, (value) => value.wire),
+    'seed': seed,
+    'seen': seen,
+  };
+}
+
+class IdeaDto {
+  const IdeaDto({required this.seed, required this.pattern, required this.recipe, required this.figures, required this.ask, required this.why, required this.withoutAdvice});
+
+  static IdeaDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return IdeaDto(
+      seed: readNumber(map['seed'], '$at.seed'),
+      pattern: readText(map['pattern'], '$at.pattern'),
+      recipe: RecipeDto.read(map['recipe'], '$at.recipe'),
+      figures: DishFiguresDto.read(map['figures'], '$at.figures'),
+      ask: DishAskDto.read(map['ask'], '$at.ask'),
+      why: readList(map['why'], '$at.why', (json, at) => IdeaWhyDto.read(json, at)),
+      withoutAdvice: readList(map['without_advice'], '$at.without_advice', (json, at) => readText(json, at)),
+    );
+  }
+
+  final num seed;
+  /// for `seen` of the next question
+  final String pattern;
+  /// a recipe like any other: cook mode takes it
+  final RecipeDto recipe;
+  final DishFiguresDto figures;
+  /// the same dish for the recipe maker
+  final DishAskDto ask;
+  final List<IdeaWhyDto> why;
+  /// foods in it nobody has judged yet for a chosen condition
+  final List<String> withoutAdvice;
+
+  Map<String, Object?> toJson() => {
+    'seed': seed,
+    'pattern': pattern,
+    'recipe': recipe.toJson(),
+    'figures': figures.toJson(),
+    'ask': ask.toJson(),
+    'why': [for (final item in why) item.toJson()],
+    'without_advice': withoutAdvice,
+  };
+}
+
+/// Why a food is in a dish that was put together (services/ideas).
+enum IdeaReason {
+  atHome('at_home'),
+  season('season'),
+  advised('advised'),
+
+  /// a value this version of the app does not know yet
+  unknown('');
+
+  const IdeaReason(this.wire);
+
+  /// the word the API uses
+  final String wire;
+
+  static IdeaReason read(Object? json, String at) {
+    final text = readText(json, at);
+    for (final value in values) {
+      if (value.wire == text) return value;
+    }
+    return unknown;
+  }
+}
+
+class IdeaWhyDto {
+  const IdeaWhyDto({required this.reason, required this.foods});
+
+  static IdeaWhyDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return IdeaWhyDto(
+      reason: IdeaReason.read(map['reason'], '$at.reason'),
+      foods: readList(map['foods'], '$at.foods', (json, at) => readText(json, at)),
+    );
+  }
+
+  final IdeaReason reason;
+  final List<String> foods;
+
+  Map<String, Object?> toJson() => {
+    'reason': reason.wire,
+    'foods': foods,
   };
 }
 
@@ -3150,6 +3610,135 @@ class MedicationReportDto {
   };
 }
 
+class MedicineCardDto {
+  const MedicineCardDto({required this.slug, required this.name, required this.group, required this.groupSlug, required this.foodTiming, required this.howToTake, required this.foodNotes, required this.drugConflicts, this.image});
+
+  static MedicineCardDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineCardDto(
+      slug: readText(map['slug'], '$at.slug'),
+      name: readText(map['name'], '$at.name'),
+      group: readText(map['group'], '$at.group'),
+      groupSlug: readText(map['group_slug'], '$at.group_slug'),
+      foodTiming: FoodTiming.read(map['food_timing'], '$at.food_timing'),
+      howToTake: readText(map['how_to_take'], '$at.how_to_take'),
+      foodNotes: readNumber(map['food_notes'], '$at.food_notes'),
+      drugConflicts: readNumber(map['drug_conflicts'], '$at.drug_conflicts'),
+      image: readMaybe(map['image'], (json) => readText(json, '$at.image')),
+    );
+  }
+
+  final String slug;
+  final String name;
+  final String group;
+  final String groupSlug;
+  final FoodTiming foodTiming;
+  final String howToTake;
+  /// notes about foods and drinks that matter with it
+  final num foodNotes;
+  /// other medicines it is known to conflict with
+  final num drugConflicts;
+  /// the medicine's photo from the media library; None shows the drawn tile
+  final String? image;
+
+  Map<String, Object?> toJson() => {
+    'slug': slug,
+    'name': name,
+    'group': group,
+    'group_slug': groupSlug,
+    'food_timing': foodTiming.wire,
+    'how_to_take': howToTake,
+    'food_notes': foodNotes,
+    'drug_conflicts': drugConflicts,
+    'image': image,
+  };
+}
+
+class MedicineCheckDto {
+  const MedicineCheckDto({required this.medicines, required this.unknown, required this.report});
+
+  static MedicineCheckDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineCheckDto(
+      medicines: readList(map['medicines'], '$at.medicines', (json, at) => MedicineCardDto.read(json, at)),
+      unknown: readList(map['unknown'], '$at.unknown', (json, at) => readText(json, at)),
+      report: MedicationReportDto.read(map['report'], '$at.report'),
+    );
+  }
+
+  /// those the library has, in the order asked
+  final List<MedicineCardDto> medicines;
+  /// asked for, but not in the library
+  final List<String> unknown;
+  final MedicationReportDto report;
+
+  Map<String, Object?> toJson() => {
+    'medicines': [for (final item in medicines) item.toJson()],
+    'unknown': unknown,
+    'report': report.toJson(),
+  };
+}
+
+/// One of the four times of a day, with what is taken then.
+class MedicineDayPartDto {
+  const MedicineDayPartDto({required this.partValue, required this.medicines});
+
+  static MedicineDayPartDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineDayPartDto(
+      partValue: DayPart.read(map['part'], '$at.part'),
+      medicines: readList(map['medicines'], '$at.medicines', (json, at) => ProfileMedicineDto.read(json, at)),
+    );
+  }
+
+  final DayPart partValue;
+  final List<ProfileMedicineDto> medicines;
+
+  Map<String, Object?> toJson() => {
+    'part': partValue.wire,
+    'medicines': [for (final item in medicines) item.toJson()],
+  };
+}
+
+class MedicineDetailDto {
+  const MedicineDetailDto({required this.generic, this.image, required this.groupSlug, required this.foods, required this.drugs, required this.brands, required this.related});
+
+  static MedicineDetailDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineDetailDto(
+      generic: GenericBriefDto.read(map['generic'], '$at.generic'),
+      image: readMaybe(map['image'], (json) => readText(json, '$at.image')),
+      groupSlug: readText(map['group_slug'], '$at.group_slug'),
+      foods: readList(map['foods'], '$at.foods', (json, at) => FoodConflictDto.read(json, at)),
+      drugs: readList(map['drugs'], '$at.drugs', (json, at) => DrugConflictDto.read(json, at)),
+      brands: readList(map['brands'], '$at.brands', (json, at) => BrandDto.read(json, at)),
+      related: readList(map['related'], '$at.related', (json, at) => MedicineCardDto.read(json, at)),
+    );
+  }
+
+  final GenericBriefDto generic;
+  final String? image;
+  final String groupSlug;
+  /// foods and drinks that matter with it, each with its advice and source
+  final List<FoodConflictDto> foods;
+  /// other medicines it conflicts with
+  final List<DrugConflictDto> drugs;
+  /// brands sold in Bangladesh (up to 40; the admin keeps the list)
+  final List<BrandDto> brands;
+  /// other medicines of the same group
+  final List<MedicineCardDto> related;
+
+  Map<String, Object?> toJson() => {
+    'generic': generic.toJson(),
+    'image': image,
+    'group_slug': groupSlug,
+    'foods': [for (final item in foods) item.toJson()],
+    'drugs': [for (final item in drugs) item.toJson()],
+    'brands': [for (final item in brands) item.toJson()],
+    'related': [for (final item in related) item.toJson()],
+  };
+}
+
 enum MedicineForm {
   tablet('tablet'),
   capsule('capsule'),
@@ -3178,6 +3767,135 @@ enum MedicineForm {
   }
 }
 
+class MedicineGroupDto {
+  const MedicineGroupDto({required this.slug, required this.name, required this.count});
+
+  static MedicineGroupDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineGroupDto(
+      slug: readText(map['slug'], '$at.slug'),
+      name: readText(map['name'], '$at.name'),
+      count: readNumber(map['count'], '$at.count'),
+    );
+  }
+
+  final String slug;
+  final String name;
+  /// how many medicines this group would show now, every other filter kept
+  final num count;
+
+  Map<String, Object?> toJson() => {
+    'slug': slug,
+    'name': name,
+    'count': count,
+  };
+}
+
+class MedicineHitDto {
+  const MedicineHitDto({this.medicineId, this.brand, this.company, this.strength, this.form, required this.generic});
+
+  static MedicineHitDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineHitDto(
+      medicineId: readMaybe(map['medicine_id'], (json) => readNumber(json, '$at.medicine_id')),
+      brand: readMaybe(map['brand'], (json) => readText(json, '$at.brand')),
+      company: readMaybe(map['company'], (json) => readText(json, '$at.company')),
+      strength: readMaybe(map['strength'], (json) => readText(json, '$at.strength')),
+      form: readMaybe(map['form'], (json) => MedicineForm.read(json, '$at.form')),
+      generic: GenericBriefDto.read(map['generic'], '$at.generic'),
+    );
+  }
+
+  /// set for a brand; None for a generic-only hit
+  final num? medicineId;
+  final String? brand;
+  final String? company;
+  final String? strength;
+  final MedicineForm? form;
+  final GenericBriefDto generic;
+
+  Map<String, Object?> toJson() => {
+    'medicine_id': medicineId,
+    'brand': brand,
+    'company': company,
+    'strength': strength,
+    'form': writeMaybe(form, (value) => value.wire),
+    'generic': generic.toJson(),
+  };
+}
+
+class MedicineInputDto {
+  const MedicineInputDto({this.medicineId, this.generic, required this.customName, required this.doseText, required this.times, required this.foodTiming, this.startedOn, required this.note});
+
+  static MedicineInputDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineInputDto(
+      medicineId: readMaybe(map['medicine_id'], (json) => readNumber(json, '$at.medicine_id')),
+      generic: readMaybe(map['generic'], (json) => readText(json, '$at.generic')),
+      customName: readText(map['custom_name'], '$at.custom_name'),
+      doseText: readText(map['dose_text'], '$at.dose_text'),
+      times: readList(map['times'], '$at.times', (json, at) => DayPart.read(json, at)),
+      foodTiming: FoodTiming.read(map['food_timing'], '$at.food_timing'),
+      startedOn: readMaybe(map['started_on'], (json) => readText(json, '$at.started_on')),
+      note: readText(map['note'], '$at.note'),
+    );
+  }
+
+  /// a brand from the search
+  final num? medicineId;
+  /// or a generic from the search
+  final String? generic;
+  /// or a name typed by hand (not in the list)
+  final String customName;
+  final String doseText;
+  final List<DayPart> times;
+  final FoodTiming foodTiming;
+  final String? startedOn;
+  final String note;
+
+  Map<String, Object?> toJson() => {
+    'medicine_id': medicineId,
+    'generic': generic,
+    'custom_name': customName,
+    'dose_text': doseText,
+    'times': [for (final item in times) item.wire],
+    'food_timing': foodTiming.wire,
+    'started_on': startedOn,
+    'note': note,
+  };
+}
+
+class MedicinePageDto {
+  const MedicinePageDto({required this.items, this.nextCursor, required this.total, required this.groups, required this.timings});
+
+  static MedicinePageDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicinePageDto(
+      items: readList(map['items'], '$at.items', (json, at) => MedicineCardDto.read(json, at)),
+      nextCursor: readMaybe(map['next_cursor'], (json) => readText(json, '$at.next_cursor')),
+      total: readNumber(map['total'], '$at.total'),
+      groups: readList(map['groups'], '$at.groups', (json, at) => MedicineGroupDto.read(json, at)),
+      timings: readList(map['timings'], '$at.timings', (json, at) => MedicineWhenDto.read(json, at)),
+    );
+  }
+
+  final List<MedicineCardDto> items;
+  /// pass back as ?cursor= for the next page; None on the last page
+  final String? nextCursor;
+  final num total;
+  final List<MedicineGroupDto> groups;
+  /// every way of taking it, with how many medicines each would show (zero is listed, so a chip never disappears)
+  final List<MedicineWhenDto> timings;
+
+  Map<String, Object?> toJson() => {
+    'items': [for (final item in items) item.toJson()],
+    'next_cursor': nextCursor,
+    'total': total,
+    'groups': [for (final item in groups) item.toJson()],
+    'timings': [for (final item in timings) item.toJson()],
+  };
+}
+
 class MedicineTimingDto {
   const MedicineTimingDto({required this.medicine, required this.foodTiming, required this.howToTake, this.source});
 
@@ -3201,6 +3919,27 @@ class MedicineTimingDto {
     'food_timing': foodTiming.wire,
     'how_to_take': howToTake,
     'source': writeMaybe(source, (value) => value.toJson()),
+  };
+}
+
+class MedicineWhenDto {
+  const MedicineWhenDto({required this.value, required this.count});
+
+  static MedicineWhenDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MedicineWhenDto(
+      value: FoodTiming.read(map['value'], '$at.value'),
+      count: readNumber(map['count'], '$at.count'),
+    );
+  }
+
+  final FoodTiming value;
+  /// how many medicines this choice would show now, every other filter kept
+  final num count;
+
+  Map<String, Object?> toJson() => {
+    'value': value.wire,
+    'count': count,
   };
 }
 
@@ -3568,6 +4307,90 @@ enum ModeTipKind {
     }
     return unknown;
   }
+}
+
+class MoodDto {
+  const MoodDto({required this.slug, required this.name, required this.lead, required this.icon});
+
+  static MoodDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MoodDto(
+      slug: readText(map['slug'], '$at.slug'),
+      name: readText(map['name'], '$at.name'),
+      lead: readText(map['lead'], '$at.lead'),
+      icon: readText(map['icon'], '$at.icon'),
+    );
+  }
+
+  final String slug;
+  final String name;
+  final String lead;
+  final String icon;
+
+  Map<String, Object?> toJson() => {
+    'slug': slug,
+    'name': name,
+    'lead': lead,
+    'icon': icon,
+  };
+}
+
+/// What can be asked for: the moods, and the meals there are ways of cooking for.
+class MoodsDto {
+  const MoodsDto({required this.moods, required this.kinds});
+
+  static MoodsDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MoodsDto(
+      moods: readList(map['moods'], '$at.moods', (json, at) => MoodDto.read(json, at)),
+      kinds: readList(map['kinds'], '$at.kinds', (json, at) => RecipeKind.read(json, at)),
+    );
+  }
+
+  final List<MoodDto> moods;
+  final List<RecipeKind> kinds;
+
+  Map<String, Object?> toJson() => {
+    'moods': [for (final item in moods) item.toJson()],
+    'kinds': [for (final item in kinds) item.wire],
+  };
+}
+
+/// A person's medicines as their page shows them.
+class MyMedicinesDto {
+  const MyMedicinesDto({required this.profileId, required this.taking, required this.day, required this.noTime, required this.stopped, required this.checks});
+
+  static MyMedicinesDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return MyMedicinesDto(
+      profileId: readNumber(map['profile_id'], '$at.profile_id'),
+      taking: readNumber(map['taking'], '$at.taking'),
+      day: readList(map['day'], '$at.day', (json, at) => MedicineDayPartDto.read(json, at)),
+      noTime: readList(map['no_time'], '$at.no_time', (json, at) => ProfileMedicineDto.read(json, at)),
+      stopped: readList(map['stopped'], '$at.stopped', (json, at) => ProfileMedicineDto.read(json, at)),
+      checks: MedicationReportDto.read(map['checks'], '$at.checks'),
+    );
+  }
+
+  final num profileId;
+  /// how many they take now
+  final num taking;
+  /// all four times, also the empty ones; within one, by how it stands to food
+  final List<MedicineDayPartDto> day;
+  /// taken now, with no time of day written down
+  final List<ProfileMedicineDto> noTime;
+  final List<ProfileMedicineDto> stopped;
+  /// what is recorded among them and with food (`in_plan` stays empty here; the plan fills it)
+  final MedicationReportDto checks;
+
+  Map<String, Object?> toJson() => {
+    'profile_id': profileId,
+    'taking': taking,
+    'day': [for (final item in day) item.toJson()],
+    'no_time': [for (final item in noTime) item.toJson()],
+    'stopped': [for (final item in stopped) item.toJson()],
+    'checks': checks.toJson(),
+  };
 }
 
 /// Where the sky never gets fully dark there is no first light to go by: what stands in for it.
@@ -4294,7 +5117,7 @@ class ProfileMedicineDto {
       strength: readMaybe(map['strength'], (json) => readText(json, '$at.strength')),
       form: readMaybe(map['form'], (json) => MedicineForm.read(json, '$at.form')),
       doseText: readText(map['dose_text'], '$at.dose_text'),
-      times: readList(map['times'], '$at.times', (json, at) => readText(json, at)),
+      times: readList(map['times'], '$at.times', (json, at) => DayPart.read(json, at)),
       foodTiming: FoodTiming.read(map['food_timing'], '$at.food_timing'),
       startedOn: readMaybe(map['started_on'], (json) => readText(json, '$at.started_on')),
       stoppedOn: readMaybe(map['stopped_on'], (json) => readText(json, '$at.stopped_on')),
@@ -4311,7 +5134,7 @@ class ProfileMedicineDto {
   final MedicineForm? form;
   /// as the person's doctor prescribed, in their words
   final String doseText;
-  final List<String> times;
+  final List<DayPart> times;
   final FoodTiming foodTiming;
   final String? startedOn;
   final String? stoppedOn;
@@ -4325,7 +5148,7 @@ class ProfileMedicineDto {
     'strength': strength,
     'form': writeMaybe(form, (value) => value.wire),
     'dose_text': doseText,
-    'times': times,
+    'times': [for (final item in times) item.wire],
     'food_timing': foodTiming.wire,
     'started_on': startedOn,
     'stopped_on': stoppedOn,
@@ -4415,13 +5238,15 @@ class RecipeCardDto {
 }
 
 class RecipeDto {
-  const RecipeDto({required this.ingredients, required this.steps, required this.tips, this.videoUrl, this.videoChannel, required this.slug, required this.kind, required this.title, required this.summary, required this.minutes, required this.servings, required this.difficulty, this.image, required this.fit, required this.hasVideo, required this.prepMinutes, required this.cookMinutes, required this.ingredientCount});
+  const RecipeDto({required this.amountsFor, required this.ingredients, required this.steps, required this.timers, required this.tips, this.videoUrl, this.videoChannel, required this.slug, required this.kind, required this.title, required this.summary, required this.minutes, required this.servings, required this.difficulty, this.image, required this.fit, required this.hasVideo, required this.prepMinutes, required this.cookMinutes, required this.ingredientCount});
 
   static RecipeDto read(Object? json, String at) {
     final map = readObject(json, at);
     return RecipeDto(
+      amountsFor: readNumber(map['amounts_for'], '$at.amounts_for'),
       ingredients: readList(map['ingredients'], '$at.ingredients', (json, at) => IngredientDto.read(json, at)),
       steps: readList(map['steps'], '$at.steps', (json, at) => readText(json, at)),
+      timers: readList(map['timers'], '$at.timers', (json, at) => StepTimerDto.read(json, at)),
       tips: readList(map['tips'], '$at.tips', (json, at) => readText(json, at)),
       videoUrl: readMaybe(map['video_url'], (json) => readText(json, '$at.video_url')),
       videoChannel: readMaybe(map['video_channel'], (json) => readText(json, '$at.video_channel')),
@@ -4441,8 +5266,12 @@ class RecipeDto {
     );
   }
 
+  /// how many people `ingredients` is for: `?servings=`, else the recipe's own number
+  final num amountsFor;
   final List<IngredientDto> ingredients;
   final List<String> steps;
+  /// the times the steps name, in their order; not longer for more people
+  final List<StepTimerDto> timers;
   final List<String> tips;
   final String? videoUrl;
   /// who made the video (credit)
@@ -4464,8 +5293,10 @@ class RecipeDto {
   final num ingredientCount;
 
   Map<String, Object?> toJson() => {
+    'amounts_for': amountsFor,
     'ingredients': [for (final item in ingredients) item.toJson()],
     'steps': steps,
+    'timers': [for (final item in timers) item.toJson()],
     'tips': tips,
     'video_url': videoUrl,
     'video_channel': videoChannel,
@@ -4671,6 +5502,72 @@ class SourceDto {
     'publisher': publisher,
     'url': url,
     'year': year,
+  };
+}
+
+/// The spoons of a kitchen, by which oil is added.
+enum Spoon {
+  tea('tea'),
+  table('table'),
+
+  /// a value this version of the app does not know yet
+  unknown('');
+
+  const Spoon(this.wire);
+
+  /// the word the API uses
+  final String wire;
+
+  static Spoon read(Object? json, String at) {
+    final text = readText(json, at);
+    for (final value in values) {
+      if (value.wire == text) return value;
+    }
+    return unknown;
+  }
+}
+
+/// A time one step of the method names. Several can belong to one step.
+class StepTimerDto {
+  const StepTimerDto({required this.step, required this.seconds, this.mostSeconds});
+
+  static StepTimerDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return StepTimerDto(
+      step: readNumber(map['step'], '$at.step'),
+      seconds: readNumber(map['seconds'], '$at.seconds'),
+      mostSeconds: readMaybe(map['most_seconds'], (json) => readNumber(json, '$at.most_seconds')),
+    );
+  }
+
+  /// which of `steps`, counted from 0
+  final num step;
+  final num seconds;
+  /// "30 to 40 minutes": look at `seconds`, done by this
+  final num? mostSeconds;
+
+  Map<String, Object?> toJson() => {
+    'step': step,
+    'seconds': seconds,
+    'most_seconds': mostSeconds,
+  };
+}
+
+class StopMedicineDto {
+  const StopMedicineDto({this.stoppedOn});
+
+  static StopMedicineDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return StopMedicineDto(
+      stoppedOn: readMaybe(map['stopped_on'], (json) => readText(json, '$at.stopped_on')),
+    );
+  }
+
+  /// YYYY-MM-DD keeps it in history as stopped; null removes it
+  final String? stoppedOn;
+
+  Map<String, Object?> toJson() => {
+    'stopped_on': stoppedOn,
   };
 }
 
@@ -5177,6 +6074,28 @@ class VerdictCounts {
     'limit': limit,
     'ok': ok,
     'recommended': recommended,
+  };
+}
+
+/// Whether the website counts its pages, and whether the counts can be passed on to another service (then the reader is asked, once).
+class WebCountingDto {
+  const WebCountingDto({required this.isOn, this.passesTo});
+
+  static WebCountingDto read(Object? json, String at) {
+    final map = readObject(json, at);
+    return WebCountingDto(
+      isOn: readSwitch(map['is_on'], '$at.is_on'),
+      passesTo: readMaybe(map['passes_to'], (json) => readText(json, '$at.passes_to')),
+    );
+  }
+
+  final bool isOn;
+  /// the other service the counts can be passed on to, by name: ask once, and send `visit` only after a yes
+  final String? passesTo;
+
+  Map<String, Object?> toJson() => {
+    'is_on': isOn,
+    'passes_to': passesTo,
   };
 }
 

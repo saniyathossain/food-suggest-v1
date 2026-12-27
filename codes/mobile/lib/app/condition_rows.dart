@@ -5,6 +5,7 @@ import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/glyph.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
@@ -66,6 +67,7 @@ class _ConditionRow extends ConsumerWidget {
     final translate = ref.watch(translateProvider);
     final counts = [(Verdict.recommended, condition.counts.recommended), (Verdict.limit, condition.counts.limit), (Verdict.avoid, condition.counts.avoid)];
     return Press(
+      ink: InkRoom.row,
       onPressed: onPressed,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),

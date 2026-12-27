@@ -10,6 +10,7 @@ pub mod fasting;
 pub mod fasting_admin;
 pub mod fasting_year;
 pub mod health;
+pub mod kitchen;
 pub mod library;
 pub mod links;
 pub mod me;

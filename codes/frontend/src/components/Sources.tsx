@@ -1,5 +1,6 @@
 // Where the guidance on a page comes from. External links open in a new tab without leaking the page (noopener noreferrer).
 import { useState } from 'react';
+import { CountsRow } from '@/components/CountsRow';
 import { ChevronDown } from '@/components/icons';
 import { BookOpen, ExternalLink, Info } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
@@ -63,9 +64,12 @@ export function Fineprint({ items }: { items: Source[] }) {
 export function Disclaimer() {
   const { translate } = useI18n();
   return (
-    <p className="flex gap-3 rounded-xl border border-dashed border-foreground/25 p-4 text-footnote leading-relaxed text-muted-foreground lg:self-stretch">
-      <Info size={18} className="shrink-0" />
-      {translate('disclaimer')}
-    </p>
+    <div className="grid content-start gap-1 lg:self-stretch">
+      <p className="flex gap-3 rounded-xl border border-dashed border-foreground/25 p-4 text-footnote leading-relaxed text-muted-foreground">
+        <Info size={18} className="shrink-0" />
+        {translate('disclaimer')}
+      </p>
+      <CountsRow className="press inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-full px-4 text-footnote text-muted-foreground hover:text-foreground" />
+    </div>
   );
 }

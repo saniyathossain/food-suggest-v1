@@ -2,9 +2,10 @@
 // else a type switcher (default first: chicken breast / thigh / …), the
 // energy big, protein / carbs / fat as a ring (kit Donut) with their grams, then fibre, sugar, saturated fat and the minerals as
 // compact rows, and the source linked. No variants: a small note — never invented numbers. A value the source did not report says so.
+import { Heading } from '@/components/kit/heading';
 import { Donut } from '@/components/charts';
 import { Utensils } from '@/components/icons';
-import { ExternalLink, Info } from '@/components/icons/page';
+import { ExternalLink, Info, Plus } from '@/components/icons/page';
 import { CookingNotes, CookingPicker } from '@/components/food/Cooking';
 import { Balance } from '@/components/food/Balance';
 import { Compare } from '@/components/food/Compare';
@@ -99,7 +100,7 @@ function Panel({ variant }: { variant: FoodVariant }) {
         <Macros nutrients={variant.per_100g} translate={translate} />
       </div>
       <div className="grid content-start gap-3 self-start">
-        <h3 className="text-headline">{translate('food.more')}</h3>
+        <Heading icon={Plus}>{translate('food.more')}</Heading>
         <Rows nutrients={variant.per_100g} translate={translate} />
       </div>
     </div>

@@ -53,8 +53,8 @@ paths:
       responses: { '200': { description: 'AppConfigDto { min_version, latest_version, links { app_store, play_store, privacy }, request_timeout_ms, features, counting { is_on, screens, batch, every_seconds, keep }, notice, security { lock_after_minutes, rooted: nothing|warn|no_personal_data } }' } }
   /api/v1/app/events:
     post:
-      summary: Counts of the phone app
-      description: 'Summed per day, event, screen, platform and version. No account, device or address is kept. 1-50 events; `screen` only with the event `screen`; a version that was never shipped is counted without its name. Dropped while counting is off. Names: opened, screen, call_failed, crashed, update_shown, rooted (once in a start on a phone whose protection was taken off).'
+      summary: Counts of the website and the phone app
+      description: 'Summed per day, event, screen, grade, platform and version, and kept 13 months. No account, device or address is kept. 1-50 events. `screen` only with the event `screen`, `grade` (good, fair, poor) only with the three speeds; a version that was never shipped is counted without its name. Dropped while counting is off. Names: opened, screen, call_failed, crashed, update_shown, rooted, signed_up, plan_made, dish_counted, idea_made, installed, speed_paint, speed_reply, speed_shift. `platform` is ios, android or web. `visit` is a random number of this visit, sent only after the person said yes to passing the counts on (`counting.passes_to` in bootstrap and app config names the service); without it nothing leaves this server.'
       requestBody: { required: true, content: { application/json: { example: { platform: ios, version: 0.1.0, events: [{ name: opened, count: 1 }, { name: screen, screen: foods, count: 3 }] } } } }
       responses: { '204': { description: Taken }, '422': { description: Validation failed }, '429': { description: Too many sendings } }
   /api/v1/me:
@@ -70,8 +70,16 @@ paths:
   /api/v1/me/devices/{id}:
     delete: { summary: Sign one device out, security: [{ session: [] }, { app: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { '204': { description: Done }, '404': { description: Not a device of mine } } }
   /api/v1/admin/app:
-    get: { summary: 'Settings of the phone app and its counts of the last 30 days (admin)', security: [{ admin: [] }, { session: [] }], responses: { '200': { description: 'AppAdminDto { settings, counts[{ name, screen, hits }] }' } } }
+    get: { summary: 'Settings of the phone app and its counts of the last 30 days (admin)', security: [{ admin: [] }, { session: [] }], responses: { '200': { description: 'AppAdminDto { settings, counts[{ name, screen, grade, platform, hits }], days[{ day, web, ios, android }], passing_on { driver, is_on, sent, failed, dropped } }' } } }
     put: { summary: 'Save the settings of the phone app (admin, audited)', security: [{ admin: [] }, { session: [] }], responses: { '200': { description: AppSettingsDto }, '422': { description: 'Validation failed, field by field' } } }
+  /api/v1/admin/app/passing-on/test:
+    post: { summary: 'Send one test event to the service the counts are passed on to (admin)', security: [{ admin: [] }, { session: [] }], responses: { '200': { description: 'PassingOnTestDto { is_good, answer }: what the service said, or why it was not reached' }, '403': { description: Admins only } } }
+  /api/v1/admin/kitchen:
+    get: { summary: 'What dish ideas are put together from: KitchenAdminDto { moods[{ id, name, active, patterns }], patterns[{ id, title, kind, minutes, active, dishes }] } (editor)', security: [{ admin: [] }, { session: [] }], parameters: [{ $ref: '#/components/parameters/Lang' }], responses: { '200': { description: KitchenAdminDto } } }
+  /api/v1/admin/kitchen/moods/{id}:
+    patch: { summary: 'Switch a mood on or off (editor, audited)', security: [{ admin: [] }, { session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }, responses: { '204': { description: Saved }, '404': { description: No such mood } } }
+  /api/v1/admin/kitchen/patterns/{id}:
+    patch: { summary: 'Switch a way of cooking on or off (editor, audited)', security: [{ admin: [] }, { session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }, responses: { '204': { description: Saved }, '404': { description: No such way of cooking } } }
   /api/v1/auth/logout:
     post: { summary: 'Sign out (clears cookie; ends the app token sent as a bearer)', responses: { '204': { description: Done } } }
   /api/v1/auth/me:
@@ -89,7 +97,8 @@ paths:
   /api/v1/me/profiles/{id}/labs:
     post: { summary: 'Add a dated lab value (tier: history)', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { '201': { description: Saved }, '402': { description: Upgrade required } } }
   /api/v1/me/profiles/{id}/medicines:
-    post: { summary: 'Add a medicine as prescribed: brand, generic or typed name; dose in the person''s words (tier: medicines). The app never suggests a dose.', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { '201': { description: Saved }, '402': { description: Upgrade required } } }
+    get: { summary: 'The person''s medicines over the day (tier: medicines)', description: 'MyMedicinesDto: `taking` (how many now), `day` (always four parts in order: morning, noon, evening, night; each with its medicines, those before food first), `no_time` (taken now, no time written down), `stopped`, and `checks` (what is recorded among them and with food; `in_plan` stays empty here). It tells what was written down, never whether it was taken.', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { $ref: '#/components/parameters/Lang' }], responses: { '200': { description: MyMedicinesDto }, '402': { description: Upgrade required }, '404': { description: Not a profile of this account } } }
+    post: { summary: 'Add a medicine as prescribed: brand, generic or typed name; dose in the person''s words; `times` from morning, noon, evening, night (tier: medicines). The app never suggests a dose.', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { '201': { description: Saved }, '402': { description: Upgrade required } } }
   /api/v1/me/profiles/{id}/medicines/{row}:
     patch: { summary: 'Stop a medicine (dated, kept in history) or remove it (stopped_on null)', security: [{ session: [] }], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: row, in: path, required: true, schema: { type: integer } }], responses: { '204': { description: Done } } }
   /api/v1/me/profiles/{id}/meals:
@@ -234,6 +243,14 @@ paths:
       security: [{ admin: [] }, { session: [] }]
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses: { '204': { description: Deleted }, '404': { description: Unknown link }, '422': { description: Read-only row } }
+  /api/v1/library/medicines/check:
+    get:
+      summary: 'What is recorded among some medicines, and with food (public, one language, cacheable)'
+      description: 'with: medicine slugs, comma separated, at most 10 (422 beyond). MedicineCheckDto: `medicines` (cards of those the library has, in the order asked), `unknown` (slugs it does not have), `report` (`drugs`: pairs with both slugs, severity, reason and source; `foods`; `timing`). An empty list means nothing is recorded, never that it is safe: a client must say so.'
+      parameters:
+        - { name: with, in: query, required: true, schema: { type: string, example: 'metformin,atorvastatin' } }
+        - { name: lang, in: query, schema: { type: string, enum: [en, bn] } }
+      responses: { '200': { description: MedicineCheckDto }, '422': { description: More than ten } }
   /api/v1/library/medicines/{slug}:
     get:
       summary: 'One medicine: how it is taken, photo, food notes, medicine conflicts, brands, same-group medicines'
@@ -271,11 +288,41 @@ paths:
         - { name: food, in: query, schema: { type: string } }
         - { name: condition, in: query, schema: { type: string } }
       responses: { '200': { description: Recipe cards } }
+  /api/v1/recipes/figures:
+    post:
+      summary: What a dish somebody puts together comes to. Public; nothing of it is kept.
+      parameters: [{ $ref: '#/components/parameters/Lang' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DishAsk' }
+      responses:
+        '200': { description: 'The energy and nutrients of the dish and of one serving, by ingredient, and how it sits with each condition', content: { application/json: { schema: { $ref: '#/components/schemas/DishFigures' } } } }
+        '422': { description: 'More than 40 ingredients, or servings (1 to 30) or grams (1 to 5000) out of bounds' }
+  /api/v1/kitchen/moods:
+    get:
+      summary: The moods a dish can be asked for, and the kinds of meal there are dishes for
+      parameters: [{ $ref: '#/components/parameters/Lang' }]
+      responses: { '200': { description: 'MoodsDto { moods[{ slug, name, lead, icon }], kinds[] }' } }
+  /api/v1/kitchen/idea:
+    post:
+      summary: A dish put together for a mood. Public; the question is neither kept nor logged.
+      description: 'Everything is optional. The same question with the same `seed` is the same dish, so a reload and cook mode show it again; without a seed the server draws one and returns it. Allergens and `without` never go in, a food to avoid for a chosen condition never goes in, `have` and foods in season come first. `seen` holds the `pattern` of dishes already shown. The answer holds `idea: null` when nothing fits. Otherwise: { seed, pattern, recipe (as GET /recipes/{slug}, its slug is idea-<seed>), figures (as POST /recipes/figures), ask (to open the dish in the recipe maker), why[{ reason: at_home|season|advised, foods[] }], without_advice[] (foods nobody has judged yet for the chosen conditions) }.'
+      parameters: [{ $ref: '#/components/parameters/Lang' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IdeaAsk' }
+            example: { mood: rainy, servings: 3, conditions: [diabetes], have: [potato], minutes: 45 }
+      responses: { '200': { description: 'IdeaAnswerDto { idea }' }, '422': { description: 'A list over 40, servings outside 1 to 12, or an unknown word' } }
   /api/v1/recipes/{slug}:
     get:
       summary: A recipe with ingredients (catalogue foods linked), steps, tips, fit
-      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }, { name: lang, in: query, schema: { type: string } }]
-      responses: { '200': { description: Recipe }, '404': { description: Unknown or hidden } }
+      description: 'With servings the written amounts are for that many people and `amounts_for` says how many; an amount that is not a figure ("to taste") stays as it is. `timers` holds the times written in the steps: { step (from 0), seconds, most_seconds (the upper end of "8 to 10 minutes", else null) }, in the same places in both languages.'
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }, { name: lang, in: query, schema: { type: string } }, { name: servings, in: query, schema: { type: integer, minimum: 1, maximum: 20 } }]
+      responses: { '200': { description: Recipe }, '404': { description: Unknown or hidden }, '422': { description: Servings out of range } }
   /api/v1/posts:
     get:
       summary: Published articles, newest first (filter tag)
@@ -939,6 +986,62 @@ components:
         eaten_on: { type: string, description: 'YYYY-MM-DD, default today' }
         meal: { type: string, enum: [sehri, breakfast, lunch, snack, iftar, dinner], description: 'sehri = suhoor, the meal before a fast' }
         note: { type: string, maxLength: 200 }
+    IdeaAsk:
+      type: object
+      properties:
+        mood: { type: string, nullable: true, description: slug of GET /kitchen/moods }
+        kind: { type: string, nullable: true, description: kind of meal }
+        minutes: { type: integer, nullable: true, description: the dish takes no longer }
+        servings: { type: integer, minimum: 1, maximum: 12, default: 2 }
+        conditions: { type: array, maxItems: 40, items: { type: string } }
+        allergens: { type: array, maxItems: 40, items: { type: string } }
+        without: { type: array, maxItems: 40, items: { type: string }, description: foods to leave out }
+        have: { type: array, maxItems: 40, items: { type: string }, description: foods at home }
+        budget: { type: string, nullable: true }
+        seed: { type: integer, nullable: true }
+        seen: { type: array, maxItems: 40, items: { type: string } }
+    DishAsk:
+      type: object
+      required: [servings, parts]
+      properties:
+        servings: { type: integer, minimum: 1, maximum: 30 }
+        parts:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required: [food, grams]
+            properties:
+              food: { type: string, description: Food slug }
+              form: { type: [string, 'null'], description: 'Which form was weighed (raw, boiled…); null = its usual one' }
+              grams: { type: integer, minimum: 1, maximum: 5000 }
+    DishFigures:
+      type: object
+      properties:
+        servings: { type: integer }
+        grams: { type: integer, description: What goes in as weighed }
+        total: { type: object, description: Nutrients of the whole dish }
+        each: { type: object, description: Nutrients of one serving }
+        meters: { type: array, items: { $ref: '#/components/schemas/Meter' }, description: One serving against a typical day }
+        parts:
+          type: array
+          items:
+            type: object
+            properties:
+              food: { type: string }
+              name: { type: string }
+              image: { type: [string, 'null'] }
+              category: { type: string }
+              form: { type: [string, 'null'], description: The form the figures are for }
+              forms: { type: array, items: { type: object, properties: { slug: { type: string }, name: { type: string } } } }
+              grams: { type: integer }
+              spoons: { type: array, description: 'Only for what is all fat', items: { type: object, properties: { spoon: { type: string, enum: [tea, table] }, grams: { type: integer } } } }
+              kcal: { type: [number, 'null'], description: null = no source reports its energy }
+              share: { type: number, description: Of the energy of the whole dish (0 to 1) }
+        fit: { type: array, items: { type: object }, description: 'As in a recipe: the strictest ingredient decides' }
+        uncounted: { type: array, items: { type: string }, description: 'Names without a figure for energy: the sum is too low by them' }
+        gone: { type: array, items: { type: string }, description: Slugs no longer in the catalogue }
+        note: { type: string }
     Meter:
       type: object
       properties:

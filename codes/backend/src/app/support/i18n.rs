@@ -15,6 +15,14 @@ pub fn pick(value: &Value, locale: Locale) -> String {
         .to_owned()
 }
 
+/// A number as this language writes it.
+pub fn digits(text: &str, locale: Locale) -> String {
+    if locale != Locale::Bn {
+        return text.to_owned();
+    }
+    text.chars().map(|letter| letter.to_digit(10).and_then(|value| char::from_u32(0x09E6 + value)).unwrap_or(letter)).collect()
+}
+
 /// Both languages, as sent by the admin panel.
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]

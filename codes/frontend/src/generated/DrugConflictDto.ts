@@ -2,4 +2,4 @@
 import type { Severity } from "./Severity";
 import type { SourceDto } from "./SourceDto";
 
-export type DrugConflictDto = { first: string, second: string, severity: Severity, reason: string, source: SourceDto | null, };
+export type DrugConflictDto = { first: string, second: string, first_slug: string, second_slug: string, severity: Severity, reason: string, source: SourceDto | null, };

@@ -2,11 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/account/account_pane.dart';
 import 'package:pathya/app/condition/conditions_page.dart';
+import 'package:pathya/app/counts_question.dart';
 import 'package:pathya/app/fasting/fast_times_page.dart';
+import 'package:pathya/app/idea/idea_page.dart';
+import 'package:pathya/app/maker/maker_page.dart';
 import 'package:pathya/app/meals/meals_page.dart';
+import 'package:pathya/app/medicines/medicines_page.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/read/posts_page.dart';
-import 'package:pathya/app/search_page.dart';
+import 'package:pathya/app/spotlight/spotlight.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/app/way_row.dart';
 import 'package:pathya/generated/dtos.dart';
@@ -36,6 +40,7 @@ class MorePage extends ConsumerWidget {
       slivers: [
         const SliverToBoxAdapter(child: AccountPane()),
         const SliverToBoxAdapter(child: _Ways()),
+        const SliverToBoxAdapter(child: CountsSwitch()),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: Space.lg),
           sliver: SliverList.list(
@@ -77,7 +82,7 @@ class _Ways extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          WayRow(glyph: Glyphs.search, name: translate('spotlight.button'), onPressed: () => openPage(context, const SearchPage())),
+          WayRow(glyph: Glyphs.search, name: translate('spotlight.button'), onPressed: () => openSpotlight(context)),
           if (self != null) ...[
             const Hairline(),
             WayRow(
@@ -86,6 +91,12 @@ class _Ways extends ConsumerWidget {
               onPressed: () => openPage(context, MealsPage(person: self.toInt())),
             ),
           ],
+          const Hairline(),
+          WayRow(glyph: Glyphs.pill, name: translate('library.title'), onPressed: () => openPage(context, const MedicinesPage())),
+          const Hairline(),
+          WayRow(glyph: Glyphs.idea, name: translate('idea.title'), onPressed: () => openPage(context, const IdeaPage())),
+          const Hairline(),
+          WayRow(glyph: Glyphs.pot, name: translate('maker.title'), onPressed: () => openPage(context, const MakerPage())),
           const Hairline(),
           WayRow(glyph: Glyphs.health, name: translate('nav.conditions'), onPressed: () => openPage(context, const ConditionsPage())),
           const Hairline(),

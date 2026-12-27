@@ -3,7 +3,7 @@
 // with the foods the catalogue advises.
 import type { CSSProperties } from 'react';
 import { Plate } from '@/components/charts/Plate';
-import { CategoryIcon } from '@/components/icons';
+import { CategoryIcon, Foods, ListChecks } from '@/components/icons';
 import { ArrowRight, Pill } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
@@ -53,7 +53,7 @@ export function PlanShape({ boot, plan, className }: { boot: Bootstrap; plan: Pe
   const conditions = plan.plan.profile.conditions.map((condition) => condition.name).join(', ');
   const portions = LISTS.map((list) => ({ value: foods[list].length, color: `var(--${list})` }));
   return (
-    <Pane id="shape-title" title={translate('dash.yourPlan')} lead={conditions || translate('plan.noConditions')} className={className}
+    <Pane icon={ListChecks} id="shape-title" title={translate('dash.yourPlan')} lead={conditions || translate('plan.noConditions')} className={className}
       aside={<a href="/plan" onClick={onLink} className="dash-more">{translate('dash.openPlan')} <ArrowRight size={16} /></a>}>
       <div className="plan-shape">
         <div className="plan-plate">
@@ -83,7 +83,7 @@ export function PlanShape({ boot, plan, className }: { boot: Bootstrap; plan: Pe
 export function GoodGroups({ boot, foods, className }: { boot: Bootstrap; foods: FoodSearch[]; className?: string }) {
   const { translate } = useI18n();
   return (
-    <Pane id="groups-title" title={translate('dash.groups')} lead={translate('dash.groupsLead')} className={className}>
+    <Pane icon={Foods} id="groups-title" title={translate('dash.groups')} lead={translate('dash.groupsLead')} className={className}>
       <GroupBars boot={boot} lists={{ recommended: foods, limit: [], avoid: [] }} />
     </Pane>
   );

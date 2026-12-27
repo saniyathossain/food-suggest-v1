@@ -44,6 +44,7 @@ function forgetAskedLang(): void {
   history.replaceState(history.state, '', address);
 }
 
+/** What is saved on this device, as this tab reads it. */
 function load(): Prefs {
   // a first visit speaks the device's language (public/theme.js set it before first paint)
   const fallback: Prefs = { lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', theme: 'light', profile: null, water: { until: 0, glasses: 0, past: {} }, fasting: NO_FASTING };
@@ -72,14 +73,29 @@ function apply(prefs: Prefs): void {
 
 export function setPrefs(patch: Partial<Prefs>): void {
   if (patch.lang) forgetAskedLang();
-  current = { ...current, ...patch };
-  apply(current);
+  take({ ...current, ...patch });
   try {
     localStorage.setItem(KEY, JSON.stringify(current));
   } catch {
     // private mode: keep in memory only
   }
+}
+
+function take(next: Prefs): void {
+  current = next;
+  apply(current);
   listeners.forEach((listener) => listener());
+}
+
+/** Another tab saved its choices: they are this tab's too, or the next one saved here would undo them. `ready` runs before the words change. */
+export function followPrefs(ready: (from: Lang, to: Lang) => Promise<unknown>): void {
+  window.addEventListener('storage', ({ key, newValue }) => {
+    if (key !== KEY || newValue === null) return;
+    const next = load();
+    const { lang } = current;
+    take({ ...next, lang });
+    if (next.lang !== lang) void ready(lang, next.lang).then(() => take({ ...current, lang: load().lang }));
+  });
 }
 
 /** The preferences now, outside React (the i18n adapter's `translate`). */

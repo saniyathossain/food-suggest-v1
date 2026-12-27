@@ -5,6 +5,7 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/person_draft.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/pick_sheet.dart';
 import 'package:pathya/kit/picks.dart';
@@ -53,6 +54,7 @@ class PersonFoodPart extends ConsumerWidget {
     );
     return Pane(
       title: translate('account.parts.food.title'),
+      glyph: Glyphs.foods,
       lead: translate('account.parts.food.hint'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

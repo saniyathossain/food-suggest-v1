@@ -1,12 +1,12 @@
 // Glyphs only lazy pages draw (see index.tsx for the split): importing them from here keeps them out of the first bundle.
 import {
-  AlertCircleIcon, BanIcon, CheckIcon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, ChefHatIcon, UserMultipleIcon, ArrowUpDownIcon, FilterHorizontalIcon, ListViewIcon, Logout01Icon, SmartphoneIcon,
+  AlertCircleIcon, BanIcon, CheckIcon, BirthdayCakeIcon, BookOpen01Icon, BulbIcon, CalendarClockIcon, ChevronRightIcon, CookingPotIcon, DropletIcon, Clock01Icon, CloudUploadIcon, CopyIcon, CornerDownLeftIcon, Database01Icon, ExternalLinkIcon, FireIcon, ChartLineData01Icon, UserGroupIcon, CrownIcon, FlashIcon, GlassWaterIcon, Globe02Icon, HardDriveIcon, HashIcon, HeartHandshakeIcon, ImageUploadIcon, LanguageSkillIcon, Leaf01Icon, MinusSignIcon, PencilIcon, PlusSignIcon, PrinterIcon, RepeatIcon, RulerIcon, SaveIcon, ServerStack01Icon, StarIcon, StethoscopeIcon, StickyNote01Icon, ThumbsUpIcon, Timer01Icon, WifiOff01Icon, Wallet02Icon, CreditCardIcon, ShieldKeyIcon, ShuffleIcon, PlayIcon, PauseIcon, ArrowUp01Icon, ArrowDown01Icon, Cancel01Icon, PictureInPictureOnIcon, YoutubeIcon, UserMultipleIcon, ArrowUpDownIcon, FilterHorizontalIcon, ListViewIcon, Logout01Icon, SmartphoneIcon, SunriseIcon, SunsetIcon, ViewIcon,
 } from '@hugeicons/core-free-icons';
 import { animated } from '@/components/icons/animated';
 import { iconly } from '@/components/icons/iconly';
 import { STROKE, icon } from '@/components/icons/make';
 
-export { ArrowLeft, ArrowRight, ListChecks, Pill } from '@/components/icons';
+export { ArrowLeft, ArrowRight, ChefHat, ListChecks, Moon, Pill, Sun } from '@/components/icons';
 
 export const Save = /* @__PURE__ */ animated(SaveIcon, 'Save', () => import('@animateicons/react/huge/save-icon').then((loaded) => loaded.SaveIcon), STROKE);
 export const Printer = /* @__PURE__ */ animated(PrinterIcon, 'Printer', () => import('@animateicons/react/huge/printer-icon').then((loaded) => loaded.PrinterIcon), STROKE);
@@ -19,8 +19,12 @@ export const Timer = /* @__PURE__ */ animated(Timer01Icon, 'Timer', () => import
 export const HeartHandshake = /* @__PURE__ */ animated(HeartHandshakeIcon, 'HeartHandshake', () => import('@animateicons/react/huge/heart-icon').then((loaded) => loaded.HeartIcon), STROKE);
 export const ImageUp = /* @__PURE__ */ animated(ImageUploadIcon, 'ImageUp', () => import('@animateicons/react/huge/image-add-0-1-icon').then((loaded) => loaded.ImageAdd01Icon), STROKE);
 export const Smartphone = /* @__PURE__ */ icon(SmartphoneIcon, 'Smartphone');
+export const Sunrise = /* @__PURE__ */ icon(SunriseIcon, 'Sunrise');
+export const Sunset = /* @__PURE__ */ icon(SunsetIcon, 'Sunset');
+export const Eye = /* @__PURE__ */ icon(ViewIcon, 'Eye');
 export const Leaf = /* @__PURE__ */ icon(Leaf01Icon, 'Leaf');
 export const Fire = /* @__PURE__ */ icon(FireIcon, 'Fire');
+export const Shuffle = /* @__PURE__ */ icon(ShuffleIcon, 'Shuffle');
 export const ChartLine = /* @__PURE__ */ icon(ChartLineData01Icon, 'ChartLine');
 export const Play = /* @__PURE__ */ icon(PlayIcon, 'Play');
 export const Pause = /* @__PURE__ */ icon(PauseIcon, 'Pause');
@@ -32,7 +36,6 @@ export const Youtube = /* @__PURE__ */ icon(YoutubeIcon, 'Youtube');
 export const ArrowUpDown = /* @__PURE__ */ icon(ArrowUpDownIcon, 'ArrowUpDown');
 export const Filter = /* @__PURE__ */ icon(FilterHorizontalIcon, 'Filter');
 export const ListRows = /* @__PURE__ */ icon(ListViewIcon, 'ListRows');
-export const ChefHat = /* @__PURE__ */ icon(ChefHatIcon, 'ChefHat');
 export const People = /* @__PURE__ */ icon(UserMultipleIcon, 'People');
 export const Wallet = /* @__PURE__ */ icon(Wallet02Icon, 'Wallet');
 export const LogOut = /* @__PURE__ */ icon(Logout01Icon, 'LogOut');

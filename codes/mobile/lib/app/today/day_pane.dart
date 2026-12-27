@@ -37,6 +37,7 @@ class DayPane extends ConsumerWidget {
     final plate = plan.plan.meals.where((meal) => meal.slug == next?.$1.slug).firstOrNull;
     return Pane(
       title: translate('dash.schedule'),
+      glyph: Glyphs.clock,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

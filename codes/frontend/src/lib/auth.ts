@@ -3,6 +3,7 @@
 // person's data never shows for another.
 import { useSyncExternalStore } from 'react';
 import { ApiError, clearCache, send } from '@/lib/api';
+import { note } from '@/lib/note';
 import type { Me } from '@/lib/types';
 
 type AuthState = { status: 'loading' | 'in' | 'out'; me: Me | null };
@@ -79,6 +80,7 @@ export async function signIn(email: string, password: string): Promise<Me> {
 
 export async function signUp(name: string, email: string, password: string, locale: string): Promise<Me> {
   const me = await send<Me>('/api/v1/auth/register', 'POST', { name, email, password, locale });
+  note({ name: 'signed_up' });
   clearCache();
   set({ status: 'in', me });
   return me;
@@ -110,7 +112,12 @@ export function feature(me: Me | null, key: Me['tier']['features'][number]['feat
  *  `/\host` and `//host` look like paths but lead to another site. */
 export function nextPath(fallback = '/plan'): string {
   const next = new URLSearchParams(location.search).get('next') ?? '';
-  if (!next.startsWith('/') || !URL.canParse(next, location.origin)) return fallback;
-  const url = new URL(next, location.origin);
-  return url.origin === location.origin ? url.pathname + url.search + url.hash : fallback;
+  if (!next.startsWith('/')) return fallback;
+  try {
+    // not URL.canParse: phones of 2023 do not have it
+    const url = new URL(next, location.origin);
+    return url.origin === location.origin ? url.pathname + url.search + url.hash : fallback;
+  } catch {
+    return fallback;
+  }
 }

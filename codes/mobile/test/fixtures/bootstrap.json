@@ -600,5 +600,9 @@
    "helps": 4
   }
  },
- "can_mail": false
+ "can_mail": false,
+ "counting": {
+  "is_on": true,
+  "passes_to": null
+ }
 }

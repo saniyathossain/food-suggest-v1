@@ -1,4 +1,6 @@
 // How a mode fits the person: a card per condition, pregnancy, age or medicine, with "suits", "take care" or "doctor first".
+import { Heading } from '@/components/kit/heading';
+import { Stethoscope } from '@/components/icons/page';
 import { SourceLink } from '@/components/mode/SourceLink';
 import { useI18n } from '@/lib/i18n';
 import type { DietMode, ModeStance, Source } from '@/lib/types';
@@ -26,7 +28,7 @@ export function FitList({ mode }: { mode: DietMode }) {
   if (mode.conditions.length + mode.cautions.length === 0) return null;
   return (
     <div className="grid gap-3">
-      <h3 className="text-headline">{translate('modes.fit')}</h3>
+      <Heading icon={Stethoscope}>{translate('modes.fit')}</Heading>
       <ul className="grid gap-3 md:grid-cols-2">
         {mode.conditions.map((entry) => (
           <Fit key={entry.condition.slug} title={entry.condition.name} stance={entry.stance} reason={entry.reason} source={entry.source} />

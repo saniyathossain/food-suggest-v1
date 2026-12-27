@@ -51,7 +51,8 @@ class _DebugToolsState extends ConsumerState<DebugTools> {
       if (!_isOpen && !_isHidden && !_isRunning)
         Positioned(
           top: MediaQuery.paddingOf(context).top + Space.xs,
-          right: Space.sm,
+          // beside the search, which stands at the very end
+          right: Space.sm + 52,
           child: _Button(
             calls: widget.calls,
             onPressed: () => setState(() {

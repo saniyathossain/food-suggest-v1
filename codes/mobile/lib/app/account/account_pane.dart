@@ -22,6 +22,7 @@ class AccountPane extends ConsumerWidget {
     if (me == null) {
       return Pane(
         title: translate('auth.account'),
+        glyph: Glyphs.person,
         lead: translate('auth.signInLead'),
         child: Align(
           alignment: AlignmentDirectional.centerStart,

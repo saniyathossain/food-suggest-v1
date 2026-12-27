@@ -1,6 +1,6 @@
 //! The medicine library over HTTP: every generic medicine with its group, how it is taken, what it conflicts with, in one language.
 //! Public, cacheable, and shaped so a mobile app can page it with the same cursor the web uses.
-use crate::app::dtos::account::{DrugConflictDto, FoodConflictDto, GenericBriefDto};
+use crate::app::dtos::account::{DrugConflictDto, FoodConflictDto, GenericBriefDto, MedicationReportDto};
 use crate::app::enums::{FoodTiming, MedicineForm};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -88,4 +88,21 @@ pub struct MedicineDetailDto {
     pub brands: Vec<BrandDto>,
     /// other medicines of the same group
     pub related: Vec<MedicineCardDto>,
+}
+
+/// `?with=` slugs of the medicines to look at together, comma separated (up to 10).
+#[derive(Debug, Default, Deserialize)]
+pub struct CheckQuery {
+    pub with: Option<String>,
+    pub lang: Option<String>,
+}
+
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct MedicineCheckDto {
+    /// those the library has, in the order asked
+    pub medicines: Vec<MedicineCardDto>,
+    /// asked for, but not in the library
+    pub unknown: Vec<String>,
+    pub report: MedicationReportDto,
 }

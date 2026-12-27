@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/account/person_page.dart';
 import 'package:pathya/app/condition/condition_page.dart';
 import 'package:pathya/app/condition/conditions_page.dart';
+import 'package:pathya/app/cook/cook_page.dart';
+import 'package:pathya/app/medicines/add_medicine_page.dart';
+import 'package:pathya/app/medicines/medicine_page.dart';
+import 'package:pathya/app/medicines/medicines_page.dart';
 import 'package:pathya/app/plan/treat_pane.dart';
 import 'package:pathya/app/read/post_page.dart';
 import 'package:pathya/app/read/posts_page.dart';
@@ -32,6 +36,12 @@ final Map<String, Widget Function()> _pages = {
   'the conditions': () => const ConditionsPage(),
   'a condition': () => ConditionPage(condition: _condition),
   'a recipe': () => const RecipePage(recipe: _dal),
+  'cook mode': () => CookPage(recipe: dtoOf('recipe', RecipeDto.read)),
+  'my medicines': () => const MedicinesPage(),
+  'the check of medicines': () => const MedicinesPage(start: MedicinePlace.check),
+  'every medicine': () => const MedicinesPage(start: MedicinePlace.all),
+  'a medicine': () => const MedicinePage(medicine: (slug: 'warfarin', name: 'Warfarin')),
+  'a medicine to write down': () => AddMedicinePage(person: 65, preset: dtoOf('medicine', MedicineDetailDto.read).generic),
   'the articles': () => const PostsPage(),
   'an article': () => PostPage(post: _post),
   'one of the family': () => PersonPage(person: _person),
@@ -81,10 +91,10 @@ void main() {
       final server = DayServer()..isUp = false;
       final app = await startDay(tester, server);
       await app.open(page);
-      expect(app.words('common.retry'), findsOneWidget);
+      expect(app.words('outage.checkNow'), findsOneWidget);
       server.isUp = true;
-      await app.press(app.words('common.retry'));
-      expect(app.words('common.retry'), findsNothing);
+      await app.press(app.words('outage.checkNow'));
+      expect(app.words('outage.checkNow'), findsNothing);
       await app.close();
     }
   });

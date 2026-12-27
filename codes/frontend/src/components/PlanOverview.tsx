@@ -1,9 +1,10 @@
 // The plan at a glance, before an account: from the same public engine as the full plan (POST /plan), for the choices just made.
 // The three lists with their first few foods, the day's meal times and two timing tips; then what the full plan adds and the way to
 // it (a free account; the choices made here are kept and become the first profile — Auth.tsx).
+import { Heading } from '@/components/kit/heading';
 import { CardsShape } from '@/components/kit/shapes';
 import { Check, Clock, Leaf, Lock } from '@/components/icons/page';
-import { Sparkles } from '@/components/icons';
+import { Sparkles, ListChecks } from '@/components/icons';
 import { FoodThumb } from '@/components/FoodRow';
 import { buttonClass } from '@/components/ui/button-styles';
 import { clock, useI18n } from '@/lib/i18n';
@@ -30,7 +31,7 @@ export function PlanOverview({ draft }: { draft: Profile }) {
   return (
     <div className="grid gap-6">
       <div className="grid gap-1">
-        <h3 className="text-title-2">{translate('overview.title')}</h3>
+        <Heading icon={ListChecks} className="text-title-2">{translate('overview.title')}</Heading>
         <p className="text-subhead text-muted-foreground">{data.profile.conditions.length > 0 ? translate('overview.lead', { list: data.profile.conditions.map((item) => item.name).join(', ') }) : translate('plan.noConditions')}</p>
       </div>
       <ul className="grid gap-3 md:grid-cols-3">

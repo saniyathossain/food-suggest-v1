@@ -19,6 +19,7 @@
   "every_seconds": 120,
   "keep": 300
  },
+ "passes_to": null,
  "notice": null,
  "security": {
   "lock_after_minutes": 5,

@@ -1,5 +1,6 @@
 // Putting Pathya on the home screen. Chrome and Edge hand over their question (`beforeinstallprompt`), asked when the reader presses the row;
 // an iPhone has no such question, so there the row says where the browser keeps it. Nothing is offered once it runs as an app.
+import { note } from '@/lib/note';
 import { useSyncExternalStore } from 'react';
 
 type Question = Event & { prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }> };
@@ -19,6 +20,7 @@ export function watchInstall(): void {
     tell();
   });
   window.addEventListener('appinstalled', () => {
+    note({ name: 'installed' });
     question = null;
     tell();
   });

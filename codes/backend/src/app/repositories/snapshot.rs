@@ -1,5 +1,5 @@
 //! The whole catalogue as one value: read once, cached, and shared by every service.
-use crate::app::models::{audience_note, condition, condition_detail, country, criteria_note, diet_mode, diet_mode_caution, diet_mode_condition, diet_mode_dish, diet_mode_slot, diet_mode_tip, diet_mode_treat, district, fast_day, fast_day_note, fast_season, food, food_allergen, food_category, food_media, food_pair, food_rule, food_subcategory, food_variant, food_variant_rule, habit, hijri_month, link, meal_slot, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, source, source_link, tier, tier_feature, time_method, timing_rule, treat_ask_first, treat_dish};
+use crate::app::models::{audience_note, condition, condition_detail, country, criteria_note, diet_mode, diet_mode_caution, diet_mode_condition, diet_mode_dish, diet_mode_slot, diet_mode_tip, diet_mode_treat, dish_food, dish_pattern, district, fast_day, fast_day_note, fast_season, food, food_allergen, food_category, food_media, food_pair, food_rule, food_subcategory, food_variant, food_variant_rule, habit, hijri_month, link, meal_slot, mood, medicine_food_interaction, medicine_generic, medicine_interaction, post, post_source, recipe, recipe_food, source, source_link, tier, tier_feature, time_method, timing_rule, treat_ask_first, treat_dish};
 use serde::{Deserialize, Serialize};
 
 /// The whole (small) catalog in one value, held in memory and shared. Services compute every response from it,
@@ -45,6 +45,13 @@ pub struct CatalogSnapshot {
     pub treat_dishes: Vec<treat_dish::Model>,
     #[serde(default)]
     pub treat_ask_first: Vec<treat_ask_first::Model>,
+    /// what a dish is put together from (services/ideas)
+    #[serde(default)]
+    pub moods: Vec<mood::Model>,
+    #[serde(default)]
+    pub dish_foods: Vec<dish_food::Model>,
+    #[serde(default)]
+    pub dish_patterns: Vec<dish_pattern::Model>,
     #[serde(default)]
     pub fast_seasons: Vec<fast_season::Model>,
     #[serde(default)]

@@ -1,4 +1,5 @@
 //! Interfaces. Drivers implement these; the container (AppState) holds `Arc<dyn Contract>`.
+use crate::app::enums::{AppEventKind, AppGrade, AppPlatform, AppScreen};
 use crate::app::exceptions::AppError;
 use async_trait::async_trait;
 use std::time::Duration;
@@ -28,6 +29,33 @@ pub trait Mailer: Send + Sync {
     async fn send(&self, to: &str, subject: &str, body: &str) -> Result<(), AppError>;
     /// Whether a mail really leaves: pages must not promise one otherwise.
     fn delivers(&self) -> bool;
+    fn driver(&self) -> &'static str;
+}
+
+/// One visit's counts on their way to another service. It holds nothing about the person: `visit` is a number made for this visit and kept nowhere.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VisitCounts {
+    pub visit: String,
+    pub platform: AppPlatform,
+    pub lines: Vec<CountedLine>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CountedLine {
+    pub name: AppEventKind,
+    pub screen: Option<AppScreen>,
+    pub grade: Option<AppGrade>,
+    pub count: i32,
+}
+
+/// Where the counts are passed on to. New service = new implementation in providers/analytics + one match arm in `make`.
+#[async_trait]
+pub trait CountSink: Send + Sync {
+    async fn send(&self, counts: &VisitCounts) -> Result<(), AppError>;
+    /// Tries the settings (the admin's test button); a short answer for a person. Never holds a secret.
+    async fn check(&self) -> Result<String, AppError>;
+    /// The name of the other service, as people read it when they are asked; None = nothing leaves and nobody is asked.
+    fn passes_to(&self) -> Option<&str>;
     fn driver(&self) -> &'static str;
 }
 

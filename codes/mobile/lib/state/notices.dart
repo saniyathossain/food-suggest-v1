@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pathya/domain/settings.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/state/connection.dart';
+import 'package:pathya/state/counts_answer.dart';
 import 'package:pathya/state/guard.dart';
 import 'package:pathya/state/phone.dart';
 import 'package:pathya/state/server.dart';
@@ -9,7 +10,7 @@ import 'package:pathya/state/session.dart';
 import 'package:pathya/state/settings.dart';
 import 'package:pathya/state/waiting.dart';
 
-enum NoticeKind { offline, ended, deleted, refused, closed, rooted, fromServer, newer }
+enum NoticeKind { offline, ended, deleted, refused, closed, rooted, fromServer, newer, counts }
 
 /// [about] is what the words are about, when they are not whole by themselves.
 typedef Notice = ({NoticeKind kind, String words, String about});
@@ -30,6 +31,8 @@ class NoticeKeeper extends Notifier<Notice?> {
     if (_isNew(NoticeKind.fromServer, settings.notice)) return _notice(NoticeKind.fromServer, settings.notice);
     final isOld = isOlder(ref.watch(buildProvider).version, settings.newestVersion);
     if (isOld && _isNew(NoticeKind.newer, settings.newestVersion)) return _notice(NoticeKind.newer, settings.newestVersion);
+    final counts = ref.watch(countsAnswerProvider);
+    if (counts.service.isNotEmpty && counts.isYes == null) return _notice(NoticeKind.counts, counts.service);
     return null;
   }
 
@@ -54,6 +57,9 @@ class NoticeKeeper extends Notifier<Notice?> {
         ref.read(deletedProvider.notifier).clear();
       case NoticeKind.refused:
         ref.read(refusedProvider.notifier).clear();
+      // no answer is a no
+      case NoticeKind.counts:
+        ref.read(countsAnswerProvider.notifier).answer(isYes: false);
       case NoticeKind.closed || NoticeKind.rooted || NoticeKind.fromServer || NoticeKind.newer:
         ref.read(phoneProvider).notes[_name(shown.kind)] = shown.words;
         ref.invalidateSelf();

@@ -4,14 +4,21 @@
 use crate::app::dtos::account::{DrugConflictDto, FoodConflictDto, GenericBriefDto, MedicationReportDto, MedicineTimingDto};
 use crate::app::enums::FoodTiming;
 use crate::app::models::medicine_generic;
+use crate::app::repositories::slug_of;
 use crate::app::services::CatalogIndex;
 use serde_json::Value;
 use std::collections::HashSet;
+
+/// The group as a word that is the same in both languages: for filters, and for the colour of a medicine's sign.
+pub fn group_slug(item: &medicine_generic::Model) -> String {
+    slug_of(item.group_name.get("en").and_then(Value::as_str).unwrap_or_default())
+}
 
 pub fn generic_brief(index: &CatalogIndex<'_>, item: &medicine_generic::Model) -> GenericBriefDto {
     GenericBriefDto {
         slug: item.slug.clone(),
         name: item.name.clone(),
+        group_slug: group_slug(item),
         group: index.text(&item.group_name),
         food_timing: item.food_timing,
         how_to_take: index.text(&item.how_to_take),
@@ -32,9 +39,12 @@ pub fn report(index: &CatalogIndex<'_>, taking: &[i32], plan_foods: &HashSet<Str
         .iter()
         .filter(|row| ids.contains(&row.first_id) && ids.contains(&row.second_id))
         .filter_map(|row| {
+            let (first, second) = (generic(index, row.first_id)?, generic(index, row.second_id)?);
             Some(DrugConflictDto {
-                first: generic(index, row.first_id)?.name.clone(),
-                second: generic(index, row.second_id)?.name.clone(),
+                first: first.name.clone(),
+                second: second.name.clone(),
+                first_slug: first.slug.clone(),
+                second_slug: second.slug.clone(),
                 severity: row.severity,
                 reason: index.text(&row.reason),
                 source: index.source(row.source_id),

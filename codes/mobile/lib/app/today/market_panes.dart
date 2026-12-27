@@ -10,6 +10,7 @@ import 'package:pathya/domain/days.dart';
 import 'package:pathya/domain/graphs.dart';
 import 'package:pathya/domain/numbers.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/charts/meter.dart';
 import 'package:pathya/kit/charts/trend.dart';
 import 'package:pathya/kit/line.dart';
@@ -39,6 +40,7 @@ class LadderPane extends ConsumerWidget {
     if (rows.isEmpty) return const SizedBox.shrink();
     return Pane(
       title: translate('dash.gi'),
+      glyph: Glyphs.rise,
       lead: translate('dash.giLead'),
       child: Column(
         children: [
@@ -92,6 +94,7 @@ class SeasonPane extends ConsumerWidget {
     final richest = counts.indexOf(counts.reduce(max));
     return Pane(
       title: translate('dash.perMonth'),
+      glyph: Glyphs.season,
       lead: richest == now ? translate('dash.richestNow') : translate('dash.richest', {'month': monthName(translate, richest + 1), 'n': counts[richest]}),
       child: Trend(
         lines: [

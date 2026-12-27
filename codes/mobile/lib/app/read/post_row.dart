@@ -5,6 +5,7 @@ import 'package:pathya/app/read/post_page.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/words.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
 import 'package:pathya/shared/digits.dart';
@@ -27,6 +28,7 @@ class PostRow extends ConsumerWidget {
     final look = Look.of(context);
     final translate = ref.watch(translateProvider);
     return Press(
+      ink: InkRoom.inset,
       onPressed: () => openPage(context, PostPage(post: post)),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.md),

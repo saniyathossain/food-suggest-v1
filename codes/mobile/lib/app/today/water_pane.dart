@@ -29,6 +29,7 @@ class WaterPane extends ConsumerWidget {
     final hasPast = glasses.water.past.entries.any((day) => day.key != glasses.day && day.value > 0);
     return Pane(
       title: translate(isNight ? 'front.waterNight' : 'front.water'),
+      glyph: Glyphs.water,
       lead: translate(isNight ? 'front.waterNightNote' : 'front.waterNote', {'n': count, 'goal': waterGoal}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

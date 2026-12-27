@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/infra/api.dart';
 import 'package:pathya/shared/reading.dart';
+import 'package:pathya/state/counter.dart';
 import 'package:pathya/state/mine.dart';
 import 'package:pathya/state/preferences.dart';
 import 'package:pathya/state/server.dart';
@@ -22,6 +23,7 @@ final savePersonProvider = Provider<Future<void> Function(ProfileInputDto person
           body: written,
           isPersonal: true,
         );
+    ref.read(counterProvider).note(AppEventKind.planMade);
     await _again(ref);
   },
 );
@@ -50,22 +52,22 @@ final moveTreatProvider = Provider<Future<void> Function(int person, String day)
 
 Future<void> _treat(Ref ref, String method, String path, Map<String, Object?> body) async {
   await ref.read(apiProvider).send(method, path, language: ref.read(languageProvider).name, read: readNothing, body: body, isPersonal: true);
-  await _planAgain(ref);
+  await planAgain(ref);
 }
 
 Future<void> _again(Ref ref) async {
-  await _quietly(() => ref.read(shelfProvider).afresh(() => ref.refresh(peopleProvider.future)));
-  await _planAgain(ref);
+  await quietly(() => ref.read(shelfProvider).afresh(() => ref.refresh(peopleProvider.future)));
+  await planAgain(ref);
 }
 
 /// The plan somebody looks at is read again before the page goes on; the others when they are opened.
-Future<void> _planAgain(Ref ref) async {
+Future<void> planAgain(Ref ref) async {
   ref.invalidate(planOfProvider);
-  await _quietly(() => ref.read(shelfProvider).afresh(() => ref.refresh(planOfProvider(ref.read(chosenPersonProvider)).future)));
+  await quietly(() => ref.read(shelfProvider).afresh(() => ref.refresh(planOfProvider(ref.read(chosenPersonProvider)).future)));
 }
 
 /// It is saved. A page that cannot be read again says so itself; told as a failure here, somebody would save a second time.
-Future<void> _quietly(Future<Object?> Function() read) async {
+Future<void> quietly(Future<Object?> Function() read) async {
   try {
     await read();
   } on ApiError {

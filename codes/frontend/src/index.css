@@ -36,8 +36,13 @@
 @import './styles/fruit.css';
 @import './styles/band.css';
 @import './styles/fasting.css';
+@import './styles/cook.css';
+@import './styles/medicine.css';
 @import './styles/menu.css';
 @import './styles/account.css';
 @import './styles/trend.css';
 @import './styles/dash.css';
 @import './styles/graphs.css';
+@import './styles/dial.css';
+@import './styles/maker.css';
+@import './styles/idea.css';

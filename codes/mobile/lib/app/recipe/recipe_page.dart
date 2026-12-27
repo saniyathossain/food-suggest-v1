@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/cook/cook_page.dart';
 import 'package:pathya/app/fineprint.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/picture.dart';
 import 'package:pathya/app/recipe/fit_pane.dart';
 import 'package:pathya/app/recipe/ingredients_pane.dart';
 import 'package:pathya/app/recipe/recipe_card.dart';
+import 'package:pathya/app/recipe/steps_pane.dart';
 import 'package:pathya/app/recipe/video_pane.dart';
 import 'package:pathya/app/said.dart';
 import 'package:pathya/app/sub_page.dart';
@@ -16,26 +18,52 @@ import 'package:pathya/kit/bones.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/points.dart';
+import 'package:pathya/kit/word_key.dart';
 import 'package:pathya/shared/digits.dart';
 import 'package:pathya/shared/tokens.dart';
+import 'package:pathya/state/cooking.dart';
 import 'package:pathya/state/library.dart';
 import 'package:pathya/state/preferences.dart';
 import 'package:pathya/state/shelf.dart';
 
 /// One dish: what goes in, how it is made, and how it suits each condition. Its name and picture stand at once.
-class RecipePage extends ConsumerWidget {
+class RecipePage extends ConsumerStatefulWidget {
   const RecipePage({required this.recipe, super.key});
 
   final RecipeBrief recipe;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RecipePage> createState() => _RecipePageState();
+}
+
+class _RecipePageState extends ConsumerState<RecipePage> {
+  /// what stood here last: it stays while the amounts are counted for another number of people
+  RecipeDto? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    // never the words of another language
+    ref.listenManual(languageProvider, (_, _) => _last = null);
+  }
+
+  /// The amounts for so many could not be fetched: back to those that stand there.
+  void _onAnswer(AsyncValue<RecipeDto>? _, AsyncValue<RecipeDto> found) {
+    final last = _last;
+    if (last != null && found.hasError && !found.isLoading) ref.read(peopleAtTableProvider(last.slug).notifier).set(last.amountsFor.toInt());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final recipe = widget.recipe;
     final translate = ref.watch(translateProvider);
     final asked = recipeProvider(recipe.slug);
+    ref.listen(asked, _onAnswer);
     final found = ref.watch(asked);
-    final known = found.shown;
+    final known = _last = found.shown ?? _last;
     final image = known?.image ?? recipe.image;
     return SubPage(
+      screen: AppScreen.recipe,
       title: known?.title ?? recipe.title,
       onRefresh: () => ref.read(shelfProvider).afresh(() => ref.refresh(asked.future)),
       slivers: [
@@ -56,9 +84,9 @@ class RecipePage extends ConsumerWidget {
             children: [
               _Facts(recipe: known),
               if (videoAddress(known.videoUrl) case final Uri video) VideoPane(address: video, channel: known.videoChannel ?? ''),
-              IngredientsPane(ingredients: known.ingredients),
-              _Steps(steps: known.steps),
-              if (known.tips.isNotEmpty) Pane(title: translate('recipes.tips'), child: Points(known.tips)),
+              IngredientsPane(recipe: known),
+              StepsPane(recipe: known),
+              if (known.tips.isNotEmpty) Pane(title: translate('recipes.tips'), glyph: Glyphs.idea, child: Points(known.tips)),
               if (known.fit.isNotEmpty) FitPane(fits: known.fit),
               const Fineprint(),
             ],
@@ -123,48 +151,7 @@ class _Facts extends ConsumerWidget {
             ],
           ),
           Text(recipe.summary, style: look.body),
-        ],
-      ),
-    );
-  }
-}
-
-class _Steps extends ConsumerWidget {
-  const _Steps({required this.steps});
-
-  final List<String> steps;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final look = Look.of(context);
-    final translate = ref.watch(translateProvider);
-    return Pane(
-      title: translate('recipes.steps'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.lg,
-        children: [
-          for (final (at, step) in steps.indexed)
-            MergeSemantics(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.md,
-                children: [
-                  Semantics(
-                    label: translate('recipes.stepOf', {'n': at + 1, 'm': steps.length}),
-                    excludeSemantics: true,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: MediaQuery.textScalerOf(context).scale(20)),
-                      child: Text(
-                        digits('${at + 1}', isBangla: look.language.isBangla),
-                        style: look.strong.copyWith(color: look.palette.primary, height: look.body.height),
-                      ),
-                    ),
-                  ),
-                  Expanded(child: Text(step, style: look.body)),
-                ],
-              ),
-            ),
+          WordKey(words: translate('recipes.cookNow'), glyph: Glyphs.pot, onPressed: () => openCook(context, recipe)),
         ],
       ),
     );

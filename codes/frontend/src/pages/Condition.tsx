@@ -2,7 +2,7 @@
 // when to eat · habits) that stay under the top bar while the page scrolls, verdict lanes as colour-coded columns (one at a time on a phone),
 // then sources.
 import { useState } from 'react';
-import { Icon, Utensils } from '@/components/icons';
+import { Foods, Icon } from '@/components/icons';
 import { Clock, HeartHandshake } from '@/components/icons/page';
 import { Crumbs } from '@/components/journey/Crumbs';
 import { PlanNext } from '@/components/journey/NextStep';
@@ -64,7 +64,7 @@ function Body({ data }: { data: ConditionDetail }) {
           onChange={setTab}
           className="seg-solid"
           options={[
-            { value: 'foods', label: <><Utensils size={18} /> {translate('condition.foods')}</> },
+            { value: 'foods', label: <><Foods size={18} /> {translate('condition.foods')}</> },
             { value: 'timing', label: <><Clock size={18} /> {translate('condition.timing')} · {num(data.timing.length)}</> },
             { value: 'habits', label: <><HeartHandshake size={18} /> {translate('condition.habits')} · {num(data.habits.length)}</> },
           ]}

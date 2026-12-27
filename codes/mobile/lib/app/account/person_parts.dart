@@ -55,6 +55,7 @@ class _Who extends ConsumerWidget {
 
     return Pane(
       title: translate('account.parts.who.title'),
+      glyph: Glyphs.person,
       lead: translate('account.parts.who.hint'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,6 +114,7 @@ class _Conditions extends ConsumerWidget {
     final chosen = draft.conditions;
     return Pane(
       title: translate('account.conditions'),
+      glyph: Glyphs.health,
       lead: translate('account.parts.conditions.hint'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -170,6 +172,7 @@ class _Allergies extends ConsumerWidget {
     final allergens = ref.watch(startProvider).value?.allergens ?? const <Allergen>[];
     return Pane(
       title: translate('account.allergies'),
+      glyph: Glyphs.allergy,
       lead: translate('account.parts.allergies.hint'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -220,6 +223,7 @@ class _Body extends ConsumerWidget {
     ];
     return Pane(
       title: translate('account.parts.body.title'),
+      glyph: Glyphs.body,
       lead: translate('account.aboutYouHint'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

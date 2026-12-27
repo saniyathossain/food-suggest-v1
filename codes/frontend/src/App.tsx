@@ -11,34 +11,17 @@ import { MenuBar } from '@/components/MenuBar';
 import { TabBar } from '@/components/TabBar';
 import { OutageScreen } from '@/components/Outage';
 import { endpoints, useResource } from '@/lib/api';
-import { loadAdminWords, useI18n } from '@/lib/i18n';
-import { readPrefs } from '@/lib/prefs';
+import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { goToPart, match, navigate, usePath } from '@/lib/router';
 import { useSettled } from '@/lib/settled';
 import { useRouteTitle } from '@/lib/title';
 import type { Bootstrap } from '@/lib/types';
+import { pages, quietly } from '@/pages/all';
 import Home from '@/pages/Home';
 
+const Counting = extra(() => import('@/components/Counting'));
 const MealLayer = extra(() => import('@/components/island/MealLayer'));
-const NotFound = lazy(() => import('@/pages/NotFound'));
-const Condition = lazy(() => import('@/pages/Condition'));
-const Plan = lazy(() => import('@/pages/Plan'));
-const Fasting = lazy(() => import('@/pages/Fasting'));
-const Foods = lazy(() => import('@/pages/Foods'));
-const Planner = lazy(() => import('@/pages/Planner'));
-const Medicines = lazy(() => import('@/pages/Medicines'));
-const Medicine = lazy(() => import('@/pages/Medicine'));
-const Admin = lazy(() => Promise.all([import('@/pages/Admin'), loadAdminWords(readPrefs().lang)]).then(([page]) => page));
-const Bmi = lazy(() => import('@/pages/Bmi'));
-const Food = lazy(() => import('@/pages/Food'));
-const Recipes = lazy(() => import('@/pages/Recipes'));
-const Auth = lazy(() => import('@/pages/Auth'));
-const Account = lazy(() => import('@/pages/Account'));
-const Pricing = lazy(() => import('@/pages/Pricing'));
-const Recipe = lazy(() => import('@/pages/Recipe'));
-const Read = lazy(() => import('@/pages/Read'));
-const Article = lazy(() => import('@/pages/Article'));
 const ConfirmHost = extra(() => import('@/components/kit/confirmhost').then((module) => ({ default: module.ConfirmHost })));
 const ToastLayer = extra(() => import('@/components/kit/toast').then((module) => ({ default: module.ToastLayer })));
 const Spotlight = lazy(() => import('@/components/Spotlight').then((module) => ({ default: module.Spotlight })));
@@ -49,22 +32,7 @@ const chunks = [
   () => import('@/pages/home/More'),
   () => import('@/components/MenuSheet'),
   () => import('@/lib/switching'),
-  () => import('@/pages/NotFound'),
-  () => import('@/pages/Condition'),
-  () => import('@/pages/Plan'),
-  () => import('@/pages/Fasting'),
-  () => import('@/pages/Medicines'),
-  () => import('@/pages/Planner'),
-  () => import('@/pages/Foods'),
-  () => import('@/pages/Food'),
-  () => import('@/pages/Bmi'),
-  () => import('@/pages/Recipes'),
-  () => import('@/pages/Auth'),
-  () => import('@/pages/Account'),
-  () => import('@/pages/Pricing'),
-  () => import('@/pages/Recipe'),
-  () => import('@/pages/Read'),
-  () => import('@/pages/Article'),
+  ...quietly,
   () => import('@/components/Spotlight'),
   () => import('@/components/ConditionsMenu'),
   loadIconNames,
@@ -92,32 +60,37 @@ function Signed({ next, children }: { next: string; children: React.ReactNode })
 
 function Screen({ boot, path }: { boot: Bootstrap; path: string }) {
   const condition = match('/condition/:slug', path);
-  if (condition?.slug) return <Condition key={condition.slug} slug={condition.slug} />;
+  if (condition?.slug) return <pages.Condition.Page key={condition.slug} slug={condition.slug} />;
   const food = match('/food/:slug', path);
-  if (food?.slug) return <Food key={food.slug} slug={food.slug} />;
+  if (food?.slug) return <pages.Food.Page key={food.slug} slug={food.slug} />;
+  const cook = match('/recipe/:slug/cook', path);
+  if (cook?.slug) return <pages.Cook.Page key={cook.slug} slug={cook.slug} />;
   const recipe = match('/recipe/:slug', path);
-  if (recipe?.slug) return <Recipe key={recipe.slug} slug={recipe.slug} />;
+  if (recipe?.slug) return <pages.Recipe.Page key={recipe.slug} slug={recipe.slug} />;
   const article = match('/read/:slug', path);
-  if (article?.slug) return <Article key={article.slug} slug={article.slug} />;
+  if (article?.slug) return <pages.Article.Page key={article.slug} slug={article.slug} />;
   const medicine = match('/medicines/:slug', path);
-  if (medicine?.slug) return <Medicine key={medicine.slug} slug={medicine.slug} />;
-  if (path === '/medicines') return <Medicines />;
-  if (path === '/recipes') return <Recipes />;
-  if (path === '/login') return <Auth mode="login" />;
-  if (path === '/register') return <Auth mode="register" />;
-  if (path === '/forgot') return <Auth mode="forgot" canMail={boot.can_mail} />;
-  if (path === '/reset') return <Auth mode="reset" />;
-  if (path === '/pricing') return <Pricing />;
-  if (path === '/account' || path === '/welcome') return <Signed next={path}><Account boot={boot} welcome={path === '/welcome'} /></Signed>;
-  if (path === '/read') return <Read />;
-  if (path === '/tools/bmi') return <Bmi />;
-  if (path === '/plan') return <Plan boot={boot} />;
-  if (path === '/fasting') return <Fasting />;
-  if (path === '/planner') return <Signed next={path}><Planner /></Signed>;
-  if (path === '/foods') return <Foods boot={boot} />;
-  if (path === '/admin' || path.startsWith('/admin/')) return <Admin />;
+  if (medicine?.slug) return <pages.Medicine.Page key={medicine.slug} slug={medicine.slug} />;
+  if (path === '/medicines') return <pages.Medicines.Page />;
+  if (path === '/recipes') return <pages.Recipes.Page />;
+  if (path === '/recipes/idea') return <pages.Idea.Page boot={boot} />;
+  if (path === '/recipes/idea/cook') return <pages.IdeaCook.Page />;
+  if (path === '/recipes/make') return <pages.RecipeMaker.Page />;
+  if (path === '/login') return <pages.Auth.Page mode="login" />;
+  if (path === '/register') return <pages.Auth.Page mode="register" />;
+  if (path === '/forgot') return <pages.Auth.Page mode="forgot" canMail={boot.can_mail} />;
+  if (path === '/reset') return <pages.Auth.Page mode="reset" />;
+  if (path === '/pricing') return <pages.Pricing.Page />;
+  if (path === '/account' || path === '/welcome') return <Signed next={path}><pages.Account.Page boot={boot} welcome={path === '/welcome'} /></Signed>;
+  if (path === '/read') return <pages.Read.Page />;
+  if (path === '/tools/bmi') return <pages.Bmi.Page />;
+  if (path === '/plan') return <pages.Plan.Page boot={boot} />;
+  if (path === '/fasting') return <pages.Fasting.Page />;
+  if (path === '/planner') return <Signed next={path}><pages.Planner.Page /></Signed>;
+  if (path === '/foods') return <pages.Foods.Page boot={boot} />;
+  if (path === '/admin' || path.startsWith('/admin/')) return <pages.Admin.Page />;
   if (path === '/') return <Home boot={boot} />;
-  return <NotFound />;
+  return <pages.NotFound.Page />;
 }
 
 function useSpotlightKeys(): [boolean, (open: boolean) => void] {
@@ -201,6 +174,11 @@ export default function App() {
             <Screen boot={boot} path={path} />
           </Suspense>
         </ErrorBoundary>
+      )}
+      {boot?.counting.is_on && settled && (
+        <Suspense fallback={null}>
+          <Counting />
+        </Suspense>
       )}
       {boot && settled && !path.startsWith('/admin') && (
         <Suspense fallback={null}>

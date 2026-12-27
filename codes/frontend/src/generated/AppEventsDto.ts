@@ -2,4 +2,12 @@
 import type { AppEventDto } from "./AppEventDto";
 import type { AppPlatform } from "./AppPlatform";
 
-export type AppEventsDto = { platform: AppPlatform, version: string, events: Array<AppEventDto>, };
+export type AppEventsDto = { platform: AppPlatform, 
+/**
+ * of the app; empty on the website
+ */
+version: string, events: Array<AppEventDto>, 
+/**
+ * a number made for this visit and kept nowhere, sent only by somebody who agreed that the counts are passed on
+ */
+visit?: string, };

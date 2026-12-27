@@ -6,6 +6,7 @@ import 'package:pathya/app/plan/treat_plate.dart';
 import 'package:pathya/app/plan/treat_start.dart';
 import 'package:pathya/domain/treat.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/shared/tokens.dart';
@@ -55,6 +56,7 @@ class _TreatPaneState extends ConsumerState<TreatPane> {
     final treat = widget.treat;
     return Pane(
       title: translate('treat.title'),
+      glyph: Glyphs.treat,
       lead: translate('treat.lead'),
       child: IgnorePointer(
         ignoring: _isBusy,

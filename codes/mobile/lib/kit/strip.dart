@@ -18,7 +18,7 @@ class Strip extends StatelessWidget {
   );
 }
 
-/// One of them: filled while the list is narrowed to it.
+/// One of them: on a wash of the accent while the list is narrowed to it.
 class StripPick extends StatelessWidget {
   const StripPick({required this.words, required this.isOn, required this.onPressed, this.glyph, this.label, super.key});
 
@@ -32,7 +32,6 @@ class StripPick extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = Look.of(context);
     final palette = look.palette;
-    final ink = isOn ? palette.mainKeyInk : palette.foreground;
     return Press(
       onPressed: onPressed,
       isSelected: isOn,
@@ -41,14 +40,17 @@ class StripPick extends StatelessWidget {
         child: AnimatedContainer(
           duration: paceOf(context, Pace.quick),
           padding: EdgeInsets.fromLTRB(glyph == null ? 14 : 11, 7, 14, 7),
-          decoration: BoxDecoration(color: isOn ? palette.mainKey : palette.secondary, borderRadius: BorderRadius.circular(Corner.full)),
+          decoration: BoxDecoration(color: isOn ? palette.primarySoft : palette.secondary, borderRadius: BorderRadius.circular(Corner.full)),
           child: ExcludeSemantics(
             excluding: label != null,
             child: Row(
               spacing: 7,
               children: [
-                if (glyph != null) Glyph(glyph!, size: 18, color: ink, growsWithText: true),
-                Text(words, style: look.small.copyWith(color: ink)),
+                if (glyph != null) Glyph(glyph!, size: 18, color: isOn ? palette.primary : palette.mutedForeground, growsWithText: true),
+                Text(
+                  words,
+                  style: look.small.copyWith(color: palette.foreground, fontWeight: isOn ? look.strong.fontWeight : null),
+                ),
               ],
             ),
           ),

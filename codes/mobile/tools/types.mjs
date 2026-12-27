@@ -7,6 +7,7 @@ const RESERVED = new Set(['abstract', 'as', 'assert', 'async', 'await', 'break',
   'unknown', 'values', 'var', 'void', 'while', 'with', 'yield']);
 const FIELD_RESERVED = new Set([...RESERVED].filter((word) => !['index', 'name', 'unknown', 'values'].includes(word)));
 
+const ENUM_RESERVED = new Set([...RESERVED, 'read', 'wire']);
 const camel = (wire) => {
   const word = wire.replace(/[^A-Za-z0-9]+(.)?/g, (_, next) => (next ?? '').toUpperCase());
   return /^\d/.test(word) ? `n${word}` : word.charAt(0).toLowerCase() + word.slice(1);
@@ -143,7 +144,8 @@ const doc = (text, indent = '') => (text ? `${text.match(/.{1,130}(?:\s|$)/g).ma
 function enumOf({ name, note, type }) {
   const used = new Set();
   const rows = type.values.map((wire) => {
-    const word = safe(camel(wire), RESERVED);
+    // an enum has a `read` of its own
+    const word = safe(camel(wire), ENUM_RESERVED);
     if (used.has(word)) throw new Error(`${name}: two values are both called ${word}`);
     used.add(word);
     return `  ${word}(${quoted(wire)})`;

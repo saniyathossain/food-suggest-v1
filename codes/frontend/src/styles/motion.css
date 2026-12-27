@@ -115,14 +115,6 @@
     box-shadow: 0 0 0 7px transparent;
   }
 }
-@keyframes ring-drain {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: var(--ring-len);
-  }
-}
 @keyframes swap-in {
   from {
     opacity: 0;
@@ -337,10 +329,6 @@ details[open]::details-content {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring-drain {
-    animation: none;
-    opacity: 0;
-  }
   .odo-in,
   .odo-out {
     animation: none !important;

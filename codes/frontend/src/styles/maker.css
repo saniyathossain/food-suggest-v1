@@ -1,0 +1,139 @@
+/* Make a recipe (pages/RecipeMaker.tsx): the pot with its ingredients, and beside it what they come to. On a phone the sum stands first and
+   stays in sight under the top bar while the list is long. */
+.maker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.maker-pot {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+}
+.maker-side {
+  display: contents;
+}
+.maker-sum {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  order: -1;
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+}
+.maker-plate {
+  width: 8.5rem;
+  height: 8.5rem;
+}
+.maker-plate .plate-middle b {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.maker-plate .plate-middle small,
+.maker-kcal small {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+.maker-whole {
+  grid-column: 1 / -1;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+@media (min-width: 1024px) {
+  .maker {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .maker-pot {
+    padding: 1.75rem;
+  }
+  .maker-side {
+    display: grid;
+    gap: 1.25rem;
+  }
+}
+
+/* one ingredient: its name over its weight */
+.maker-part {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem 0.875rem;
+  padding-block: 1rem;
+}
+.maker-part + .maker-part {
+  border-top: 1px solid var(--border);
+}
+.maker-weight {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.5rem;
+}
+.maker-kcal {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+}
+.maker-kcal .dot {
+  align-self: center;
+}
+@media (min-width: 640px) {
+  .maker-weight {
+    grid-column: 2 / -1;
+  }
+}
+.maker-form {
+  max-width: min(100%, 20rem);
+  margin-top: 0.125rem;
+}
+
+/* the kept dishes, moved sideways */
+.maker-shelf {
+  display: flex;
+  gap: 0.625rem;
+  /* room for the drop under the open one */
+  margin: -0.25rem -1rem -1.25rem;
+  padding: 0.25rem 1rem 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.maker-dish {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.125rem;
+  min-width: 8.5rem;
+  max-width: 14rem;
+  min-height: 4.25rem;
+  border-radius: var(--radius-lg);
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  text-align: start;
+  cursor: pointer;
+}
+.maker-dish strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.maker-dish small {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* the way here from the recipes */
+.maker-way {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  border-radius: var(--radius-xl);
+  padding: 0.875rem 1.125rem 0.875rem 0.875rem;
+}

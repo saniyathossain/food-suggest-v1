@@ -5,6 +5,7 @@ import { Icon, KeyRound } from '@/components/icons';
 import { LogOut } from '@/components/icons/page';
 import type { NavLink } from '@/components/MenuBar';
 import { Sparkles, UserRound } from '@/components/icons';
+import { CountsRow } from '@/components/CountsRow';
 import { InstallRow } from '@/components/InstallRow';
 import { Preferences } from '@/components/Preferences';
 import { isStaff, useAuth } from '@/lib/auth';
@@ -73,6 +74,7 @@ export function MenuSheet({ boot, links, onClose }: { boot: Bootstrap | undefine
         ))}
       </div>
       <InstallRow onDone={onClose} className={`${foot} mt-3`} />
+      <CountsRow className={`${foot} h-auto min-h-11 py-2`} />
       {auth.me && (
         <div className="mt-4 flex flex-wrap justify-between gap-2 border-t px-1 pt-3">
           <button type="button" onClick={() => { onClose(); void leave(words.auth); }} className={foot}>

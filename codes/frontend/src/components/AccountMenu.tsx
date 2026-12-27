@@ -1,9 +1,10 @@
 // The menu under the round picture in the top bar, on every width: who is signed in, the way to each part of the account, and Sign out.
 // Radix dropdown like ConditionsMenu, in its own chunk; until it arrives AccountLink stands in its place and opens the account page.
-import { CreditCard, ChartLine, LogOut, Pill } from '@/components/icons/page';
+import { CreditCard, ChartLine, Hash, LogOut, Pill } from '@/components/icons/page';
 import { KeyRound, UserRound, type AppIcon } from '@/components/icons';
 import { Avatar, avatarKey } from '@/components/AccountLink';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { answerCounts, useCountsAnswer } from '@/lib/countsanswer';
 import { isStaff } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { navigate, usePath } from '@/lib/router';
@@ -15,9 +16,10 @@ const row = 'min-h-11 gap-3 px-3 font-medium [&_svg]:size-[18px] [&_svg]:text-mu
 export default function AccountMenu({ me }: { me: Me }) {
   const { translate, words } = useI18n();
   const path = usePath();
+  const asked = useCountsAnswer();
   const places: { href: string; label: string; Glyph: AppIcon }[] = [
     { href: '/account', label: translate('auth.menu.details'), Glyph: UserRound },
-    { href: '/account?tab=medicines', label: translate('auth.menu.medicines'), Glyph: Pill },
+    { href: '/medicines?part=mine', label: translate('auth.menu.medicines'), Glyph: Pill },
     { href: '/account?tab=history', label: translate('auth.menu.history'), Glyph: ChartLine },
     { href: '/account?tab=billing', label: translate('auth.menu.billing'), Glyph: CreditCard },
     ...(isStaff(me) ? [{ href: '/admin', label: translate('nav.admin'), Glyph: KeyRound }] : []),
@@ -41,6 +43,11 @@ export default function AccountMenu({ me }: { me: Me }) {
             <Glyph size={18} /> {label}
           </DropdownMenuItem>
         ))}
+        {asked && (
+          <DropdownMenuItem className={row} onSelect={() => answerCounts(asked.answer === 'yes' ? 'no' : 'yes')}>
+            <Hash size={18} /> {translate(asked.answer === 'yes' ? 'counts.isOn' : 'counts.isOff', { service: asked.service })}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator className="mx-3" />
         <DropdownMenuItem className={row} onSelect={() => void leave(words.auth)}>
           <LogOut size={18} /> {translate('auth.signOut')}

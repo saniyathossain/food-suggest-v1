@@ -1,11 +1,10 @@
 // A person's own readings over time, the ones taken last first: blood pressure as its two numbers, weight, sugar. The app draws them and says
 // how much they changed; it does not judge them here.
 import { ReadingsShape } from '@/components/kit/shapes';
-import { useEffect, useState } from 'react';
 import { Trend, type TrendLine } from '@/components/charts/Trend';
-import { ArrowRight, Plus } from '@/components/icons/page';
+import { ArrowRight, Plus, Activity } from '@/components/icons/page';
 import { buttonClass } from '@/components/ui/button-styles';
-import { send } from '@/lib/api';
+import { useResource } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { onLink } from '@/lib/router';
 import type { Lab, LabKind, Person } from '@/lib/types';
@@ -58,21 +57,13 @@ function Reading({ measure }: { measure: Measure }) {
 
 export function Readings({ profile, className }: { profile: number; className?: string }) {
   const { translate, lang } = useI18n();
-  const [labs, setLabs] = useState<Lab[] | undefined>(undefined);
-  useEffect(() => {
-    let live = true;
-    // afresh each time: a reading may just have been added on the account page
-    send<Person[]>(`/api/v1/me/profiles?lang=${lang}`, 'GET')
-      .then((people) => live && setLabs(people.find((person) => person.id === profile)?.labs ?? []))
-      .catch(() => live && setLabs([]));
-    return () => {
-      live = false;
-    };
-  }, [profile, lang]);
+  const { data: people, error } = useResource<Person[]>(`/api/v1/me/profiles?lang=${lang}`);
+  const labs = people && (people.find((person) => person.id === profile)?.labs ?? []);
   const measures = measuresOf(labs ?? []);
   return (
-    <Pane id="readings-title" title={translate('dash.readings')} className={className} aside={<a href={HISTORY} onClick={onLink} className="dash-more">{translate('dash.all')} <ArrowRight size={16} /></a>}>
-      {labs === undefined && <ReadingsShape />}
+    <Pane icon={Activity} id="readings-title" title={translate('dash.readings')} className={className} aside={<a href={HISTORY} onClick={onLink} className="dash-more">{translate('dash.all')} <ArrowRight size={16} /></a>}>
+      {!labs && !error && <ReadingsShape />}
+      {!labs && error && <p className="dash-nothing">{translate('dash.failed')}</p>}
       {labs !== undefined && measures.length === 0 && (
         <div className="dash-nothing">
           <p>{translate('dash.noReadings')}</p>

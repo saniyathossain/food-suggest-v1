@@ -4,16 +4,18 @@ import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const ICONS = { home: 'Home01Icon', search: 'Search01Icon', recipes: 'ChefHatIcon', more: 'LayoutGridIcon', sun: 'Sun01Icon', moon: 'Moon02Icon', screen: 'SmartphoneIcon',
-  back: 'ArrowLeft01Icon', next: 'ArrowRight01Icon', close: 'Cancel01Icon', remove: 'Delete02Icon', flash: 'FlashIcon', language: 'LanguageSkillIcon', season: 'Leaf01Icon',
+  back: 'ArrowLeft01Icon', arrowLeft: 'ArrowLeft02Icon', next: 'ArrowRight01Icon', close: 'Cancel01Icon', remove: 'Delete02Icon', flash: 'FlashIcon', language: 'LanguageSkillIcon', season: 'Leaf01Icon',
   clock: 'Clock01Icon', people: 'UserMultipleIcon', energy: 'FireIcon', video: 'PlayCircleIcon', lost: 'WifiDisconnected01Icon', nothing: 'SearchRemoveIcon', retry: 'Refresh01Icon',
   calls: 'CloudDownloadIcon', speed: 'DashboardSpeed01Icon', logs: 'Menu01Icon', phone: 'SmartPhone01Icon', copy: 'Copy01Icon', server: 'ServerStack01Icon', hide: 'ViewOffIcon', check: 'CheckmarkCircle02Icon',
-  warning: 'Alert02Icon', health: 'HeartPulseIcon', play: 'PlayIcon',
+  warning: 'Alert02Icon', health: 'HeartPulseIcon', play: 'PlayIcon', pause: 'PauseIcon', sunrise: 'SunriseIcon', sunset: 'SunsetIcon',
   plan: 'Calendar03Icon', person: 'UserIcon', leave: 'Logout01Icon', show: 'ViewIcon', doctor: 'StethoscopeIcon', pill: 'PillIcon', treat: 'BirthdayCakeIcon', down: 'ArrowDown01Icon',
-  tick: 'Tick02Icon', source: 'BookOpen01Icon', news: 'InformationCircleIcon', swap: 'ArrowDataTransferHorizontalIcon',
+  tick: 'Tick02Icon', source: 'BookOpen01Icon', news: 'InformationCircleIcon', swap: 'ArrowDataTransferHorizontalIcon', shuffle: 'ShuffleIcon',
   water: 'GlassWaterIcon', bell: 'Notification03Icon', add: 'PlusSignIcon', place: 'Location01Icon', meals: 'Dish01Icon',
-  lock: 'SquareLock01Icon' };
+  lock: 'SquareLock01Icon', info: 'InformationCircleIcon', foods: 'OrganicFoodIcon', cutlery: 'SpoonAndForkIcon', pot: 'CookingPotIcon', idea: 'BulbIcon', list: 'CheckListIcon', calculator: 'Calculator01Icon',
+  rise: 'ChartIncreaseIcon', pie: 'PieChartIcon', timer: 'Timer01Icon', minus: 'MinusSignIcon', footsteps: 'FootprintsIcon', body: 'BodyWeightIcon', allergy: 'EggOffIcon', devices: 'LaptopPhoneSyncIcon',
+  note: 'Note01Icon', good: 'ThumbsUpIcon', drop: 'DropletIcon', serverOff: 'ServerOffIcon', cloudOff: 'CloudOffIcon', edit: 'PencilEdit01Icon', spoon: 'SpoonIcon', family: 'UserGroupIcon' };
 /** a map of names.tsx, its name in Dart, and what an unknown name gets */
-const LISTS = [['REGISTRY', 'conditionGlyphs', 'CircleIcon'], ['CATEGORIES', 'groupGlyphs', 'CarrotIcon'], ['VERDICTS', 'verdictGlyphs', 'CircleIcon'], ['MEALS', 'mealGlyphs', 'RestaurantIcon']];
+const LISTS = [['REGISTRY', 'conditionGlyphs', 'CircleIcon'], ['CATEGORIES', 'groupGlyphs', 'CarrotIcon'], ['VERDICTS', 'verdictGlyphs', 'CircleIcon'], ['MEALS', 'mealGlyphs', 'SpoonAndForkIcon'], ['KINDS', 'kindGlyphs', 'SpoonAndForkIcon']];
 
 const attribute = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 const drawn = (shapes) => shapes.map(([tag, { key, ...attrs }]) => `<${tag} ${Object.entries(attrs).map(([name, value]) => `${attribute(name)}="${String(value).replace('currentColor', '#000')}"`).join(' ')}/>`).join('');

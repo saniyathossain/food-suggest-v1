@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/counts_question.dart';
+import 'package:pathya/app/outage_view.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/look.dart';
@@ -26,10 +30,16 @@ class Notices extends ConsumerWidget {
       (kind: NoticeKind.closed, words: _, about: _) => (Glyphs.warning, translate('app.rooted.closed')),
       (kind: NoticeKind.rooted, words: _, about: _) => (Glyphs.warning, translate('app.rooted.warn')),
       (kind: NoticeKind.fromServer, :final words, about: _) => (Glyphs.news, words),
+      (kind: NoticeKind.counts, :final words, about: _) => (Glyphs.rise, translate('counts.short', {'service': words})),
       (kind: NoticeKind.newer, :final words, about: _) => (
         Glyphs.news,
         translate('app.newer', {'version': digits(words, isBangla: ref.watch(languageProvider).isBangla)}),
       ),
+    };
+    final onPressed = switch (notice?.kind) {
+      NoticeKind.offline => () => openOutage(context, away: translate('kit.dialog.close')),
+      NoticeKind.counts => () => unawaited(askAboutCounts(context, ref)),
+      _ => null,
     };
     return AnimatedSwitcher(
       duration: paceOf(context, Pace.base),
@@ -47,25 +57,15 @@ class Notices extends ConsumerWidget {
               glyph: glyph,
               words: words,
               close: notice.kind == NoticeKind.offline ? '' : translate('kit.dialog.close'),
+              onPressed: onPressed,
               onClosed: ref.read(noticeProvider.notifier).putAway,
             ),
     );
   }
 }
 
-/// As much room at the end of a page as the notice takes that floats over it, so that it never lies on the last key.
-class NoticeRoom extends StatelessWidget {
-  const NoticeRoom({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(horizontal: Space.lg),
-    child: Visibility(visible: false, maintainState: true, maintainAnimation: true, maintainSize: true, child: Notices()),
-  );
-}
-
 class _Line extends StatelessWidget {
-  const _Line({required this.glyph, required this.words, required this.close, required this.onClosed, super.key});
+  const _Line({required this.glyph, required this.words, required this.close, required this.onClosed, this.onPressed, super.key});
 
   final String glyph;
   final String words;
@@ -74,11 +74,14 @@ class _Line extends StatelessWidget {
   final String close;
   final VoidCallback onClosed;
 
+  /// opens what stands behind the line
+  final VoidCallback? onPressed;
+
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
     final palette = look.palette;
-    return Semantics(
+    final line = Semantics(
       liveRegion: true,
       container: true,
       child: DecoratedBox(
@@ -105,10 +108,15 @@ class _Line extends StatelessWidget {
                   onPressed: onClosed,
                   child: Center(widthFactor: 1, heightFactor: 1, child: Glyph(Glyphs.close, size: 16, color: palette.mutedForeground)),
                 ),
+              if (onPressed != null) Glyph(Glyphs.next, size: 16, color: palette.faintForeground),
             ],
           ),
         ),
       ),
     );
+    return switch (onPressed) {
+      null => line,
+      final onPressed => Press(onPressed: onPressed, child: line),
+    };
   }
 }

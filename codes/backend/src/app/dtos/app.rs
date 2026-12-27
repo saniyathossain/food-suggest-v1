@@ -1,6 +1,6 @@
 //! What the phone app sends and reads: its session, the settings it starts with, and its counts.
 use crate::app::dtos::account::MeDto;
-use crate::app::enums::{AppEventKind, AppPlatform, AppScreen, ClientKind, RootedPolicy};
+use crate::app::enums::{AppEventKind, AppGrade, AppPlatform, AppScreen, ClientKind, RootedPolicy};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -74,7 +74,7 @@ impl Default for AppFeaturesDto {
     }
 }
 
-/// How the app counts what it does.
+/// How website and app count what they do.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(default)]
@@ -91,7 +91,7 @@ pub struct AppCountingDto {
 
 impl Default for AppCountingDto {
     fn default() -> Self {
-        Self { is_on: false, screens: false, batch: 20, every_seconds: 120, keep: 300 }
+        Self { is_on: true, screens: true, batch: 20, every_seconds: 120, keep: 300 }
     }
 }
 
@@ -153,6 +153,8 @@ pub struct AppConfigDto {
     pub request_timeout_ms: i32,
     pub features: AppFeaturesDto,
     pub counting: AppCountingDto,
+    /// the other service the counts can be passed on to, by name: ask the person once, and send `visit` only after a yes
+    pub passes_to: Option<String>,
     pub notice: Option<String>,
     pub security: AppSecurityDto,
 }
@@ -163,10 +165,14 @@ pub struct AppConfigDto {
 #[ts(export)]
 pub struct AppEventDto {
     pub name: AppEventKind,
-    /// only with `screen`
+    /// only with `screen` and the three speeds
     #[serde(default)]
     #[ts(optional)]
     pub screen: Option<AppScreen>,
+    /// only with the three speeds
+    #[serde(default)]
+    #[ts(optional)]
+    pub grade: Option<AppGrade>,
     pub count: i32,
 }
 
@@ -174,8 +180,14 @@ pub struct AppEventDto {
 #[ts(export)]
 pub struct AppEventsDto {
     pub platform: AppPlatform,
+    /// of the app; empty on the website
+    #[serde(default)]
     pub version: String,
     pub events: Vec<AppEventDto>,
+    /// a number made for this visit and kept nowhere, sent only by somebody who agreed that the counts are passed on
+    #[serde(default)]
+    #[ts(optional)]
+    pub visit: Option<String>,
 }
 
 #[derive(Debug, Serialize, TS)]
@@ -183,13 +195,50 @@ pub struct AppEventsDto {
 pub struct AppCountDto {
     pub name: String,
     pub screen: String,
+    pub grade: String,
+    pub platform: String,
     pub hits: i64,
 }
 
-/// The admin's page: the settings and what the app counted in the last 30 days.
+/// The counts of one day, all kinds of pages together.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct AppDayDto {
+    pub day: String,
+    pub web: i64,
+    pub ios: i64,
+    pub android: i64,
+}
+
+/// Where the counts are passed on to, if anywhere.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct PassingOnDto {
+    /// ANALYTICS_DRIVER
+    pub driver: String,
+    pub is_on: bool,
+    /// since the last start of the server
+    pub sent: u64,
+    pub failed: u64,
+    /// not sent because too many were waiting, or the other side did not answer
+    pub dropped: u64,
+}
+
+/// What the other side said to a test.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct PassingOnTestDto {
+    pub is_good: bool,
+    pub answer: String,
+}
+
+/// The admin's page: the settings and what website and app counted in the last 30 days.
 #[derive(Debug, Serialize, TS)]
 #[ts(export)]
 pub struct AppAdminDto {
     pub settings: AppSettingsDto,
     pub counts: Vec<AppCountDto>,
+    /// pages opened, day by day
+    pub days: Vec<AppDayDto>,
+    pub passing_on: PassingOnDto,
 }

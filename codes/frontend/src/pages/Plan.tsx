@@ -2,7 +2,7 @@
 // Shows who it is for, the way of eating with its timeline, the day's meals with other plates, the food rules (avoid · go
 // easy · eat more), medicine checks, when to eat, habits, notes and sources. What the tier held back is said plainly, with
 // the way to upgrade. Signed out: an invitation to sign in. No profile yet: the welcome steps.
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { UpgradeCard } from '@/components/account/Upgrade';
 import { CalendarClock, Clock, HeartHandshake, ListChecks, Pencil, Pill, Printer, Repeat, StickyNote } from '@/components/icons/page';
 import { KeyRound, UserRound } from '@/components/icons';
@@ -24,7 +24,8 @@ import { PlanFoods, PlanMeals, ProfileBar } from '@/components/PlanParts';
 import { Fineprint } from '@/components/Sources';
 import { HabitGrid, TimingList } from '@/components/Timing';
 import { Button } from '@/components/ui/button';
-import { ApiError, clearCache, send } from '@/lib/api';
+import { buttonClass } from '@/components/ui/button-styles';
+import { refresh, send, useResource } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { type PlaceRules, useFasting } from '@/lib/fasting';
 import { markPlanSeen } from '@/lib/firstrun';
@@ -33,6 +34,7 @@ import { whyMissing, whyRefused } from '@/lib/refusal';
 import { readPrefs, setPrefs } from '@/lib/prefs';
 import { personInput } from '@/lib/person';
 import { navigate, onLink } from '@/lib/router';
+import { cn } from '@/lib/utils';
 import type { Bootstrap, Person, PersonInput, PersonalPlan, Plan as PlanData } from '@/lib/types';
 
 function SignInFirst() {
@@ -128,6 +130,7 @@ function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: B
         <section>
           <SectionTitle icon={Pill} id="plan-checks" title={translate('meds.checks')} accent="river" />
           <Medication report={plan.medication} />
+          <a href="/medicines?part=mine" onClick={onLink} className={cn(buttonClass('outline'), 'mt-5')}>{translate('library.open')}</a>
         </section>
       )}
       <section>
@@ -172,36 +175,29 @@ function Body({ boot, data, plan, fullName, ask, saving, onReload, onChange }: B
 export default function Plan({ boot }: { boot: Bootstrap }) {
   const { translate, lang } = useI18n();
   const auth = useAuth();
-  const [people, setPeople] = useState<Person[] | null>(null);
+  const profilesUrl = `/api/v1/me/profiles?lang=${lang}`;
+  const { data: people, error: noPeople } = useResource<Person[]>(auth.status === 'in' ? profilesUrl : null);
   const [chosen, setChosen] = useState<number | null>(null);
-  const [plan, setPlan] = useState<PersonalPlan | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
+  // the first person's plan is the one Today shows, so it is often here already; another person's never stands under the wrong name
+  const picked = people?.find((row) => row.id === chosen);
+  const planUrl = `/api/v1/me/plan?${picked ? `profile=${picked.id}&` : ''}lang=${lang}`;
+  const { data: plan, error: noPlan } = useResource<PersonalPlan>(auth.status === 'in' ? planUrl : null);
   const [saving, setSaving] = useState(false);
-  const load = useCallback(async () => {
-    setError(null);
-    try {
-      const rows = await send<Person[]>(`/api/v1/me/profiles?lang=${lang}`, 'GET');
-      setPeople(rows);
-      const id = chosen ?? rows[0]?.id ?? null;
-      if (id === null) return;
-      setPlan(await send<PersonalPlan>(`/api/v1/me/plan?profile=${id}&lang=${lang}`, 'GET'));
-    } catch (failure) {
-      setError(failure instanceof ApiError ? failure : new ApiError(0, String(failure)));
-    }
-  }, [chosen, lang]);
-  useEffect(() => {
-    if (auth.status === 'in') void load();
-  }, [auth.status, load]);
+  const load = async () => {
+    await Promise.all([refresh(profilesUrl), refresh(planUrl)]);
+  };
   useEffect(() => {
     if (plan) markPlanSeen();
   }, [plan]);
-  const empty = people !== null && people.length === 0;
+  const empty = people?.length === 0;
   useEffect(() => {
     if (empty) navigate('/welcome');
   }, [empty]);
   if (auth.status === 'loading' || empty) return <RouteBones path="/plan" />;
   if (auth.status === 'out') return <SignInFirst />;
-  const person = people?.find((row) => row.id === (chosen ?? plan?.profile_id)) ?? people?.[0];
+  const person = picked ?? people?.find((row) => row.id === plan?.profile_id) ?? people?.[0];
+  // an account with nobody in it has no plan either; that is not an error
+  const error = noPeople ?? (people ? noPlan : undefined);
   const change = async (patch: Partial<PersonInput>) => {
     if (!person) return;
     setSaving(true);
@@ -210,8 +206,6 @@ export default function Plan({ boot }: { boot: Bootstrap }) {
       // the meal island reads the way of eating from this device's own profile
       const { profile } = readPrefs();
       if (patch.mode && profile) setPrefs({ profile: { ...profile, mode: patch.mode } });
-      // Today keeps its own copy of the plan
-      clearCache();
       await load();
     } catch (failure) {
       toast(whyRefused(failure, translate), 'bad');

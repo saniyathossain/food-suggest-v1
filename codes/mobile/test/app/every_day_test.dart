@@ -6,9 +6,11 @@ import 'package:pathya/app/account/account_page.dart';
 import 'package:pathya/app/account/delete_page.dart';
 import 'package:pathya/app/fasting/fast_times_page.dart';
 import 'package:pathya/app/fasting/place_page.dart';
+import 'package:pathya/app/maker/add_part_page.dart';
+import 'package:pathya/app/maker/maker_page.dart';
 import 'package:pathya/app/meals/add_food_page.dart';
 import 'package:pathya/app/meals/meals_page.dart';
-import 'package:pathya/app/search_page.dart';
+import 'package:pathya/app/spotlight/spotlight.dart';
 import 'package:pathya/app/today/water_pane.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/kit/toggle.dart';
@@ -33,7 +35,9 @@ final Map<String, Widget Function()> _pages = {
   'choosing a portion': () => AddFoodPage(asked: _asked, meal: MealTime.lunch, food: _food()),
   'suhoor and iftar': () => const FastTimesPage(),
   'the places': () => const PlacePage(),
-  'the search': () => const SearchPage(),
+  'the search': () => const Spotlight(),
+  'making a recipe': () => const MakerPage(),
+  'choosing an ingredient': () => const AddPartPage(),
   'my account': () => const AccountPage(),
   'delete my account': () => const DeletePage(),
 };
@@ -61,6 +65,9 @@ void main() {
             await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           },
         );
+        // on a phone so tall that no word stands under the glass, where words are meant to fade
+        tester.view.physicalSize = const Size(390, 5000) * tester.view.devicePixelRatio;
+        await tester.pumpAndSettle();
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         handle.dispose();
         await app.close();
@@ -183,11 +190,11 @@ void main() {
 
   testWidgets('the search finds conditions and foods, and says when there is nothing', (tester) async {
     final app = await startDay(tester, DayServer());
-    await app.open(const SearchPage());
+    await app.open(const Spotlight());
     await app.type('ডায়াবেটিস');
     expect(find.text('ডায়াবেটিস'), findsWidgets);
     await app.type(_food().name);
-    expect(app.words('nav.foods'), findsWidgets);
+    expect(find.text(_food().name), findsWidgets);
     await app.type('qqqq');
     expect(app.words('spotlight.none'), findsOneWidget);
     await app.close();

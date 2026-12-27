@@ -16,6 +16,7 @@ import 'store_test.dart' show callOf;
 
 void main() {
   testWidgets('opens over the app, finds a call, shows it, and hides its button', (tester) async {
+    calm(tester);
     final calls = CallStore()
       ..add(callOf({'condition': 'diabetes'}))
       ..add(callOf(const {}, status: 500));

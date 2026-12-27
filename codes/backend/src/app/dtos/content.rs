@@ -44,18 +44,40 @@ pub struct IngredientDto {
     pub food_name: Option<String>,
 }
 
+/// A time one step of the method names. Several can belong to one step.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct StepTimerDto {
+    /// which of `steps`, counted from 0
+    pub step: i16,
+    pub seconds: i32,
+    /// "30 to 40 minutes": look at `seconds`, done by this
+    pub most_seconds: Option<i32>,
+}
+
 #[derive(Debug, Serialize, TS)]
 #[ts(export)]
 pub struct RecipeDto {
     #[serde(flatten)]
     #[ts(flatten)]
     pub card: RecipeCardDto,
+    /// how many people `ingredients` is for: `?servings=`, else the recipe's own number
+    pub amounts_for: i16,
     pub ingredients: Vec<IngredientDto>,
     pub steps: Vec<String>,
+    /// the times the steps name, in their order; not longer for more people
+    pub timers: Vec<StepTimerDto>,
     pub tips: Vec<String>,
     pub video_url: Option<String>,
     /// who made the video (credit)
     pub video_channel: Option<String>,
+}
+
+/// One recipe, its amounts for `servings` people (1 to 20).
+#[derive(Debug, Deserialize, Default)]
+pub struct CookQuery {
+    pub lang: Option<String>,
+    pub servings: Option<i16>,
 }
 
 #[derive(Debug, Deserialize, Default)]

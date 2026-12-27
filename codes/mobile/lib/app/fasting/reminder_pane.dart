@@ -46,6 +46,7 @@ class _ReminderPaneState extends ConsumerState<ReminderPane> {
     String minutes(int count) => '${digits('$count', isBangla: look.language.isBangla)} ${translate('common.min')}';
     return Pane(
       title: translate('app.remind.title'),
+      glyph: Glyphs.bell,
       lead: translate('app.remind.lead'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

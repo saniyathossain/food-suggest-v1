@@ -148,5 +148,5 @@ export function DayTile({ food }: { food: FoodSearch | undefined }) {
   const { translate, num } = useI18n();
   if (!food) return <div className="fruit-tile juice" data-tile="day" data-fruit="almond" aria-busy="true" />;
   const helps = food.verdicts.filter((entry) => entry.verdict === 'recommended').length;
-  return <FruitTile name="day" fruit="almond" title={food.name} href={`/food/${food.slug}`} note={translate('front.dayNote', { n: num(helps) })} picture={<FruitPicture cutout={food.cutout} sizes={FOOD_SIZES} />} />;
+  return <FruitTile name="day" fruit="almond" title={food.name} href={`/food/${food.slug}`} note={translate(helps === 1 ? 'front.dayNoteOne' : 'front.dayNote', { n: num(helps) })} picture={<FruitPicture cutout={food.cutout} sizes={FOOD_SIZES} />} />;
 }

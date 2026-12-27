@@ -4,6 +4,7 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/domain/day_words.dart';
 import 'package:pathya/domain/graphs.dart';
 import 'package:pathya/domain/numbers.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/charts/trend.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/shared/digits.dart';
@@ -26,6 +27,7 @@ class ReadingsPane extends ConsumerWidget {
     final measures = measuresOf(people.where((one) => one.id == person).firstOrNull?.labs ?? const []);
     return Pane(
       title: translate('dash.readings'),
+      glyph: Glyphs.health,
       child: measures.isEmpty
           ? Text(translate('dash.noReadings'), style: Look.of(context).small)
           : Column(

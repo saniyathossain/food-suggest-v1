@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/outage_view.dart';
 import 'package:pathya/generated/icons.dart';
 import 'package:pathya/infra/api.dart';
 import 'package:pathya/kit/glyph.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/word_key.dart';
 import 'package:pathya/shared/tokens.dart';
+import 'package:pathya/state/connection.dart';
 import 'package:pathya/state/preferences.dart';
 
 /// A page with nothing to show: a sign, one sentence, and what can be done about it.
@@ -41,15 +43,21 @@ class Said extends StatelessWidget {
   }
 }
 
-/// Says what went wrong in the server's words or our own, with the start of the request id when there was an answer.
+/// Says what went wrong in the server's words or our own, with the start of the request id when there was an answer. While the server does not
+/// answer at all, a whole page counts down to the next try instead.
 class Failed extends ConsumerWidget {
-  const Failed({required this.error, required this.onRetry, super.key});
+  const Failed({required this.error, required this.onRetry, this.isInPane = false, super.key});
 
   final Object? error;
   final VoidCallback onRetry;
 
+  /// it is one part of a page, not the whole of it: then it stays small
+  final bool isInPane;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isOut = error is ApiError && (error! as ApiError).isOffline && ref.watch(outageProvider.select((outage) => outage != null));
+    if (isOut && !isInPane) return const OutageView();
     final translate = ref.watch(translateProvider);
     final (said, id) = switch (error) {
       ApiError(:final message, :final requestId) when message.isNotEmpty => (message, requestId),

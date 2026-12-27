@@ -2,4 +2,4 @@
 import type { FoodTiming } from "./FoodTiming";
 import type { SourceDto } from "./SourceDto";
 
-export type GenericBriefDto = { slug: string, name: string, group: string, food_timing: FoodTiming, how_to_take: string, source: SourceDto | null, };
+export type GenericBriefDto = { slug: string, name: string, group_slug: string, group: string, food_timing: FoodTiming, how_to_take: string, source: SourceDto | null, };

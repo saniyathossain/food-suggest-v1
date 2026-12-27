@@ -1,15 +1,18 @@
 // The icon for each name the database stores (admin-managed condition and habit icons, food groups, meal slots, verdicts). Loaded
 // after first paint (components/icons/index.tsx loadIconNames); unknown names fall back to a neutral glyph.
 import {
-  Activity01Icon, Apple01Icon, Baby01Icon, BanIcon, BeanIcon, BedDoubleIcon, BedIcon, BrainIcon, BroccoliIcon, CandyIcon, CarrotIcon, CheckmarkCircle02Icon, CigaretteOffIcon, CircleIcon, Coffee01Icon, CookieIcon, CookingPotIcon, DropletIcon, Dumbbell01Icon, FishFoodIcon, FootprintsIcon, GaugeIcon, HeartIcon, HeartPulseIcon, MilkBottleIcon, Moon02Icon, MoonStarIcon, NotebookPenIcon, PackageIcon, PillIcon, RiceBowl01Icon, SaladIcon, Shield01Icon, ShieldPlusIcon, SmartphoneIcon, SoftDrink01Icon, SparklesIcon, Sun03Icon, SunriseIcon, SunsetIcon, ThumbsUpIcon, WindIcon,
+  Activity01Icon, Apple01Icon, Baby01Icon, BanIcon, BeanIcon, BedDoubleIcon, BedIcon, BrainIcon, BroccoliIcon, CandyIcon, CarrotIcon, CheckmarkCircle02Icon, CigaretteOffIcon, CircleIcon, Coffee01Icon, CookieIcon, CookingPotIcon, Dish01Icon, EggFriedIcon, OrganicFoodIcon, DropletIcon, Dumbbell01Icon, FishFoodIcon, FootprintsIcon, GaugeIcon, HeartIcon, HeartPulseIcon, MilkBottleIcon, Moon02Icon, MoonStarIcon, NotebookPenIcon, PackageIcon, PillIcon, RiceBowl01Icon, SaladIcon, Shield01Icon, ShieldPlusIcon, SmartphoneIcon, SoftDrink01Icon, SparklesIcon, Sun03Icon, SunriseIcon, SunsetIcon, ThumbsUpIcon, WindIcon,
 } from '@hugeicons/core-free-icons';
 import { icon, type AppIcon } from '@/components/icons/make';
 import { Scale } from '@/components/icons';
-import { CircleAlert, GlassWater, Ruler, Stethoscope, Zap } from '@/components/icons/page';
-import type { Verdict } from '@/lib/types';
+import { CircleAlert, Fire, GlassWater, Lightbulb, Ruler, Stethoscope, Zap } from '@/components/icons/page';
+import type { RecipeKind, Verdict } from '@/lib/types';
 
 /** Condition and habit icons (admin-managed names). */
 const REGISTRY: Record<string, AppIcon> = {
+  bowl: /* @__PURE__ */ icon(RiceBowl01Icon, 'bowl'),
+  bulb: Lightbulb,
+  flame: Fire,
   activity: /* @__PURE__ */ icon(Activity01Icon, 'activity'),
   bed: /* @__PURE__ */ icon(BedIcon, 'bed'),
   brain: /* @__PURE__ */ icon(BrainIcon, 'brain'),
@@ -75,6 +78,15 @@ const MEALS: Record<string, AppIcon> = {
   snack: /* @__PURE__ */ icon(Coffee01Icon, 'snack'),
 };
 
+/** What sort of dish it is. */
+const KINDS: Record<RecipeKind, AppIcon> = {
+  main: /* @__PURE__ */ icon(Dish01Icon, 'main'),
+  side: /* @__PURE__ */ icon(OrganicFoodIcon, 'side'),
+  breakfast: /* @__PURE__ */ icon(EggFriedIcon, 'breakfast'),
+  snack: /* @__PURE__ */ icon(CookieIcon, 'snack'),
+  drink: /* @__PURE__ */ icon(SoftDrink01Icon, 'drink'),
+};
+
 const VERDICTS: Record<Verdict, AppIcon> = {
   avoid: /* @__PURE__ */ icon(BanIcon, 'avoid'),
   limit: CircleAlert,
@@ -86,4 +98,5 @@ const VERDICTS: Record<Verdict, AppIcon> = {
 export const conditionIcon = (name: string): AppIcon => REGISTRY[name] ?? Fallback;
 export const categoryIcon = (slug: string): AppIcon => CATEGORIES[slug] ?? CategoryFallback;
 export const mealIcon = (slug: string): AppIcon => MEALS[slug] ?? MealFallback;
+export const kindIcon = (kind: RecipeKind): AppIcon => KINDS[kind];
 export const verdictIcon = (verdict: Verdict): AppIcon => VERDICTS[verdict];

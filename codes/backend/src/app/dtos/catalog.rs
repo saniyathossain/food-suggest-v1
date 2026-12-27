@@ -23,6 +23,16 @@ pub struct BootstrapDto {
     pub front: FrontDto,
     /// whether a forgotten password can be reset by email here
     pub can_mail: bool,
+    pub counting: WebCountingDto,
+}
+
+/// Whether the website counts its pages, and whether the counts can be passed on to another service (then the reader is asked, once).
+#[derive(Debug, Clone, Default, Serialize, TS)]
+#[ts(export)]
+pub struct WebCountingDto {
+    pub is_on: bool,
+    /// the other service the counts can be passed on to, by name: ask once, and send `visit` only after a yes
+    pub passes_to: Option<String>,
 }
 
 /// The first screen of the home page: how much there is to look up, and today's food.

@@ -30,16 +30,17 @@ void main() {
 
   test('the copy of last time comes first, then what the server says now', () async {
     final (_, first) = await open((_) async => _said('old'));
-    await until(() => real.readable.contains('"reason":"old"'));
+    await real.keeps('"reason":"old"');
     expect(first, ['old']);
-    final (_, second) = await open((_) async => _said('new'));
+    // a server is slower than the disk, also while the computer is busy
+    final (_, second) = await open((_) => Future.delayed(const Duration(milliseconds: 300), () => _said('new')));
     await until(() => second.length > 1);
     expect(second, ['old', 'new']);
   });
 
   test('the server is asked only for what changed since the copy', () async {
     await open((_) async => _said('old', mark: '"1"'));
-    await _settle();
+    await real.keeps('"reason":"old"');
     Request? asked;
     final (_, seen) = await open((request) async {
       asked = request;
@@ -52,10 +53,10 @@ void main() {
 
   test('without a connection the copy stays, and without a copy the page can say so', () async {
     final (_, nothing) = await open((_) async => throw ClientException('gone'));
-    await _settle();
+    await until(() => nothing.isNotEmpty);
     expect(nothing.single, startsWith('ApiError 0'));
     await open((_) async => _said('old'));
-    await _settle();
+    await real.keeps('"reason":"old"');
     final (app, seen) = await open((_) async => throw ClientException('gone'));
     await _settle();
     expect((seen.single, app.read(connectionProvider)), ('old', false));
@@ -63,7 +64,7 @@ void main() {
 
   test('a pulled page waits for the server and does not stop at the copy', () async {
     await open((_) async => _said('old'));
-    await _settle();
+    await real.keeps('"reason":"old"');
     var words = 'old';
     final (app, _) = await open((_) async => _said(words));
     await _settle();
@@ -74,7 +75,7 @@ void main() {
 
   test('what is gone from the server goes from the phone too', () async {
     await open((_) async => _said('old'));
-    await _settle();
+    await real.keeps('"reason":"old"');
     final (_, seen) = await open((_) async => jsonAnswer({'error': 'not found', 'code': 'not_found'}, status: 404));
     await _settle();
     expect(seen.first, 'old');

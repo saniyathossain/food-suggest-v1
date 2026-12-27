@@ -43,6 +43,12 @@ class AppPage extends ConsumerWidget {
       'theme': chosen.theme.name,
       'signed in': ref.watch(sessionProvider) != null,
       'server reached': ref.watch(connectionProvider),
+      if (ref.watch(outageProvider) case final outage?) ...{
+        'not reached since': outage.since.toIso8601String().substring(11, 19),
+        'asked again': outage.tries,
+        'next pause': '${outage.pause.inSeconds} s',
+        'phone has a network': outage.hasNetwork,
+      },
     });
     final said = ref.watch(settingsProvider);
     final settings = linesOf({

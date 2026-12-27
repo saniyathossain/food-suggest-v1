@@ -1,13 +1,14 @@
 //! The phone app: sign-in with a token instead of a cookie, the settings it starts with, its counts, and the admin's page for them.
 use crate::app::dtos::account::RegisterDto;
-use crate::app::dtos::app::{AppAdminDto, AppConfigDto, AppEventsDto, AppSessionDto, AppSettingsDto, AppSignInDto};
+use crate::app::dtos::app::{AppAdminDto, AppConfigDto, AppEventsDto, AppSessionDto, AppSettingsDto, AppSignInDto, PassingOnTestDto};
 use crate::app::dtos::LocaleQuery;
 use crate::app::enums::{ClientKind, Role};
 use crate::app::exceptions::AppError;
 use crate::app::http::controllers::auth::{check_sign_in, create_account, me_dto};
 use crate::app::http::middleware::{AdminActor, ClientAddress};
 use crate::app::models::user;
-use crate::app::repositories::{AppHits, NewSession};
+use crate::app::contracts::VisitCounts;
+use crate::app::repositories::NewSession;
 use crate::app::services::app_settings;
 use crate::app::services::signin::device_seal;
 use crate::app::support::clock::{add_days, today};
@@ -20,6 +21,8 @@ use axum::{Extension, Json};
 use serde_json::json;
 
 const DEVICE_HEADER: &str = "x-device-id";
+/// Global Privacy Control: the browser asks that nothing is handed to others.
+const PRIVACY_HEADER: &str = "sec-gpc";
 type Answer<Body> = ([(HeaderName, &'static str); 1], Json<Body>);
 /// Sendings of counts one address may make in a quarter of an hour (many phones can share one).
 const SENDINGS: u32 = 300;
@@ -54,19 +57,24 @@ pub async fn register(State(state): State<AppState>, ClientAddress(address): Cli
 
 pub async fn config(State(state): State<AppState>, Query(query): Query<LocaleQuery>) -> Result<Answer<AppConfigDto>, AppError> {
     let settings = state.phone_app.settings().await?;
-    Ok(([(CACHE_CONTROL, "public, max-age=60")], Json(app_settings::told(settings, query.locale(state.config.app.locale)))))
+    Ok(([(CACHE_CONTROL, "public, max-age=60")], Json(app_settings::told(settings, state.passing_on.service(), query.locale(state.config.app.locale)))))
 }
 
-/// Counts only: no account, no device and no address is kept with them.
-pub async fn events(State(state): State<AppState>, ClientAddress(address): ClientAddress, Json(input): Json<AppEventsDto>) -> Result<StatusCode, AppError> {
+/// Counts only: no account, no device and no address is kept with them. Website and app both send here.
+pub async fn events(State(state): State<AppState>, ClientAddress(address): ClientAddress, headers: HeaderMap, Json(input): Json<AppEventsDto>) -> Result<StatusCode, AppError> {
     app_settings::check_events(&input.events)?;
     if !state.throttle.take(&format!("app-events/{address}"), SENDINGS, WINDOW_SECONDS) {
         return Err(AppError::TooMany);
     }
     let settings = state.phone_app.settings().await?;
-    if settings.counting.is_on {
-        let hits: Vec<AppHits> = input.events.iter().map(|event| AppHits { name: event.name.word(), screen: event.screen.map_or("", |screen| screen.word()), count: i64::from(event.count) }).collect();
-        state.phone_app.count(&today(), input.platform.word(), &app_settings::counted_version(&settings, &input.version), &hits).await?;
+    let lines = app_settings::counted_lines(&settings, &input.events);
+    if lines.is_empty() {
+        return Ok(StatusCode::NO_CONTENT);
+    }
+    state.phone_app.count(&today(), input.platform, &app_settings::counted_version(&settings, &input.version), &lines).await?;
+    let asks_privacy = headers.get(PRIVACY_HEADER).is_some_and(|value| value == "1");
+    if let Some(visit) = app_settings::visit_to_pass(input.visit.as_deref(), asks_privacy) {
+        state.passing_on.take(VisitCounts { visit: visit.to_owned(), platform: input.platform, lines });
     }
     Ok(StatusCode::NO_CONTENT)
 }
@@ -74,8 +82,15 @@ pub async fn events(State(state): State<AppState>, ClientAddress(address): Clien
 pub async fn admin_show(State(state): State<AppState>, Extension(actor): Extension<AdminActor>) -> Result<Json<AppAdminDto>, AppError> {
     actor.require(Role::Admin)?;
     let since = add_days(&today(), -29).unwrap_or_default();
-    let (settings, counts) = tokio::try_join!(state.phone_app.settings(), state.phone_app.counts_since(&since))?;
-    Ok(Json(AppAdminDto { settings, counts }))
+    let (settings, counts, days) = tokio::try_join!(state.phone_app.settings(), state.phone_app.counts_since(&since), state.phone_app.pages_by_day(&since))?;
+    Ok(Json(AppAdminDto { settings, counts, days, passing_on: state.passing_on.told() }))
+}
+
+/// The admin's test: one event to the other service, and what it said.
+pub async fn admin_try_passing_on(State(state): State<AppState>, Extension(actor): Extension<AdminActor>) -> Result<Json<PassingOnTestDto>, AppError> {
+    actor.require(Role::Admin)?;
+    let said = state.passing_on.check().await;
+    Ok(Json(PassingOnTestDto { is_good: said.is_ok(), answer: said.unwrap_or_else(|why| why) }))
 }
 
 pub async fn admin_save(State(state): State<AppState>, Extension(actor): Extension<AdminActor>, Json(input): Json<AppSettingsDto>) -> Result<Json<AppSettingsDto>, AppError> {

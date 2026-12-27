@@ -3,7 +3,8 @@
 // fat the cooking adds, the lightest way flagged — and, for the chosen way, the difference against the plain version and the
 // conditions that are stricter about it, each with its reason and source. Numbers come from the dataset; nothing is typed here.
 import type { ReactNode } from 'react';
-import { ExternalLink, Fire, Droplet, Leaf, Star } from '@/components/icons/page';
+import { Heading } from '@/components/kit/heading';
+import { ExternalLink, Fire, Droplet, Leaf, Star, CookingPot } from '@/components/icons/page';
 import { CountUp } from '@/components/kit/countup';
 import { Cutout } from '@/components/kit/cutout';
 import { Photo } from '@/components/kit/photo';
@@ -116,7 +117,7 @@ export function CookingNotes({ variant, plain }: { variant: FoodVariant; plain: 
       )}
       {variant.verdicts.length > 0 && (
         <div className="grid gap-2.5">
-          <h3 className="text-headline">{translate('food.stricter')}</h3>
+          <Heading icon={CookingPot}>{translate('food.stricter')}</Heading>
           <ul className="grid gap-2.5 md:grid-cols-2">
             {variant.verdicts.map((entry) => (
               <li key={entry.condition.slug} className="grid gap-2 rounded-xl border bg-card p-4">

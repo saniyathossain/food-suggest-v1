@@ -1,7 +1,7 @@
 // My meals: a day's own plan. Four meals (suhoor, iftar and dinner on a day of the fast the plan follows), each with foods added by search or taken from what the plan suggests, a portion in grams,
 // and the calories and nutrients adding up live against the day's reference (the meal log API; tier feature meal_log). A food the
 // person's conditions say to avoid carries its red dot in the picker. Nothing here is advice: the reference is a typical adult's.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DayTotals } from '@/components/planner/DayTotals';
 import { MealCard } from '@/components/planner/MealCard';
 import { bring, shift, today } from '@/components/planner/portion';
@@ -13,7 +13,7 @@ import { RouteBones } from '@/components/kit/routebones';
 import { CardsShape } from '@/components/kit/shapes';
 import { toast } from '@/components/kit/toast';
 import { ArrowLeft, ChevronRight, ListChecks, Plus } from '@/components/icons/page';
-import { endpoints, send, useResource } from '@/lib/api';
+import { endpoints, prefetch, refresh, send, useResource } from '@/lib/api';
 import { feature, useAuth } from '@/lib/auth';
 import { usePlanFasting } from '@/lib/fasting';
 import { useI18n } from '@/lib/i18n';
@@ -26,7 +26,7 @@ const USUAL: MealTime[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 const FASTING: MealTime[] = ['sehri', 'iftar', 'dinner'];
 
 /** The meals of a day: a fast's own or the usual ones; the others join once something is logged there or they are asked for. */
-function useMeals(plan: PersonalPlan | undefined, day: DayLog | null, date: string) {
+function useMeals(plan: PersonalPlan | undefined, day: DayLog | undefined, date: string) {
   const { data: fasting, loading } = usePlanFasting(plan);
   const [opened, setOpened] = useState<string | null>(null);
   const fasts = fasting?.days.some((row) => row.day === date) ?? false;
@@ -35,23 +35,22 @@ function useMeals(plan: PersonalPlan | undefined, day: DayLog | null, date: stri
   return { meals, fasts, loading, more: meals.length < MEALS.length ? () => setOpened(date) : null };
 }
 
+const addressOf = (profile: number, date: string, lang: string): string => `/api/v1/me/profiles/${profile}/meals?date=${date}&lang=${lang}`;
+
 function useDay(profile: number | null, date: string) {
   const { lang } = useI18n();
-  const [day, setDay] = useState<DayLog | null>(null);
-  const [failed, setFailed] = useState(false);
-  const load = useCallback(async () => {
-    if (profile === null) return;
-    try {
-      setDay(await send<DayLog>(`/api/v1/me/profiles/${profile}/meals?date=${date}&lang=${lang}`, 'GET'));
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  }, [profile, date, lang]);
+  const url = profile === null ? null : addressOf(profile, date, lang);
+  const { data: day, error } = useResource<DayLog>(url);
+  const isHere = day !== undefined;
+  // the days beside it, so the arrows show them at once
   useEffect(() => {
-    void load();
-  }, [load]);
-  return { day, failed, load };
+    if (isHere && profile !== null) [-1, 1].forEach((step) => prefetch(addressOf(profile, shift(date, step), lang)));
+  }, [isHere, profile, date, lang]);
+  const load = async () => {
+    // when it cannot be had now, the day as it was stays, and is asked for again on the next visit
+    if (url) await refresh(url).catch(() => undefined);
+  };
+  return { day, failed: error !== undefined, load };
 }
 
 function DayBar({ date, onShift }: { date: string; onShift: (days: number) => void }) {
@@ -76,43 +75,42 @@ function DayBar({ date, onShift }: { date: string; onShift: (days: number) => vo
 export default function Planner() {
   const { translate, lang } = useI18n();
   const auth = useAuth();
-  const [people, setPeople] = useState<Person[] | null>(null);
-  const [chosen, setChosen] = useState<number | null>(null);
+  const { data: people, error: noPeople } = useResource<Person[]>(auth.status === 'in' ? `/api/v1/me/profiles?lang=${lang}` : null);
+  const [picked, setChosen] = useState<number | null>(null);
+  const chosen = people?.find((person) => person.id === picked)?.id ?? people?.[0]?.id ?? null;
   const [date, setDate] = useState(today());
   const allowed = feature(auth.me, 'meal_log') > 0;
   useEffect(() => {
     if (auth.status === 'out') navigate('/login?next=%2Fplanner');
-    if (auth.status !== 'in') return;
-    void send<Person[]>(`/api/v1/me/profiles?lang=${lang}`, 'GET')
-      .then((rows) => {
-        setPeople(rows);
-        setChosen((now) => now ?? rows[0]?.id ?? null);
-      })
-      .catch(() => setPeople([]));
-  }, [auth.status, lang]);
+  }, [auth.status]);
   const { data: foods } = useResource<FoodSearch[]>(endpoints.foods(lang, '', ''));
   const { data: plan, loading: planning } = useResource<PersonalPlan>(chosen !== null ? `/api/v1/me/plan?profile=${chosen}&lang=${lang}` : null);
   const { day, failed, load } = useDay(allowed ? chosen : null, date);
   const { meals, fasts, loading, more } = useMeals(plan, day, date);
-  const ready = day !== null && !planning && !loading;
+  const ready = day !== undefined && !planning && !loading;
   const bySlug = useMemo(() => new Map((foods ?? []).map((food) => [food.slug, food])), [foods]);
   const verdicts = useMemo(() => {
     const map = new Map<string, Verdict>();
     (['recommended', 'limit', 'avoid'] as const).forEach((key) => plan?.plan.foods[key].forEach((food) => map.set(food.slug, key)));
     return map;
   }, [plan]);
-  if (auth.status !== 'in' || people === null) return <RouteBones path="/planner" />;
+  if (auth.status === 'in' && noPeople) return <main className="page"><ErrorBox /></main>;
+  if (auth.status !== 'in' || people === undefined) return <RouteBones path="/planner" />;
   const add = async (meal: MealTime, food: FoodSearch, grams: number) => {
     try {
       await send(`/api/v1/me/profiles/${chosen}/meals`, 'POST', { food: food.slug, grams, meal, eaten_on: date });
-      await load();
     } catch (failure) {
       toast(translate('planner.failed'), 'bad');
       throw failure;
     }
+    await load();
   };
   const remove = async (id: number) => {
-    await send(`/api/v1/me/profiles/${chosen}/meals/${id}`, 'DELETE');
+    try {
+      await send(`/api/v1/me/profiles/${chosen}/meals/${id}`, 'DELETE');
+    } catch {
+      toast(translate('planner.failed'), 'bad');
+    }
     await load();
   };
   const eaten = new Set(day?.entries.map((entry) => entry.food));

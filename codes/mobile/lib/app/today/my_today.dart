@@ -5,9 +5,10 @@ import 'package:pathya/app/fasting/fast_today_pane.dart';
 import 'package:pathya/app/fineprint.dart';
 import 'package:pathya/app/food_tile.dart';
 import 'package:pathya/app/meals/meals_today_pane.dart';
+import 'package:pathya/app/medicines/medicines_today_pane.dart';
 import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/plan_states.dart';
-import 'package:pathya/app/search_page.dart';
+import 'package:pathya/app/spotlight/ways_in.dart';
 import 'package:pathya/app/today/day_pane.dart';
 import 'package:pathya/app/today/market_panes.dart';
 import 'package:pathya/app/today/readings_pane.dart';
@@ -18,9 +19,11 @@ import 'package:pathya/domain/day_words.dart';
 import 'package:pathya/domain/days.dart';
 import 'package:pathya/domain/graphs.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/catalog.dart';
 import 'package:pathya/state/clock.dart';
+import 'package:pathya/state/medicines.dart';
 import 'package:pathya/state/mine.dart';
 import 'package:pathya/state/preferences.dart';
 import 'package:pathya/state/session.dart';
@@ -39,6 +42,7 @@ class MyToday extends ConsumerWidget {
           ref.refresh(ownPlanProvider.future),
           ref.refresh(peopleProvider.future),
           ref.refresh(foodsProvider((words: '', group: '')).future),
+          if (person != null && ref.read(mayKeepMedicinesProvider)) ref.refresh(myMedicinesProvider(person.toInt()).future),
           if (person != null && _hasWeek(ref.read(sessionProvider))) ref.refresh(weeksProvider(person.toInt()).future),
         ]),
       );
@@ -76,12 +80,13 @@ class MyToday extends ConsumerWidget {
       DayPane(plan: plan),
       const FastTodayPane(),
       if (session?.has(FeatureKey.mealLog) ?? false) MealsTodayPane(person: plan.profileId.toInt()),
+      if (session?.has(FeatureKey.medicines) ?? false) MedicinesTodayPane(person: plan.profileId.toInt()),
       const WaterPane(),
       DoctorFirst(plan: plan, onOpen: () => ref.read(tabProvider.notifier).open(AppTab.plan)),
       if (hasGraphs && _hasWeek(session)) WeekPane(person: plan.profileId.toInt()),
       ShapePane(plan: plan),
       if (good.isNotEmpty) ...[
-        PartTitle(ref.watch(translateProvider)('home.eatMore')),
+        PartTitle(ref.watch(translateProvider)('home.eatMore'), glyph: Glyphs.good),
         FoodRail(foods: [for (final food in good) (slug: food.slug, name: food.name, image: food.image, cutout: food.cutout, group: food.category)]),
         const SizedBox(height: Space.xl),
       ],

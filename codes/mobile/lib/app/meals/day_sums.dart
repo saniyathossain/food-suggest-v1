@@ -1,13 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pathya/app/meter_rows.dart';
 import 'package:pathya/app/page_frame.dart';
-import 'package:pathya/domain/numbers.dart';
 import 'package:pathya/domain/waiting.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/kit/charts/meter.dart';
-import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
-import 'package:pathya/shared/digits.dart';
 import 'package:pathya/shared/tokens.dart';
 import 'package:pathya/state/preferences.dart';
 
@@ -21,17 +19,13 @@ class DaySums extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final others = [
-      for (final meter in log.meters)
-        if (meter.key != MeterKey.kcal && meter.key != MeterKey.unknown) meter,
-    ];
     return Pane(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.md,
         children: [
           EnergyOfDay(log: log, foods: foods),
-          for (final meter in others) _MeterRow(meter: meter),
+          MeterRows(meters: log.meters),
         ],
       ),
     );
@@ -62,47 +56,6 @@ class EnergyOfDay extends ConsumerWidget {
           Text(
             translate(left < 0 ? 'planner.over' : 'planner.left', {'n': left.abs()}),
             style: look.small.copyWith(color: left < 0 ? look.palette.avoidInk : look.palette.mutedForeground),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MeterRow extends ConsumerWidget {
-  const _MeterRow({required this.meter});
-
-  final MeterDto meter;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final look = Look.of(context);
-    final palette = look.palette;
-    final translate = ref.watch(translateProvider);
-    final isBangla = look.language.isBangla;
-    final isGoal = meter.kind == MeterKind.goal;
-    final unit = translate('dash.units.${meter.unit}');
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.xs,
-        children: [
-          Ends(
-            start: Text(translate('planner.meters.${meter.key.wire}'), style: look.small.copyWith(color: palette.foreground)),
-            end: Text(
-              '${digits(amount(meter.amount), isBangla: isBangla)} · ${translate(isGoal ? 'dash.aim' : 'dash.limit')} '
-              '${digits(amount(meter.target), isBangla: isBangla)} $unit',
-              style: look.small.copyWith(color: meter.over ? palette.avoidInk : palette.mutedForeground),
-            ),
-          ),
-          Meter(
-            share: meter.share.toDouble(),
-            color: meter.over
-                ? palette.avoid
-                : isGoal
-                ? palette.recommended
-                : palette.limit,
-            height: 6,
           ),
         ],
       ),

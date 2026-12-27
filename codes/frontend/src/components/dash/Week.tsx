@@ -3,7 +3,7 @@
 import { ChartShape } from '@/components/kit/shapes';
 import { useState } from 'react';
 import { Trend } from '@/components/charts/Trend';
-import { ArrowRight, Plus } from '@/components/icons/page';
+import { ArrowRight, Plus, ChartLine } from '@/components/icons/page';
 import { buttonClass } from '@/components/ui/button-styles';
 import { Segmented } from '@/components/ui/segmented';
 import { useI18n } from '@/lib/i18n';
@@ -108,6 +108,7 @@ export function Week({ profile, className }: { profile: number | undefined; clas
   const { range, failed } = useDays(profile);
   return (
     <Pane
+      icon={ChartLine}
       id="week-title"
       title={translate('dash.weekTitle')}
       className={className}

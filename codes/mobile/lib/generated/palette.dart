@@ -4,7 +4,7 @@ import 'dart:ui';
 
 /// every colour of the app, by the name it has on the web
 class Palette {
-  const Palette({required this.background, required this.foreground, required this.card, required this.popover, required this.primary, required this.primaryForeground, required this.primarySoft, required this.mainKey, required this.mainKeyInk, required this.secondary, required this.mutedForeground, required this.faintForeground, required this.border, required this.edgeNear, required this.avoid, required this.limit, required this.ok, required this.recommended, required this.avoidInk, required this.limitInk, required this.okInk, required this.recommendedInk, required this.toneLeaf, required this.toneSun, required this.toneSky, required this.toneRose, required this.toneIris, required this.toneTeal, required this.fruitMango, required this.fruitPapaya, required this.fruitLime, required this.fruitWater, required this.fruitMelon, required this.fruitAlmond, required this.pane, required this.track, required this.bone, required this.boneHi, required this.coral, required this.mango, required this.aubergine, required this.chart1, required this.chart4});
+  const Palette({required this.background, required this.foreground, required this.card, required this.popover, required this.primary, required this.primaryForeground, required this.primarySoft, required this.mainKey, required this.mainKeyInk, required this.secondary, required this.mutedForeground, required this.faintForeground, required this.border, required this.edgeNear, required this.avoid, required this.limit, required this.ok, required this.recommended, required this.avoidInk, required this.limitInk, required this.okInk, required this.recommendedInk, required this.toneLeaf, required this.toneSun, required this.toneSky, required this.toneRose, required this.toneIris, required this.toneTeal, required this.fruitMango, required this.fruitPapaya, required this.fruitLime, required this.fruitWater, required this.fruitMelon, required this.fruitAlmond, required this.pane, required this.track, required this.bone, required this.boneHi, required this.coral, required this.mango, required this.aubergine, required this.chart1, required this.chart2, required this.chart3, required this.chart4, required this.chart5, required this.chart6});
 
   final Color background;
   final Color foreground;
@@ -48,7 +48,11 @@ class Palette {
   final Color mango;
   final Color aubergine;
   final Color chart1;
+  final Color chart2;
+  final Color chart3;
   final Color chart4;
+  final Color chart5;
+  final Color chart6;
 
   /// between two palettes, for the change from light to dark
   static Palette lerp(Palette from, Palette to, double at) => Palette(
@@ -94,7 +98,11 @@ class Palette {
     mango: Color.lerp(from.mango, to.mango, at)!,
     aubergine: Color.lerp(from.aubergine, to.aubergine, at)!,
     chart1: Color.lerp(from.chart1, to.chart1, at)!,
+    chart2: Color.lerp(from.chart2, to.chart2, at)!,
+    chart3: Color.lerp(from.chart3, to.chart3, at)!,
     chart4: Color.lerp(from.chart4, to.chart4, at)!,
+    chart5: Color.lerp(from.chart5, to.chart5, at)!,
+    chart6: Color.lerp(from.chart6, to.chart6, at)!,
   );
 }
 
@@ -141,7 +149,11 @@ const Palette lightPalette = Palette(
   mango: Color(0xFFEC9247),
   aubergine: Color(0xFFA177D7),
   chart1: Color(0xFFEE7E51),
+  chart2: Color(0xFF2FACAC),
+  chart3: Color(0xFFE2AE43),
   chart4: Color(0xFF668EE3),
+  chart5: Color(0xFFED7593),
+  chart6: Color(0xFFA177D7),
 );
 
 const Palette darkPalette = Palette(
@@ -187,5 +199,9 @@ const Palette darkPalette = Palette(
   mango: Color(0xFFE18E4B),
   aubergine: Color(0xFFA983DA),
   chart1: Color(0xFFE97C48),
+  chart2: Color(0xFF30ADA9),
+  chart3: Color(0xFFC19531),
   chart4: Color(0xFF5F8DE4),
+  chart5: Color(0xFFE86D8D),
+  chart6: Color(0xFF9F73D6),
 );

@@ -11,6 +11,7 @@ import type { Locale } from "./Locale";
 import type { MealSlotBriefDto } from "./MealSlotBriefDto";
 import type { SubcategoryDto } from "./SubcategoryDto";
 import type { Verdict } from "./Verdict";
+import type { WebCountingDto } from "./WebCountingDto";
 
 export type BootstrapDto = { locale: Locale, countries: Array<CountryDto>, conditions: Array<ConditionSummaryDto>, categories: Array<CategoryDto>, meal_slots: Array<MealSlotBriefDto>, 
 /**
@@ -32,4 +33,4 @@ front: FrontDto,
 /**
  * whether a forgotten password can be reset by email here
  */
-can_mail: boolean, };
+can_mail: boolean, counting: WebCountingDto, };

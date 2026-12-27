@@ -29,6 +29,7 @@ class MealsTodayPane extends ConsumerWidget {
     final foods = ref.watch(loggedFoodsProvider(asked));
     return Pane(
       title: translate('planner.title'),
+      glyph: Glyphs.list,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.lg,

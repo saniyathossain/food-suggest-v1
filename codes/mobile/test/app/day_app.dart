@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/pathya_app.dart';
+import 'package:pathya/app/spotlight/spotlight.dart';
 import 'package:pathya/domain/words.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/infra/api.dart';
@@ -37,6 +38,8 @@ const testPassword = 'a password';
 
 /// The private server as far as these pages need it.
 class DayServer {
+  /// whether a dish fits what is asked for
+  bool hasIdea = true;
   bool isUp = true;
   bool hasAccount = true;
   final List<Request> asked = [];
@@ -45,6 +48,10 @@ class DayServer {
   /// the recipes of the list; none for pages that are not about them
   List<RecipeCardDto> recipes = const [];
   Map<String, Object?> choice = fixture('fasting_choice')! as Map<String, Object?>;
+
+  Map<String, Object?> medicines = fixture('my_medicines')! as Map<String, Object?>;
+
+  static Object? _generic() => (fixture('medicine')! as Map<String, Object?>)['generic'];
 
   Future<Response> call(Request request) async {
     if (!isUp) throw ClientException('gone');
@@ -73,13 +80,23 @@ class DayServer {
       if (request.method == 'PUT') choice = {...choice, ...body! as Map<String, Object?>};
       return jsonAnswer(choice);
     }
+    if (path.startsWith('/me/profiles/') && path.endsWith('/medicines')) return jsonAnswer(medicines);
     return switch (path) {
+      '/library/medicines' => jsonAnswer(fixture('medicines')),
+      '/library/medicines/check' => jsonAnswer(fixture('medicine_check')),
+      '/library/medicines/warfarin' => jsonAnswer(fixture('medicine')),
+      '/medicines/search' => jsonAnswer([
+        {'medicine_id': 41, 'brand': 'Warin', 'company': 'Incepta', 'strength': '5 mg', 'form': 'tablet', 'generic': _generic()},
+      ]),
       '/auth/me' => jsonAnswer(fixture('me')),
       '/fasting/calendar' when request.url.queryParameters['place'] == null => jsonAnswer(_nowhere()),
       '/fasting/calendar' => jsonAnswer(fixture('calendar')),
       '/places' => jsonAnswer(fixture('places')),
       '/conditions/diabetes' => jsonAnswer(fixture('condition')),
       '/recipes/masoor-dal-low-oil' => jsonAnswer(fixture('recipe')),
+      '/kitchen/moods' => jsonAnswer(fixture('moods')),
+      '/kitchen/idea' => jsonAnswer(hasIdea ? fixture('idea') : {'idea': null}),
+      '/recipes/figures' => jsonAnswer(fixture('dish')),
       '/posts' => jsonAnswer(fixture('posts')),
       '/posts/ramadan-and-diabetes' => jsonAnswer(fixture('post')),
       '/me/devices' => jsonAnswer([
@@ -148,7 +165,8 @@ class DayApp {
   Finder words(String key, [Map<String, Object> values = const {}]) => find.text(translate(key, values));
 
   Future<void> press(Finder what) async {
-    await tester.ensureVisible(what.last);
+    // to the middle: at the upper edge it would lie under the glass bar, and the bar would be pressed
+    await Scrollable.ensureVisible(tester.element(what.last), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(what.last);
     await tester.pumpAndSettle();
@@ -156,7 +174,10 @@ class DayApp {
 
   /// scrolls down the open page until [what] is built, for lists that build their rows as they come
   Future<void> reach(Finder what) async {
-    final page = find.byType(CustomScrollView).last;
+    final pages = find.byType(CustomScrollView);
+    final page = pages.evaluate().isEmpty || find.byType(Spotlight).evaluate().isNotEmpty
+        ? find.byWidgetPredicate((widget) => widget is ScrollView).last
+        : pages.last;
     await tester.scrollUntilVisible(
       what,
       300,
@@ -173,7 +194,13 @@ class DayApp {
 
   /// From the top to the very end: every pane is laid out once, and any overflow fails the test by itself.
   Future<void> walk({Future<void> Function()? onEach}) async {
-    final page = find.byType(CustomScrollView).last;
+    // the search is a pane with a list of its own over the page
+    final page = switch (find.byType(CustomScrollView)) {
+      _ when find.byType(Spotlight).evaluate().isNotEmpty => find.byType(ListView),
+      // cook mode is pages to turn, each with a scroll of its own
+      final slivers when slivers.evaluate().isEmpty => find.byType(SingleChildScrollView),
+      final slivers => slivers,
+    }.last;
     final scroll = tester.state<ScrollableState>(find.descendant(of: page, matching: find.byType(Scrollable)).first).position;
     while (true) {
       await onEach?.call();
@@ -193,8 +220,11 @@ Future<DayApp> startDay(
   bool isSignedIn = true,
   MemoryStore? store,
   QuietBell? bell,
+  QuietScreen? awake,
   Opener? opener,
   AppTab tab = AppTab.more,
+  TargetPlatform? platform,
+  String? passesTo,
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -204,6 +234,7 @@ Future<DayApp> startDay(
     ..platformBrightnessTestValue = phone.isDark ? Brightness.dark : Brightness.light;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
+  if (!server.isUp) calm(tester);
   final foods = readList(fixture('foods'), 'foods', FoodSearchDto.read);
   await tester.pumpWidget(
     ProviderScope(
@@ -212,11 +243,12 @@ Future<DayApp> startDay(
           pagePhone(session: isSignedIn ? keptSession() : null, store: store),
           answer: server.call,
           bell: bell,
+          awake: awake,
         ),
         tabProvider.overrideWith(() => _On(tab)),
         if (opener != null) openerProvider.overrideWithValue(opener),
         minuteProvider.overrideWith(_Morning.new),
-        configProvider.overrideWith((ref) async => dtoOf('config', AppConfigDto.read)),
+        configProvider.overrideWith((ref) async => AppConfigDto.read({...fixture('config')! as Map<String, Object?>, 'passes_to': passesTo}, 'config')),
         startProvider.overrideWith((ref) async => dtoOf('bootstrap', BootstrapDto.read)),
         seasonProvider.overrideWith((ref) async => foods),
         foodsProvider.overrideWith(
@@ -230,7 +262,7 @@ Future<DayApp> startDay(
         weeksProvider.overrideWith((ref, person) async => dtoOf('weeks', MealRangeDto.read)),
         planOfProvider.overrideWith((ref, person) async => dtoOf('plan', PersonalPlanDto.read)),
       ],
-      child: const PathyaApp(),
+      child: PathyaApp(platform: platform),
     ),
   );
   await tester.pumpAndSettle();

@@ -115,6 +115,7 @@ void main() {
           list: <Object?>[],
         'locale': 'en',
         'can_mail': false,
+        'counting': {'is_on': true, 'passes_to': null},
         'front': {'foods': 341, 'recipes': 56, 'in_season': 7},
       };
       final here = 'http://127.0.0.1:${server.port}';

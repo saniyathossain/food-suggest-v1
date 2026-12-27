@@ -24,6 +24,7 @@ class MealsPart extends ConsumerWidget {
     final translate = ref.watch(translateProvider);
     return Pane(
       title: translate('plan.day'),
+      glyph: Glyphs.clock,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

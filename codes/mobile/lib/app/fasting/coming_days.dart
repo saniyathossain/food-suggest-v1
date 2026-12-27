@@ -4,6 +4,7 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/domain/day_words.dart';
 import 'package:pathya/domain/words.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/word_key.dart';
@@ -34,6 +35,7 @@ class _ComingDaysState extends ConsumerState<ComingDays> {
     final names = {for (final fast in widget.calendar.fasts) fast.slug: fast};
     return Pane(
       title: translate('fastYear.calendar'),
+      glyph: Glyphs.plan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

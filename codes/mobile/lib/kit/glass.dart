@@ -3,8 +3,20 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:pathya/kit/look.dart';
 
-/// The quiet glass of the two bars, the only live blur in the app: what is behind it softens and keeps its colour, one light edge on top, no shine.
-/// A phone set to high contrast gets a plain pane.
+/// Says whether glass is drawn plain below it: on a phone that cannot blur in time (kit/glass_gauge.dart).
+class PlainGlass extends InheritedWidget {
+  const PlainGlass({required this.isPlain, required super.child, super.key});
+
+  final bool isPlain;
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PlainGlass>()?.isPlain ?? false;
+
+  @override
+  bool updateShouldNotify(PlainGlass old) => old.isPlain != isPlain;
+}
+
+/// The quiet glass of the bars, the only live blur in the app: what is behind it softens and keeps its colour, and light gathers along its rim where
+/// it falls, without a shine. High contrast, or a phone too weak for it, gets a plain pane of the same shape.
 class Glass extends StatelessWidget {
   const Glass({required this.child, this.radius = BorderRadius.zero, this.strength = 1, super.key});
 
@@ -15,6 +27,9 @@ class Glass extends StatelessWidget {
 
   /// 0 is no glass at all, 1 all of it; between them it gathers, blur and pane together
   final double strength;
+
+  /// how much of what is behind the pane covers: thinnest in the middle, yet a quiet word stays readable there over black or white (test/kit)
+  static List<double> coversOf({required bool isDark}) => isDark ? const [0.84, 0.78, 0.84] : const [0.84, 0.74, 0.82];
 
   ImageFilter get _blur => ImageFilter.compose(
     outer: ColorFilter.saturation(1 + 0.6 * strength),
@@ -36,27 +51,29 @@ class Glass extends StatelessWidget {
       );
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final pane = ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: _blur,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: !_floats ? null : Border.all(color: palette.boneHi.withValues(alpha: isDark ? 0.1 : 0.7), width: 0.75),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                for (final cover in const [0.82, 0.64, 0.8]) palette.popover.withValues(alpha: cover * strength),
-              ],
-              stops: const [0, 0.55, 1],
-            ),
+    final isPlain = PlainGlass.of(context);
+    final covers = isPlain ? const [0.97, 0.95, 0.97] : coversOf(isDark: isDark);
+    final body = CustomPaint(
+      foregroundPainter: _floats ? _Rim(radius: radius, light: palette.boneHi, isDark: isDark) : null,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [for (final cover in covers) palette.popover.withValues(alpha: cover * strength)],
+            stops: const [0, 0.55, 1],
           ),
-          child: child,
         ),
+        child: child,
       ),
     );
+    final pane = isPlain
+        ? body
+        : ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(filter: _blur, child: body),
+          );
     if (!_floats) return pane;
     // drawn outside the pane only: a shadow under clear glass would darken it
     return CustomPaint(
@@ -67,6 +84,36 @@ class Glass extends StatelessWidget {
       child: pane,
     );
   }
+}
+
+/// The edge of the glass: bright where the light comes from, nearly gone along the sides, and a little of it again where it leaves.
+class _Rim extends CustomPainter {
+  const _Rim({required this.radius, required this.light, required this.isDark});
+
+  final BorderRadius radius;
+  final Color light;
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final room = Offset.zero & size;
+    final shares = isDark ? const [0.3, 0.07, 0.05, 0.16] : const [0.95, 0.4, 0.3, 0.8];
+    canvas.drawRRect(
+      radius.toRRect(room).deflate(0.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [for (final share in shares) light.withValues(alpha: share)],
+          stops: const [0, 0.35, 0.7, 1],
+        ).createShader(room),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Rim old) => old.radius != radius || old.light != light || old.isDark != isDark;
 }
 
 class _Lift extends CustomPainter {

@@ -29,6 +29,7 @@ class NutritionPane extends ConsumerWidget {
     final isCooking = {for (final variant in food.variants) ?variant.method}.length > 1;
     return Pane(
       title: translate('food.nutrition'),
+      glyph: Glyphs.cutlery,
       lead: translate('food.nutritionLead'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

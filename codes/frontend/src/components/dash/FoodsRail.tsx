@@ -1,7 +1,7 @@
 // Eight foods to eat more of today, as they look: a row of pictures, each a link to its food.
 import { RailShape } from '@/components/kit/shapes';
 import { FoodThumb } from '@/components/FoodRow';
-import { ArrowRight } from '@/components/icons/page';
+import { ArrowRight, ThumbsUp } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
 import { pickForToday } from '@/lib/plan';
 import { onLink } from '@/lib/router';
@@ -18,7 +18,7 @@ export function FoodsRail({ foods, className }: { foods: readonly RailFood[] | u
   const pool = pictured.length >= PLACES.length ? pictured : [...(foods ?? [])];
   const shown = PLACES.map((salt) => pickForToday(pool, salt * 7)).filter((food, index, all): food is RailFood => food !== undefined && all.indexOf(food) === index);
   return (
-    <Pane id="eatmore-title" title={translate('home.eatMore')} className={className} aside={<a href="/foods" onClick={onLink} className="dash-more">{translate('dash.seeFoods')} <ArrowRight size={16} /></a>}>
+    <Pane icon={ThumbsUp} id="eatmore-title" title={translate('home.eatMore')} className={className} aside={<a href="/foods" onClick={onLink} className="dash-more">{translate('dash.seeFoods')} <ArrowRight size={16} /></a>}>
       {foods ? <ul className="food-rail">
         {shown.map((food) => (
           <li key={food.slug}>

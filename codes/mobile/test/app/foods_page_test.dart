@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show CustomScrollView, Opacity;
+import 'package:material_ui/material_ui.dart' show CustomScrollView, Opacity, Size;
 import 'package:pathya/app/pathya_app.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/infra/api.dart';
@@ -81,6 +81,10 @@ void main() {
     await tester.tap(find.text('আরও').last);
     await tester.pumpAndSettle();
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    // tall enough that no word stands under the glass, where words are meant to fade
+    tester.view.physicalSize = const Size(800, 3000) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await tester.ensureVisible(find.text('English'));
     await tester.pumpAndSettle();

@@ -16,6 +16,12 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         guard = Guard(this, flutterEngine.dartExecutor.binaryMessenger)
+        // lib/infra/awake.dart: the screen stays on in cook mode
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pathya/awake").setMethodCallHandler { call, answer ->
+            val screen = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            if (call.arguments == true) window.addFlags(screen) else window.clearFlags(screen)
+            answer.success(null)
+        }
         // lib/infra/opener.dart: only web pages, and only over https
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pathya/opener").setMethodCallHandler { call, answer ->
             val address = (call.arguments as? String)?.let(Uri::parse)

@@ -6,6 +6,7 @@ import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/infra/api.dart';
 import 'package:pathya/infra/phone.dart';
 import 'package:pathya/shared/reading.dart';
+import 'package:pathya/state/counter.dart';
 import 'package:pathya/state/phone.dart';
 import 'package:pathya/state/preferences.dart';
 import 'package:pathya/state/server.dart';
@@ -103,8 +104,10 @@ class SessionKeeper extends Notifier<Session?> {
 
   Future<void> signIn({required String email, required String password}) => _open('/auth/token', {'email': email, 'password': password, 'seal': ?_phone.seal});
 
-  Future<void> register({required String name, required String email, required String password}) =>
-      _open('/auth/token/register', {'name': name, 'email': email, 'password': password, 'locale': ref.read(languageProvider).name});
+  Future<void> register({required String name, required String email, required String password}) async {
+    await _open('/auth/token/register', {'name': name, 'email': email, 'password': password, 'locale': ref.read(languageProvider).name});
+    if (ref.mounted) ref.read(counterProvider).note(AppEventKind.signedUp);
+  }
 
   Future<void> _open(String path, Map<String, Object?> body) async {
     final server = ref.read(serverProvider);

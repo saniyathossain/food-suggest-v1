@@ -4,6 +4,7 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/domain/day_words.dart';
 import 'package:pathya/domain/fasting.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/toggle.dart';
@@ -60,6 +61,7 @@ class _KeptFastsState extends ConsumerState<KeptFasts> {
     final fasts = widget.calendar.fasts.where((fast) => fast.stance == FastStance.sunnah).toList();
     return Pane(
       title: translate('fastYear.keep'),
+      glyph: Glyphs.moon,
       lead: translate('fastYear.keepLead'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

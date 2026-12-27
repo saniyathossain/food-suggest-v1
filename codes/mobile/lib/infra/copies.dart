@@ -69,7 +69,7 @@ class Copies {
       var size = 0;
       for (final (file, about) in files) {
         size += about.size;
-        if (size > _mostBytes || now.difference(about.modified) > _longest) await file.delete();
+        if (size > _mostBytes || now.difference(about.modified) > _longest) await _remove(file);
       }
     } on FileSystemException {
       return; // no folder yet, or the system was faster
@@ -77,25 +77,42 @@ class Copies {
   }
 
   /// The lists everybody starts from. All else says which page was opened, or where somebody lives.
-  static final _everybodys = RegExp(r'^\w+ \S+ /(app/config|bootstrap|foods|recipes|posts)( season=now)?$');
+  static final _everybodys = RegExp(r'^\w+ \S+ /(app/config|bootstrap|foods|recipes|posts)( season=now)?(\.part)?$');
 
-  /// Takes away the copies that tell what one person looked at.
+  /// Takes away the copies that tell what one person looked at. A copy that is being written takes its real name meanwhile, so it looks again until
+  /// nothing is left.
   Future<void> forgetOpened() async {
-    try {
-      await for (final entry in folder.list()) {
-        if (entry is File && !_everybodys.hasMatch(Uri.decodeComponent(entry.uri.pathSegments.last))) await entry.delete();
+    for (var round = 0; round < 5; round += 1) {
+      final left = await _opened();
+      if (left.isEmpty) return;
+      for (final file in left) {
+        await _remove(file);
       }
+    }
+  }
+
+  Future<List<File>> _opened() async {
+    try {
+      return [
+        await for (final entry in folder.list())
+          if (entry is File && !_everybodys.hasMatch(Uri.decodeComponent(entry.uri.pathSegments.last))) entry,
+      ];
     } on FileSystemException {
-      return; // no folder yet
+      return const []; // no folder yet
+    }
+  }
+
+  /// One that is already gone must not keep the others from going.
+  Future<void> _remove(File file) async {
+    try {
+      await file.delete();
+    } on FileSystemException {
+      return;
     }
   }
 
   Future<void> drop(String name, {required bool isPersonal}) async {
     if (isPersonal) return vault.delete('$_personal$name');
-    try {
-      await _fileOf(name).delete();
-    } on FileSystemException {
-      return;
-    }
+    await _remove(_fileOf(name));
   }
 }

@@ -5,7 +5,7 @@ use crate::app::enums::Verdict;
 use crate::app::dtos::content::{IngredientDto, PostCardDto, PostDto, RecipeCardDto, RecipeDto, RecipeFitDto};
 use crate::app::models::{post, recipe};
 use crate::app::services::catalog::media_url;
-use crate::app::services::CatalogIndex;
+use crate::app::services::{cooking, CatalogIndex};
 use crate::app::support::i18n::matches;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -18,9 +18,12 @@ fn food_ids(index: &CatalogIndex<'_>, recipe_id: i32) -> Vec<i32> {
     index.snapshot.recipe_foods.iter().filter(|link| link.recipe_id == recipe_id).map(|link| link.food_id).collect()
 }
 
-/// Strictest verdict per condition over the recipe's foods (conditions with no rule on any of them are left out).
 pub fn fit(index: &CatalogIndex<'_>, recipe_id: i32) -> Vec<RecipeFitDto> {
-    let foods = food_ids(index, recipe_id);
+    fit_of(index, &food_ids(index, recipe_id))
+}
+
+/// Strictest verdict per condition over the foods of a dish (conditions with no rule on any of them are left out).
+pub fn fit_of(index: &CatalogIndex<'_>, foods: &[i32]) -> Vec<RecipeFitDto> {
     let mut strictest: BTreeMap<i32, (&crate::app::models::food_rule::Model, i32)> = BTreeMap::new();
     for rule in index.snapshot.rules.iter().filter(|rule| foods.contains(&rule.food_id)) {
         let replace = strictest.get(&rule.condition_id).is_none_or(|(kept, _)| rule.verdict.strictness() > kept.verdict.strictness());
@@ -58,7 +61,10 @@ pub fn card(index: &CatalogIndex<'_>, item: &recipe::Model) -> RecipeCardDto {
     }
 }
 
-pub fn detail(index: &CatalogIndex<'_>, item: &recipe::Model) -> RecipeDto {
+/// `people` = for how many the amounts are.
+pub fn detail(index: &CatalogIndex<'_>, item: &recipe::Model, people: i16) -> RecipeDto {
+    let factor = f64::from(people) / f64::from(item.servings.max(1));
+    let english = item.steps.as_array().into_iter().flatten().filter(|step| !index.text(step).is_empty()).map(|step| step.get("en").and_then(Value::as_str).unwrap_or_default());
     let ingredients = item
         .ingredients
         .as_array()
@@ -67,7 +73,7 @@ pub fn detail(index: &CatalogIndex<'_>, item: &recipe::Model) -> RecipeDto {
                 .map(|row| {
                     let food = row.get("food").and_then(Value::as_str).and_then(|slug| index.food_by_slug(slug));
                     IngredientDto {
-                        amount: row.get("amount").map(|value| index.text(value)).unwrap_or_default(),
+                        amount: row.get("amount").map(|value| cooking::amount(&index.text(value), factor, index.locale)).unwrap_or_default(),
                         item: row.get("item").map(|value| index.text(value)).unwrap_or_default(),
                         food: food.map(|found| found.slug.clone()),
                         food_name: food.map(|found| index.text(&found.name)),
@@ -78,8 +84,10 @@ pub fn detail(index: &CatalogIndex<'_>, item: &recipe::Model) -> RecipeDto {
         .unwrap_or_default();
     RecipeDto {
         card: card(index, item),
+        amounts_for: people,
         ingredients,
         steps: lines(index, &item.steps),
+        timers: cooking::timers(english),
         tips: lines(index, &item.tips),
         video_url: item.video_url.clone(),
         video_channel: item.video_channel.clone(),

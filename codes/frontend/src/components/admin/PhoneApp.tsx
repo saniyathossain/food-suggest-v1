@@ -1,6 +1,7 @@
-// Admin: the settings the phone app reads when it starts, and what it counted in the last 30 days. The app can only be made stricter here:
+// Admin: the settings the phone app reads when it starts, and what it and the website counted in the last 30 days. The app can only be made stricter here:
 // no setting names a server or opens its debug tools.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { PassingOn } from '@/components/admin/PassingOn';
 import { PhoneAppCounts } from '@/components/admin/PhoneAppCounts';
 import { refusalText, type Admin } from '@/components/admin/useAdmin';
 import { useGet } from '@/components/admin/useOps';
@@ -159,7 +160,8 @@ export function PhoneApp({ admin }: { admin: Admin }) {
         {!error && !data && <RowsShape rows={6} className="min-h-80" />}
         {data && <SettingsForm key={JSON.stringify(data.settings)} admin={admin} settings={data.settings} onSaved={reload} />}
       </section>
-      {data && <PhoneAppCounts counts={data.counts} isOn={data.settings.counting.is_on} />}
+      {data && <PhoneAppCounts counts={data.counts} days={data.days} isOn={data.settings.counting.is_on} />}
+      {data && <PassingOn admin={admin} state={data.passing_on} />}
     </>
   );
 }

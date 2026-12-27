@@ -1,4 +1,4 @@
-use crate::app::http::controllers::{sync, admin, auth, billing, catalog, devices, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, library, links, me, meals, modes, ops, options, pairs, phone_app, places, plan, staff, time_methods, trap, treat_day};
+use crate::app::http::controllers::{sync, admin, auth, billing, catalog, devices, family, fast_menu, fasting, fasting_admin, fasting_year, health, insights, details, kitchen, library, links, me, meals, modes, ops, options, pairs, phone_app, places, plan, staff, time_methods, trap, treat_day};
 use crate::app::exceptions::AppError;
 use crate::app::http::middleware::{require_admin, sanitize_file, shut_out, unchanged};
 use crate::bootstrap::AppState;
@@ -27,6 +27,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/coverage", get(ops::coverage))
         .route("/audit", get(ops::audit))
         .route("/app", get(phone_app::admin_show).put(phone_app::admin_save))
+        .route("/app/passing-on/test", post(phone_app::admin_try_passing_on))
         .route("/calendar", get(ops::calendar))
         .route("/tiers/{slug}/preview", post(ops::preview_tier))
         .route("/media/usage", get(ops::media_usage))
@@ -43,6 +44,9 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/modes", get(admin::modes))
         .route("/modes/{slug}", patch(admin::update_mode))
         .route("/modes/{slug}/menu", get(fast_menu::show).post(fast_menu::add))
+        .route("/kitchen", get(kitchen::admin_list))
+        .route("/kitchen/moods/{id}", patch(kitchen::switch_mood))
+        .route("/kitchen/patterns/{id}", patch(kitchen::switch_pattern))
         .route("/treats", get(treat_day::list).post(treat_day::add))
         .route("/treats/{id}", patch(treat_day::update).delete(treat_day::remove))
         .route("/menu-dishes/{id}", patch(fast_menu::reorder).delete(fast_menu::remove))
@@ -101,6 +105,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/links", get(links::list))
         .route("/pairs", get(pairs::list))
         .route("/library/medicines", get(library::list))
+        .route("/library/medicines/check", get(library::check))
         .route("/library/medicines/{slug}", get(library::detail))
         .route("/foods/{slug}", get(catalog::food))
         .route("/modes/{slug}", get(catalog::mode))
@@ -109,6 +114,9 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/fasting", get(fasting::show))
         .route("/fasting/calendar", get(fasting_year::calendar))
         .route("/recipes", get(catalog::recipes))
+        .route("/recipes/figures", post(kitchen::figures))
+        .route("/kitchen/moods", get(kitchen::moods))
+        .route("/kitchen/idea", post(kitchen::idea))
         .route("/recipes/{slug}", get(catalog::recipe))
         .route("/posts", get(catalog::posts))
         .route("/posts/{slug}", get(catalog::post))
@@ -134,7 +142,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
         .route("/me/profiles/{id}/fasting", get(fasting_year::choice).put(fasting_year::choose))
         .route("/me/profiles/{id}/labs", post(me::add_lab))
         .route("/me/profiles/{id}/labs/{lab}", delete(me::delete_lab))
-        .route("/me/profiles/{id}/medicines", post(me::add_medicine))
+        .route("/me/profiles/{id}/medicines", get(me::medicines).post(me::add_medicine))
         .route("/me/profiles/{id}/medicines/{row}", patch(me::stop_medicine))
         .route("/me/profiles/{id}/meals", get(meals::day).post(meals::add))
         .route("/me/profiles/{id}/meals/range", get(meals::range))
@@ -175,6 +183,7 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("PATCH", "/api/v1/admin/links/{id}", "editor", "change a link's verdict, reason, source or on/off (id from the list: link:12, rule:55 …)"),
     ("DELETE", "/api/v1/admin/links/{id}", "editor", "delete a link"),
     ("GET", "/api/v1/library/medicines", "public", "medicine library: ?q= &group= &timing= &sort=az|conflicts &cursor= &limit= (cursor-paged, groups with live counts)"),
+    ("GET", "/api/v1/library/medicines/check", "public", "what is recorded among up to 10 medicines and with food: ?with=slug,slug"),
     ("GET", "/api/v1/library/medicines/{slug}", "public", "one medicine: how it is taken, food notes, medicine conflicts, brands, same-group medicines"),
     ("POST", "/api/v1/plan", "public", "merged day plan"),
     ("GET", "/", "public", "home page shell, next meal image preloaded"),
@@ -212,6 +221,7 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("PUT", "/api/v1/me/profiles/{id}/fasting", "session", "save place, method, school of law and voluntary fasts"),
     ("POST", "/api/v1/me/profiles/{id}/labs", "session", "add a lab value (tier: history)"),
     ("DELETE", "/api/v1/me/profiles/{id}/labs/{lab}", "session", "delete a lab value"),
+    ("GET", "/api/v1/me/profiles/{id}/medicines", "session", "medicines over the day, with what is recorded among them (tier: medicines)"),
     ("POST", "/api/v1/me/profiles/{id}/medicines", "session", "add a medicine (tier: medicines)"),
     ("PATCH", "/api/v1/me/profiles/{id}/medicines/{row}", "session", "stop (dated) or remove a medicine"),
     ("GET", "/api/v1/me/profiles/{id}/meals", "session", "a day of the meal log with totals vs limits: ?date= (tier: meal_log)"),
@@ -255,7 +265,10 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("GET", "/api/v1/admin/medicines", "admin", "brands: ?q= &generic= &page="),
     ("POST", "/api/v1/admin/medicines/import", "admin", "CSV: generic,group,brand,company,strength,form"),
     ("GET", "/api/v1/recipes", "public", "recipes: ?q= &kind= &food= &condition="),
-    ("GET", "/api/v1/recipes/{slug}", "public", "a recipe with ingredients, steps, fit"),
+    ("GET", "/api/v1/recipes/{slug}", "public", "a recipe with ingredients (?servings= for how many), steps, the times they name, fit"),
+    ("POST", "/api/v1/recipes/figures", "public", "energy and nutrients of a dish from its ingredients; nothing is kept"),
+    ("GET", "/api/v1/kitchen/moods", "public", "the moods a dish can be put together for, and the meals there are ways of cooking for"),
+    ("POST", "/api/v1/kitchen/idea", "public", "a dish for a mood: mood, kind, minutes, servings, conditions, allergens, without, have, budget, seed, seen; nothing is kept"),
     ("GET", "/api/v1/posts", "public", "articles: ?tag="),
     ("GET", "/api/v1/posts/{slug}", "public", "an article with its sources"),
     ("GET", "/api/v1/admin/recipes", "admin", "recipes, published or not"),
@@ -268,6 +281,9 @@ pub const ROUTES: &[(&str, &str, &str, &str)] = &[
     ("PATCH", "/api/v1/admin/posts/{slug}", "admin", "publish or hide an article"),
     ("GET", "/api/v1/admin/modes", "admin", "diet modes, on and off"),
     ("PATCH", "/api/v1/admin/modes/{slug}", "admin", "switch a diet mode on/off or move it"),
+    ("GET", "/api/v1/admin/kitchen", "editor", "the moods and ways of cooking a dish is put together from"),
+    ("PATCH", "/api/v1/admin/kitchen/moods/{id}", "editor", "switch a mood on or off"),
+    ("PATCH", "/api/v1/admin/kitchen/patterns/{id}", "editor", "switch a way of cooking on or off"),
     ("GET", "/api/v1/admin/treats", "editor", "the favourites of the treat day, the conditions without a rule for each, and who would be left with nothing"),
     ("POST", "/api/v1/admin/treats", "editor", "add a favourite: food, judged_as, is_main, allergens, beside, swap"),
     ("PATCH", "/api/v1/admin/treats/{id}", "editor", "switch a favourite on or off, or give it a new place"),

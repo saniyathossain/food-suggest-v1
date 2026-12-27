@@ -36,6 +36,7 @@ class FastTimesPage extends ConsumerWidget {
     final calendar = ref.watch(calendarProvider);
     final choice = ref.watch(fastingChoiceProvider);
     return SubPage(
+      screen: AppScreen.fasting,
       title: translate('fastTimes.title'),
       onRefresh: () => ref.read(shelfProvider).afresh(() => ref.refresh(calendarProvider.future)),
       slivers: [
@@ -100,6 +101,7 @@ class _NextPane extends ConsumerWidget {
     if (place == null) {
       return Pane(
         title: translate('fastTimes.pick'),
+        glyph: Glyphs.place,
         lead: translate('fastTimes.pickLead'),
         child: Align(
           alignment: AlignmentDirectional.centerStart,

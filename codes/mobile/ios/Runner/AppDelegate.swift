@@ -17,6 +17,12 @@ import UserNotifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guardPhone(engineBridge.applicationRegistrar.messenger())
+    // lib/infra/awake.dart: the screen stays on in cook mode
+    FlutterMethodChannel(name: "pathya/awake", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+      .setMethodCallHandler { call, answer in
+        UIApplication.shared.isIdleTimerDisabled = call.arguments as? Bool ?? false
+        answer(nil)
+      }
     // lib/infra/opener.dart: only web pages, and only over https
     FlutterMethodChannel(name: "pathya/opener", binaryMessenger: engineBridge.applicationRegistrar.messenger())
       .setMethodCallHandler { call, answer in

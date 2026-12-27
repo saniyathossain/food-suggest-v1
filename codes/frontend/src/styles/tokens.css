@@ -118,15 +118,17 @@
   --tile-lift: 0 0 #0000;
   /* a key or a field */
   --key: linear-gradient(180deg, light-dark(#ffffff, oklch(1 0 0 / 0.1)), light-dark(#ffffff, oklch(1 0 0 / 0.07)));
-  /* a bar that floats over the page, the only glass with a live blur besides menus */
+  /* a bar that floats over the page, the only glass with a live blur besides menus; never thinner, or its words cannot be read over a picture */
   --bar-face: linear-gradient(
     160deg,
     light-dark(oklch(0.99 0.002 80 / 0.8), oklch(0.225 0.009 80 / 0.8)),
-    light-dark(oklch(0.99 0.002 80 / 0.62), oklch(0.21 0.009 80 / 0.7)) 55%,
+    light-dark(oklch(0.99 0.002 80 / 0.74), oklch(0.21 0.009 80 / 0.78)) 55%,
     light-dark(oklch(0.99 0.002 80 / 0.8), oklch(0.225 0.009 80 / 0.8))
   );
-  --bar-blur: blur(12px) saturate(1.6);
-  --deep: inset 0 -16px 28px -24px light-dark(oklch(0.4 0.014 80 / 0.26), transparent), inset 0 0 24px -6px light-dark(oklch(1 0 0 / 0.55), transparent),
+  --bar-blur: blur(18px) saturate(1.7);
+  /* the rim of the glass: light where it falls in, at the top left, and a little of it again where it leaves */
+  --glass-rim: inset 1px 1px 1px -0.5px light-dark(oklch(1 0 0 / 0.95), oklch(1 0 0 / 0.26)), inset -1px -1px 1px -0.5px light-dark(oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.1));
+  --deep: var(--glass-rim), inset 0 -16px 28px -24px light-dark(oklch(0.4 0.014 80 / 0.26), transparent), inset 0 0 24px -6px light-dark(oklch(1 0 0 / 0.55), transparent),
     inset 0 3px 5px -4px light-dark(transparent, oklch(1 0 0 / 0.16));
   --float: 0 1px 2px light-dark(oklch(0.3 0.014 80 / 0.08), oklch(0 0 0 / 0.3)), 0 22px 48px -26px light-dark(oklch(0.3 0.018 80 / 0.42), oklch(0 0 0 / 0.8));
   /* a menu, a popover, a sheet: words are read on it, so it is denser */
@@ -136,11 +138,13 @@
     light-dark(oklch(0.99 0.004 80 / 0.72), oklch(0.235 0.01 80 / 0.82)) 46%,
     light-dark(oklch(1 0 0 / 0.8), oklch(0.27 0.011 80 / 0.86))
   );
-  --menu-blur: blur(16px) saturate(1.8);
-  --menu-glow: inset 0 3px 4px -3px light-dark(oklch(1 0 0), oklch(1 0 0 / 0.3)), inset 0 -3px 4px -3px light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.16)),
+  --menu-blur: blur(22px) saturate(1.8);
+  --menu-glow: var(--glass-rim), inset 0 3px 4px -3px light-dark(oklch(1 0 0), oklch(1 0 0 / 0.3)), inset 0 -3px 4px -3px light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.16)),
     inset 0 0 22px -5px light-dark(oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.1));
   /* the track of a row of choices, and the drop of clearer glass under the chosen one */
   --track: light-dark(oklch(0.2 0.012 80 / 0.07), oklch(1 0 0 / 0.07));
+  --chip-ground: light-dark(oklch(0.2 0.012 80 / 0.065), oklch(1 0 0 / 0.09));
+  --chip-ground-near: light-dark(oklch(0.2 0.012 80 / 0.11), oklch(1 0 0 / 0.15));
   --chosen: radial-gradient(
     130% 150% at 30% 0%,
     light-dark(oklch(1 0 0 / 0.98), oklch(1 0 0 / 0.15)),

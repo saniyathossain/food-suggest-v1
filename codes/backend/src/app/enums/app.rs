@@ -15,22 +15,25 @@ pub enum ClientKind {
     App,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "snake_case")]
-pub enum AppPlatform {
-    Ios,
-    Android,
+/// Declares a closed list that travels as one lower-case word: over HTTP, in the counts table and to whoever the counts are passed on to.
+macro_rules! counted_word {
+    ($(#[$doc:meta])* $name:ident { $($(#[$note:meta])* $variant:ident => $text:tt),+ $(,)? }) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+        #[ts(export)]
+        pub enum $name { $($(#[$note])* #[serde(rename = $text)] $variant),+ }
+
+        impl $name {
+            pub const ALL: &'static [Self] = &[$(Self::$variant),+];
+
+            pub const fn word(self) -> &'static str {
+                match self { $(Self::$variant => $text),+ }
+            }
+        }
+    };
 }
 
-impl AppPlatform {
-    pub fn word(self) -> &'static str {
-        match self {
-            Self::Ios => "ios",
-            Self::Android => "android",
-        }
-    }
-}
+counted_word!(AppPlatform { Ios => "ios", Android => "android", Web => "web" });
 
 /// What the app does on a phone whose protection was taken off (rooted, jailbroken).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -43,62 +46,73 @@ pub enum RootedPolicy {
     NoPersonalData,
 }
 
-/// What the app counts. Never who, never what somebody ate or has.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "snake_case")]
-pub enum AppEventKind {
-    Opened,
-    Screen,
-    CallFailed,
-    Crashed,
-    UpdateShown,
-    /// opened on a phone whose protection was taken off, or one that is only pretended (an emulator)
-    Rooted,
-}
+counted_word!(
+    /// What website and app count. Never who, never what somebody ate or has.
+    AppEventKind {
+        Opened => "opened",
+        Screen => "screen",
+        CallFailed => "call_failed",
+        Crashed => "crashed",
+        UpdateShown => "update_shown",
+        /// opened on a phone whose protection was taken off, or one that is only pretended (an emulator)
+        Rooted => "rooted",
+        SignedUp => "signed_up",
+        PlanMade => "plan_made",
+        /// a dish of the recipe maker was added up
+        DishCounted => "dish_counted",
+        /// a dish was put together for a mood
+        IdeaMade => "idea_made",
+        /// the website was put on the home screen
+        Installed => "installed",
+        /// how long the largest thing of a page took to show (LCP)
+        SpeedPaint => "speed_paint",
+        /// how long a page took to answer a touch (INP)
+        SpeedReply => "speed_reply",
+        /// how much a page moved under the finger (CLS)
+        SpeedShift => "speed_shift",
+    }
+);
 
 impl AppEventKind {
-    pub fn word(self) -> &'static str {
-        match self {
-            Self::Opened => "opened",
-            Self::Screen => "screen",
-            Self::CallFailed => "call_failed",
-            Self::Crashed => "crashed",
-            Self::UpdateShown => "update_shown",
-            Self::Rooted => "rooted",
-        }
+    /// Whether it says on which kind of page it happened.
+    pub const fn names_screen(self) -> bool {
+        matches!(self, Self::Screen) || self.is_graded()
+    }
+
+    /// Whether it is a measurement: counted as good, fair or poor, never as a number of somebody's.
+    pub const fn is_graded(self) -> bool {
+        matches!(self, Self::SpeedPaint | Self::SpeedReply | Self::SpeedShift)
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "snake_case")]
-pub enum AppScreen {
-    Today,
-    Foods,
-    Food,
-    Recipes,
-    Recipe,
-    Plan,
-    Log,
-    Fasting,
-    Account,
-    More,
-}
-
-impl AppScreen {
-    pub fn word(self) -> &'static str {
-        match self {
-            Self::Today => "today",
-            Self::Foods => "foods",
-            Self::Food => "food",
-            Self::Recipes => "recipes",
-            Self::Recipe => "recipe",
-            Self::Plan => "plan",
-            Self::Log => "log",
-            Self::Fasting => "fasting",
-            Self::Account => "account",
-            Self::More => "more",
-        }
+counted_word!(
+    /// Kinds of pages. An illness, a medicine, a food or a dish is never named: `/condition/diabetes` is `condition`.
+    AppScreen {
+        Today => "today",
+        Foods => "foods",
+        Food => "food",
+        Recipes => "recipes",
+        Recipe => "recipe",
+        Cook => "cook",
+        Maker => "maker",
+        Idea => "idea",
+        Plan => "plan",
+        Log => "log",
+        Fasting => "fasting",
+        Medicines => "medicines",
+        Medicine => "medicine",
+        Condition => "condition",
+        Read => "read",
+        Article => "article",
+        Bmi => "bmi",
+        Pricing => "pricing",
+        SignIn => "sign_in",
+        Account => "account",
+        More => "more",
     }
-}
+);
+
+counted_word!(
+    /// A speed against the limits of web.dev (Core Web Vitals).
+    AppGrade { Good => "good", Fair => "fair", Poor => "poor" }
+);

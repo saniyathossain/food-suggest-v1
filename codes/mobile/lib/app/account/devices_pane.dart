@@ -60,6 +60,7 @@ class _DevicesPaneState extends ConsumerState<DevicesPane> {
     final devices = found.shown;
     return Pane(
       title: translate('app.account.devices'),
+      glyph: Glyphs.devices,
       lead: translate('app.account.devicesLead'),
       child: devices == null
           ? found.isLoading
@@ -67,7 +68,7 @@ class _DevicesPaneState extends ConsumerState<DevicesPane> {
                     height: 120,
                     child: Bones(shapes: _rows, label: translate('common.loading')),
                   )
-                : Failed(error: found.error, onRetry: () => ref.invalidate(devicesProvider))
+                : Failed(isInPane: true, error: found.error, onRetry: () => ref.invalidate(devicesProvider))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.sm,

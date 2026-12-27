@@ -29,3 +29,4 @@ string_enum!(LogFormat { Json => "json", Pretty => "pretty" });
 string_enum!(StorageDriver { Local => "local", S3 => "s3" });
 string_enum!(MailDriver { Log => "log", Smtp => "smtp" });
 string_enum!(MailEncryption { Tls => "tls", Starttls => "starttls", None => "none" });
+string_enum!(AnalyticsDriver { None => "none", Ga4 => "ga4", Http => "http" });

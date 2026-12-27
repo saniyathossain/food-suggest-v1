@@ -1,4 +1,5 @@
 // The four verdicts, drawn one way everywhere: a chip in the verdict's colour (badge), its fill colour for meters and lane edges.
+import { VerdictIcon } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { useI18n } from '@/lib/i18n';
 import type { Verdict } from '@/lib/types';
@@ -15,7 +16,7 @@ export const verdictColor: Record<Verdict, string> = {
 
 export function VerdictBadge({ verdict }: { verdict: Verdict }) {
   const { translate } = useI18n();
-  return <Badge variant={verdict}>{translate(`verdict.${verdict}`)}</Badge>;
+  return <Badge variant={verdict}><VerdictIcon verdict={verdict} size={13} /> {translate(`verdict.${verdict}`)}</Badge>;
 }
 
 /** A list of verdicts as how many there are of each. */

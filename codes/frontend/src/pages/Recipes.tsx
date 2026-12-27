@@ -1,8 +1,8 @@
 // Recipes: the page's head, one bar of tools (search in either language, meal type, difficulty, time, with a video, fits my conditions
 // when a profile is saved; any order), a shelf of recommended dishes while nothing is filtered, and every recipe as cards.
 import { useDeferredValue } from 'react';
-import { Utensils } from '@/components/icons';
-import { ChefHat, Clock, Leaf, Star, Youtube } from '@/components/icons/page';
+import { KindIcon, Sparkles, Utensils } from '@/components/icons';
+import { ChefHat, ChevronRight, Clock, CookingPot, Leaf, Star, Youtube } from '@/components/icons/page';
 import { FilterBar } from '@/components/kit/filterbar';
 import type { FilterField } from '@/components/kit/filtermenu';
 import { ofToday, PlateOfPhoto, Stage } from '@/components/kit/stage';
@@ -16,6 +16,7 @@ import { RecipeCard } from '@/components/recipe/RecipeCard';
 import { endpoints, useResource } from '@/lib/api';
 import { useShuffle } from '@/lib/shuffle';
 import { useI18n } from '@/lib/i18n';
+import { onLink } from '@/lib/router';
 import { usePersisted } from '@/lib/persisted';
 import { usePrefs } from '@/lib/prefs';
 import type { Difficulty } from '@/generated/Difficulty';
@@ -24,6 +25,12 @@ import type { RecipeCard as Card, RecipeKind } from '@/lib/types';
 const KINDS: RecipeKind[] = ['main', 'side', 'breakfast', 'snack', 'drink'];
 const LEVELS: Difficulty[] = ['easy', 'medium', 'hard'];
 const SIZES = '(max-width: 640px) 78vw, (max-width: 1280px) 45vw, 320px';
+
+/** The two ways to a dish that is not in the list. */
+const WAYS = [
+  { href: '/recipes/idea', name: 'idea.open', lead: 'idea.openLead', icon: Sparkles },
+  { href: '/recipes/make', name: 'maker.open', lead: 'maker.openLead', icon: CookingPot },
+] as const;
 
 const TIMES = [15, 30, 60];
 const QUICK = 30;
@@ -70,7 +77,7 @@ export default function Recipes() {
     setForMe(false);
   };
   const fields: FilterField[] = [
-    { key: 'kind', label: translate('recipes.mealType'), icon: Utensils, picked: kinds, onSet: (values) => setKinds(values as RecipeKind[]), options: KINDS.map((item) => ({ value: item, label: translate(`recipes.kinds.${item}`), count: count('kind', (recipe) => recipe.kind === item) })) },
+    { key: 'kind', label: translate('recipes.mealType'), icon: Utensils, picked: kinds, onSet: (values) => setKinds(values as RecipeKind[]), options: KINDS.map((item) => ({ value: item, label: translate(`recipes.kinds.${item}`), count: count('kind', (recipe) => recipe.kind === item), icon: <KindIcon kind={item} size={17} /> })) },
     { key: 'level', label: translate('recipes.difficultyTitle'), icon: ChefHat, picked: levels, onSet: (values) => setLevels(values as Difficulty[]), options: LEVELS.map((item) => ({ value: item, label: translate(`recipes.difficulty.${item}`), count: count('level', (recipe) => recipe.difficulty === item) })) },
     { key: 'time', label: translate('list.time'), icon: Clock, single: true, picked: within ? [String(within)] : [], onSet: ([value]) => setWithin(Number(value ?? 0)), options: TIMES.map((minutes) => ({ value: String(minutes), label: translate('list.under', { n: num(minutes) }), count: count('time', (recipe) => recipe.minutes <= minutes) })) },
     {
@@ -105,6 +112,18 @@ export default function Recipes() {
         ]}
         plate={<PlateOfPhoto dish={served && { href: `/recipe/${served.slug}`, name: served.title, src: served.image ?? '' }} />}
       />
+      <nav aria-label={translate('idea.ways')} className="grid gap-3 md:grid-cols-2">
+        {WAYS.map(({ href, name, lead, icon: Glyph }) => (
+          <a key={href} href={href} onClick={onLink} className="maker-way surface press">
+            <span className="tile size-11 rounded-md [--tone:var(--mango)]"><Glyph size={22} /></span>
+            <span className="grid min-w-0 flex-1">
+              <strong className="text-callout font-semibold">{translate(name)}</strong>
+              <small className="text-footnote text-muted-foreground">{translate(lead)}</small>
+            </span>
+            <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
+          </a>
+        ))}
+      </nav>
       <FilterBar
         label={translate('recipes.title')}
         query={query}

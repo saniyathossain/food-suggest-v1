@@ -1,5 +1,7 @@
 // How suhoor and iftar are worked out outside Bangladesh: the country's usual method or another, and, far north, what stands in for first
 // light on nights that never get dark. In Bangladesh there is nothing to choose, so nothing is shown.
+import { Heading } from '@/components/kit/heading';
+import { Clock } from '@/components/icons/page';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { useI18n } from '@/lib/i18n';
@@ -15,7 +17,7 @@ export function TimeRules({ calendar, choice, onChange }: Props) {
   return (
     <section aria-labelledby="fasting-rules" className="grid gap-4">
       <div className="grid gap-1">
-        <h2 id="fasting-rules" className="text-title-2">{translate('places.rules')}</h2>
+        <Heading icon={Clock} as="h2" id="fasting-rules" className="text-title-2">{translate('places.rules')}</Heading>
         <p className="max-w-[62ch] text-subhead text-muted-foreground">{translate('places.rulesLead')}</p>
       </div>
       <div className="grid max-w-md gap-1.5">

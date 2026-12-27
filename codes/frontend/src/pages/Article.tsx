@@ -2,7 +2,8 @@
 // and excerpt on clear glass), then the body in a reading measure ("## " subheadings, "- " bullets grouped into lists) with its sources and
 // the disclaimer in a sticky side column, and more to read.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, ExternalLink } from '@/components/icons/page';
+import { Heading } from '@/components/kit/heading';
+import { BookOpen, ExternalLink, Lightbulb } from '@/components/icons/page';
 import { Crumbs } from '@/components/journey/Crumbs';
 import { PlanNext } from '@/components/journey/NextStep';
 import { ErrorBox } from '@/components/kit/loaderror';
@@ -67,7 +68,7 @@ function Contents({ items, title }: { items: { id: string; text: string }[]; tit
   }, [items]);
   return (
     <nav aria-label={title} className="hidden gap-2 lg:grid">
-      <h2 className="text-headline">{title}</h2>
+      <Heading icon={Lightbulb} as="h2">{title}</Heading>
       <ol className="grid gap-0.5 border-s">
         {items.map((item) => (
           <li key={item.id}>
@@ -161,7 +162,7 @@ export default function Article({ slug }: { slug: string }) {
             {headings.length >= 3 && <Contents items={headings} title={translate('blog.toc')} />}
             {data.sources.length > 0 && (
               <section className="grid gap-3">
-                <h2 className="text-headline">{translate('blog.sources')}</h2>
+                <Heading icon={BookOpen} as="h2">{translate('blog.sources')}</Heading>
                 <ul className="grid gap-2">
                   {data.sources.map((source) => (
                     <li key={source.title} className="text-subhead">
@@ -185,7 +186,7 @@ export default function Article({ slug }: { slug: string }) {
       </article>
       {more.length > 0 && (
         <section className="mt-8 grid gap-4">
-          <h2 className="text-title-2 font-bold">{translate('blog.more')}</h2>
+          <Heading icon={BookOpen} as="h2" className="text-title-2 font-bold">{translate('blog.more')}</Heading>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((post) => (
               <ArticleCard key={post.slug} post={post} />

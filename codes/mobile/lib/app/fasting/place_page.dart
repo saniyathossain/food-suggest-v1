@@ -11,6 +11,7 @@ import 'package:pathya/generated/icons.dart';
 import 'package:pathya/kit/bones.dart';
 import 'package:pathya/kit/field.dart';
 import 'package:pathya/kit/glyph.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
@@ -169,6 +170,7 @@ class _PlaceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = Look.of(context);
     return Press(
+      ink: InkRoom.row,
       onPressed: onPressed,
       isSelected: isChosen,
       child: Padding(

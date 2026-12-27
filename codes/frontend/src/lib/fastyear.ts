@@ -2,7 +2,7 @@
 // A guest's choice stays on this device; a signed-in person's is saved with the profile.
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from '@/components/kit/toast';
-import { clearCache, endpoints, send, useResource } from '@/lib/api';
+import { endpoints, send, useResource } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useMinute } from '@/lib/countdown';
 import { untilMoment } from '@/lib/fasting';
@@ -82,8 +82,6 @@ export function useFastingChoice() {
       setSaved({ id: personId, choice: next });
       try {
         await send(`/api/v1/me/profiles/${personId}/fasting`, 'PUT', { place: next.place, method: next.method, night: next.night, madhab: next.madhab, fasts: next.fasts });
-        // the plan shows this place's times too
-        clearCache();
       } catch {
         setSaved({ id: personId, choice: own });
         toast(translate('fastYear.saveFailed'));

@@ -23,7 +23,7 @@ class Toggle extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => onChanged(!isOn),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: touchTarget),
+          constraints: BoxConstraints(minHeight: fingerOf(context)),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.sm),
             child: Row(
@@ -38,22 +38,65 @@ class Toggle extends StatelessWidget {
                     ],
                   ),
                 ),
-                AnimatedContainer(
-                  duration: paceOf(context, Pace.base),
-                  width: 50,
-                  height: 30,
-                  padding: const EdgeInsets.all(3),
-                  alignment: isOn ? Alignment.centerRight : Alignment.centerLeft,
-                  decoration: BoxDecoration(color: isOn ? palette.primary : palette.track, borderRadius: BorderRadius.circular(Corner.full)),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: isOn ? palette.primaryForeground : palette.boneHi, shape: BoxShape.circle),
-                    child: const SizedBox.square(dimension: 24),
-                  ),
-                ),
+                context.isAndroid ? _AndroidSwitch(isOn: isOn) : _Switch(isOn: isOn),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Switch extends StatelessWidget {
+  const _Switch({required this.isOn});
+
+  final bool isOn;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Look.of(context).palette;
+    return AnimatedContainer(
+      duration: paceOf(context, Pace.base),
+      width: 50,
+      height: 30,
+      padding: const EdgeInsets.all(3),
+      alignment: isOn ? Alignment.centerRight : Alignment.centerLeft,
+      decoration: BoxDecoration(color: isOn ? palette.primary : palette.track, borderRadius: BorderRadius.circular(Corner.full)),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: isOn ? palette.primaryForeground : palette.boneHi, shape: BoxShape.circle),
+        child: const SizedBox.square(dimension: 24),
+      ),
+    );
+  }
+}
+
+/// As Android draws it: an empty track with a small thumb that grows once it is on.
+class _AndroidSwitch extends StatelessWidget {
+  const _AndroidSwitch({required this.isOn});
+
+  final bool isOn;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Look.of(context).palette;
+    final pace = paceOf(context, Pace.base);
+    return AnimatedContainer(
+      duration: pace,
+      width: 52,
+      height: 32,
+      padding: EdgeInsets.symmetric(horizontal: isOn ? 2 : 6),
+      alignment: isOn ? Alignment.centerRight : Alignment.centerLeft,
+      decoration: BoxDecoration(
+        color: isOn ? palette.primary : palette.track,
+        border: Border.all(color: isOn ? palette.primary : palette.mutedForeground, width: 2),
+        borderRadius: BorderRadius.circular(Corner.full),
+      ),
+      child: AnimatedContainer(
+        duration: pace,
+        width: isOn ? 24 : 16,
+        height: isOn ? 24 : 16,
+        decoration: BoxDecoration(color: isOn ? palette.primaryForeground : palette.mutedForeground, shape: BoxShape.circle),
       ),
     );
   }

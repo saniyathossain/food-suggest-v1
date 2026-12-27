@@ -7,9 +7,12 @@ import 'package:pathya/shared/tokens.dart';
 
 /// A list of which any number may be true: a chip for each, with a tick on the chosen ones, as many to a line as fit.
 class Picks<Value> extends StatelessWidget {
-  const Picks({required this.options, required this.chosen, required this.onPressed, super.key});
+  const Picks({required this.options, required this.chosen, required this.onPressed, this.glyphs = const {}, super.key});
 
   final Map<Value, String> options;
+
+  /// a sign before the words, where the tick comes once it is chosen
+  final Map<Value, String> glyphs;
   final Set<Value> chosen;
   final ValueChanged<Value> onPressed;
 
@@ -35,12 +38,15 @@ class Picks<Value> extends StatelessWidget {
                   color: chosen.contains(value) ? palette.primarySoft : palette.secondary,
                   borderRadius: BorderRadius.circular(Corner.full),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                padding: EdgeInsets.fromLTRB(chosen.contains(value) || glyphs.containsKey(value) ? 8 : 14, 7, 14, 7),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 6,
                   children: [
-                    if (chosen.contains(value)) Glyph(Glyphs.tick, size: 16, color: palette.primary, growsWithText: true),
+                    if (chosen.contains(value))
+                      const ChipTick()
+                    else if (glyphs[value] case final String glyph)
+                      Glyph(glyph, size: 19, color: palette.mutedForeground, growsWithText: true),
                     Flexible(
                       child: Text(words, style: look.small.copyWith(color: palette.foreground)),
                     ),
@@ -50,6 +56,23 @@ class Picks<Value> extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The tick of a chosen chip: a small drop of the accent.
+class ChipTick extends StatelessWidget {
+  const ChipTick({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Look.of(context).palette;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Glyph(Glyphs.tick, size: 13, color: palette.primaryForeground, growsWithText: true),
+      ),
     );
   }
 }

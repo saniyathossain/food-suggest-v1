@@ -10,6 +10,8 @@ pub mod details;
 pub mod fast_menu;
 pub mod fasting;
 pub mod fasting_year;
+pub mod idea;
+pub mod kitchen;
 pub mod library;
 pub mod links;
 pub mod meal;

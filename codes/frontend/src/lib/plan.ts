@@ -1,6 +1,7 @@
 // The day plan for a profile: POST /plan, cached per language and profile for the session (Plan page, Today's tip).
 import { useEffect, useState } from 'react';
 import { ApiError, endpoints, send } from '@/lib/api';
+import { note } from '@/lib/note';
 import type { Plan, Profile } from '@/lib/types';
 
 const planCache = new Map<string, Plan>();
@@ -19,6 +20,7 @@ export function usePlan(profile: Profile | null, lang: string): { data?: Plan | 
     send<Plan>(endpoints.plan(lang), 'POST', profile)
       .then((data) => {
         planCache.set(key, data);
+        note({ name: 'plan_made' });
         if (live) setState({ key, data });
       })
       .catch((error: unknown) => live && setState({ key, error: error instanceof ApiError ? error : new ApiError(0, String(error)) }));

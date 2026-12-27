@@ -4,8 +4,8 @@
 @supports (not (-webkit-hyphens: none)) and (not (-moz-appearance: none)) {
   @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
     html:not([data-strained]) :is(.tabbar .glass, #menu-sheet.glass) {
-      -webkit-backdrop-filter: url(#lens-refract) blur(12px) saturate(1.6);
-      backdrop-filter: url(#lens-refract) blur(12px) saturate(1.6);
+      -webkit-backdrop-filter: url(#lens-refract) blur(16px) saturate(1.7);
+      backdrop-filter: url(#lens-refract) blur(16px) saturate(1.7);
     }
   }
 }

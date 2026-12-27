@@ -4,6 +4,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { OutageScreen, PlainCard } from '@/components/Outage';
 import { suspectOutage } from '@/lib/outage';
+import { note } from '@/lib/note';
 import { reloadForNewBuild, STALE_CHUNK } from '@/lib/stale';
 
 const CHUNK_FAILED = /Failed to fetch/i;
@@ -38,6 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
       suspectOutage();
       return;
     }
+    note({ name: 'crashed' });
     console.error('[pathya] render failed', error, info.componentStack);
   }
 

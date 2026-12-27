@@ -19,6 +19,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { send } from '@/lib/api';
 import { confirmDialog } from '@/lib/confirm';
 import { feature, useAuth } from '@/lib/auth';
+import { carryFasting } from '@/lib/guestfasts';
 import { useI18n } from '@/lib/i18n';
 import { usePrefs } from '@/lib/prefs';
 import { navigate } from '@/lib/router';
@@ -83,6 +84,7 @@ export default function Account({ boot, welcome = false }: { boot: Bootstrap; we
       : null);
   const saved = async (id: number) => {
     toast(translate('account.saved'));
+    if (people.length === 0) await carryFasting(id);
     await load();
     setChosen(id);
     setVersion((now) => now + 1);

@@ -1,0 +1,81 @@
+/* What shall I cook? (pages/Idea.tsx): the question, and the dish that comes with its foods on one table. */
+.idea-ask {
+  display: grid;
+  gap: 1rem;
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+}
+.idea-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.idea-mood {
+  min-height: 2.75rem;
+  padding-inline: 0.875rem 1.0625rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+/* the dish first, then what it comes to */
+.idea-result .maker-sum {
+  order: 0;
+  align-content: center;
+}
+.idea-dish {
+  scroll-margin-top: 5.5rem;
+  display: grid;
+  align-content: space-between;
+  gap: 1.5rem;
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+  transition: opacity 0.2s;
+}
+/* the dish before stands, a little back, until the next one is here */
+.idea-dish[aria-busy="true"] {
+  opacity: 0.55;
+}
+.idea-come {
+  display: grid;
+  gap: 1.25rem;
+}
+.idea-table {
+  display: flex;
+  align-items: end;
+}
+.idea-table li {
+  flex: 0 1 8rem;
+  min-width: 0;
+}
+.idea-table li + li {
+  margin-inline-start: -0.75rem;
+}
+.idea-food {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 4px var(--card);
+}
+@media (min-width: 1024px) {
+  .idea-result {
+    align-items: stretch;
+  }
+}
+@media (min-width: 768px) {
+  .idea-ask,
+  .idea-dish {
+    padding: 1.75rem;
+  }
+}
+/* the foods are laid on the table one after the other */
+@media (prefers-reduced-motion: no-preference) {
+  .idea-table li {
+    animation: idea-lay 0.42s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+}
+@keyframes idea-lay {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) rotate(-4deg) scale(1.06);
+  }
+}

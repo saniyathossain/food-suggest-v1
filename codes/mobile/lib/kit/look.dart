@@ -44,9 +44,10 @@ class Look extends ThemeExtension<Look> {
   }
 }
 
-ThemeData themeOf(Palette palette, Brightness brightness, Language language) {
+ThemeData themeOf(Palette palette, Brightness brightness, Language language, {TargetPlatform? platform}) {
   final look = Look(palette: palette, language: language);
   return ThemeData(
+    platform: platform,
     brightness: brightness,
     scaffoldBackgroundColor: palette.background,
     colorScheme: ColorScheme.fromSeed(seedColor: palette.primary, brightness: brightness, surface: palette.background, primary: palette.primary),
@@ -60,8 +61,16 @@ ThemeData themeOf(Palette palette, Brightness brightness, Language language) {
 /// How long a change may take: no time at all when the phone asks for less motion.
 Duration paceOf(BuildContext context, Duration usual) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : usual;
 
+/// Which phone a page is dressed for. It comes from the theme, so a test and the debug build can wear either.
+extension Dress on BuildContext {
+  bool get isAndroid => Theme.of(this).platform == TargetPlatform.android;
+}
+
+/// The least size of what is pressed: Android asks for a little more.
+double fingerOf(BuildContext context) => context.isAndroid ? 48 : touchTarget;
+
 /// The space the two glass bars take from a page.
 abstract final class Bars {
-  static const double top = 52;
-  static const double bottom = 64 + Space.sm;
+  static double topOf(BuildContext context) => context.isAndroid ? 60 : 52;
+  static double bottomOf(BuildContext context) => context.isAndroid ? 64 : 64 + Space.sm;
 }

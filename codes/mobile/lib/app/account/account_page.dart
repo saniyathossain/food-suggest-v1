@@ -30,6 +30,7 @@ class AccountPage extends ConsumerWidget {
     final most = ref.watch(sessionProvider.select((session) => session?.most(FeatureKey.profiles)));
     final people = ref.watch(peopleProvider).shown ?? const <PersonDto>[];
     return SubPage(
+      screen: AppScreen.account,
       title: translate('auth.account'),
       note: me?.email ?? '',
       onRefresh: () => Future.wait([ref.read(shelfProvider).afresh(() => ref.refresh(peopleProvider.future)), ref.refresh(devicesProvider.future)]),
@@ -39,6 +40,7 @@ class AccountPage extends ConsumerWidget {
             if (people.isNotEmpty)
               Pane(
                 title: translate('account.family'),
+                glyph: Glyphs.family,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pathya/config/trap.dart';
 import 'package:pathya/domain/links.dart';
+import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/infra/api.dart';
 import 'package:pathya/infra/guard.dart';
 import 'package:pathya/state/catalog.dart';
 import 'package:pathya/state/counter.dart';
+import 'package:pathya/state/counts_answer.dart';
 import 'package:pathya/state/library.dart';
 import 'package:pathya/state/notices.dart';
 import 'package:pathya/state/server.dart';
@@ -23,10 +25,11 @@ Object _given({String? seal}) => {
   'me': fixture('me'),
 };
 
-Object _config({String rooted = 'warn', bool isCounting = false}) => {
+Object _config({String rooted = 'warn', bool isCounting = false, bool hasScreens = false, String? passesTo}) => {
   ...fixture('config')! as Map<String, Object?>,
   'security': {'lock_after_minutes': 5, 'rooted': rooted},
-  'counting': {'is_on': isCounting, 'screens': false, 'batch': 20, 'every_seconds': 120, 'keep': 300},
+  'counting': {'is_on': isCounting, 'screens': hasScreens, 'batch': 20, 'every_seconds': 120, 'keep': 300},
+  'passes_to': passesTo,
 };
 
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 60));
@@ -148,11 +151,49 @@ void main() {
         'platform': 'ios',
         'version': '0.1.0',
         'events': [
-          {'name': 'opened', 'screen': null, 'count': 1},
-          {'name': 'rooted', 'screen': null, 'count': 1},
+          {'name': 'opened', 'screen': null, 'grade': null, 'count': 1},
+          {'name': 'rooted', 'screen': null, 'grade': null, 'count': 1},
         ],
+        'visit': null,
       });
     }
+  });
+
+  test('pages are counted by their kind, and only where the server asks for it', () async {
+    for (final hasScreens in [false, true]) {
+      config = _config(isCounting: true, hasScreens: hasScreens);
+      final app = await open();
+      await app.read(configProvider.future);
+      app.read(counterProvider).noteScreen(AppScreen.condition);
+      asked.clear();
+      await app.read(counterProvider).send();
+      expect(asked, hasLength(hasScreens ? 1 : 0));
+      if (hasScreens) expect(asked.single.body, allOf(contains('"screen":"condition"'), isNot(contains('diabetes'))));
+    }
+  });
+
+  test('the number of a visit goes along only after a yes, and the answer holds for the service it was given for', () async {
+    Future<Object?> visitAfter(void Function(CountsAnswerKeeper keeper) answer, {String? passesTo = 'Google Analytics'}) async {
+      config = _config(isCounting: true, passesTo: passesTo);
+      final app = await open();
+      await app.read(configProvider.future);
+      app.listen(countsAnswerProvider, (_, _) {});
+      answer(app.read(countsAnswerProvider.notifier));
+      app.read(counterProvider).note(AppEventKind.opened);
+      asked.clear();
+      await app.read(counterProvider).send();
+      final visit = (jsonDecode(asked.single.body) as Map<String, Object?>)['visit'];
+      app.dispose();
+      return visit;
+    }
+
+    expect(await visitAfter((_) {}), isNull);
+    expect(await visitAfter((keeper) => keeper.answer(isYes: false)), isNull);
+    expect(await visitAfter((keeper) => keeper.answer(isYes: true)), matches(r'^\d+\.\d+$'));
+    // kept for the next start, but not for another service, nor when the server passes nothing on
+    expect(await visitAfter((_) {}), isNotNull);
+    expect(await visitAfter((_) {}, passesTo: 'Somebody else'), isNull);
+    expect(await visitAfter((_) {}, passesTo: null), isNull);
   });
 
   test('what an app that was taken apart gives away is never called by the app', () async {

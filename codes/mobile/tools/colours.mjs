@@ -4,7 +4,7 @@
 export const COLOURS = ['background', 'foreground', 'card', 'popover', 'primary', 'primary-foreground', 'primary-soft', 'main-key', 'main-key-ink', 'secondary',
   'muted-foreground', 'faint-foreground', 'border', 'edge-near', 'avoid', 'limit', 'ok', 'recommended', 'avoid-ink', 'limit-ink', 'ok-ink', 'recommended-ink', 'tone-leaf',
   'tone-sun', 'tone-sky', 'tone-rose', 'tone-iris', 'tone-teal', 'fruit-mango', 'fruit-papaya', 'fruit-lime', 'fruit-water', 'fruit-melon', 'fruit-almond', 'pane', 'track',
-  'bone', 'bone-hi', 'coral', 'mango', 'aubergine', 'chart-1', 'chart-4'];
+  'bone', 'bone-hi', 'coral', 'mango', 'aubergine', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6'];
 
 const byte = (part) => Math.round(Math.min(1, Math.max(0, part)) * 255);
 

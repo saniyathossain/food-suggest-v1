@@ -43,6 +43,7 @@ class ConditionPage extends ConsumerWidget {
     final found = ref.watch(asked);
     final known = found.shown;
     return SubPage(
+      screen: AppScreen.condition,
       title: known?.name ?? condition.name,
       onRefresh: () => ref.read(shelfProvider).afresh(() => ref.refresh(asked.future)),
       slivers: [
@@ -118,6 +119,7 @@ class ConditionPage extends ConsumerWidget {
           if (known.habits.isNotEmpty)
             Pane(
               title: translate('condition.habits'),
+              glyph: Glyphs.footsteps,
               child: AdviceColumn(
                 children: [
                   for (final habit in known.habits) Advice(glyph: Glyphs.health, color: look.palette.mutedForeground, title: habit.title, detail: habit.detail),
@@ -127,6 +129,7 @@ class ConditionPage extends ConsumerWidget {
           if (known.sources.isNotEmpty)
             Pane(
               title: translate('sources.title'),
+              glyph: Glyphs.source,
               child: SourceList(sources: known.sources),
             ),
           const Fineprint(),

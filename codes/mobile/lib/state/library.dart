@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/shared/reading.dart';
+import 'package:pathya/state/cooking.dart';
 import 'package:pathya/state/mine.dart';
 import 'package:pathya/state/session.dart';
 import 'package:pathya/state/shelf.dart';
@@ -13,7 +14,15 @@ final conditionProvider = FutureProvider.autoDispose.family<ConditionDetailDto, 
 );
 
 final recipeProvider = FutureProvider.autoDispose.family<RecipeDto, String>(
-  (ref, slug) => kept(ref, '/recipes/${Uri.encodeComponent(slug)}', read: RecipeDto.read),
+  (ref, slug) => kept(
+    ref,
+    '/recipes/${Uri.encodeComponent(slug)}',
+    read: RecipeDto.read,
+    query: switch (ref.watch(peopleAtTableProvider(slug))) {
+      null => const {},
+      final people => {'servings': '$people'},
+    },
+  ),
   retry: (count, error) => null,
 );
 

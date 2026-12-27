@@ -1,7 +1,8 @@
 // The treat day on the plan: one meal a week for a favourite. The server decides what may be offered and which day is next; here a person
 // turns it on, picks the day, the meal and the dish, and moves this week's day. Off, it is one line and a button.
 import { useState } from 'react';
-import { Cake, Check } from '@/components/icons/page';
+import { Heading } from '@/components/kit/heading';
+import { Cake, Check, Info, Leaf } from '@/components/icons/page';
 import { Band, fruitOf } from '@/components/kit/band';
 import { SectionTitle } from '@/components/kit/section';
 import { toast } from '@/components/kit/toast';
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { VerdictBadge } from '@/components/Verdict';
-import { clearCache, send } from '@/lib/api';
+import { send } from '@/lib/api';
 import { dayWords } from '@/lib/fasting';
 import { useI18n } from '@/lib/i18n';
 import { whyRefused } from '@/lib/refusal';
@@ -43,7 +44,7 @@ function Start({ treat, busy, onStart }: Readonly<{ treat: Treat; busy: boolean;
         <div className="flex min-w-0 flex-1 basis-80 items-start gap-3.5">
           <Medal />
           <div className="grid gap-0.5">
-            <h3 className="text-callout font-bold">{translate('treat.askTitle')}</h3>
+            <Heading icon={Info} className="text-callout font-bold">{translate('treat.askTitle')}</Heading>
             <p className="max-w-[62ch] text-subhead text-muted-foreground">{translate('treat.askLead', { list: reasons })}</p>
           </div>
         </div>
@@ -150,7 +151,7 @@ function Rest({ treat }: Readonly<{ treat: Treat }>) {
     <>
       {lighter.length > 0 && (
         <div className="grid gap-2">
-          <h3 className="text-headline">{translate('treat.lighter')}</h3>
+          <Heading icon={Leaf}>{translate('treat.lighter')}</Heading>
           <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {lighter.map((recipe) => (
               <li key={recipe.slug} className="menu-dish">
@@ -185,8 +186,6 @@ export function TreatDay({ boot, treat, person, onSaved }: Props) {
     setBusy(true);
     try {
       await send(`/api/v1/me/profiles/${person}/${path}`, method, body);
-      // Today keeps its own copy of the plan
-      clearCache();
       await onSaved();
     } catch (failure) {
       toast(whyRefused(failure, translate), 'bad');

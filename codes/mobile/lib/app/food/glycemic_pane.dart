@@ -6,6 +6,7 @@ import 'package:pathya/app/page_frame.dart';
 import 'package:pathya/app/source_line.dart';
 import 'package:pathya/domain/numbers.dart';
 import 'package:pathya/generated/dtos.dart';
+import 'package:pathya/generated/icons.dart';
 import 'package:pathya/generated/palette.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/shared/digits.dart';
@@ -38,6 +39,7 @@ class GlycemicPane extends ConsumerWidget {
     final load = glycemic.loadPer100g;
     return Pane(
       title: translate('glycemic.title'),
+      glyph: Glyphs.rise,
       lead: translate('glycemic.lead'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

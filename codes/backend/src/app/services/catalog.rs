@@ -1,7 +1,7 @@
 use crate::app::dtos::catalog::{
     BootstrapDto, CategoryDto, ConditionDetailDto, ConditionSummaryDto, CountryDto, DetailGroupDto, FoodBoardDto, FoodItemDto,
     FoodConditionVerdictDto, SearchIndexDto, SearchMedicineDto, FoodDetailDto, FoodSearchDto, FoodSwapDto, FoodVerdictDto, HabitDto,
-    MealSlotBriefDto, SourceDto, TimingDto, VerdictCounts,
+    MealSlotBriefDto, SourceDto, TimingDto, VerdictCounts, WebCountingDto,
 };
 use crate::app::enums::{AgeGroup, Allergen, DetailKind, Gender, Locale, Verdict};
 use crate::app::exceptions::AppError;
@@ -32,10 +32,11 @@ const SEARCH_LIMIT: usize = 1000;
 
 impl CatalogService {
     /// The first call of the web app: everything the home screen needs, nothing more.
-    pub fn bootstrap(snapshot: &CatalogSnapshot, locale: Locale, can_mail: bool) -> BootstrapDto {
+    pub fn bootstrap(snapshot: &CatalogSnapshot, locale: Locale, can_mail: bool, counting: WebCountingDto) -> BootstrapDto {
         let index = CatalogIndex::new(snapshot, locale);
         BootstrapDto {
             can_mail,
+            counting,
             locale,
             countries: snapshot
                 .countries

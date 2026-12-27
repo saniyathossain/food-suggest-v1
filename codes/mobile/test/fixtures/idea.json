@@ -1,0 +1,758 @@
+{
+ "idea": {
+  "seed": 11,
+  "pattern": "soft-khichuri",
+  "recipe": {
+   "slug": "idea-11",
+   "kind": "main",
+   "title": "গাজর আর ফুলকপি দিয়ে পাতলা খিচুড়ি",
+   "summary": "চাল, ডাল আর সবজি, এক হাঁড়িতে।",
+   "minutes": 60,
+   "servings": 2,
+   "difficulty": "easy",
+   "image": null,
+   "fit": [
+    {
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     },
+     "verdict": "ok",
+     "because": "লাল চালের ভাত"
+    },
+    {
+     "condition": {
+      "slug": "fatty-liver",
+      "name": "ফ্যাটি লিভার",
+      "icon": "salad",
+      "color": "#bf5af2"
+     },
+     "verdict": "ok",
+     "because": "মসুর ডাল"
+    },
+    {
+     "condition": {
+      "slug": "asthma",
+      "name": "অ্যাজমা / হাঁপানি",
+      "icon": "wind",
+      "color": "#64d2ff"
+     },
+     "verdict": "ok",
+     "because": "আদা ও রসুন"
+    },
+    {
+     "condition": {
+      "slug": "migraine",
+      "name": "মাইগ্রেন",
+      "icon": "brain",
+      "color": "#ff375f"
+     },
+     "verdict": "ok",
+     "because": "আদা ও রসুন"
+    },
+    {
+     "condition": {
+      "slug": "thyroid",
+      "name": "থাইরয়েড (হাইপোথাইরয়েড)",
+      "icon": "activity",
+      "color": "#30d158"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "insomnia",
+      "name": "অনিদ্রা",
+      "icon": "moon-star",
+      "color": "#5e5ce6"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "high-cholesterol",
+      "name": "উচ্চ কোলেস্টেরল",
+      "icon": "droplet",
+      "color": "#ffd60a"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "gout",
+      "name": "গেঁটে বাত (গাউট)",
+      "icon": "activity",
+      "color": "#0a84ff"
+     },
+     "verdict": "ok",
+     "because": "লাল চালের ভাত"
+    },
+    {
+     "condition": {
+      "slug": "acid-reflux",
+      "name": "অ্যাসিড রিফ্লাক্স / বুক জ্বালা",
+      "icon": "zap",
+      "color": "#a2845e"
+     },
+     "verdict": "limit",
+     "because": "কাঁচা মরিচ"
+    },
+    {
+     "condition": {
+      "slug": "pcos",
+      "name": "পিসিওএস (পলিসিস্টিক ওভারি সিন্ড্রোম)",
+      "icon": "sparkles",
+      "color": "#ff6482"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "anaemia",
+      "name": "রক্তস্বল্পতা (আয়রনের ঘাটতি)",
+      "icon": "droplet",
+      "color": "#d9534f"
+     },
+     "verdict": "ok",
+     "because": "মসুর ডাল"
+    }
+   ],
+   "has_video": false,
+   "prep_minutes": 15,
+   "cook_minutes": 45,
+   "ingredient_count": 14,
+   "amounts_for": 2,
+   "ingredients": [
+    {
+     "amount": "৮৫ গ্রাম",
+     "item": "লাল চাল",
+     "food": "red-rice",
+     "food_name": "লাল চালের ভাত"
+    },
+    {
+     "amount": "৮০ গ্রাম",
+     "item": "মসুর ডাল",
+     "food": "masoor-dal",
+     "food_name": "মসুর ডাল"
+    },
+    {
+     "amount": "১৪০ গ্রাম",
+     "item": "গাজর",
+     "food": "carrot",
+     "food_name": "গাজর"
+    },
+    {
+     "amount": "১৪০ গ্রাম",
+     "item": "ফুলকপি",
+     "food": "cauliflower",
+     "food_name": "ফুলকপি"
+    },
+    {
+     "amount": "১টি মাঝারি (৮০ গ্রাম)",
+     "item": "পেঁয়াজ, পাতলা কুচি",
+     "food": "onion",
+     "food_name": "পেঁয়াজ"
+    },
+    {
+     "amount": "৪ কোয়া",
+     "item": "রসুন, থেঁতো করা",
+     "food": "ginger-garlic",
+     "food_name": "আদা ও রসুন"
+    },
+    {
+     "amount": "১ চা-চামচ",
+     "item": "আদা, কুরানো",
+     "food": "ginger-garlic",
+     "food_name": "আদা ও রসুন"
+    },
+    {
+     "amount": "২টি",
+     "item": "তেজপাতা",
+     "food": "bay-leaf",
+     "food_name": "তেজপাতা"
+    },
+    {
+     "amount": "১/২ চা-চামচ",
+     "item": "হলুদ গুঁড়া",
+     "food": "turmeric",
+     "food_name": "হলুদ"
+    },
+    {
+     "amount": "১/২ চা-চামচ",
+     "item": "জিরা",
+     "food": "cumin",
+     "food_name": "জিরা"
+    },
+    {
+     "amount": "৩টি",
+     "item": "কাঁচা মরিচ, চেরা",
+     "food": "green-chili",
+     "food_name": "কাঁচা মরিচ"
+    },
+    {
+     "amount": "২ চা-চামচ",
+     "item": "সরিষার তেল",
+     "food": "mustard-oil",
+     "food_name": "সরিষার তেল"
+    },
+    {
+     "amount": "অল্প, স্বাদমতো",
+     "item": "আয়োডিনযুক্ত লবণ",
+     "food": "iodized-salt",
+     "food_name": "আয়োডিনযুক্ত লবণ"
+    },
+    {
+     "amount": "৫ কাপ (১.২৫ লিটার)",
+     "item": "পানি",
+     "food": null,
+     "food_name": null
+    }
+   ],
+   "steps": [
+    "লাল চাল আর মসুর ডাল একসঙ্গে ধুয়ে নিন, পানি পরিষ্কার হওয়া পর্যন্ত। সবজি ছোট টুকরা করে কাটুন।",
+    "তেল গরম করে পেঁয়াজ, রসুন, আদা, তেজপাতা আর জিরা ৪ মিনিট ভাজুন।",
+    "লাল চাল, মসুর ডাল আর হলুদ দিয়ে ২ মিনিট নাড়ুন। পানি ঢেলে ফুটিয়ে নিন।",
+    "গাজর দিয়ে ঢেকে মৃদু আঁচে ২০ মিনিট রাঁধুন। তলায় যাতে না লাগে, মাঝে মাঝে নেড়ে দিন।",
+    "ফুলকপি, কাঁচা মরিচ আর লবণ দিয়ে আরও ১৫ মিনিট রাঁধুন, চাল-ডাল নরম হওয়া পর্যন্ত। লাল চালে একটু বেশি সময় আর পানি লাগে।"
+   ],
+   "timers": [
+    {
+     "step": 1,
+     "seconds": 240,
+     "most_seconds": null
+    },
+    {
+     "step": 2,
+     "seconds": 120,
+     "most_seconds": null
+    },
+    {
+     "step": 3,
+     "seconds": 1200,
+     "most_seconds": null
+    },
+    {
+     "step": 4,
+     "seconds": 900,
+     "most_seconds": null
+    }
+   ],
+   "tips": [
+    "পাশে একটি সেদ্ধ ডিম বা এক চামচ টক দই হলে পেট বেশি ভরে।"
+   ],
+   "video_url": null,
+   "video_channel": null
+  },
+  "figures": {
+   "servings": 2,
+   "grams": 881,
+   "total": {
+    "kcal": 822.8,
+    "protein_g": 34.4,
+    "fat_g": 14.4,
+    "carb_g": 145.5,
+    "fibre_g": 31.5,
+    "sugar_g": 18.2,
+    "sat_fat_g": 2.1,
+    "sodium_mg": 161.7,
+    "potassium_mg": 2204.8,
+    "iron_mg": 12.1,
+    "calcium_mg": 182.7
+   },
+   "each": {
+    "kcal": 411.4,
+    "protein_g": 17.2,
+    "fat_g": 7.2,
+    "carb_g": 72.8,
+    "fibre_g": 15.8,
+    "sugar_g": 9.1,
+    "sat_fat_g": 1.1,
+    "sodium_mg": 80.9,
+    "potassium_mg": 1102.4,
+    "iron_mg": 6.1,
+    "calcium_mg": 91.4
+   },
+   "meters": [
+    {
+     "key": "kcal",
+     "kind": "limit",
+     "unit": "kcal",
+     "amount": 411.4,
+     "target": 2000.0,
+     "share": 0.21,
+     "over": false
+    },
+    {
+     "key": "sugar",
+     "kind": "limit",
+     "unit": "g",
+     "amount": 9.1,
+     "target": 50.0,
+     "share": 0.18,
+     "over": false
+    },
+    {
+     "key": "sat_fat",
+     "kind": "limit",
+     "unit": "g",
+     "amount": 1.1,
+     "target": 20.0,
+     "share": 0.06,
+     "over": false
+    },
+    {
+     "key": "sodium",
+     "kind": "limit",
+     "unit": "mg",
+     "amount": 80.9,
+     "target": 2000.0,
+     "share": 0.04,
+     "over": false
+    },
+    {
+     "key": "protein",
+     "kind": "goal",
+     "unit": "g",
+     "amount": 17.2,
+     "target": 50.0,
+     "share": 0.34,
+     "over": false
+    },
+    {
+     "key": "fibre",
+     "kind": "goal",
+     "unit": "g",
+     "amount": 15.8,
+     "target": 25.0,
+     "share": 0.63,
+     "over": false
+    },
+    {
+     "key": "iron",
+     "kind": "goal",
+     "unit": "mg",
+     "amount": 6.1,
+     "target": 14.0,
+     "share": 0.44,
+     "over": false
+    },
+    {
+     "key": "calcium",
+     "kind": "goal",
+     "unit": "mg",
+     "amount": 91.4,
+     "target": 800.0,
+     "share": 0.11,
+     "over": false
+    },
+    {
+     "key": "potassium",
+     "kind": "goal",
+     "unit": "mg",
+     "amount": 1102.4,
+     "target": 3500.0,
+     "share": 0.31,
+     "over": false
+    }
+   ],
+   "parts": [
+    {
+     "food": "red-rice",
+     "name": "লাল চালের ভাত",
+     "image": "/media/33",
+     "category": "grains",
+     "form": "brown-cooked",
+     "forms": [
+      {
+       "slug": "brown-cooked",
+       "name": "বাদামি চালের ভাত, রান্না করা"
+      },
+      {
+       "slug": "brown-medium",
+       "name": "লাল/বাদামি মাঝারি দানার ভাত"
+      }
+     ],
+     "grams": 247,
+     "spoons": [],
+     "kcal": 303.8,
+     "share": 0.36922702
+    },
+    {
+     "food": "masoor-dal",
+     "name": "মসুর ডাল",
+     "image": "/media/51",
+     "category": "lentils",
+     "form": "boiled",
+     "forms": [
+      {
+       "slug": "boiled",
+       "name": "ডাল, সেদ্ধ"
+      }
+     ],
+     "grams": 236,
+     "spoons": [],
+     "kcal": 273.8,
+     "share": 0.33276615
+    },
+    {
+     "food": "carrot",
+     "name": "গাজর",
+     "image": "/media/517",
+     "category": "vegetables",
+     "form": "raw",
+     "forms": [
+      {
+       "slug": "raw",
+       "name": "গাজর, কাঁচা"
+      }
+     ],
+     "grams": 140,
+     "spoons": [],
+     "kcal": 57.4,
+     "share": 0.06976179
+    },
+    {
+     "food": "cauliflower",
+     "name": "ফুলকপি",
+     "image": "/media/559",
+     "category": "vegetables",
+     "form": "default",
+     "forms": [
+      {
+       "slug": "default",
+       "name": "ফুলকপি"
+      }
+     ],
+     "grams": 140,
+     "spoons": [],
+     "kcal": 35.0,
+     "share": 0.042537678
+    },
+    {
+     "food": "onion",
+     "name": "পেঁয়াজ",
+     "image": "/media/134",
+     "category": "vegetables",
+     "form": "raw",
+     "forms": [
+      {
+       "slug": "raw",
+       "name": "পেঁয়াজ, কাঁচা"
+      }
+     ],
+     "grams": 80,
+     "spoons": [],
+     "kcal": 32.0,
+     "share": 0.03889159
+    },
+    {
+     "food": "ginger-garlic",
+     "name": "আদা ও রসুন",
+     "image": "/media/313",
+     "category": "kitchen",
+     "form": "garlic",
+     "forms": [
+      {
+       "slug": "garlic",
+       "name": "রসুন, কাঁচা"
+      },
+      {
+       "slug": "ginger",
+       "name": "আদা, কাঁচা"
+      }
+     ],
+     "grams": 17,
+     "spoons": [],
+     "kcal": 21.9,
+     "share": 0.0266
+    },
+    {
+     "food": "turmeric",
+     "name": "হলুদ",
+     "image": "/media/534",
+     "category": "kitchen",
+     "form": "ground",
+     "forms": [
+      {
+       "slug": "ground",
+       "name": "হলুদ গুঁড়া"
+      }
+     ],
+     "grams": 1,
+     "spoons": [],
+     "kcal": 3.1,
+     "share": 0.0037676226
+    },
+    {
+     "food": "cumin",
+     "name": "জিরা",
+     "image": "/media/608",
+     "category": "kitchen",
+     "form": "seed",
+     "forms": [
+      {
+       "slug": "seed",
+       "name": "দানা"
+      }
+     ],
+     "grams": 1,
+     "spoons": [],
+     "kcal": 3.8,
+     "share": 0.0046183765
+    },
+    {
+     "food": "green-chili",
+     "name": "কাঁচা মরিচ",
+     "image": "/media/380",
+     "category": "vegetables",
+     "form": "raw",
+     "forms": [
+      {
+       "slug": "raw",
+       "name": "কাঁচা মরিচ"
+      }
+     ],
+     "grams": 9,
+     "spoons": [],
+     "kcal": 3.6,
+     "share": 0.0043753036
+    },
+    {
+     "food": "mustard-oil",
+     "name": "সরিষার তেল",
+     "image": null,
+     "category": "kitchen",
+     "form": "oil",
+     "forms": [
+      {
+       "slug": "oil",
+       "name": "সরিষার তেল"
+      }
+     ],
+     "grams": 10,
+     "spoons": [
+      {
+       "spoon": "tea",
+       "grams": 5
+      },
+      {
+       "spoon": "table",
+       "grams": 14
+      }
+     ],
+     "kcal": 88.4,
+     "share": 0.10743802
+    }
+   ],
+   "fit": [
+    {
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     },
+     "verdict": "ok",
+     "because": "লাল চালের ভাত"
+    },
+    {
+     "condition": {
+      "slug": "fatty-liver",
+      "name": "ফ্যাটি লিভার",
+      "icon": "salad",
+      "color": "#bf5af2"
+     },
+     "verdict": "ok",
+     "because": "মসুর ডাল"
+    },
+    {
+     "condition": {
+      "slug": "asthma",
+      "name": "অ্যাজমা / হাঁপানি",
+      "icon": "wind",
+      "color": "#64d2ff"
+     },
+     "verdict": "ok",
+     "because": "আদা ও রসুন"
+    },
+    {
+     "condition": {
+      "slug": "migraine",
+      "name": "মাইগ্রেন",
+      "icon": "brain",
+      "color": "#ff375f"
+     },
+     "verdict": "ok",
+     "because": "আদা ও রসুন"
+    },
+    {
+     "condition": {
+      "slug": "thyroid",
+      "name": "থাইরয়েড (হাইপোথাইরয়েড)",
+      "icon": "activity",
+      "color": "#30d158"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "insomnia",
+      "name": "অনিদ্রা",
+      "icon": "moon-star",
+      "color": "#5e5ce6"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "high-cholesterol",
+      "name": "উচ্চ কোলেস্টেরল",
+      "icon": "droplet",
+      "color": "#ffd60a"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "gout",
+      "name": "গেঁটে বাত (গাউট)",
+      "icon": "activity",
+      "color": "#0a84ff"
+     },
+     "verdict": "ok",
+     "because": "লাল চালের ভাত"
+    },
+    {
+     "condition": {
+      "slug": "acid-reflux",
+      "name": "অ্যাসিড রিফ্লাক্স / বুক জ্বালা",
+      "icon": "zap",
+      "color": "#a2845e"
+     },
+     "verdict": "limit",
+     "because": "কাঁচা মরিচ"
+    },
+    {
+     "condition": {
+      "slug": "pcos",
+      "name": "পিসিওএস (পলিসিস্টিক ওভারি সিন্ড্রোম)",
+      "icon": "sparkles",
+      "color": "#ff6482"
+     },
+     "verdict": "ok",
+     "because": "ফুলকপি"
+    },
+    {
+     "condition": {
+      "slug": "anaemia",
+      "name": "রক্তস্বল্পতা (আয়রনের ঘাটতি)",
+      "icon": "droplet",
+      "color": "#d9534f"
+     },
+     "verdict": "ok",
+     "because": "মসুর ডাল"
+    }
+   ],
+   "uncounted": [],
+   "gone": [],
+   "note": "একজন সাধারণ প্রাপ্তবয়স্কের দিনের মাপে (WHO ও EU রেফারেন্স)। সাধারণ নির্দেশনা, ব্যক্তিগত পরামর্শ নয়: আপনার নিজের প্রয়োজন আলাদা হতে পারে।"
+  },
+  "ask": {
+   "servings": 2,
+   "parts": [
+    {
+     "food": "red-rice",
+     "form": "brown-cooked",
+     "grams": 247
+    },
+    {
+     "food": "masoor-dal",
+     "form": "boiled",
+     "grams": 236
+    },
+    {
+     "food": "carrot",
+     "form": null,
+     "grams": 140
+    },
+    {
+     "food": "cauliflower",
+     "form": null,
+     "grams": 140
+    },
+    {
+     "food": "onion",
+     "form": null,
+     "grams": 80
+    },
+    {
+     "food": "ginger-garlic",
+     "form": "garlic",
+     "grams": 17
+    },
+    {
+     "food": "turmeric",
+     "form": null,
+     "grams": 1
+    },
+    {
+     "food": "cumin",
+     "form": null,
+     "grams": 1
+    },
+    {
+     "food": "green-chili",
+     "form": null,
+     "grams": 9
+    },
+    {
+     "food": "mustard-oil",
+     "form": null,
+     "grams": 10
+    }
+   ]
+  },
+  "why": [
+   {
+    "reason": "advised",
+    "foods": [
+     "লাল চাল",
+     "মসুর ডাল",
+     "ফুলকপি"
+    ]
+   }
+  ],
+  "without_advice": [
+   "গাজর"
+  ]
+ }
+}

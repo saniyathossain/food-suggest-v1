@@ -14,6 +14,10 @@ type Props = Readonly<{
   min?: number | undefined;
   max?: number | undefined;
   id?: string | undefined;
+  /** how much one press adds or takes */
+  step?: number | undefined;
+  /** written after the figure: g */
+  unit?: string | undefined;
   className?: string | undefined;
 }>;
 
@@ -24,12 +28,12 @@ const BN_ZERO = '০'.charCodeAt(0);
 /** Bangla or Latin digits typed → a number. */
 const parse = (text: string) => Number(text.replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - BN_ZERO)).replace(/\D/g, '') || '0');
 
-export function Counter({ value, onChange, label, min = 0, max = 999, id, className }: Props) {
+export function Counter({ value, onChange, label, min = 0, max = 999, step = 1, unit, id, className }: Props) {
   const { num } = useI18n();
   const hold = useRef<{ wait?: number; every?: number }>({});
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round(next)));
-  const latest = useRef((by: number) => onChange(clamp(value + by)));
-  latest.current = (by: number) => onChange(clamp(value + by));
+  const latest = useRef((by: number) => onChange(clamp(value + by * step)));
+  latest.current = (by: number) => onChange(clamp(value + by * step));
   const stop = () => {
     window.clearTimeout(hold.current.wait);
     window.clearInterval(hold.current.every);
@@ -64,6 +68,7 @@ export function Counter({ value, onChange, label, min = 0, max = 999, id, classN
           act(event.shiftKey);
         }}
       />
+      {unit && <span aria-hidden className="-ms-3 pe-1 text-footnote text-muted-foreground">{unit}</span>}
       <IconButton icon={Plus} label={translate('kit.counter.more', label)} tone="soft" disabled={value >= max} onPointerDown={() => press(1)} onPointerUp={stop} onPointerLeave={stop} onClick={(event) => event.detail === 0 && latest.current(1)} />
     </div>
   );

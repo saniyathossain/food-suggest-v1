@@ -1,6 +1,7 @@
-// The day at a glance: calories eaten against the day's reference (a ring), protein / carbs / fat as three small bars, and the other
-// meters (sugar, salt, fibre, iron…) as quiet rows that turn amber when a limit is passed. The reference is a typical adult's, not advice.
+// The day at a glance: calories eaten against the day's reference (a ring), protein / carbs / fat as three small bars
+// and the other meters. The reference is a typical adult's, not advice.
 import { Donut } from '@/components/charts';
+import { MeterRows } from '@/components/planner/MeterRows';
 import { useI18n } from '@/lib/i18n';
 import type { DayLog } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -33,21 +34,7 @@ export function DayTotals({ day }: { day: DayLog }) {
         )}
       </div>
       <div className="grid content-center gap-5">
-        <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-          {day.meters.filter((meter) => meter.key !== 'kcal').map((meter) => (
-            <li key={meter.key} className="grid gap-1">
-              <p className="flex items-baseline justify-between text-footnote">
-                <span className="text-muted-foreground">{translate(`planner.meters.${meter.key}`)}</span>
-                <span className={cn('tabular-nums', meter.over && 'font-semibold text-limit-ink')}>
-                  {num(round(meter.amount))} / {num(round(meter.target))} {meter.unit}
-                </span>
-              </p>
-              <span className="h-1.5 overflow-hidden rounded-full bg-muted">
-                <span className={cn('block h-full origin-left rounded-full', meter.over ? 'bg-limit' : meter.kind === 'goal' ? 'bg-[var(--river)]' : 'bg-[var(--brand)]')} style={{ width: '100%', transform: `scaleX(${Math.min(1, meter.share)})` }} />
-              </span>
-            </li>
-          ))}
-        </ul>
+        <MeterRows meters={day.meters} className="sm:grid-cols-2" />
         <p className="text-caption text-muted-foreground">{day.note}</p>
       </div>
     </section>

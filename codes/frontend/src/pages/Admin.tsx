@@ -22,6 +22,7 @@ import { TreatDishes } from '@/components/admin/TreatDishes';
 import { FastMenus } from '@/components/admin/FastMenus';
 import { FastSeasons } from '@/components/admin/FastSeasons';
 import { TimeMethods } from '@/components/admin/TimeMethods';
+import { DishIdeas } from '@/components/admin/DishIdeas';
 import { DietModes } from '@/components/admin/DietModes';
 import { Gateways } from '@/components/admin/Gateways';
 import { PhoneApp } from '@/components/admin/PhoneApp';
@@ -353,7 +354,12 @@ export default function Admin() {
             <TimeMethods admin={admin} />
           </>
         )}
-        {section?.key === 'recipes' && <ContentTable admin={admin} kind="recipes" />}
+        {section?.key === 'recipes' && (
+          <>
+            <ContentTable admin={admin} kind="recipes" />
+            <DishIdeas admin={admin} />
+          </>
+        )}
         {section?.key === 'posts' && <ContentTable admin={admin} kind="posts" />}
         {sectionKey && !section && <p className="surface-soft rounded-xl p-6 text-callout">{translate('admin.notFound')}</p>}
         </div>

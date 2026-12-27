@@ -29,6 +29,7 @@ class ShapePane extends ConsumerWidget {
     final alerts = (plan.medication?.drugs.length ?? 0) + (plan.medication?.foods.length ?? 0);
     return Pane(
       title: translate('dash.yourPlan'),
+      glyph: Glyphs.meals,
       lead: conditions.isEmpty ? translate('plan.noConditions') : conditions,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -14,7 +14,7 @@ export default function Callouts({ front, find }: { front: Bootstrap['front']; f
   return (
     <>
       <Callout side="start" href="/foods" title={translate('front.foods', { n: num(foods) })} note={translate('front.foodsNote')} />
-      <Callout side="end" href={`/food/${pick.slug}`} title={pick.name} note={translate('front.helps', { n: num(pick.helps) })} />
+      <Callout side="end" href={`/food/${pick.slug}`} title={pick.name} note={translate(pick.helps === 1 ? 'front.helpsOne' : 'front.helps', { n: num(pick.helps) })} />
     </>
   );
 }

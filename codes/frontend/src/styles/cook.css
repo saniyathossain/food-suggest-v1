@@ -1,0 +1,269 @@
+/* Cook mode (pages/Cook.tsx): the step on the left in large type, what goes in and the timers beside it, the two keys in reach of a thumb. */
+.cook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+.cook-top {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+.cook-top h1 {
+  min-width: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.cook-way {
+  display: flex;
+  gap: 0.375rem;
+}
+.cook-way > i {
+  position: relative;
+  flex: 1;
+  height: 0.375rem;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--track);
+}
+.cook-way > i::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--primary);
+  content: '';
+  transform: translateX(-101%);
+  transition: transform 420ms var(--ease-out);
+}
+.cook-way > i[data-done]::after {
+  transform: none;
+}
+.cook-way > i[data-here]::after {
+  transform: translateX(-50%);
+}
+.cook-stage {
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  overflow: hidden;
+}
+.cook-step {
+  display: grid;
+  align-content: start;
+  gap: 1.125rem;
+  min-height: 13rem;
+  animation: cook-on 380ms var(--ease-out) both;
+}
+.cook-step[data-way='back'] {
+  animation-name: cook-back;
+}
+@keyframes cook-on {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes cook-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+.cook-words {
+  max-width: 34ch;
+  font-size: clamp(1.4375rem, 1.1rem + 1.5vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+html[lang='bn'] .cook-words {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.cook-ready {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 99px;
+  background: var(--success-soft);
+  color: var(--recommended-ink);
+}
+.cook-side {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+.cook-basket,
+.cook-own,
+.cook-timers {
+  display: grid;
+  gap: 0.875rem;
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+}
+.cook-part {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.875rem;
+  padding-block: 0.5rem;
+  text-align: start;
+  cursor: pointer;
+}
+.cook-basket li + li {
+  border-top: 1px solid var(--border);
+}
+.cook-part > i {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--faint-foreground);
+  border-radius: 99px;
+}
+.cook-part > b {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: end;
+}
+.cook-part[aria-checked='true'] > i {
+  border-color: var(--main-key);
+  background: var(--main-key);
+  color: var(--main-key-ink);
+}
+.cook-part[aria-checked='true'] > span {
+  color: var(--muted-foreground);
+}
+
+/* the timers */
+.cook-timers > ul {
+  display: grid;
+  gap: 1.25rem;
+}
+.cook-timer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.cook-timer-words {
+  display: grid;
+  gap: 0.25rem;
+}
+.cook-timer-words > small {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.cook-timer-keys {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+.dial.dial-small {
+  width: 8rem;
+}
+.dial-small .dial-words .numeral {
+  font-size: 1.625rem;
+}
+.dial-small .dial-words small {
+  font-size: 0.75rem;
+}
+.dial-small .dial-words svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.cook-timer[data-up] .dial {
+  animation: cook-ring 1.1s var(--ease-out) 3;
+}
+@keyframes cook-ring {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  12%,
+  36% {
+    transform: rotate(-5deg);
+  }
+  24%,
+  48% {
+    transform: rotate(5deg);
+  }
+}
+
+/* the two keys float at the foot, where the tab bar stands on other pages */
+.cook-keys {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  justify-content: center;
+  padding: 0 0.75rem calc(0.625rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.cook-keys > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: min(28rem, calc(100vw - 1.5rem));
+  border-radius: 99px;
+  padding: 0.375rem;
+  pointer-events: auto;
+}
+.cook-keys button:last-child {
+  flex: 1;
+  max-width: 15rem;
+}
+@media (min-width: 1024px) {
+  .cook {
+    grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 1.25rem 1.5rem;
+    padding-bottom: 3rem;
+  }
+  .cook-top,
+  .cook-way {
+    grid-column: 1 / -1;
+  }
+  .cook-stage {
+    display: grid;
+    align-content: start;
+    min-height: 22rem;
+    padding: 2.5rem;
+  }
+  .cook-side {
+    grid-row: 3 / span 2;
+    grid-column: 2;
+  }
+  /* there is room for the keys right under the step: nothing has to float */
+  .cook-keys {
+    position: static;
+    align-self: start;
+    justify-content: stretch;
+    padding: 0;
+  }
+  .cook-keys > div {
+    width: 100%;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cook-step,
+  .cook-timer[data-up] .dial {
+    animation: none;
+  }
+  .cook-way > i::after {
+    transition: none;
+  }
+}

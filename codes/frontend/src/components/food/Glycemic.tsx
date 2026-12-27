@@ -1,8 +1,9 @@
 // Blood sugar for a food (or the chosen way of cooking it): the glycemic index on a low / medium / high scale, the glycemic load
 // of 100 g from the food's own carbohydrate, and a curve of blood sugar over two hours drawn from the GI next to pure glucose —
 // labelled as an illustration, since the GI is an average, not this food's measured curve. The curve draws itself once.
+import { Heading } from '@/components/kit/heading';
 import { CountUp } from '@/components/kit/countup';
-import { ExternalLink } from '@/components/icons/page';
+import { ExternalLink, ChartLine } from '@/components/icons/page';
 import { useI18n } from '@/lib/i18n';
 import type { Glycemic, GlycemicBand } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -92,7 +93,7 @@ export function GlycemicPanel({ glycemic, className }: { glycemic: Glycemic; cla
     <section aria-label={translate('glycemic.title')} className={cn('grid gap-6 rounded-2xl border bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10', className)}>
       <div className="grid content-start gap-6">
         <div>
-          <h3 className="text-headline">{translate('glycemic.title')}</h3>
+          <Heading icon={ChartLine}>{translate('glycemic.title')}</Heading>
           <p className="mt-1 text-subhead text-muted-foreground">{translate('glycemic.lead')}</p>
         </div>
         <div>

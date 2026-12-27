@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/food_tile.dart';
 import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/generated/icons.dart';
+import 'package:pathya/kit/ink.dart';
 import 'package:pathya/kit/line.dart';
 import 'package:pathya/kit/look.dart';
 import 'package:pathya/kit/press.dart';
@@ -35,6 +36,7 @@ class FoodRow extends ConsumerWidget {
         ? ([...food.verdicts]..sort((one, other) => one.verdict.index.compareTo(other.verdict.index))).take(2)
         : food.verdicts.where((said) => said.condition == condition);
     return Press(
+      ink: InkRoom.row,
       onPressed: () => openFood(context, briefOf(food)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),

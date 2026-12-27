@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pathya/app/account/about_you_page.dart';
 import 'package:pathya/app/sub_page.dart';
 import 'package:pathya/domain/forms.dart';
+import 'package:pathya/generated/dtos.dart';
 import 'package:pathya/infra/api.dart';
 import 'package:pathya/kit/choices.dart';
 import 'package:pathya/kit/field.dart';
@@ -90,6 +91,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final general = _wrong[''] ?? '';
     final isClosed = ref.watch(isClosedProvider);
     return SubPage(
+      screen: AppScreen.signIn,
       title: translate(_isNew ? 'auth.signUp' : 'auth.signIn'),
       note: isClosed ? translate('app.rooted.closed') : translate(_isNew ? 'auth.signUpLead' : 'auth.signInLead'),
       slivers: [

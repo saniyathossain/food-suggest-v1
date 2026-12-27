@@ -12,6 +12,7 @@ The Android tools are not installed yet.
 | `make mobile-types` | writes `lib/generated` (types, words, colours, icons) from the web app; run `make types` first after a DTO change |
 | `make mobile-check` | generated files up to date, source rules, format, analyzer, tests |
 | `make mobile-sim` | builds the debug app, looks inside it, opens it on the running simulator. `SERVER=http://localhost:8110` for another address |
+| `DRESS=android sh tools/build.sh debug simulator http://localhost:8110` | the same with the Android look, on the iPhone simulator. `SIM=<id>` picks one simulator when several run |
 | `make mobile-bundle SERVER=https://…` | builds the production app for iPhone, unsigned, and looks inside it |
 
 ## Two builds
@@ -29,9 +30,12 @@ https only, debug takes plain http to this machine or a private address.
 - With an account: sign-in and sign-up, Today with its graphs (the day, two weeks of energy, sugar, sodium and fibre, the plate, food groups,
   readings), My plan for each person of the family.
 - Every day: what was eaten (also without a connection), water, suhoor and iftar with reminders, search, my account with its devices and delete.
-- To read and cook: one condition, one recipe (ingredients to tick, steps, the video in YouTube), articles.
+- To read and cook: one condition, one recipe (for how many, ingredients to tick, steps, the video in YouTube), articles.
+- Cook mode: a step at a time in large type, timers with the times the steps name or one's own, up to six at once. The screen stays on meanwhile
+  (`pathya/awake`, a channel of our own in `AppDelegate.swift` and `MainActivity.kt`). A running timer shows over the tab bar on every page.
+- Medicines: my medicines over the day, check together, and the library. Signed out, the last two work.
 - The family: add, change and delete a person. The treat day stands on My plan.
-- Not in the app: medicines, lab values, the method of the times and the school. The website does those.
+- Not in the app: lab values, the method of the times and the school. The website does those.
 
 Each page is tested at 320 x 568 with text twice as large. Icons come from `tools/icons.mjs`: add a name there and run `make mobile-types`. A
 production bundle over 24 MB fails the check (`tools/check-bundle.mjs`).
