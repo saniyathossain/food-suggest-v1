@@ -1,0 +1,12 @@
+.dart_tool/
+.flutter-plugins-dependencies
+.idea/
+*.iml
+build/
+symbols/
+coverage/
+test/failures/
+# written by tools/variant.mjs for the build at hand
+config/build.json
+ios/Flutter/Variant.xcconfig
+android/variant.properties

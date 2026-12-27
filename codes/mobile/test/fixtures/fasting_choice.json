@@ -1,0 +1,26 @@
+{
+  "place": "dhaka",
+  "method": null,
+  "night": null,
+  "madhab": null,
+  "fasts": [],
+  "doctor_first": [
+    {
+      "title": "ডায়াবেটিস",
+      "reason": "রমজানের আগে ডাক্তার দেখান: ঝুঁকি নির্ভর করে ডায়াবেটিস ও ওষুধের ওপর, বিশেষ করে ইনসুলিন বা সালফোনাইলইউরিয়া। পরিকল্পনা নিয়ে অনেকেই নিরাপদে সিয়াম পালন করেন।",
+      "source": {
+        "title": "ডায়াবেটিস ও রমজান: ব্যবহারিক নির্দেশিকা ২০২১",
+        "publisher": "International Diabetes Federation & DAR International Alliance",
+        "url": "https://idf.org/news-and-resources/resources/diabetes-and-ramadan-practical-guidelines-2021/",
+        "year": 2021
+      },
+      "noted": true
+    },
+    {
+      "title": "উচ্চ রক্তচাপ",
+      "reason": "সিয়াম পালনের আগে ডাক্তারকে জিজ্ঞেস করুন।",
+      "source": null,
+      "noted": false
+    }
+  ]
+}

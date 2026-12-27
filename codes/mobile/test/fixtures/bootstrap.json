@@ -1,0 +1,604 @@
+{
+ "locale": "bn",
+ "countries": [
+  {
+   "code": "BD",
+   "name": "বাংলাদেশ"
+  }
+ ],
+ "conditions": [
+  {
+   "slug": "diabetes",
+   "name": "ডায়াবেটিস",
+   "icon": "droplet",
+   "color": "#ff9f0a",
+   "image": "/media/20",
+   "summary": "ভাত একটু কম, আঁশ বেশি, চিনিযুক্ত পানীয় নয়, আর নিয়মিত সময়ে খাবার। ওষুধ ডাক্তার যেভাবে বলেছেন সেভাবেই খান।",
+   "counts": {
+    "avoid": 8,
+    "limit": 15,
+    "ok": 10,
+    "recommended": 20
+   }
+  },
+  {
+   "slug": "fatty-liver",
+   "name": "ফ্যাটি লিভার",
+   "icon": "salad",
+   "color": "#bf5af2",
+   "image": "/media/1",
+   "summary": "চিনি, ভাজাপোড়া ও চর্বিযুক্ত মাংস কমান, প্রতিদিন হাঁটাচলা করুন। ওজন বেশি হলে ধীরে ধীরে ৭–১০% কমানোর পরামর্শ দেওয়া হয়।",
+   "counts": {
+    "avoid": 9,
+    "limit": 9,
+    "ok": 9,
+    "recommended": 19
+   }
+  },
+  {
+   "slug": "asthma",
+   "name": "অ্যাজমা / হাঁপানি",
+   "icon": "wind",
+   "color": "#64d2ff",
+   "image": "/media/17",
+   "summary": "যা থেকে আপনার শ্বাসকষ্ট শুরু হয় তা এড়িয়ে চলুন, প্রচুর শাকসবজি ও ফল খান, রাতের খাবার হালকা রাখুন। রিলিভার ইনহেলার সঙ্গে রাখুন।",
+   "counts": {
+    "avoid": 3,
+    "limit": 6,
+    "ok": 16,
+    "recommended": 9
+   }
+  },
+  {
+   "slug": "migraine",
+   "name": "মাইগ্রেন",
+   "icon": "brain",
+   "color": "#ff375f",
+   "image": "/media/21",
+   "summary": "কোনো বেলা না খেয়ে থাকবেন না, যথেষ্ট পানি পান করুন, আর কোন খাবারে আপনার মাথাব্যথা শুরু হয় খেয়াল করে তা এড়িয়ে চলুন।",
+   "counts": {
+    "avoid": 1,
+    "limit": 12,
+    "ok": 15,
+    "recommended": 8
+   }
+  },
+  {
+   "slug": "thyroid",
+   "name": "থাইরয়েড (হাইপোথাইরয়েড)",
+   "icon": "activity",
+   "color": "#30d158",
+   "image": "/media/18",
+   "summary": "থাইরয়েডের ট্যাবলেট খালি পেটে খান, ক্যালসিয়াম, আয়রন ও সয়া তার থেকে বেশ ব্যবধানে রাখুন। বাঁধাকপি রান্না করে খান।",
+   "counts": {
+    "avoid": 0,
+    "limit": 7,
+    "ok": 17,
+    "recommended": 7
+   }
+  },
+  {
+   "slug": "insomnia",
+   "name": "অনিদ্রা",
+   "icon": "moon-star",
+   "color": "#5e5ce6",
+   "image": "/media/15",
+   "summary": "দুপুর ২টার পর ক্যাফেইন নয়, রাতে আগেভাগে হালকা খাবার, আর ঘুমের আগে এক ঘণ্টা শান্ত সময়। ঘুমের সমস্যা চলতে থাকলে ডাক্তার দেখান।",
+   "counts": {
+    "avoid": 2,
+    "limit": 8,
+    "ok": 15,
+    "recommended": 5
+   }
+  },
+  {
+   "slug": "hypertension",
+   "name": "উচ্চ রক্তচাপ",
+   "icon": "heart",
+   "color": "#ff453a",
+   "image": "/media/711",
+   "summary": "কম লবণ; বেশি সবজি, ফল, গোটা শস্য ও ডাল; আর কম অ্যালকোহল রক্তচাপ নিয়ন্ত্রণে রাখতে সাহায্য করতে পারে।",
+   "counts": {
+    "avoid": 2,
+    "limit": 18,
+    "ok": 8,
+    "recommended": 17
+   }
+  },
+  {
+   "slug": "pcos",
+   "name": "পিসিওএস (পলিসিস্টিক ওভারি সিন্ড্রোম)",
+   "icon": "sparkles",
+   "color": "#ff6482",
+   "image": "/media/762",
+   "summary": "সুষম স্বাস্থ্যকর খাবার, নিয়মিত চলাফেরা এবং ওজন বেশি হলে ধীরে ধীরে কমানো হলো NHS-এর পরামর্শ দেওয়া জীবনযাপনের ধাপ। এখানকার খাবারের নির্দেশনা সাধারণ; চিকিৎসা ডাক্তারই ঠিক করেন।",
+   "counts": {
+    "avoid": 0,
+    "limit": 22,
+    "ok": 0,
+    "recommended": 29
+   }
+  },
+  {
+   "slug": "high-cholesterol",
+   "name": "উচ্চ কোলেস্টেরল",
+   "icon": "droplet",
+   "color": "#ffd60a",
+   "image": "/media/712",
+   "summary": "স্যাচুরেটেড ও ট্রান্স ফ্যাটের বদলে আনস্যাচুরেটেড তেল ব্যবহার করুন, এবং বেশি করে দ্রবণীয় আঁশ, তৈলাক্ত মাছ, বাদাম, ডাল ও গোটা শস্য খান।",
+   "counts": {
+    "avoid": 3,
+    "limit": 13,
+    "ok": 11,
+    "recommended": 21
+   }
+  },
+  {
+   "slug": "anaemia",
+   "name": "রক্তস্বল্পতা (আয়রনের ঘাটতি)",
+   "icon": "droplet",
+   "color": "#d9534f",
+   "image": "/media/763",
+   "summary": "শাক, ডাল ও মাংসের মতো আয়রনসমৃদ্ধ খাবার সাহায্য করে, আর বেশি চা-কফি আয়রন শোষণ কঠিন করে। রক্তস্বল্পতা ধরা পড়ে রক্তপরীক্ষায়; আয়রন ট্যাবলেট কেবল ডাক্তারের পরামর্শে।",
+   "counts": {
+    "avoid": 0,
+    "limit": 4,
+    "ok": 0,
+    "recommended": 16
+   }
+  },
+  {
+   "slug": "gout",
+   "name": "গেঁটে বাত (গাউট)",
+   "icon": "activity",
+   "color": "#0a84ff",
+   "image": "/media/713",
+   "summary": "কলিজা-মগজের মতো মাংস, লাল মাংস, কিছু সামুদ্রিক খাবার, চিনিযুক্ত পানীয় ও অ্যালকোহল সীমিত করুন; প্রচুর পানি খান এবং উদ্ভিজ্জ খাবার ও কম-চর্বির দুগ্ধজাত খাবারকে অগ্রাধিকার দিন।",
+   "counts": {
+    "avoid": 4,
+    "limit": 15,
+    "ok": 16,
+    "recommended": 7
+   }
+  },
+  {
+   "slug": "acid-reflux",
+   "name": "অ্যাসিড রিফ্লাক্স / বুক জ্বালা",
+   "icon": "zap",
+   "color": "#a2845e",
+   "image": "/media/714",
+   "summary": "অল্প অল্প খাবার, আগেভাগে রাতের খাবার, আর চর্বিযুক্ত, ঝাল, লেবুজাতীয়, ক্যাফেইন ও চকলেটের মতো ট্রিগার কমালে বুক জ্বালা কমতে পারে।",
+   "counts": {
+    "avoid": 2,
+    "limit": 24,
+    "ok": 9,
+    "recommended": 0
+   }
+  }
+ ],
+ "categories": [
+  {
+   "slug": "grains",
+   "name": "ভাত, রুটি ও শস্য",
+   "image": "/media/25"
+  },
+  {
+   "slug": "proteins",
+   "name": "মাছ, মাংস ও ডিম",
+   "image": "/media/11"
+  },
+  {
+   "slug": "lentils",
+   "name": "ডাল, বীজ ও বাদাম",
+   "image": "/media/29"
+  },
+  {
+   "slug": "vegetables",
+   "name": "শাক ও সবজি",
+   "image": "/media/8"
+  },
+  {
+   "slug": "fruits",
+   "name": "ফল",
+   "image": "/media/27"
+  },
+  {
+   "slug": "dairy",
+   "name": "দুধ ও দুগ্ধজাত",
+   "image": "/media/28"
+  },
+  {
+   "slug": "snacks",
+   "name": "ভাজাপোড়া ও নাস্তা",
+   "image": "/media/30"
+  },
+  {
+   "slug": "sweets",
+   "name": "মিষ্টি ও চিনি",
+   "image": "/media/24"
+  },
+  {
+   "slug": "drinks",
+   "name": "পানীয়",
+   "image": "/media/31"
+  },
+  {
+   "slug": "kitchen",
+   "name": "তেল, লবণ ও মসলা",
+   "image": "/media/26"
+  },
+  {
+   "slug": "processed",
+   "name": "প্রক্রিয়াজাত খাবার",
+   "image": "/media/23"
+  },
+  {
+   "slug": "baby",
+   "name": "শিশুর খাবার",
+   "image": null
+  },
+  {
+   "slug": "functional",
+   "name": "ফাংশনাল খাবার",
+   "image": null
+  }
+ ],
+ "meal_slots": [
+  {
+   "country": "BD",
+   "slug": "breakfast",
+   "name": "সকালের নাস্তা",
+   "time": "07:30",
+   "image": "/media/22",
+   "cutout": "/media/332"
+  },
+  {
+   "country": "BD",
+   "slug": "mid-morning",
+   "name": "মধ্য-সকাল",
+   "time": "10:30",
+   "image": "/media/2",
+   "cutout": "/media/335"
+  },
+  {
+   "country": "BD",
+   "slug": "lunch",
+   "name": "দুপুরের খাবার",
+   "time": "13:30",
+   "image": "/media/5",
+   "cutout": null
+  },
+  {
+   "country": "BD",
+   "slug": "evening",
+   "name": "বিকেলের নাস্তা",
+   "time": "17:00",
+   "image": "/media/19",
+   "cutout": null
+  },
+  {
+   "country": "BD",
+   "slug": "dinner",
+   "name": "রাতের খাবার",
+   "time": "20:30",
+   "image": "/media/16",
+   "cutout": "/media/333"
+  },
+  {
+   "country": "BD",
+   "slug": "bedtime",
+   "name": "ঘুমের আগে",
+   "time": "22:00",
+   "image": "/media/9",
+   "cutout": null
+  }
+ ],
+ "modes": [
+  {
+   "slug": "everyday",
+   "kind": "general",
+   "name": "সাধারণ দিন",
+   "summary": "নির্দিষ্ট সময়ে তিন বেলা খাবার ও হালকা নাস্তা।",
+   "window": null,
+   "needs_tier": false
+  },
+  {
+   "slug": "ramadan",
+   "kind": "religious_fast",
+   "name": "রমজানের সিয়াম",
+   "summary": "ফজর থেকে মাগরিব পর্যন্ত খাবার ও পানি নয়: ভোরের আগে সুহুর, সূর্যাস্তে ইফতার।",
+   "window": "মাগরিব থেকে ফজর",
+   "needs_tier": false
+  },
+  {
+   "slug": "intermittent-16-8",
+   "kind": "time_restricted",
+   "name": "১৬:৮ সময়-সীমিত খাওয়া",
+   "summary": "সব খাবার ৮ ঘণ্টার মধ্যে; বাকি সময় পানি ও চিনি ছাড়া চা।",
+   "window": "দুপুর ১২টা থেকে রাত ৮টা",
+   "needs_tier": true
+  }
+ ],
+ "subcategories": [
+  {
+   "slug": "leafy",
+   "category": "vegetables",
+   "name": "শাক ও পাতা"
+  },
+  {
+   "slug": "water-tea",
+   "category": "drinks",
+   "name": "পানি, চা ও কফি"
+  },
+  {
+   "slug": "milk",
+   "category": "dairy",
+   "name": "দুধ ও দুধের পানীয়"
+  },
+  {
+   "slug": "local",
+   "category": "fruits",
+   "name": "দেশি ও মৌসুমি"
+  },
+  {
+   "slug": "fermented",
+   "category": "functional",
+   "name": "গাঁজানো ও প্রোবায়োটিক"
+  },
+  {
+   "slug": "packaged",
+   "category": "processed",
+   "name": "প্যাকেট ও হিমায়িত"
+  },
+  {
+   "slug": "river-fish",
+   "category": "proteins",
+   "name": "নদী ও পুকুরের মাছ"
+  },
+  {
+   "slug": "street",
+   "category": "snacks",
+   "name": "রাস্তার নাস্তা"
+  },
+  {
+   "slug": "milk-formula",
+   "category": "baby",
+   "name": "মায়ের দুধ ও ফর্মুলা"
+  },
+  {
+   "slug": "dal",
+   "category": "lentils",
+   "name": "ডাল ও বেসন"
+  },
+  {
+   "slug": "desserts",
+   "category": "sweets",
+   "name": "মিষ্টি ও ডেজার্ট"
+  },
+  {
+   "slug": "oils",
+   "category": "kitchen",
+   "name": "তেল ও চর্বি"
+  },
+  {
+   "slug": "rice",
+   "category": "grains",
+   "name": "ভাত ও ভাতের পদ"
+  },
+  {
+   "slug": "sugar",
+   "category": "sweets",
+   "name": "চিনি, গুড় ও মধু"
+  },
+  {
+   "slug": "sweet-drinks",
+   "category": "drinks",
+   "name": "জুস ও মিষ্টি পানীয়"
+  },
+  {
+   "slug": "superfoods",
+   "category": "functional",
+   "name": "বীজ, শৈবাল ও সুপারফুড"
+  },
+  {
+   "slug": "salt-sauces",
+   "category": "kitchen",
+   "name": "লবণ, সস ও আচার"
+  },
+  {
+   "slug": "cereals",
+   "category": "baby",
+   "name": "শিশুর সিরিয়াল"
+  },
+  {
+   "slug": "beans",
+   "category": "lentils",
+   "name": "শিম-জাতীয় দানা ও সয়া"
+  },
+  {
+   "slug": "gourds-pods",
+   "category": "vegetables",
+   "name": "লাউ-জাতীয়, শিম ও ফলসবজি"
+  },
+  {
+   "slug": "imported",
+   "category": "fruits",
+   "name": "আমদানি ও শুকনো"
+  },
+  {
+   "slug": "yogurt",
+   "category": "dairy",
+   "name": "দই, লাচ্ছি ও ঘোল"
+  },
+  {
+   "slug": "fast-food",
+   "category": "snacks",
+   "name": "ফাস্ট ফুড"
+  },
+  {
+   "slug": "small-dried-fish",
+   "category": "proteins",
+   "name": "ছোট ও শুঁটকি মাছ"
+  },
+  {
+   "slug": "breads",
+   "category": "grains",
+   "name": "রুটি, পরোটা ও পাউরুটি"
+  },
+  {
+   "slug": "nuts-seeds",
+   "category": "lentils",
+   "name": "বাদাম ও বীজ"
+  },
+  {
+   "slug": "cereals",
+   "category": "grains",
+   "name": "শস্য ও সিরিয়াল"
+  },
+  {
+   "slug": "seafood",
+   "category": "proteins",
+   "name": "সামুদ্রিক মাছ ও চিংড়ি"
+  },
+  {
+   "slug": "roots",
+   "category": "vegetables",
+   "name": "মূল, কন্দ ও পেঁয়াজ"
+  },
+  {
+   "slug": "cheese-fats",
+   "category": "dairy",
+   "name": "পনির, ছানা ও ঘি"
+  },
+  {
+   "slug": "bakery",
+   "category": "snacks",
+   "name": "বিস্কুট, কেক ও পপকর্ন"
+  },
+  {
+   "slug": "chocolate",
+   "category": "sweets",
+   "name": "চকলেট"
+  },
+  {
+   "slug": "traditional",
+   "category": "drinks",
+   "name": "ডাব ও বোরহানি"
+  },
+  {
+   "slug": "spices",
+   "category": "kitchen",
+   "name": "মসলা"
+  },
+  {
+   "slug": "purees",
+   "category": "baby",
+   "name": "ফল, সবজি ও মাংসের পিউরি"
+  },
+  {
+   "slug": "leaves-sprouts",
+   "category": "functional",
+   "name": "উপকারী পাতা ও অঙ্কুর"
+  },
+  {
+   "slug": "alcohol",
+   "category": "drinks",
+   "name": "অ্যালকোহল"
+  },
+  {
+   "slug": "snacks",
+   "category": "baby",
+   "name": "দাঁত ওঠার বিস্কুট ও নাস্তা"
+  },
+  {
+   "slug": "poultry",
+   "category": "proteins",
+   "name": "মুরগি ও হাঁস"
+  },
+  {
+   "slug": "pitha",
+   "category": "grains",
+   "name": "পিঠা"
+  },
+  {
+   "slug": "red-meat",
+   "category": "proteins",
+   "name": "গরু ও খাসির মাংস"
+  },
+  {
+   "slug": "eggs",
+   "category": "proteins",
+   "name": "ডিম"
+  },
+  {
+   "slug": "berries",
+   "category": "fruits",
+   "name": "বেরি জাতীয় ফল"
+  },
+  {
+   "slug": "masala",
+   "category": "kitchen",
+   "name": "মসলার মিশ্রণ"
+  },
+  {
+   "slug": "citrus-melon",
+   "category": "fruits",
+   "name": "লেবুজাতীয় ও তরমুজজাতীয় ফল"
+  },
+  {
+   "slug": "pantry",
+   "category": "kitchen",
+   "name": "রান্নাঘরের উপকরণ ও বেকিং"
+  },
+  {
+   "slug": "chicken-kinds",
+   "category": "proteins",
+   "name": "মুরগির ধরন"
+  },
+  {
+   "slug": "chicken-parts",
+   "category": "proteins",
+   "name": "মুরগির অংশ ও অফাল"
+  }
+ ],
+ "age_groups": [
+  "child",
+  "teen",
+  "adult",
+  "senior"
+ ],
+ "genders": [
+  "male",
+  "female",
+  "other"
+ ],
+ "verdicts": [
+  "avoid",
+  "limit",
+  "ok",
+  "recommended"
+ ],
+ "allergens": [
+  "milk",
+  "egg",
+  "peanut",
+  "tree_nut",
+  "gluten",
+  "soy",
+  "fish",
+  "shellfish",
+  "sesame"
+ ],
+ "front": {
+  "foods": 341,
+  "recipes": 56,
+  "in_season": 7,
+  "pick": {
+   "slug": "banana",
+   "name": "কলা",
+   "cutout": "/media/298",
+   "helps": 4
+  }
+ },
+ "can_mail": false
+}

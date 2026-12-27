@@ -1,0 +1,294 @@
+{
+ "from": "2026-12-13",
+ "to": "2026-12-26",
+ "days": [
+  {
+   "date": "2026-12-13",
+   "entries": 3,
+   "totals": {
+    "kcal": 2467.3,
+    "protein_g": 28,
+    "fat_g": 255.7,
+    "carb_g": 22.9,
+    "fibre_g": 1.9,
+    "sugar_g": 21.7,
+    "sat_fat_g": 33.1,
+    "sodium_mg": 1788.2,
+    "potassium_mg": 554.8,
+    "iron_mg": 2.2,
+    "calcium_mg": 142.1
+   },
+   "over": [
+    "kcal",
+    "sat_fat"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "entries": 3,
+   "totals": {
+    "kcal": 494,
+    "protein_g": 11.3,
+    "fat_g": 21.5,
+    "carb_g": 71.8,
+    "fibre_g": 11.2,
+    "sugar_g": 51.5,
+    "sat_fat_g": 13.1,
+    "sodium_mg": 198.6,
+    "potassium_mg": 982,
+    "iron_mg": 2.1,
+    "calcium_mg": 376.4
+   },
+   "over": [
+    "sugar"
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "entries": 3,
+   "totals": {
+    "kcal": 1932,
+    "protein_g": 89.7,
+    "fat_g": 149.3,
+    "carb_g": 84.8,
+    "fibre_g": 31.4,
+    "sugar_g": 34.1,
+    "sat_fat_g": 45.3,
+    "sodium_mg": 1771,
+    "potassium_mg": 2788.3,
+    "iron_mg": 4.5,
+    "calcium_mg": 974.7
+   },
+   "over": [
+    "sat_fat"
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "entries": 3,
+   "totals": {
+    "kcal": 585.1,
+    "protein_g": 59.3,
+    "fat_g": 8.3,
+    "carb_g": 73.8,
+    "fibre_g": 8.6,
+    "sugar_g": 57,
+    "sat_fat_g": 2.3,
+    "sodium_mg": 144.7,
+    "potassium_mg": 2383.1,
+    "iron_mg": 3.2,
+    "calcium_mg": 111.8
+   },
+   "over": [
+    "sugar"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "entries": 3,
+   "totals": {
+    "kcal": 1926.5,
+    "protein_g": 91.3,
+    "fat_g": 128.5,
+    "carb_g": 128.1,
+    "fibre_g": 30.7,
+    "sugar_g": 11.4,
+    "sat_fat_g": 7.9,
+    "sodium_mg": 142.4,
+    "potassium_mg": 3240.4,
+    "iron_mg": 13.7,
+    "calcium_mg": 1096.2
+   },
+   "over": []
+  },
+  {
+   "date": "2026-12-19",
+   "entries": 3,
+   "totals": {
+    "kcal": 692.4,
+    "protein_g": 49.2,
+    "fat_g": 18.4,
+    "carb_g": 76.6,
+    "fibre_g": 1.1,
+    "sugar_g": 0.1,
+    "sat_fat_g": 7.1,
+    "sodium_mg": 130.9,
+    "potassium_mg": 801.5,
+    "iron_mg": 7.9,
+    "calcium_mg": 56.4
+   },
+   "over": []
+  },
+  {
+   "date": "2026-12-20",
+   "entries": 3,
+   "totals": {
+    "kcal": 2574.2,
+    "protein_g": 31.5,
+    "fat_g": 266.4,
+    "carb_g": 20.4,
+    "fibre_g": 2.2,
+    "sugar_g": 5.7,
+    "sat_fat_g": 34.6,
+    "sodium_mg": 1874.2,
+    "potassium_mg": 457.2,
+    "iron_mg": 3.3,
+    "calcium_mg": 146.2
+   },
+   "over": [
+    "kcal",
+    "sat_fat"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "entries": 3,
+   "totals": {
+    "kcal": 840.4,
+    "protein_g": 41.3,
+    "fat_g": 49.3,
+    "carb_g": 64.4,
+    "fibre_g": 14.5,
+    "sugar_g": 46,
+    "sat_fat_g": 30.8,
+    "sodium_mg": 1856.9,
+    "potassium_mg": 1540.5,
+    "iron_mg": 1.2,
+    "calcium_mg": 900.4
+   },
+   "over": [
+    "sat_fat"
+   ]
+  },
+  {
+   "date": "2026-12-23",
+   "entries": 3,
+   "totals": {
+    "kcal": 846.7,
+    "protein_g": 4,
+    "fat_g": 1.2,
+    "carb_g": 215.8,
+    "fibre_g": 6.5,
+    "sugar_g": 204.8,
+    "sat_fat_g": 0.2,
+    "sodium_mg": 18.2,
+    "potassium_mg": 1295.9,
+    "iron_mg": 1.3,
+    "calcium_mg": 52.4
+   },
+   "over": [
+    "sugar"
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "entries": 3,
+   "totals": {
+    "kcal": 525.3,
+    "protein_g": 26.5,
+    "fat_g": 5.4,
+    "carb_g": 95.5,
+    "fibre_g": 19.7,
+    "sugar_g": 12.8,
+    "sat_fat_g": 2.8,
+    "sodium_mg": 74,
+    "potassium_mg": 1836.8,
+    "iron_mg": 7.3,
+    "calcium_mg": 207.5
+   },
+   "over": []
+  },
+  {
+   "date": "2026-12-25",
+   "entries": 3,
+   "totals": {
+    "kcal": 1724.6,
+    "protein_g": 79.7,
+    "fat_g": 133.3,
+    "carb_g": 73.8,
+    "fibre_g": 30.7,
+    "sugar_g": 29.7,
+    "sat_fat_g": 8.2,
+    "sodium_mg": 125.2,
+    "potassium_mg": 2790.4,
+    "iron_mg": 10.4,
+    "calcium_mg": 711.7
+   },
+   "over": []
+  },
+  {
+   "date": "2026-12-26",
+   "entries": 3,
+   "totals": {
+    "kcal": 542.8,
+    "protein_g": 48.2,
+    "fat_g": 18.8,
+    "carb_g": 42.1,
+    "fibre_g": 3.2,
+    "sugar_g": 0.1,
+    "sat_fat_g": 7.3,
+    "sodium_mg": 135.5,
+    "potassium_mg": 1054.2,
+    "iron_mg": 6.8,
+    "calcium_mg": 92.2
+   },
+   "over": []
+  }
+ ],
+ "references": [
+  {
+   "key": "kcal",
+   "kind": "limit",
+   "unit": "kcal",
+   "target": 2000
+  },
+  {
+   "key": "sugar",
+   "kind": "limit",
+   "unit": "g",
+   "target": 50
+  },
+  {
+   "key": "sat_fat",
+   "kind": "limit",
+   "unit": "g",
+   "target": 20
+  },
+  {
+   "key": "sodium",
+   "kind": "limit",
+   "unit": "mg",
+   "target": 2000
+  },
+  {
+   "key": "protein",
+   "kind": "goal",
+   "unit": "g",
+   "target": 50
+  },
+  {
+   "key": "fibre",
+   "kind": "goal",
+   "unit": "g",
+   "target": 25
+  },
+  {
+   "key": "iron",
+   "kind": "goal",
+   "unit": "mg",
+   "target": 14
+  },
+  {
+   "key": "calcium",
+   "kind": "goal",
+   "unit": "mg",
+   "target": 800
+  },
+  {
+   "key": "potassium",
+   "kind": "goal",
+   "unit": "mg",
+   "target": 3500
+  }
+ ]
+}

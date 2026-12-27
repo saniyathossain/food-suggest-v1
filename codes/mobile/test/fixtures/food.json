@@ -1,0 +1,607 @@
+{
+ "slug": "banana",
+ "name": "কলা",
+ "image": "/media/68",
+ "cutout": "/media/298",
+ "origin": "local",
+ "season": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "in_season": true,
+ "age_from_months": null,
+ "photos": [
+  {
+   "url": "/media/68",
+   "transparent": false,
+   "variant": null
+  },
+  {
+   "url": "/media/298",
+   "transparent": true,
+   "variant": null
+  }
+ ],
+ "variants": [
+  {
+   "slug": "raw",
+   "name": "কলা",
+   "is_default": true,
+   "per_100g": {
+    "kcal": 89,
+    "protein_g": 1.09,
+    "fat_g": 0.33,
+    "carb_g": 22.84,
+    "fibre_g": 2.6,
+    "sugar_g": 12.23,
+    "sat_fat_g": 0.11,
+    "sodium_mg": 1,
+    "potassium_mg": 358,
+    "iron_mg": 0.26,
+    "calcium_mg": 5
+   },
+   "source": "USDA FoodData Central #173944",
+   "source_url": "https://fdc.nal.usda.gov/food-details/173944/nutrients",
+   "method": "raw",
+   "fat": "none",
+   "versus_default": null,
+   "verdicts": [],
+   "glycemic": {
+    "gi": 51,
+    "band": "low",
+    "available_carb_g": 20.2,
+    "load_per_100g": 10.3,
+    "load_band": "medium",
+    "source": {
+     "title": "৬০টির বেশি খাবারের গ্লাইসেমিক ইনডেক্স",
+     "publisher": "Harvard Health Publishing (values from Atkinson, Foster-Powell & Brand-Miller, Diabetes Care 2008)",
+     "url": "https://www.health.harvard.edu/diseases-and-conditions/glycemic-index-and-glycemic-load-for-100-foods",
+     "year": 2008
+    }
+   },
+   "cook_score": 100,
+   "photo": null
+  },
+  {
+   "slug": "dried",
+   "name": "শুকনো কলার গুঁড়া",
+   "is_default": false,
+   "per_100g": {
+    "kcal": 346,
+    "protein_g": 3.89,
+    "fat_g": 1.81,
+    "carb_g": 88.28,
+    "fibre_g": 9.9,
+    "sugar_g": 47.3,
+    "sat_fat_g": 0.698,
+    "sodium_mg": 3,
+    "potassium_mg": 1491,
+    "iron_mg": 1.15,
+    "calcium_mg": 22
+   },
+   "source": "USDA FoodData Central #173945",
+   "source_url": "https://fdc.nal.usda.gov/food-details/173945/nutrients",
+   "method": null,
+   "fat": null,
+   "versus_default": {
+    "kcal": 257,
+    "fat_g": 1.5
+   },
+   "verdicts": [],
+   "glycemic": null,
+   "cook_score": null,
+   "photo": null
+  }
+ ],
+ "best_way": null,
+ "glycemic": {
+  "gi": 51,
+  "band": "low",
+  "available_carb_g": 20.2,
+  "load_per_100g": 10.3,
+  "load_band": "medium",
+  "source": {
+   "title": "৬০টির বেশি খাবারের গ্লাইসেমিক ইনডেক্স",
+   "publisher": "Harvard Health Publishing (values from Atkinson, Foster-Powell & Brand-Miller, Diabetes Care 2008)",
+   "url": "https://www.health.harvard.edu/diseases-and-conditions/glycemic-index-and-glycemic-load-for-100-foods",
+   "year": 2008
+  }
+ },
+ "category": {
+  "slug": "fruits",
+  "name": "ফল",
+  "image": "/media/27"
+ },
+ "subcategory": {
+  "slug": "local",
+  "category": "fruits",
+  "name": "দেশি ও মৌসুমি"
+ },
+ "recipes": [
+  {
+   "slug": "doi-chira",
+   "kind": "breakfast",
+   "title": "চিনি ছাড়া দই-চিড়া",
+   "summary": "ভেজানো চিড়া, টক দই আর পাকা কলা। দশ মিনিটে তৈরি, রান্না লাগে না।",
+   "minutes": 10,
+   "servings": 2,
+   "difficulty": "easy",
+   "image": "/media/75",
+   "fit": [
+    {
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     },
+     "verdict": "limit",
+     "because": "চিড়া ও মুড়ি"
+    },
+    {
+     "condition": {
+      "slug": "migraine",
+      "name": "মাইগ্রেন",
+      "icon": "brain",
+      "color": "#ff375f"
+     },
+     "verdict": "ok",
+     "because": "কলা"
+    },
+    {
+     "condition": {
+      "slug": "thyroid",
+      "name": "থাইরয়েড (হাইপোথাইরয়েড)",
+      "icon": "activity",
+      "color": "#30d158"
+     },
+     "verdict": "ok",
+     "because": "টক দই"
+    },
+    {
+     "condition": {
+      "slug": "insomnia",
+      "name": "অনিদ্রা",
+      "icon": "moon-star",
+      "color": "#5e5ce6"
+     },
+     "verdict": "ok",
+     "because": "কলা"
+    },
+    {
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     },
+     "verdict": "ok",
+     "because": "কলা"
+    },
+    {
+     "condition": {
+      "slug": "high-cholesterol",
+      "name": "উচ্চ কোলেস্টেরল",
+      "icon": "droplet",
+      "color": "#ffd60a"
+     },
+     "verdict": "ok",
+     "because": "কলা"
+    },
+    {
+     "condition": {
+      "slug": "gout",
+      "name": "গেঁটে বাত (গাউট)",
+      "icon": "activity",
+      "color": "#0a84ff"
+     },
+     "verdict": "ok",
+     "because": "টক দই"
+    }
+   ],
+   "has_video": false,
+   "prep_minutes": 10,
+   "cook_minutes": 0,
+   "ingredient_count": 4
+  },
+  {
+   "slug": "oats-banana-porridge",
+   "kind": "breakfast",
+   "title": "ওটস-কলা পরিজ",
+   "summary": "দুধে রাঁধা গরম ওটসের ওপর পাকা কলার টুকরা, বাড়তি চিনি ছাড়া।",
+   "minutes": 13,
+   "servings": 1,
+   "difficulty": "easy",
+   "image": "/media/736",
+   "fit": [
+    {
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     },
+     "verdict": "limit",
+     "because": "কলা"
+    },
+    {
+     "condition": {
+      "slug": "fatty-liver",
+      "name": "ফ্যাটি লিভার",
+      "icon": "salad",
+      "color": "#bf5af2"
+     },
+     "verdict": "ok",
+     "because": "ওটস"
+    },
+    {
+     "condition": {
+      "slug": "asthma",
+      "name": "অ্যাজমা / হাঁপানি",
+      "icon": "wind",
+      "color": "#64d2ff"
+     },
+     "verdict": "ok",
+     "because": "পানি"
+    },
+    {
+     "condition": {
+      "slug": "migraine",
+      "name": "মাইগ্রেন",
+      "icon": "brain",
+      "color": "#ff375f"
+     },
+     "verdict": "ok",
+     "because": "পানি"
+    },
+    {
+     "condition": {
+      "slug": "thyroid",
+      "name": "থাইরয়েড (হাইপোথাইরয়েড)",
+      "icon": "activity",
+      "color": "#30d158"
+     },
+     "verdict": "limit",
+     "because": "দুধ"
+    },
+    {
+     "condition": {
+      "slug": "insomnia",
+      "name": "অনিদ্রা",
+      "icon": "moon-star",
+      "color": "#5e5ce6"
+     },
+     "verdict": "ok",
+     "because": "দুধ"
+    },
+    {
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     },
+     "verdict": "ok",
+     "because": "কলা"
+    },
+    {
+     "condition": {
+      "slug": "high-cholesterol",
+      "name": "উচ্চ কোলেস্টেরল",
+      "icon": "droplet",
+      "color": "#ffd60a"
+     },
+     "verdict": "ok",
+     "because": "ওটস"
+    },
+    {
+     "condition": {
+      "slug": "gout",
+      "name": "গেঁটে বাত (গাউট)",
+      "icon": "activity",
+      "color": "#0a84ff"
+     },
+     "verdict": "ok",
+     "because": "পানি"
+    },
+    {
+     "condition": {
+      "slug": "pcos",
+      "name": "পিসিওএস (পলিসিস্টিক ওভারি সিন্ড্রোম)",
+      "icon": "sparkles",
+      "color": "#ff6482"
+     },
+     "verdict": "ok",
+     "because": "ওটস"
+    }
+   ],
+   "has_video": false,
+   "prep_minutes": 5,
+   "cook_minutes": 8,
+   "ingredient_count": 6
+  }
+ ],
+ "verdicts": [
+  {
+   "condition": {
+    "slug": "diabetes",
+    "name": "ডায়াবেটিস",
+    "icon": "droplet",
+    "color": "#ff9f0a"
+   },
+   "verdict": "limit",
+   "reason": "আধা কলা, কম পাকা হলে ভালো।",
+   "rule_id": 26,
+   "source": {
+    "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+    "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+    "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+    "year": 2025
+   },
+   "reviewed_on": "2026-11-15"
+  },
+  {
+   "condition": {
+    "slug": "migraine",
+    "name": "মাইগ্রেন",
+    "icon": "brain",
+    "color": "#ff375f"
+   },
+   "verdict": "recommended",
+   "reason": "ম্যাগনেসিয়াম ও পটাশিয়াম; সহজ নাস্তা।",
+   "rule_id": 109,
+   "source": {
+    "title": "খাদ্য ও মাইগ্রেন",
+    "publisher": "American Migraine Foundation",
+    "url": "https://americanmigrainefoundation.org/resource-library/diet-and-migraine/",
+    "year": null
+   },
+   "reviewed_on": "2026-11-15"
+  },
+  {
+   "condition": {
+    "slug": "insomnia",
+    "name": "অনিদ্রা",
+    "icon": "moon-star",
+    "color": "#5e5ce6"
+   },
+   "verdict": "recommended",
+   "reason": "ম্যাগনেসিয়াম ও পটাশিয়াম পেশি শিথিল করে।",
+   "rule_id": 142,
+   "source": {
+    "title": "অনিদ্রা",
+    "publisher": "NHS",
+    "url": "https://www.nhs.uk/conditions/insomnia/",
+    "year": null
+   },
+   "reviewed_on": "2026-11-15"
+  },
+  {
+   "condition": {
+    "slug": "hypertension",
+    "name": "উচ্চ রক্তচাপ",
+    "icon": "heart",
+    "color": "#ff453a"
+   },
+   "verdict": "recommended",
+   "reason": "DASH দিনে ৪–৫ সার্ভিং ফল খেতে বলে।",
+   "rule_id": 565,
+   "source": {
+    "title": "উচ্চ রক্তচাপ (হাইপারটেনশন)",
+    "publisher": "NHS",
+    "url": "https://www.nhs.uk/conditions/high-blood-pressure/",
+    "year": null
+   },
+   "reviewed_on": "2026-11-15"
+  },
+  {
+   "condition": {
+    "slug": "high-cholesterol",
+    "name": "উচ্চ কোলেস্টেরল",
+    "icon": "droplet",
+    "color": "#ffd60a"
+   },
+   "verdict": "recommended",
+   "reason": "TLC ডায়েটে কলা একটি দ্রবণীয় আঁশযুক্ত ফল।",
+   "rule_id": 588,
+   "source": {
+    "title": "কীভাবে কোলেস্টেরল কমাবেন",
+    "publisher": "NHS",
+    "url": "https://www.nhs.uk/conditions/high-cholesterol/how-to-lower-your-cholesterol/",
+    "year": null
+   },
+   "reviewed_on": "2026-11-15"
+  }
+ ],
+ "meal_slots": [
+  {
+   "country": "BD",
+   "slug": "mid-morning",
+   "name": "মধ্য-সকাল",
+   "time": "10:30",
+   "image": "/media/2",
+   "cutout": "/media/335"
+  },
+  {
+   "country": "BD",
+   "slug": "bedtime",
+   "name": "ঘুমের আগে",
+   "time": "22:00",
+   "image": "/media/9",
+   "cutout": null
+  }
+ ],
+ "swaps": [
+  {
+   "slug": "guava",
+   "name": "পেয়ারা",
+   "image": "/media/65",
+   "cutout": "/media/314",
+   "recommended_for": 5
+  },
+  {
+   "slug": "papaya",
+   "name": "পাকা পেঁপে",
+   "image": "/media/67",
+   "cutout": "/media/322",
+   "recommended_for": 3
+  },
+  {
+   "slug": "apple",
+   "name": "আপেল",
+   "image": "/media/136",
+   "cutout": "/media/551",
+   "recommended_for": 3
+  },
+  {
+   "slug": "pear",
+   "name": "নাশপাতি",
+   "image": "/media/656",
+   "cutout": "/media/527",
+   "recommended_for": 2
+  }
+ ],
+ "pairs": [
+  {
+   "id": 59,
+   "relation": "pairs_well",
+   "with": {
+    "slug": "oats",
+    "name": "ওটস",
+    "image": "/media/39",
+    "cutout": null,
+    "category": "grains"
+   },
+   "reason": "ওটসের সাথে কলা: ধীরে হজম হওয়া আঁশ আর প্রাকৃতিক মিষ্টি, বাড়তি চিনি লাগে না।",
+   "source": null
+  },
+  {
+   "id": 58,
+   "relation": "pairs_well",
+   "with": {
+    "slug": "milk",
+    "name": "দুধ",
+    "image": "/media/74",
+    "cutout": "/media/320",
+    "category": "dairy"
+   },
+   "reason": "দুধের সাথে কলা শর্করার সাথে প্রোটিন দেয়, কাজের আগে হালকা নাস্তা।",
+   "source": null
+  },
+  {
+   "id": 45,
+   "relation": "pairs_well",
+   "with": {
+    "slug": "peanut-butter",
+    "name": "পিনাট বাটার",
+    "image": "/media/385",
+    "cutout": null,
+    "category": "lentils"
+   },
+   "reason": "চিনাবাদামের মাখনের প্রোটিন ও চর্বি ফলের চিনির শোষণ ধীর করে, শক্তি স্থির থাকে।",
+   "source": null
+  }
+ ],
+ "sources": [
+  {
+   "title": "উচ্চ রক্তচাপ (হাইপারটেনশন)",
+   "publisher": "NHS",
+   "url": "https://www.nhs.uk/conditions/high-blood-pressure/",
+   "year": null
+  },
+  {
+   "title": "কীভাবে কোলেস্টেরল কমাবেন",
+   "publisher": "NHS",
+   "url": "https://www.nhs.uk/conditions/high-cholesterol/how-to-lower-your-cholesterol/",
+   "year": null
+  },
+  {
+   "title": "DASH খাদ্য পরিকল্পনা",
+   "publisher": "NHLBI (NIH)",
+   "url": "https://www.nhlbi.nih.gov/education/dash-eating-plan",
+   "year": null
+  },
+  {
+   "title": "খাদ্যের মাধ্যমে কীভাবে কোলেস্টেরল কমাবেন",
+   "publisher": "MedlinePlus (NIH)",
+   "url": "https://medlineplus.gov/howtolowercholesterolwithdiet.html",
+   "year": null
+  },
+  {
+   "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+   "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+   "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+   "year": 2025
+  },
+  {
+   "title": "উচ্চ কোলেস্টেরল",
+   "publisher": "British Heart Foundation",
+   "url": "https://www.bhf.org.uk/informationsupport/risk-factors/high-cholesterol",
+   "year": null
+  },
+  {
+   "title": "লবণ কমানো (তথ্যপত্র)",
+   "publisher": "WHO",
+   "url": "https://www.who.int/news-room/fact-sheets/detail/salt-reduction",
+   "year": null
+  },
+  {
+   "title": "টাইপ ২ ডায়াবেটিস: খাবার ও সক্রিয় থাকা",
+   "publisher": "NHS",
+   "url": "https://www.nhs.uk/conditions/type-2-diabetes/food-and-keeping-active/",
+   "year": null
+  },
+  {
+   "title": "ট্রান্স ফ্যাট (তথ্যপত্র)",
+   "publisher": "WHO",
+   "url": "https://www.who.int/news-room/fact-sheets/detail/trans-fat",
+   "year": null
+  },
+  {
+   "title": "খাদ্য ও মাইগ্রেন",
+   "publisher": "American Migraine Foundation",
+   "url": "https://americanmigrainefoundation.org/resource-library/diet-and-migraine/",
+   "year": null
+  },
+  {
+   "title": "মাইগ্রেনে জীবনযাপনের পরিবর্তন",
+   "publisher": "American Migraine Foundation",
+   "url": "https://americanmigrainefoundation.org/resource-library/lifestyle-changes-for-migraine/",
+   "year": null
+  },
+  {
+   "title": "মাইগ্রেন",
+   "publisher": "NHS",
+   "url": "https://www.nhs.uk/conditions/migraine/",
+   "year": null
+  },
+  {
+   "title": "অনিদ্রা",
+   "publisher": "NHS",
+   "url": "https://www.nhs.uk/conditions/insomnia/",
+   "year": null
+  },
+  {
+   "title": "স্বাস্থ্যকর খাদ্য (তথ্যপত্র)",
+   "publisher": "World Health Organization",
+   "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+   "year": null
+  },
+  {
+   "title": "বাংলাদেশের জাতীয় খাদ্য নির্দেশিকা",
+   "publisher": "BIRDEM with FAO",
+   "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf",
+   "year": 2013
+  }
+ ]
+}

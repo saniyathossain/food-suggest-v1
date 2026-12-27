@@ -1,0 +1,2111 @@
+{
+ "profile_id": 65,
+ "plan": {
+  "profile": {
+   "country": "BD",
+   "age": 45,
+   "age_group": "adult",
+   "gender": "female",
+   "conditions": [
+    {
+     "slug": "diabetes",
+     "name": "ডায়াবেটিস",
+     "icon": "droplet",
+     "color": "#ff9f0a"
+    },
+    {
+     "slug": "hypertension",
+     "name": "উচ্চ রক্তচাপ",
+     "icon": "heart",
+     "color": "#ff453a"
+    }
+   ]
+  },
+  "meals": [
+   {
+    "slug": "breakfast",
+    "name": "সকালের নাস্তা",
+    "time": "07:30",
+    "image": "/media/22",
+    "cutout": "/media/332",
+    "items": [
+     {
+      "slug": "atta-ruti",
+      "name": "লাল আটার রুটি",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "oats",
+      "name": "ওটস",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "egg",
+      "name": "ডিম",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lau",
+      "name": "লাউ",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "black-tea",
+      "name": "চিনি ছাড়া রং চা / গ্রিন টি",
+      "verdict": "ok"
+     }
+    ],
+    "pair_notes": [
+     {
+      "relation": "keep_apart",
+      "first": "মসুর ডাল",
+      "second": "চিনি ছাড়া রং চা / গ্রিন টি",
+      "reason": "চায়ের ট্যানিন উদ্ভিজ্জ আয়রন শোষণ কমায়: ডালের খাবারের এক-দুই ঘণ্টা আগে বা পরে চা খান।"
+     },
+     {
+      "relation": "pairs_well",
+      "first": "লাল আটার রুটি",
+      "second": "মসুর ডাল",
+      "reason": "আটার রুটি আর ডাল পরিচিত জুটি: শস্য আর ডাল একে অপরের ঘাটতি পূরণ করে।"
+     }
+    ]
+   },
+   {
+    "slug": "mid-morning",
+    "name": "মধ্য-সকাল",
+    "time": "10:30",
+    "image": "/media/2",
+    "cutout": "/media/335",
+    "items": [
+     {
+      "slug": "guava",
+      "name": "পেয়ারা",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "papaya",
+      "name": "পাকা পেঁপে",
+      "verdict": "ok"
+     },
+     {
+      "slug": "amloki",
+      "name": "আমলকী",
+      "verdict": "ok"
+     },
+     {
+      "slug": "doi",
+      "name": "টক দই",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "nuts",
+      "name": "কাঠবাদাম ও আখরোট",
+      "verdict": "recommended"
+     }
+    ],
+    "pair_notes": []
+   },
+   {
+    "slug": "lunch",
+    "name": "দুপুরের খাবার",
+    "time": "13:30",
+    "image": "/media/5",
+    "cutout": null,
+    "items": [
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "small-fish",
+      "name": "ছোট মাছ (মলা, কাচকি)",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "rui-fish",
+      "name": "রুই / কাতলা মাছ",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "ilish",
+      "name": "ইলিশ মাছ",
+      "verdict": "ok"
+     },
+     {
+      "slug": "chicken",
+      "name": "মুরগি (চামড়া ছাড়া)",
+      "verdict": "ok"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lal-shak",
+      "name": "লাল শাক",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "korola",
+      "name": "করলা",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "dherosh",
+      "name": "ঢেঁড়স",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "cucumber",
+      "name": "শসা",
+      "verdict": "ok"
+     },
+     {
+      "slug": "tomato",
+      "name": "টমেটো",
+      "verdict": "ok"
+     }
+    ],
+    "pair_notes": [
+     {
+      "relation": "pairs_well",
+      "first": "লাল চালের ভাত",
+      "second": "মসুর ডাল",
+      "reason": "লাল চালে আঁশ, ডালে প্রোটিন: শুধু সাদা ভাতের চেয়ে ধীরে হজম হয়।"
+     },
+     {
+      "relation": "pairs_well",
+      "first": "শসা",
+      "second": "টমেটো",
+      "reason": "সহজ কাঁচা সালাদ: পানি, আঁশ ও ভিটামিন সি, ক্যালরি প্রায় নেই।"
+     }
+    ]
+   },
+   {
+    "slug": "evening",
+    "name": "বিকেলের নাস্তা",
+    "time": "17:00",
+    "image": "/media/19",
+    "cutout": null,
+    "items": [
+     {
+      "slug": "chola",
+      "name": "ছোলা",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "guava",
+      "name": "পেয়ারা",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "amloki",
+      "name": "আমলকী",
+      "verdict": "ok"
+     },
+     {
+      "slug": "nuts",
+      "name": "কাঠবাদাম ও আখরোট",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "black-tea",
+      "name": "চিনি ছাড়া রং চা / গ্রিন টি",
+      "verdict": "ok"
+     },
+     {
+      "slug": "coffee",
+      "name": "কফি",
+      "verdict": "ok"
+     }
+    ],
+    "pair_notes": [
+     {
+      "relation": "keep_apart",
+      "first": "ছোলা",
+      "second": "চিনি ছাড়া রং চা / গ্রিন টি",
+      "reason": "ছোলার খাবারের সাথে চা আয়রন শোষণ কমায়: পরে খান।"
+     }
+    ]
+   },
+   {
+    "slug": "dinner",
+    "name": "রাতের খাবার",
+    "time": "20:30",
+    "image": "/media/16",
+    "cutout": "/media/333",
+    "items": [
+     {
+      "slug": "atta-ruti",
+      "name": "লাল আটার রুটি",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "rui-fish",
+      "name": "রুই / কাতলা মাছ",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "chicken",
+      "name": "মুরগি (চামড়া ছাড়া)",
+      "verdict": "ok"
+     },
+     {
+      "slug": "egg",
+      "name": "ডিম",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lau",
+      "name": "লাউ",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "palong-shak",
+      "name": "পালং শাক",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "khichuri",
+      "name": "খিচুড়ি",
+      "verdict": "ok"
+     }
+    ],
+    "pair_notes": [
+     {
+      "relation": "pairs_well",
+      "first": "লাল চালের ভাত",
+      "second": "মসুর ডাল",
+      "reason": "লাল চালে আঁশ, ডালে প্রোটিন: শুধু সাদা ভাতের চেয়ে ধীরে হজম হয়।"
+     },
+     {
+      "relation": "pairs_well",
+      "first": "লাল আটার রুটি",
+      "second": "মসুর ডাল",
+      "reason": "আটার রুটি আর ডাল পরিচিত জুটি: শস্য আর ডাল একে অপরের ঘাটতি পূরণ করে।"
+     }
+    ]
+   },
+   {
+    "slug": "bedtime",
+    "name": "ঘুমের আগে",
+    "time": "22:00",
+    "image": "/media/9",
+    "cutout": null,
+    "items": [
+     {
+      "slug": "milk",
+      "name": "দুধ",
+      "verdict": "ok"
+     },
+     {
+      "slug": "water",
+      "name": "পানি",
+      "verdict": "recommended"
+     }
+    ],
+    "pair_notes": []
+   }
+  ],
+  "foods": {
+   "avoid": [
+    {
+     "slug": "luchi-puri",
+     "name": "লুচি / পুরি",
+     "image": "/media/36",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "avoid",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "avoid",
+       "reason": "ময়দা ডুবো তেলে ভাজা: দ্রুত শর্করা ও চর্বি।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 5,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "ময়দা ডুবো তেলে ভাজা: দ্রুত শর্করা ও চর্বি।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    },
+    {
+     "slug": "mishti-doi",
+     "name": "মিষ্টি দই",
+     "image": "/media/76",
+     "cutout": null,
+     "category": "dairy",
+     "best_way": null,
+     "verdict": "avoid",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "avoid",
+       "reason": "চিনিযুক্ত; বদলে টক দই নিন।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 29,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "চিনিযুক্ত; বদলে টক দই নিন।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 2
+    },
+    {
+     "slug": "fried-snacks",
+     "name": "সিঙ্গারা, সমুচা, পেঁয়াজু, বেগুনি",
+     "image": "/media/78",
+     "cutout": null,
+     "category": "snacks",
+     "best_way": null,
+     "verdict": "avoid",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "avoid",
+       "reason": "মূলত ময়দা, তেল ও লবণ। শর্করা ও ওজন দুটোই বাড়ায়।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 38,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "মূলত ময়দা, তেল ও লবণ। শর্করা ও ওজন দুটোই বাড়ায়।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    },
+    {
+     "slug": "fast-food",
+     "name": "বার্গার, পিজ্জা, ফ্রাইড চিকেন",
+     "image": "/media/80",
+     "cutout": "/media/311",
+     "category": "snacks",
+     "best_way": null,
+     "verdict": "avoid",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "avoid",
+       "reason": "ময়দা ও চর্বি একসাথে।"
+      },
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "limit",
+       "reason": "সাধারণত লবণাক্ত ও চর্বিযুক্ত প্রক্রিয়াজাত খাবার; WHO ও DASH দুটিই এগুলো কমানোর পরামর্শ দেয়।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 39,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "ময়দা ও চর্বি একসাথে।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 1
+     },
+     "cost": 1
+    },
+    {
+     "slug": "sausage",
+     "name": "সসেজ, সালামি, নাগেট",
+     "image": "/media/82",
+     "cutout": null,
+     "category": "processed",
+     "best_way": null,
+     "verdict": "avoid",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "avoid",
+       "reason": "প্রক্রিয়াজাত মাংসে সোডিয়াম বেশি (WHO), আর DASH চর্বিযুক্ত মাংস সীমিত রাখে।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 551,
+      "condition": {
+       "slug": "hypertension",
+       "name": "উচ্চ রক্তচাপ",
+       "icon": "heart",
+       "color": "#ff453a"
+      },
+      "allergen": null,
+      "reason": "প্রক্রিয়াজাত মাংসে সোডিয়াম বেশি (WHO), আর DASH চর্বিযুক্ত মাংস সীমিত রাখে।",
+      "source": {
+       "title": "উচ্চ রক্তচাপ (হাইপারটেনশন)",
+       "publisher": "NHS",
+       "url": "https://www.nhs.uk/conditions/high-blood-pressure/",
+       "year": null
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 2
+    },
+    {
+     "slug": "mishti",
+     "name": "রসগোল্লা, চমচম ও মিষ্টি",
+     "image": "/media/83",
+     "cutout": null,
+     "category": "sweets",
+     "best_way": null,
+     "verdict": "avoid",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "avoid",
+       "reason": "চিনির সিরা শর্করা দ্রুত বাড়ায়।"
+      },
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "limit",
+       "reason": "DASH মিষ্টি সপ্তাহে ৫ সার্ভিং বা তার কম রাখে।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 28,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "চিনির সিরা শর্করা দ্রুত বাড়ায়।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 1
+     },
+     "cost": 2
+    }
+   ],
+   "limit": [
+    {
+     "slug": "white-rice",
+     "name": "সাদা ভাত",
+     "image": "/media/32",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "limit",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "limit",
+       "reason": "দ্রুত শর্করা বাড়ায়। প্রতি বেলা রান্না করা ১ কাপের মধ্যে রাখুন।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 1,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "দ্রুত শর্করা বাড়ায়। প্রতি বেলা রান্না করা ১ কাপের মধ্যে রাখুন।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    },
+    {
+     "slug": "paratha",
+     "name": "পরোটা",
+     "image": "/media/35",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "limit",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "limit",
+       "reason": "বাড়তি তেল ও ময়দা; মাঝে মাঝে খান।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 4,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "বাড়তি তেল ও ময়দা; মাঝে মাঝে খান।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    },
+    {
+     "slug": "biryani",
+     "name": "বিরিয়ানি / তেহারি",
+     "image": "/media/38",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "limit",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "limit",
+       "reason": "প্রচুর ভাত ও ঘি; ছোট প্লেট, কালেভদ্রে।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 6,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "প্রচুর ভাত ও ঘি; ছোট প্লেট, কালেভদ্রে।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 3
+    },
+    {
+     "slug": "chira-muri",
+     "name": "চিড়া ও মুড়ি",
+     "image": "/media/40",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "limit",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "limit",
+       "reason": "মুড়ি দ্রুত শর্করা বাড়ায়; টক দই দিয়ে চিড়া ভালো, অল্প পরিমাণে।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 9,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "মুড়ি দ্রুত শর্করা বাড়ায়; টক দই দিয়ে চিড়া ভালো, অল্প পরিমাণে।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    },
+    {
+     "slug": "white-bread",
+     "name": "পাউরুটি / বনরুটি",
+     "image": "/media/41",
+     "cutout": "/media/330",
+     "category": "grains",
+     "best_way": null,
+     "verdict": "limit",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "limit",
+       "reason": "ময়দার তৈরি; বদলে লাল আটার রুটি নিন।"
+      },
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "ok",
+       "reason": "WHO-এর মতে পাউরুটি লুকানো সোডিয়ামের একটি সাধারণ উৎস; পরিমাণ বুঝে গোটা শস্যের পাউরুটি বেছে নিন।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 7,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "ময়দার তৈরি; বদলে লাল আটার রুটি নিন।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 1
+     },
+     "cost": 1
+    },
+    {
+     "slug": "shutki",
+     "name": "শুটকি মাছ",
+     "image": "/media/45",
+     "cutout": null,
+     "category": "proteins",
+     "best_way": null,
+     "verdict": "limit",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "limit",
+       "reason": "শুঁটকিতে প্রায়ই লবণ দেওয়া থাকে; NHS লবণাক্ত খাবার এড়িয়ে চলার পরামর্শ দেয় (কীভাবে তৈরি হয়েছে দেখে নিন)।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 548,
+      "condition": {
+       "slug": "hypertension",
+       "name": "উচ্চ রক্তচাপ",
+       "icon": "heart",
+       "color": "#ff453a"
+      },
+      "allergen": null,
+      "reason": "শুঁটকিতে প্রায়ই লবণ দেওয়া থাকে; NHS লবণাক্ত খাবার এড়িয়ে চলার পরামর্শ দেয় (কীভাবে তৈরি হয়েছে দেখে নিন)।",
+      "source": {
+       "title": "উচ্চ রক্তচাপ (হাইপারটেনশন)",
+       "publisher": "NHS",
+       "url": "https://www.nhs.uk/conditions/high-blood-pressure/",
+       "year": null
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    }
+   ],
+   "recommended": [
+    {
+     "slug": "red-rice",
+     "name": "লাল চালের ভাত",
+     "image": "/media/33",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "recommended",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "recommended",
+       "reason": "সাদা ভাতের চেয়ে বেশি আঁশ, শর্করা ধীরে বাড়ে।"
+      },
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "recommended",
+       "reason": "DASH গোটা শস্যের ওপর জোর দেয়।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 2,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "সাদা ভাতের চেয়ে বেশি আঁশ, শর্করা ধীরে বাড়ে।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 1
+     },
+     "cost": 1
+    },
+    {
+     "slug": "atta-ruti",
+     "name": "লাল আটার রুটি",
+     "image": "/media/34",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "recommended",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "recommended",
+       "reason": "লাল আটা; রাতে মাঝারি ২টি রুটি ভালো পরিমাণ।"
+      },
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "recommended",
+       "reason": "DASH গোটা শস্যের ওপর জোর দেয়।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 3,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "লাল আটা; রাতে মাঝারি ২টি রুটি ভালো পরিমাণ।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 1
+     },
+     "cost": 1
+    },
+    {
+     "slug": "oats",
+     "name": "ওটস",
+     "image": "/media/39",
+     "cutout": null,
+     "category": "grains",
+     "best_way": null,
+     "verdict": "recommended",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "recommended",
+       "reason": "দ্রবণীয় আঁশ শর্করা শোষণ ধীর করে।"
+      },
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "recommended",
+       "reason": "DASH গোটা শস্যের ওপর জোর দেয়।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 8,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "দ্রবণীয় আঁশ শর্করা শোষণ ধীর করে।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 1
+     },
+     "cost": 2
+    },
+    {
+     "slug": "rui-fish",
+     "name": "রুই / কাতলা মাছ",
+     "image": "/media/43",
+     "cutout": "/media/325",
+     "category": "proteins",
+     "best_way": null,
+     "verdict": "recommended",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "recommended",
+       "reason": "চর্বিহীন প্রোটিন; কম তেলে রান্না।"
+      },
+      {
+       "condition": "উচ্চ রক্তচাপ",
+       "color": "#ff453a",
+       "verdict": "recommended",
+       "reason": "DASH প্রোটিনের উৎস হিসেবে মাছ ও মুরগির মাংসের পরামর্শ দেয়।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 18,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "চর্বিহীন প্রোটিন; কম তেলে রান্না।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 1
+     },
+     "cost": 2
+    },
+    {
+     "slug": "small-fish",
+     "name": "ছোট মাছ (মলা, কাচকি)",
+     "image": "/media/44",
+     "cutout": null,
+     "category": "proteins",
+     "best_way": null,
+     "verdict": "recommended",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "recommended",
+       "reason": "শর্করা না বাড়িয়ে প্রোটিন।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 17,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "শর্করা না বাড়িয়ে প্রোটিন।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    },
+    {
+     "slug": "egg",
+     "name": "ডিম",
+     "image": "/media/50",
+     "cutout": "/media/310",
+     "category": "proteins",
+     "best_way": "পোচ ডিম",
+     "verdict": "recommended",
+     "conflict": false,
+     "reasons": [
+      {
+       "condition": "ডায়াবেটিস",
+       "color": "#ff9f0a",
+       "verdict": "recommended",
+       "reason": "সকালের ভালো প্রোটিন; পেট ভরা রাখে।"
+      }
+     ],
+     "why": {
+      "basis": "condition",
+      "rule_id": 19,
+      "condition": {
+       "slug": "diabetes",
+       "name": "ডায়াবেটিস",
+       "icon": "droplet",
+       "color": "#ff9f0a"
+      },
+      "allergen": null,
+      "reason": "সকালের ভালো প্রোটিন; পেট ভরা রাখে।",
+      "source": {
+       "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+       "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+       "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+       "year": 2025
+      },
+      "reviewed_on": "2026-11-15",
+      "also": 0
+     },
+     "cost": 1
+    }
+   ]
+  },
+  "timing": {
+   "do": [
+    {
+     "kind": "do",
+     "time": "07:30",
+     "title": "ঘুম থেকে ওঠার এক ঘণ্টার মধ্যে নাস্তা করুন",
+     "detail": "রাতের খাবারের পর আর কিছু খাওয়া হয়নি।",
+     "condition": null
+    },
+    {
+     "kind": "do",
+     "time": "07:30",
+     "title": "সকালের নাস্তা কখনো বাদ দেবেন না",
+     "detail": "বাদ দিলে শর্করা ওঠানামা করতে পারে, পরে বেশি খাওয়াও হয়ে যায়।",
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     }
+    },
+    {
+     "kind": "do",
+     "time": "13:30",
+     "title": "দুপুরের খাবারকে প্রধান খাবার করুন",
+     "detail": "ভাতের বেশির ভাগ দুপুরে খান, রাতে নয়।",
+     "condition": null
+    },
+    {
+     "kind": "do",
+     "time": "20:30",
+     "title": "রাত ৮:৩০-এর মধ্যে রাতের খাবার শেষ করুন",
+     "detail": "ঘুমের আগে শর্করা স্থির হওয়ার সময় পায়।",
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     }
+    },
+    {
+     "kind": "do",
+     "time": null,
+     "title": "লবণ দেওয়ার আগে চেখে দেখুন",
+     "detail": "অল্প লবণে রান্না করুন এবং খাওয়ার সময় পাতে লবণ নেবেন না; WHO-এর সীমা হলো সব খাবার মিলিয়ে দিনে ৫ গ্রামের কম (এক চা-চামচ)।",
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     }
+    },
+    {
+     "kind": "do",
+     "time": null,
+     "title": "প্রতি ৩–৪ ঘণ্টা পরপর নির্দিষ্ট সময়ে খান",
+     "detail": "নিয়মিত সময় ওষুধের সঙ্গে মেলে, শর্করার বড় ওঠানামার সম্ভাবনাও কমে।",
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     }
+    },
+    {
+     "kind": "do",
+     "time": null,
+     "title": "প্লেটের অর্ধেক সবজি দিয়ে ভরুন",
+     "detail": "DASH দিনে ৪–৫ সার্ভিং সবজি ও ৪–৫ সার্ভিং ফল খেতে বলে।",
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     }
+    },
+    {
+     "kind": "do",
+     "time": null,
+     "title": "প্লেটের অর্ধেক সবজি দিয়ে ভরুন",
+     "detail": "এক-চতুর্থাংশ ভাত বা রুটি, এক-চতুর্থাংশ মাছ, ডাল বা মাংস।",
+     "condition": null
+    },
+    {
+     "kind": "do",
+     "time": null,
+     "title": "প্রতিবার খাওয়ার পর ১০–১৫ মিনিট হাঁটুন",
+     "detail": "পেশি খাবারের শর্করা কাজে লাগায়।",
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     }
+    },
+    {
+     "kind": "do",
+     "time": null,
+     "title": "ফল আলাদা নাস্তা হিসেবে খান",
+     "detail": "বড় ভাতের বেলার সঙ্গে না খেয়ে দুই খাবারের মাঝে ফল খেলে শর্করা ধীরে ধীরে বাড়ে।",
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     }
+    }
+   ],
+   "dont": [
+    {
+     "kind": "dont",
+     "time": "22:00",
+     "title": "রাত ১০টার পর ভারী খাবার নয়",
+     "detail": "বেশি রাতে ভারী খাবার খেলে ঘুম ও হজমে ব্যাঘাত হতে পারে।",
+     "condition": null
+    },
+    {
+     "kind": "dont",
+     "time": null,
+     "title": "লবণাক্ত প্যাকেটের নাশতা খাবেন না",
+     "detail": "চানাচুর, চিপস, ইনস্ট্যান্ট নুডলস ও প্রক্রিয়াজাত মাংসে লুকানো লবণ থাকে; বদলে ফল বা লবণ ছাড়া বাদাম খান।",
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     }
+    },
+    {
+     "kind": "dont",
+     "time": null,
+     "title": "চা-কফি বেশি খাবেন না",
+     "detail": "NHS কফি, চা ও কোলার মতো পানীয় থেকে অতিরিক্ত ক্যাফেইন না খাওয়ার পরামর্শ দেয়।",
+     "condition": {
+      "slug": "hypertension",
+      "name": "উচ্চ রক্তচাপ",
+      "icon": "heart",
+      "color": "#ff453a"
+     }
+    },
+    {
+     "kind": "dont",
+     "time": null,
+     "title": "খাওয়ার পরপরই শুয়ে পড়বেন না",
+     "detail": "২–৩ ঘণ্টা অপেক্ষা করুন; বরং ১০–১৫ মিনিট হাঁটুন।",
+     "condition": null
+    },
+    {
+     "kind": "dont",
+     "time": null,
+     "title": "ওষুধ চললে না খেয়ে থাকবেন না",
+     "detail": "শর্করা কমে যাওয়ার ঝুঁকি। সিয়াম পালনের আগে চিকিৎসকের পরামর্শ নিন।",
+     "condition": {
+      "slug": "diabetes",
+      "name": "ডায়াবেটিস",
+      "icon": "droplet",
+      "color": "#ff9f0a"
+     }
+    }
+   ]
+  },
+  "habits": [
+   {
+    "icon": "activity",
+    "title": "নিয়মিত শর্করা মাপুন",
+    "detail": "খালি পেটে ও খাওয়ার ২ ঘণ্টা পর; চিকিৎসকের জন্য লিখে রাখুন।",
+    "condition": {
+     "slug": "diabetes",
+     "name": "ডায়াবেটিস",
+     "icon": "droplet",
+     "color": "#ff9f0a"
+    }
+   },
+   {
+    "icon": "footprints",
+    "title": "দিনে ৩০ মিনিট হাঁটুন",
+    "detail": "জোরে হাঁটা, সপ্তাহে ৫ দিন। সব মিলিয়ে ১৫০ মিনিট।",
+    "condition": null
+   },
+   {
+    "icon": "footprints",
+    "title": "সপ্তাহে ১৫০ মিনিট চলাফেরা করুন",
+    "detail": "সপ্তাহে অন্তত ১৫০ মিনিট ব্যায়ামের লক্ষ্য রাখুন, যেমন দ্রুত হাঁটা।",
+    "condition": {
+     "slug": "hypertension",
+     "name": "উচ্চ রক্তচাপ",
+     "icon": "heart",
+     "color": "#ff453a"
+    }
+   }
+  ],
+  "notes": [
+   "নারীদের আয়রন বেশি দরকার: লাল শাক, ছোট মাছ ও ডালের সঙ্গে লেবু বা পেয়ারার মতো ভিটামিন সি খান।"
+  ],
+  "sources": [
+   {
+    "title": "উচ্চ রক্তচাপ (হাইপারটেনশন)",
+    "publisher": "NHS",
+    "url": "https://www.nhs.uk/conditions/high-blood-pressure/",
+    "year": null
+   },
+   {
+    "title": "DASH খাদ্য পরিকল্পনা",
+    "publisher": "NHLBI (NIH)",
+    "url": "https://www.nhlbi.nih.gov/education/dash-eating-plan",
+    "year": null
+   },
+   {
+    "title": "ডায়াবেটিস চিকিৎসার মানদণ্ড ২০২৫, অধ্যায় ৫: পুষ্টি ও শরীরচর্চা",
+    "publisher": "American Diabetes Association (Diabetes Care, Vol. 48, Suppl. 1)",
+    "url": "https://diabetesjournals.org/care/issue/48/Supplement_1",
+    "year": 2025
+   },
+   {
+    "title": "লবণ কমানো (তথ্যপত্র)",
+    "publisher": "WHO",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/salt-reduction",
+    "year": null
+   },
+   {
+    "title": "টাইপ ২ ডায়াবেটিস: খাবার ও সক্রিয় থাকা",
+    "publisher": "NHS",
+    "url": "https://www.nhs.uk/conditions/type-2-diabetes/food-and-keeping-active/",
+    "year": null
+   }
+  ],
+  "mode": {
+   "slug": "everyday",
+   "kind": "general",
+   "name": "সাধারণ দিন",
+   "summary": "নির্দিষ্ট সময়ে তিন বেলা খাবার ও হালকা নাস্তা।",
+   "window": null,
+   "needs_tier": false,
+   "slots": [],
+   "tips": [
+    {
+     "kind": "order",
+     "text": "আগে সবজি ও প্রোটিন, শেষে ভাত বা রুটি: একই খাবারে রক্তে শর্করা কম বাড়ে।",
+     "source": {
+      "title": "খাবারের ক্রম খাওয়ার পরের গ্লুকোজ ও ইনসুলিনে বড় প্রভাব ফেলে",
+      "publisher": "Shukla AP et al., Diabetes Care 38(7):e98–e99",
+      "url": "https://doi.org/10.2337/dc15-0429",
+      "year": 2015
+     }
+    },
+    {
+     "kind": "do",
+     "text": "নির্দিষ্ট সময়ে খান, খাবারের মাঝে তিন-পাঁচ ঘণ্টা ফাঁক।",
+     "source": {
+      "title": "বাংলাদেশের জাতীয় খাদ্য নির্দেশিকা",
+      "publisher": "BIRDEM with FAO",
+      "url": "https://cdn.who.int/media/docs/default-source/searo/bangladesh/national-dietary-guidelines-for-bangladesh.pdf",
+      "year": 2013
+     }
+    },
+    {
+     "kind": "dont",
+     "text": "চিনিযুক্ত পানীয় নয়; পানি, চিনি ছাড়া চা বা দই।",
+     "source": {
+      "title": "স্বাস্থ্যকর খাদ্য (তথ্যপত্র)",
+      "publisher": "World Health Organization",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "year": null
+     }
+    }
+   ],
+   "conditions": [],
+   "cautions": []
+  },
+  "menu": null,
+  "insights": [
+   {
+    "criterion": "bmi",
+    "band": "high",
+    "value": "BMI 27.7",
+    "title": "আপনার বিএমআই স্বাস্থ্যকর সীমার অনেক ওপরে",
+    "detail": "এই মাত্রার বিএমআই উচ্চ রক্তচাপ, রক্তে শর্করা ও হৃদরোগের ঝুঁকির সঙ্গে যুক্ত। আপনার উপযোগী একটি পরিকল্পনা নিয়ে ডাক্তারের সঙ্গে কথা বলা ভালো; নিচের রোগগুলোর খাবারের নির্দেশনা দেখে নিতে পারেন।",
+    "source": {
+     "title": "স্থূলতা ও অতিরিক্ত ওজন (তথ্যপত্র)",
+     "publisher": "WHO",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+     "year": null
+    },
+    "suggests": {
+     "slug": "hypertension",
+     "name": "উচ্চ রক্তচাপ",
+     "icon": "heart",
+     "color": "#ff453a"
+    }
+   },
+   {
+    "criterion": "fasting_glucose",
+    "band": "high",
+    "value": "7.4 mmol/L",
+    "title": "খালি পেটে গ্লুকোজ ডায়াবেটিস সীমায়",
+    "detail": "খালি পেটে গ্লুকোজ ৭.০ mmol/L বা তার বেশি WHO-র মতে ডায়াবেটিস সীমায়। ডাক্তারকে আবার পরীক্ষা করে নিশ্চিত করতে হবে। অনুগ্রহ করে শিগগির ব্যবস্থা করুন।",
+    "source": {
+     "title": "ডায়াবেটিস ও মধ্যবর্তী হাইপারগ্লাইসেমিয়ার সংজ্ঞা ও নির্ণয়",
+     "publisher": "WHO and IDF",
+     "url": null,
+     "year": 2006
+    },
+    "suggests": {
+     "slug": "diabetes",
+     "name": "ডায়াবেটিস",
+     "icon": "droplet",
+     "color": "#ff9f0a"
+    }
+   },
+   {
+    "criterion": "blood_pressure",
+    "band": "raised",
+    "value": "136/86 mmHg",
+    "title": "রক্তচাপ আদর্শ মাত্রার ওপরে",
+    "detail": "রক্তচাপ ১৩০/৮৫ বা তার বেশি কিন্তু ১৪০/৯০-এর কম হলে তা একটু বেশির দিকে। কম লবণ, বেশি সবজি ও ফল এবং নিয়মিত চলাফেরা সাহায্য করে। স্বাস্থ্যকর্মীকে দিয়ে আবার মাপিয়ে নিন।",
+    "source": {
+     "title": "উচ্চ রক্তচাপ (তথ্যপত্র)",
+     "publisher": "WHO",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+     "year": null
+    },
+    "suggests": {
+     "slug": "hypertension",
+     "name": "উচ্চ রক্তচাপ",
+     "icon": "heart",
+     "color": "#ff453a"
+    }
+   }
+  ]
+ },
+ "alternatives": [
+  {
+   "slot": "breakfast",
+   "options": [
+    [
+     {
+      "slug": "black-tea",
+      "name": "চিনি ছাড়া রং চা / গ্রিন টি",
+      "verdict": "ok"
+     },
+     {
+      "slug": "atta-ruti",
+      "name": "লাল আটার রুটি",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "egg",
+      "name": "ডিম",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lau",
+      "name": "লাউ",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "black-tea",
+      "name": "চিনি ছাড়া রং চা / গ্রিন টি",
+      "verdict": "ok"
+     },
+     {
+      "slug": "oats",
+      "name": "ওটস",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "egg",
+      "name": "ডিম",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lau",
+      "name": "লাউ",
+      "verdict": "recommended"
+     }
+    ]
+   ]
+  },
+  {
+   "slot": "mid-morning",
+   "options": [
+    [
+     {
+      "slug": "doi",
+      "name": "টক দই",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "guava",
+      "name": "পেয়ারা",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "nuts",
+      "name": "কাঠবাদাম ও আখরোট",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "doi",
+      "name": "টক দই",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "papaya",
+      "name": "পাকা পেঁপে",
+      "verdict": "ok"
+     },
+     {
+      "slug": "nuts",
+      "name": "কাঠবাদাম ও আখরোট",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "doi",
+      "name": "টক দই",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "amloki",
+      "name": "আমলকী",
+      "verdict": "ok"
+     },
+     {
+      "slug": "nuts",
+      "name": "কাঠবাদাম ও আখরোট",
+      "verdict": "recommended"
+     }
+    ]
+   ]
+  },
+  {
+   "slot": "lunch",
+   "options": [
+    [
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "small-fish",
+      "name": "ছোট মাছ (মলা, কাচকি)",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lal-shak",
+      "name": "লাল শাক",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "rui-fish",
+      "name": "রুই / কাতলা মাছ",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "korola",
+      "name": "করলা",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "ilish",
+      "name": "ইলিশ মাছ",
+      "verdict": "ok"
+     },
+     {
+      "slug": "dherosh",
+      "name": "ঢেঁড়স",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "chicken",
+      "name": "মুরগি (চামড়া ছাড়া)",
+      "verdict": "ok"
+     },
+     {
+      "slug": "cucumber",
+      "name": "শসা",
+      "verdict": "ok"
+     }
+    ],
+    [
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "small-fish",
+      "name": "ছোট মাছ (মলা, কাচকি)",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "tomato",
+      "name": "টমেটো",
+      "verdict": "ok"
+     }
+    ]
+   ]
+  },
+  {
+   "slot": "evening",
+   "options": [
+    [
+     {
+      "slug": "black-tea",
+      "name": "চিনি ছাড়া রং চা / গ্রিন টি",
+      "verdict": "ok"
+     },
+     {
+      "slug": "guava",
+      "name": "পেয়ারা",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "chola",
+      "name": "ছোলা",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "coffee",
+      "name": "কফি",
+      "verdict": "ok"
+     },
+     {
+      "slug": "amloki",
+      "name": "আমলকী",
+      "verdict": "ok"
+     },
+     {
+      "slug": "nuts",
+      "name": "কাঠবাদাম ও আখরোট",
+      "verdict": "recommended"
+     }
+    ]
+   ]
+  },
+  {
+   "slot": "dinner",
+   "options": [
+    [
+     {
+      "slug": "atta-ruti",
+      "name": "লাল আটার রুটি",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "rui-fish",
+      "name": "রুই / কাতলা মাছ",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lau",
+      "name": "লাউ",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "red-rice",
+      "name": "লাল চালের ভাত",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "chicken",
+      "name": "মুরগি (চামড়া ছাড়া)",
+      "verdict": "ok"
+     },
+     {
+      "slug": "palong-shak",
+      "name": "পালং শাক",
+      "verdict": "recommended"
+     }
+    ],
+    [
+     {
+      "slug": "khichuri",
+      "name": "খিচুড়ি",
+      "verdict": "ok"
+     },
+     {
+      "slug": "masoor-dal",
+      "name": "মসুর ডাল",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "egg",
+      "name": "ডিম",
+      "verdict": "recommended"
+     },
+     {
+      "slug": "lau",
+      "name": "লাউ",
+      "verdict": "recommended"
+     }
+    ]
+   ]
+  },
+  {
+   "slot": "bedtime",
+   "options": [
+    [
+     {
+      "slug": "milk",
+      "name": "দুধ",
+      "verdict": "ok"
+     },
+     {
+      "slug": "water",
+      "name": "পানি",
+      "verdict": "recommended"
+     }
+    ]
+   ]
+  }
+ ],
+ "medication": {
+  "drugs": [],
+  "foods": [
+   {
+    "medicine": "Metformin",
+    "item": "অ্যালকোহল",
+    "foods": [
+     [
+      "alcohol",
+      "অ্যালকোহল"
+     ]
+    ],
+    "in_plan": [
+     "অ্যালকোহল"
+    ],
+    "severity": "caution",
+    "advice": "মেটফরমিন খাওয়ার সময় বেশি অ্যালকোহল নয়।",
+    "source": {
+     "title": "মেটফরমিন",
+     "publisher": "NHS",
+     "url": "https://www.nhs.uk/medicines/metformin/",
+     "year": null
+    }
+   },
+   {
+    "medicine": "Warfarin",
+    "item": "সবুজ শাক (ভিটামিন কে)",
+    "foods": [
+     [
+      "palong-shak",
+      "পালং শাক"
+     ],
+     [
+      "lal-shak",
+      "লাল শাক"
+     ],
+     [
+      "shorshe-shak",
+      "সরিষা শাক"
+     ],
+     [
+      "kolmi-shak",
+      "কলমি শাক"
+     ],
+     [
+      "pui-shak",
+      "পুঁই শাক"
+     ],
+     [
+      "kochu-shak",
+      "কচু শাক"
+     ],
+     [
+      "broccoli",
+      "ব্রকলি"
+     ],
+     [
+      "cabbage",
+      "বাঁধাকপি ও ফুলকপি"
+     ]
+    ],
+    "in_plan": [
+     "পালং শাক",
+     "লাল শাক"
+    ],
+    "severity": "caution",
+    "advice": "সবুজ শাক কতটা খান তা সপ্তাহে সপ্তাহে একই রাখুন; হঠাৎ বেশি-কম হলে ওয়ারফারিনের কাজ বদলে যায়।",
+    "source": {
+     "title": "ওয়ারফারিন",
+     "publisher": "NHS",
+     "url": "https://www.nhs.uk/medicines/warfarin/",
+     "year": null
+    }
+   },
+   {
+    "medicine": "Warfarin",
+    "item": "ক্র্যানবেরি ও গ্রেপফ্রুটের রস",
+    "foods": [],
+    "in_plan": [],
+    "severity": "serious",
+    "advice": "ক্র্যানবেরি ও গ্রেপফ্রুটের রস এড়িয়ে চলুন।",
+    "source": {
+     "title": "ওয়ারফারিন",
+     "publisher": "NHS",
+     "url": "https://www.nhs.uk/medicines/warfarin/",
+     "year": null
+    }
+   },
+   {
+    "medicine": "Warfarin",
+    "item": "অ্যালকোহল",
+    "foods": [
+     [
+      "alcohol",
+      "অ্যালকোহল"
+     ]
+    ],
+    "in_plan": [
+     "অ্যালকোহল"
+    ],
+    "severity": "caution",
+    "advice": "অ্যালকোহল কম ও নিয়মিত পরিমাণে রাখুন; বেশি পান ওয়ারফারিনের কাজ বদলে দেয়।",
+    "source": {
+     "title": "ওয়ারফারিন",
+     "publisher": "NHS",
+     "url": "https://www.nhs.uk/medicines/warfarin/",
+     "year": null
+    }
+   }
+  ],
+  "timing": [
+   {
+    "medicine": "Metformin",
+    "food_timing": "with_food",
+    "how_to_take": "খাবারের সঙ্গে বা খাওয়ার ঠিক পরে খান; এতে পেটের সমস্যা কম হয়।",
+    "source": {
+     "title": "মেটফরমিন",
+     "publisher": "NHS",
+     "url": "https://www.nhs.uk/medicines/metformin/",
+     "year": null
+    }
+   },
+   {
+    "medicine": "Amlodipine",
+    "food_timing": "any",
+    "how_to_take": "দিনে একবার, প্রতিদিন একই সময়ে, খাবারের সঙ্গে বা ছাড়া।",
+    "source": {
+     "title": "অ্যামলোডিপিন",
+     "publisher": "NHS",
+     "url": "https://www.nhs.uk/medicines/amlodipine/",
+     "year": null
+    }
+   },
+   {
+    "medicine": "Warfarin",
+    "food_timing": "any",
+    "how_to_take": "প্রতিদিন একই সময়ে, সাধারণত সন্ধ্যায়, ক্লিনিকের কথামতো।",
+    "source": {
+     "title": "ওয়ারফারিন",
+     "publisher": "NHS",
+     "url": "https://www.nhs.uk/medicines/warfarin/",
+     "year": null
+    }
+   }
+  ]
+ },
+ "limited": {
+  "conditions": [],
+  "suggestions": 0,
+  "mode": false,
+  "medicines": false,
+  "treat_day": false
+ },
+ "fasting": {
+  "mode": "ramadan",
+  "name": "রমজানের সিয়াম",
+  "hijri_year": 1448,
+  "first_day": "2027-02-09",
+  "confirmed": false,
+  "days_left": 45,
+  "reasons": [
+   {
+    "title": "ডায়াবেটিস",
+    "reason": "রমজানের আগে ডাক্তার দেখান: ঝুঁকি নির্ভর করে ডায়াবেটিস ও ওষুধের ওপর, বিশেষ করে ইনসুলিন বা সালফোনাইলইউরিয়া। পরিকল্পনা নিয়ে অনেকেই নিরাপদে সিয়াম পালন করেন।",
+    "source": {
+     "title": "ডায়াবেটিস ও রমজান: ব্যবহারিক নির্দেশিকা ২০২১",
+     "publisher": "International Diabetes Federation & DAR International Alliance",
+     "url": "https://idf.org/news-and-resources/resources/diabetes-and-ramadan-practical-guidelines-2021/",
+     "year": 2021
+    },
+    "noted": true
+   },
+   {
+    "title": "উচ্চ রক্তচাপ",
+    "reason": "সিয়াম পালনের আগে ডাক্তারকে জিজ্ঞেস করুন।",
+    "source": null,
+    "noted": false
+   }
+  ],
+  "conditions": [
+   "ডায়াবেটিস",
+   "উচ্চ রক্তচাপ"
+  ],
+  "medicines": [
+   "metformin",
+   "amlodipine",
+   "warfarin"
+  ]
+ },
+ "treat": {
+  "on": true,
+  "weekday": 5,
+  "meal": "lunch",
+  "dish": null,
+  "needs_birth_year": false,
+  "ask_first": [],
+  "asked": false,
+  "rests_until": null,
+  "next": {
+   "day": "2027-01-01",
+   "regular_day": "2027-01-01",
+   "is_today": false,
+   "days": [
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04"
+   ]
+  },
+  "plates": [],
+  "lighter": [
+   {
+    "slug": "red-rice-vegetable-polao",
+    "name": "লাল চালের সবজি পোলাও",
+    "image": "/media/746",
+    "minutes": 55
+   },
+   {
+    "slug": "lemon-grilled-tilapia",
+    "name": "লেবু দিয়ে সেঁকা তেলাপিয়া",
+    "image": "/media/745",
+    "minutes": 28
+   },
+   {
+    "slug": "shorshe-ilish-bhapa",
+    "name": "সরষে ইলিশ ভাপা (মাঝেমধ্যের খাবার)",
+    "image": "/media/735",
+    "minutes": 35
+   }
+  ],
+  "left_out": [
+   {
+    "name": "সিঙ্গারা, সমুচা, পেঁয়াজু, বেগুনি",
+    "verdict": "avoid",
+    "condition": "ডায়াবেটিস",
+    "allergen": null
+   },
+   {
+    "name": "জিলাপি",
+    "verdict": "avoid",
+    "condition": "ডায়াবেটিস",
+    "allergen": null
+   },
+   {
+    "name": "রসগোল্লা, চমচম ও মিষ্টি",
+    "verdict": "avoid",
+    "condition": "ডায়াবেটিস",
+    "allergen": null
+   },
+   {
+    "name": "মিষ্টি দই",
+    "verdict": "avoid",
+    "condition": "ডায়াবেটিস",
+    "allergen": null
+   },
+   {
+    "name": "পায়েস",
+    "verdict": "avoid",
+    "condition": "ডায়াবেটিস",
+    "allergen": null
+   },
+   {
+    "name": "সন্দেশ",
+    "verdict": "avoid",
+    "condition": "ডায়াবেটিস",
+    "allergen": null
+   }
+  ],
+  "unchecked": [
+   {
+    "name": "কাচ্চি বিরিয়ানি",
+    "conditions": [
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "তেহারি",
+    "conditions": [
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "মোরগ পোলাও",
+    "conditions": [
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "গরুর মাংস",
+    "conditions": [
+     "ডায়াবেটিস",
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "পরোটা",
+    "conditions": [
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "ফুচকা",
+    "conditions": [
+     "ডায়াবেটিস",
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "চটপটি",
+    "conditions": [
+     "ডায়াবেটিস",
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "আইসক্রিম ও ঠান্ডা ডেজার্ট",
+    "conditions": [
+     "ডায়াবেটিস",
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "চকলেট",
+    "conditions": [
+     "ডায়াবেটিস",
+     "উচ্চ রক্তচাপ"
+    ]
+   },
+   {
+    "name": "কেক ও পেস্ট্রি",
+    "conditions": [
+     "ডায়াবেটিস",
+     "উচ্চ রক্তচাপ"
+    ]
+   }
+  ]
+ },
+ "place": null,
+ "time_method": null,
+ "night": null
+}

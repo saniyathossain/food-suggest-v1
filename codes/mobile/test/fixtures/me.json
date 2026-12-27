@@ -1,0 +1,77 @@
+{
+ "id": 110,
+ "email": "somebody@example.test",
+ "name": "Rafia Test",
+ "role": "user",
+ "locale": "en",
+ "tier": {
+  "slug": "pro",
+  "name": "Pro",
+  "summary": "Everything in Plus, with your history and reports.",
+  "price_bdt": null,
+  "is_default": false,
+  "features": [
+   {
+    "feature": "profiles",
+    "value": 8
+   },
+   {
+    "feature": "conditions",
+    "value": -1
+   },
+   {
+    "feature": "suggestions",
+    "value": -1
+   },
+   {
+    "feature": "meal_alternatives",
+    "value": 5
+   },
+   {
+    "feature": "diet_modes",
+    "value": 1
+   },
+   {
+    "feature": "medicines",
+    "value": 1
+   },
+   {
+    "feature": "history",
+    "value": 1
+   },
+   {
+    "feature": "reports",
+    "value": 1
+   },
+   {
+    "feature": "meal_log",
+    "value": 1
+   },
+   {
+    "feature": "charts_pack",
+    "value": 1
+   },
+   {
+    "feature": "weekly_report",
+    "value": 1
+   },
+   {
+    "feature": "family_sharing",
+    "value": 1
+   },
+   {
+    "feature": "data_export",
+    "value": 1
+   },
+   {
+    "feature": "spotlight",
+    "value": 3
+   },
+   {
+    "feature": "treat_day",
+    "value": 1
+   }
+  ]
+ },
+ "tier_expires_on": null
+}

@@ -1,0 +1,1163 @@
+[
+ {
+  "slug": "white-rice",
+  "name": "সাদা ভাত",
+  "image": "/media/32",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "rice",
+  "gi": 73,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 130,
+   "protein_g": 2.69,
+   "carb_g": 28.17,
+   "fat_g": 0.28,
+   "form": "সাদা ভাত, রান্না করা"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "limit",
+    "reason": "দ্রুত শর্করা বাড়ায়। প্রতি বেলা রান্না করা ১ কাপের মধ্যে রাখুন।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "limit",
+    "reason": "অতিরিক্ত শর্করা লিভারে চর্বি হয়; পরিমাণে কম খান।"
+   }
+  ]
+ },
+ {
+  "slug": "red-rice",
+  "name": "লাল চালের ভাত",
+  "image": "/media/33",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "rice",
+  "gi": 68,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 123,
+   "protein_g": 2.74,
+   "carb_g": 25.58,
+   "fat_g": 0.97,
+   "form": "বাদামি চালের ভাত, রান্না করা"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "recommended",
+    "reason": "সাদা ভাতের চেয়ে বেশি আঁশ, শর্করা ধীরে বাড়ে।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "recommended",
+    "reason": "DASH গোটা শস্যের ওপর জোর দেয়।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "recommended",
+    "reason": "বেশি খাওয়ার মতো খাবারের NHS তালিকায় লাল চাল আছে।"
+   },
+   {
+    "condition": "gout",
+    "verdict": "recommended",
+    "reason": "Harvard যে ভূমধ্যসাগরীয়/DASH ধাঁচের খাওয়ার পরামর্শ দেয়, গোটা শস্য তার অংশ।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "recommended",
+    "reason": "গোটা শস্য সেই সুষম স্বাস্থ্যকর খাবারের অংশ, যা NHS পিসিওএসের জন্য পরামর্শ দেয়।"
+   }
+  ]
+ },
+ {
+  "slug": "atta-ruti",
+  "name": "লাল আটার রুটি",
+  "image": "/media/34",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "breads",
+  "gi": 52,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 299,
+   "protein_g": 7.85,
+   "carb_g": 46.13,
+   "fat_g": 9.2,
+   "form": "লাল আটার রুটি"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "recommended",
+    "reason": "লাল আটা; রাতে মাঝারি ২টি রুটি ভালো পরিমাণ।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "recommended",
+    "reason": "DASH গোটা শস্যের ওপর জোর দেয়।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "recommended",
+    "reason": "NHS-এর পরামর্শের সঙ্গে মিল রেখে গোটা শস্যের বিকল্প।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "recommended",
+    "reason": "গোটা শস্য সেই সুষম স্বাস্থ্যকর খাবারের অংশ, যা NHS পিসিওএসের জন্য পরামর্শ দেয়।"
+   }
+  ]
+ },
+ {
+  "slug": "paratha",
+  "name": "পরোটা",
+  "image": "/media/35",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "breads",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 326,
+   "protein_g": 6.36,
+   "carb_g": 45.35,
+   "fat_g": 13.2,
+   "form": "লাল আটার পরোটা (প্যাকেটজাত)"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "limit",
+    "reason": "বাড়তি তেল ও ময়দা; মাঝে মাঝে খান।"
+   },
+   {
+    "condition": "acid-reflux",
+    "verdict": "limit",
+    "reason": "সাধারণত প্রচুর তেল বা ঘি দিয়ে রান্না হয়; বেশি চর্বিযুক্ত খাবার একটি সাধারণ ট্রিগার।"
+   }
+  ]
+ },
+ {
+  "slug": "luchi-puri",
+  "name": "লুচি / পুরি",
+  "image": "/media/36",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "breads",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "avoid",
+    "reason": "ময়দা ডুবো তেলে ভাজা: দ্রুত শর্করা ও চর্বি।"
+   },
+   {
+    "condition": "acid-reflux",
+    "verdict": "limit",
+    "reason": "ডুবো তেলে ভাজা; বেশি চর্বিযুক্ত খাবার একটি সাধারণ ট্রিগার।"
+   }
+  ]
+ },
+ {
+  "slug": "biryani",
+  "name": "বিরিয়ানি / তেহারি",
+  "image": "/media/38",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "rice",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "limit",
+    "reason": "প্রচুর ভাত ও ঘি; ছোট প্লেট, কালেভদ্রে।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "limit",
+    "reason": "ভাত, ঘি ও চর্বিযুক্ত মাংস একসাথে।"
+   },
+   {
+    "condition": "insomnia",
+    "verdict": "limit",
+    "reason": "ভারী রাতের খাবার ঘুম পিছিয়ে দেয়; দুপুরে খান।"
+   },
+   {
+    "condition": "acid-reflux",
+    "verdict": "limit",
+    "reason": "গুরুপাক, চর্বিযুক্ত ও মসলাদার; বেশি চর্বিযুক্ত ও ঝাল খাবার সাধারণ ট্রিগার।"
+   }
+  ]
+ },
+ {
+  "slug": "oats",
+  "name": "ওটস",
+  "image": "/media/39",
+  "cutout": null,
+  "origin": "imported",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "cereals",
+  "gi": 55,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 71,
+   "protein_g": 2.54,
+   "carb_g": 12,
+   "fat_g": 1.52,
+   "form": "পানিতে রান্না ওটস"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "recommended",
+    "reason": "দ্রবণীয় আঁশ শর্করা শোষণ ধীর করে।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "recommended",
+    "reason": "আঁশ ওজন ও লিভারের চর্বি কমাতে সাহায্য করে।"
+   },
+   {
+    "condition": "insomnia",
+    "verdict": "recommended",
+    "reason": "সন্ধ্যার হালকা খাবার।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "recommended",
+    "reason": "DASH গোটা শস্যের ওপর জোর দেয়।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "recommended",
+    "reason": "ওটমিল দ্রবণীয় আঁশের ভালো উৎস, যা LDL কমাতে সাহায্য করে।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "recommended",
+    "reason": "গোটা শস্য সেই সুষম স্বাস্থ্যকর খাবারের অংশ, যা NHS পিসিওএসের জন্য পরামর্শ দেয়।"
+   }
+  ]
+ },
+ {
+  "slug": "chira-muri",
+  "name": "চিড়া ও মুড়ি",
+  "image": "/media/40",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "rice",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 383,
+   "protein_g": 7.01,
+   "carb_g": 87.78,
+   "fat_g": 0.9,
+   "form": "মুড়ি"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "limit",
+    "reason": "মুড়ি দ্রুত শর্করা বাড়ায়; টক দই দিয়ে চিড়া ভালো, অল্প পরিমাণে।"
+   }
+  ]
+ },
+ {
+  "slug": "white-bread",
+  "name": "পাউরুটি / বনরুটি",
+  "image": "/media/41",
+  "cutout": "/media/330",
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "breads",
+  "gi": 75,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 270,
+   "protein_g": 9.43,
+   "carb_g": 49.2,
+   "fat_g": 3.59,
+   "form": "সাদা পাউরুটি"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "limit",
+    "reason": "ময়দার তৈরি; বদলে লাল আটার রুটি নিন।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "ok",
+    "reason": "WHO-এর মতে পাউরুটি লুকানো সোডিয়ামের একটি সাধারণ উৎস; পরিমাণ বুঝে গোটা শস্যের পাউরুটি বেছে নিন।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "limit",
+    "reason": "পরিশোধিত ময়দায় গোটা শস্যের চেয়ে আঁশ কম; বেশি গোটা শস্য বেছে নেওয়া সুষম খাবারের সঙ্গে মানায়।"
+   }
+  ]
+ },
+ {
+  "slug": "rui-fish",
+  "name": "রুই / কাতলা মাছ",
+  "image": "/media/43",
+  "cutout": "/media/325",
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "proteins",
+  "subcategory": "river-fish",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 162,
+   "protein_g": 22.86,
+   "carb_g": 0,
+   "fat_g": 7.17,
+   "form": "কার্প মাছ, তেল ছাড়া রান্না (রুইয়ের নিকটতম USDA তথ্য)"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "recommended",
+    "reason": "চর্বিহীন প্রোটিন; কম তেলে রান্না।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "recommended",
+    "reason": "DASH প্রোটিনের উৎস হিসেবে মাছ ও মুরগির মাংসের পরামর্শ দেয়।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "recommended",
+    "reason": "মাছ চর্বিহীন প্রোটিন, যা সুষম স্বাস্থ্যকর খাবারের সঙ্গে মানায়।"
+   }
+  ]
+ },
+ {
+  "slug": "small-fish",
+  "name": "ছোট মাছ (মলা, কাচকি)",
+  "image": "/media/44",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "proteins",
+  "subcategory": "small-dried-fish",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "recommended",
+    "reason": "শর্করা না বাড়িয়ে প্রোটিন।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "recommended",
+    "reason": "চর্বিহীন প্রোটিন ও ওমেগা-৩।"
+   },
+   {
+    "condition": "asthma",
+    "verdict": "recommended",
+    "reason": "ভিটামিন ডি ও ক্যালসিয়াম; ভিটামিন ডি কম থাকার সঙ্গে হাঁপানি বেশি হওয়ার সম্পর্ক আছে।"
+   },
+   {
+    "condition": "thyroid",
+    "verdict": "recommended",
+    "reason": "আয়োডিন ও সেলেনিয়াম।"
+   },
+   {
+    "condition": "gout",
+    "verdict": "limit",
+    "reason": "ছোট আস্ত মাছ Harvard-এর তালিকার বেশি পিউরিনযুক্ত সার্ডিন ও অ্যাঙ্কোভির মতো (বাংলাদেশ-নির্দিষ্ট কোনো তথ্য নেই)।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "recommended",
+    "reason": "মাছ চর্বিহীন প্রোটিন, যা সুষম স্বাস্থ্যকর খাবারের সঙ্গে মানায়।"
+   }
+  ]
+ },
+ {
+  "slug": "shutki",
+  "name": "শুটকি মাছ",
+  "image": "/media/45",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "proteins",
+  "subcategory": "small-dried-fish",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "asthma",
+    "verdict": "limit",
+    "reason": "তীব্র গন্ধ ও সংরক্ষণকারী উপাদান কারও কারও উপসর্গ বাড়ায়।"
+   },
+   {
+    "condition": "migraine",
+    "verdict": "limit",
+    "reason": "পুরনো ও লবণাক্ত, টাইরামিন বেশি।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "limit",
+    "reason": "শুঁটকিতে প্রায়ই লবণ দেওয়া থাকে; NHS লবণাক্ত খাবার এড়িয়ে চলার পরামর্শ দেয় (কীভাবে তৈরি হয়েছে দেখে নিন)।"
+   }
+  ]
+ },
+ {
+  "slug": "egg",
+  "name": "ডিম",
+  "image": "/media/50",
+  "cutout": "/media/310",
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "proteins",
+  "subcategory": "eggs",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 155,
+   "protein_g": 12.58,
+   "carb_g": 1.12,
+   "fat_g": 10.61,
+   "form": "পুরো ডিম, সেদ্ধ"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "recommended",
+    "reason": "সকালের ভালো প্রোটিন; পেট ভরা রাখে।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "ok",
+    "reason": "দিনে ১টি ডিম চলবে।"
+   },
+   {
+    "condition": "asthma",
+    "verdict": "ok",
+    "reason": "ডিমে অ্যালার্জি না থাকলে খাওয়া যাবে।"
+   },
+   {
+    "condition": "migraine",
+    "verdict": "recommended",
+    "reason": "রিবোফ্লাভিন (ভিটামিন বি২) আছে, যা মাইগ্রেনে কারও কারও উপকারে আসতে পারে।"
+   },
+   {
+    "condition": "thyroid",
+    "verdict": "recommended",
+    "reason": "সেলেনিয়াম ও আয়োডিন।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "ok",
+    "reason": "বেশিরভাগ মানুষের ক্ষেত্রে খাবারের কোলেস্টেরলের প্রভাব সামান্য; ডিম স্বাস্থ্যকর খাদ্যের অংশ হতে পারে।"
+   }
+  ]
+ },
+ {
+  "slug": "palong-shak",
+  "name": "পালং শাক",
+  "image": "/media/57",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "vegetables",
+  "subcategory": "leafy",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 23,
+   "protein_g": 2.86,
+   "carb_g": 3.63,
+   "fat_g": 0.39,
+   "form": "পালং শাক, কাঁচা"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "fatty-liver",
+    "verdict": "recommended",
+    "reason": "আঁশ ও অ্যান্টিঅক্সিডেন্ট।"
+   },
+   {
+    "condition": "migraine",
+    "verdict": "recommended",
+    "reason": "ম্যাগনেসিয়াম আছে, যা মাইগ্রেনে কারও কারও উপকারে আসতে পারে।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "recommended",
+    "reason": "DASH দিনে ৪–৫ সার্ভিং সবজি খেতে বলে।"
+   },
+   {
+    "condition": "gout",
+    "verdict": "ok",
+    "reason": "পালং শাকে পিউরিন আছে, তবে এর সঙ্গে গেঁটে বাতের বাড়তি ঝুঁকির সম্পর্ক নেই।"
+   },
+   {
+    "condition": "anaemia",
+    "verdict": "recommended",
+    "reason": "NHS গাঢ় সবুজ শাক-সবজিকে আয়রনসমৃদ্ধ খাবার বলেছে, যা আয়রনের ঘাটতিতে সাহায্য করে।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "recommended",
+    "reason": "সবজি সুষম স্বাস্থ্যকর খাবারের ভিত্তি, যা NHS পিসিওএসের জন্য পরামর্শ দেয়।"
+   }
+  ]
+ },
+ {
+  "slug": "mishti-doi",
+  "name": "মিষ্টি দই",
+  "image": "/media/76",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "dairy",
+  "subcategory": "yogurt",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "avoid",
+    "reason": "চিনিযুক্ত; বদলে টক দই নিন।"
+   }
+  ]
+ },
+ {
+  "slug": "fried-snacks",
+  "name": "সিঙ্গারা, সমুচা, পেঁয়াজু, বেগুনি",
+  "image": "/media/78",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "snacks",
+  "subcategory": "street",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": false,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "avoid",
+    "reason": "মূলত ময়দা, তেল ও লবণ। শর্করা ও ওজন দুটোই বাড়ায়।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "avoid",
+    "reason": "ডুবো তেলে ভাজা, অনেক সময় বারবার ব্যবহৃত তেলে। লিভারের জন্য ক্ষতিকর।"
+   },
+   {
+    "condition": "asthma",
+    "verdict": "limit",
+    "reason": "তেলে ভাজা ভারী খাবার এসিড রিফ্লাক্স বাড়ায়, যা হাঁপানি বাড়ায়।"
+   },
+   {
+    "condition": "migraine",
+    "verdict": "limit",
+    "reason": "চর্বিযুক্ত খাবারের সঙ্গে বেশি আক্রমণের সম্পর্ক আছে।"
+   },
+   {
+    "condition": "thyroid",
+    "verdict": "limit",
+    "reason": "ওজন বাড়া সাধারণ; ভাজাপোড়া কম খান।"
+   },
+   {
+    "condition": "insomnia",
+    "verdict": "limit",
+    "reason": "সন্ধ্যার তেলেভাজা রাতে এসিডিটি করে।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "limit",
+    "reason": "ভাজা রাস্তার খাবারে ট্রান্স ফ্যাট ও স্যাচুরেটেড ফ্যাট থাকতে পারে।"
+   },
+   {
+    "condition": "acid-reflux",
+    "verdict": "limit",
+    "reason": "চর্বিযুক্ত, ভাজা এবং প্রায়ই ঝাল খাবার অ্যাসিডিটির সাধারণ ট্রিগার।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "limit",
+    "reason": "ভাজা ও অতি প্রক্রিয়াজাত খাবার ক্যালরিঘন, সুষম খাবারের অংশ নয়; কম খান।"
+   }
+  ]
+ },
+ {
+  "slug": "fast-food",
+  "name": "বার্গার, পিজ্জা, ফ্রাইড চিকেন",
+  "image": "/media/80",
+  "cutout": "/media/311",
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "snacks",
+  "subcategory": "fast-food",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 297,
+   "protein_g": 16.52,
+   "carb_g": 31.5,
+   "fat_g": 12.01,
+   "form": "হ্যামবার্গার, একটি প্যাটি"
+  },
+  "has_swaps": false,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "avoid",
+    "reason": "ময়দা ও চর্বি একসাথে।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "avoid",
+    "reason": "চর্বি, চিনি ও লবণ একসাথে।"
+   },
+   {
+    "condition": "asthma",
+    "verdict": "limit",
+    "reason": "স্যাচুরেটেড ফ্যাট ও লবণের সঙ্গে শ্বাসনালীর বেশি প্রদাহের সম্পর্ক আছে।"
+   },
+   {
+    "condition": "thyroid",
+    "verdict": "limit",
+    "reason": "ক্যালরি বেশি; ওজন নিয়ন্ত্রণ কঠিন করে।"
+   },
+   {
+    "condition": "insomnia",
+    "verdict": "limit",
+    "reason": "ভারী ও লবণাক্ত; রাতে নয়।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "limit",
+    "reason": "সাধারণত লবণাক্ত ও চর্বিযুক্ত প্রক্রিয়াজাত খাবার; WHO ও DASH দুটিই এগুলো কমানোর পরামর্শ দেয়।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "limit",
+    "reason": "ভাজা ও প্রক্রিয়াজাত খাবার স্যাচুরেটেড ফ্যাটের সাধারণ উৎস।"
+   },
+   {
+    "condition": "gout",
+    "verdict": "limit",
+    "reason": "একবারে ভারী খাবার ব্যথার আক্রমণ ডেকে আনতে পারে, আর বাড়তি ওজন কমানো খুব গুরুত্বপূর্ণ।"
+   },
+   {
+    "condition": "acid-reflux",
+    "verdict": "limit",
+    "reason": "বেশি চর্বিযুক্ত খাবার অ্যাসিডিটির একটি সাধারণ ট্রিগার।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "limit",
+    "reason": "ভাজা ও অতি প্রক্রিয়াজাত খাবার ক্যালরিঘন, সুষম খাবারের অংশ নয়; কম খান।"
+   }
+  ]
+ },
+ {
+  "slug": "instant-noodles",
+  "name": "ইনস্ট্যান্ট নুডলস",
+  "image": "/media/81",
+  "cutout": "/media/317",
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "processed",
+  "subcategory": "packaged",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 440,
+   "protein_g": 10.17,
+   "carb_g": 60.26,
+   "fat_g": 17.59,
+   "form": "ইনস্ট্যান্ট নুডলস, মসলাসহ শুকনো"
+  },
+  "has_swaps": false,
+  "verdicts": [
+   {
+    "condition": "fatty-liver",
+    "verdict": "avoid",
+    "reason": "ময়দা, পাম তেল ও লবণ।"
+   },
+   {
+    "condition": "migraine",
+    "verdict": "limit",
+    "reason": "মসলার প্যাকেটে লবণ ও এমএসজি বেশি; কম খান এবং ট্রিগার হয় কি না লক্ষ্য করুন।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "limit",
+    "reason": "মসলার প্যাকেটসহ প্রক্রিয়াজাত খাবার; WHO প্রক্রিয়াজাত খাবারকে সোডিয়ামের প্রধান উৎস বলে।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "limit",
+    "reason": "ভাজা ও অতি প্রক্রিয়াজাত খাবার ক্যালরিঘন, সুষম খাবারের অংশ নয়; কম খান।"
+   }
+  ]
+ },
+ {
+  "slug": "sausage",
+  "name": "সসেজ, সালামি, নাগেট",
+  "image": "/media/82",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "processed",
+  "subcategory": "packaged",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 223,
+   "protein_g": 15.51,
+   "carb_g": 2.74,
+   "fat_g": 16.19,
+   "form": "চিকেন সসেজ"
+  },
+  "has_swaps": false,
+  "verdicts": [
+   {
+    "condition": "fatty-liver",
+    "verdict": "avoid",
+    "reason": "প্রক্রিয়াজাত মাংস, লবণ ও স্যাচুরেটেড ফ্যাট।"
+   },
+   {
+    "condition": "asthma",
+    "verdict": "avoid",
+    "reason": "নাইট্রাইট/সালফাইটযুক্ত প্রক্রিয়াজাত মাংস হাঁপানি উসকে দিতে পারে।"
+   },
+   {
+    "condition": "migraine",
+    "verdict": "limit",
+    "reason": "প্রক্রিয়াজাত মাংসের নাইট্রাইট কারও কারও মাইগ্রেন আনে; সাধারণ স্বাস্থ্যের জন্যও কম খাওয়া ভালো।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "avoid",
+    "reason": "প্রক্রিয়াজাত মাংসে সোডিয়াম বেশি (WHO), আর DASH চর্বিযুক্ত মাংস সীমিত রাখে।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "avoid",
+    "reason": "কম খাওয়ার মতো খাবারের মধ্যে NHS সসেজের নাম উল্লেখ করে।"
+   },
+   {
+    "condition": "gout",
+    "verdict": "limit",
+    "reason": "প্রক্রিয়াজাত লাল মাংস; লাল মাংসের সঙ্গে বেশি ইউরিক অ্যাসিডের সম্পর্ক আছে।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "limit",
+    "reason": "ভাজা ও অতি প্রক্রিয়াজাত খাবার ক্যালরিঘন, সুষম খাবারের অংশ নয়; কম খান।"
+   }
+  ]
+ },
+ {
+  "slug": "mishti",
+  "name": "রসগোল্লা, চমচম ও মিষ্টি",
+  "image": "/media/83",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "sweets",
+  "subcategory": "desserts",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": false,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "avoid",
+    "reason": "চিনির সিরা শর্করা দ্রুত বাড়ায়।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "avoid",
+    "reason": "বাড়তি চিনি লিভারে চর্বি হয়ে জমে।"
+   },
+   {
+    "condition": "thyroid",
+    "verdict": "limit",
+    "reason": "বিপাক ধীর থাকে; মিষ্টি কম খান।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "limit",
+    "reason": "DASH মিষ্টি সপ্তাহে ৫ সার্ভিং বা তার কম রাখে।"
+   },
+   {
+    "condition": "gout",
+    "verdict": "limit",
+    "reason": "NHS গেঁটে বাতে চিনিযুক্ত নাশতা এড়িয়ে চলার পরামর্শ দেয়।"
+   },
+   {
+    "condition": "pcos",
+    "verdict": "limit",
+    "reason": "চিনিযুক্ত খাবার ও পানীয় দ্রুত ক্যালরি বাড়ায়; NHS-এর পরামর্শ স্বাস্থ্যকর ওজন রাখা, তাই কম খান।"
+   }
+  ]
+ },
+ {
+  "slug": "pasta",
+  "name": "পাস্তা",
+  "image": "/media/101",
+  "cutout": "/media/499",
+  "origin": "imported",
+  "season": [],
+  "in_season": false,
+  "category": "grains",
+  "subcategory": "cereals",
+  "gi": 49,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 158,
+   "protein_g": 5.8,
+   "carb_g": 30.86,
+   "fat_g": 0.93,
+   "form": "পাস্তা, রান্না করা"
+  },
+  "has_swaps": true,
+  "verdicts": []
+ },
+ {
+  "slug": "coriander",
+  "name": "ধনেপাতা",
+  "image": "/media/135",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "vegetables",
+  "subcategory": "leafy",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 23,
+   "protein_g": 2.13,
+   "carb_g": 3.67,
+   "fat_g": 0.52,
+   "form": "ধনেপাতা"
+  },
+  "has_swaps": true,
+  "verdicts": []
+ },
+ {
+  "slug": "avocado",
+  "name": "অ্যাভোকাডো",
+  "image": "/media/148",
+  "cutout": "/media/489",
+  "origin": "imported",
+  "season": [],
+  "in_season": false,
+  "category": "fruits",
+  "subcategory": "imported",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 160,
+   "protein_g": 2,
+   "carb_g": 8.53,
+   "fat_g": 14.66,
+   "form": "অ্যাভোকাডো"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "gout",
+    "verdict": "ok",
+    "reason": "Harvard-এর পরামর্শ দেওয়া ভূমধ্যসাগরীয় ধাঁচের খাওয়ায় এর উল্লেখ আছে।"
+   }
+  ]
+ },
+ {
+  "slug": "jhalmuri",
+  "name": "ঝালমুড়ি",
+  "image": "/media/40",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "snacks",
+  "subcategory": "street",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": false,
+  "verdicts": [
+   {
+    "condition": "acid-reflux",
+    "verdict": "limit",
+    "reason": "সাধারণত মরিচ ও সরিষার তেলে ঝাল করা হয়; ঝাল খাবার সাধারণ ট্রিগার।"
+   }
+  ]
+ },
+ {
+  "slug": "coconut",
+  "name": "নারকেল",
+  "image": "/media/376",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "fruits",
+  "subcategory": "local",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 354,
+   "protein_g": 3.33,
+   "carb_g": 15.23,
+   "fat_g": 33.49,
+   "form": "তাজা শাঁস"
+  },
+  "has_swaps": true,
+  "verdicts": []
+ },
+ {
+  "slug": "custard-apple",
+  "name": "আতা",
+  "image": "/media/609",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "fruits",
+  "subcategory": null,
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 94,
+   "protein_g": 2.06,
+   "carb_g": 23.64,
+   "fat_g": 0.29,
+   "form": "আতা"
+  },
+  "has_swaps": true,
+  "verdicts": [
+   {
+    "condition": "diabetes",
+    "verdict": "ok",
+    "reason": "বেশি মিষ্টি ফল, প্রতি ১০০ গ্রামে প্রায় ২৪ গ্রাম শর্করা (USDA), তাই অল্প পরিমাণে খান।"
+   },
+   {
+    "condition": "fatty-liver",
+    "verdict": "ok",
+    "reason": "গোটা ফল সুষম খাদ্যের সঙ্গে মানানসই; পরিমাণ বুঝে খান।"
+   },
+   {
+    "condition": "asthma",
+    "verdict": "ok",
+    "reason": "এই খাবারের জন্য নির্দিষ্ট কোনো নির্দেশনা পাওয়া যায়নি; সুষম খাদ্যের অংশ হিসেবে খাওয়া যায়।"
+   },
+   {
+    "condition": "migraine",
+    "verdict": "ok",
+    "reason": "এই খাবারের জন্য নির্দিষ্ট কোনো নির্দেশনা পাওয়া যায়নি; সুষম খাদ্যের অংশ হিসেবে খাওয়া যায়।"
+   },
+   {
+    "condition": "thyroid",
+    "verdict": "ok",
+    "reason": "এই খাবারের জন্য নির্দিষ্ট কোনো নির্দেশনা পাওয়া যায়নি; সুষম খাদ্যের অংশ হিসেবে খাওয়া যায়।"
+   },
+   {
+    "condition": "insomnia",
+    "verdict": "ok",
+    "reason": "এই খাবারের জন্য নির্দিষ্ট কোনো নির্দেশনা পাওয়া যায়নি; সুষম খাদ্যের অংশ হিসেবে খাওয়া যায়।"
+   },
+   {
+    "condition": "hypertension",
+    "verdict": "recommended",
+    "reason": "DASH খাদ্য পরিকল্পনায় দিনে ৪–৫ সার্ভিং ফল খেতে বলা হয়।"
+   },
+   {
+    "condition": "high-cholesterol",
+    "verdict": "ok",
+    "reason": "কোলেস্টেরলের জন্য বেশি খাওয়ার মতো খাবারের NHS তালিকায় ফল আছে।"
+   },
+   {
+    "condition": "gout",
+    "verdict": "ok",
+    "reason": "Harvard Health যে ভূমধ্যসাগরীয়/DASH ধাঁচের খাওয়ার পরামর্শ দেয়, গোটা ফল তার সঙ্গে মানানসই; সতর্কতা চিনিযুক্ত পানীয় নিয়ে।"
+   },
+   {
+    "condition": "acid-reflux",
+    "verdict": "ok",
+    "reason": "NIDDK-এর অ্যাসিডিটির সাধারণ ট্রিগারের তালিকায় নেই।"
+   }
+  ]
+ },
+ {
+  "slug": "blueberry",
+  "name": "ব্লুবেরি",
+  "image": "/media/668",
+  "cutout": "/media/536",
+  "origin": "imported",
+  "season": [],
+  "in_season": false,
+  "category": "fruits",
+  "subcategory": "imported",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 57,
+   "protein_g": 0.74,
+   "carb_g": 14.49,
+   "fat_g": 0.33,
+   "form": "কাঁচা"
+  },
+  "has_swaps": true,
+  "verdicts": []
+ },
+ {
+  "slug": "canola-oil",
+  "name": "ক্যানোলা তেল",
+  "image": "/media/567",
+  "cutout": null,
+  "origin": "imported",
+  "season": [],
+  "in_season": false,
+  "category": "kitchen",
+  "subcategory": "oils",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 884,
+   "protein_g": 0,
+   "carb_g": 0,
+   "fat_g": 100,
+   "form": "ক্যানোলা তেল"
+  },
+  "has_swaps": true,
+  "verdicts": []
+ },
+ {
+  "slug": "banana-puree",
+  "name": "কলার পিউরি (শিশুর)",
+  "image": "/media/673",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "baby",
+  "subcategory": "purees",
+  "gi": null,
+  "age_from_months": 6,
+  "macros": {
+   "kcal": 56,
+   "protein_g": 0.4,
+   "carb_g": 15.3,
+   "fat_g": 0.1,
+   "form": "ছাঁকা, টাপিওকাসহ"
+  },
+  "has_swaps": false,
+  "verdicts": []
+ },
+ {
+  "slug": "vanilla-cake",
+  "name": "ভ্যানিলা কেক",
+  "image": "/media/680",
+  "cutout": null,
+  "origin": "imported",
+  "season": [],
+  "in_season": false,
+  "category": "sweets",
+  "subcategory": "desserts",
+  "gi": null,
+  "age_from_months": null,
+  "macros": {
+   "kcal": 361,
+   "protein_g": 5.3,
+   "carb_g": 53,
+   "fat_g": 14.6,
+   "form": "হলুদ কেক, ঘরে বানানো, ক্রিম ছাড়া"
+  },
+  "has_swaps": false,
+  "verdicts": []
+ },
+ {
+  "slug": "rooh-afza",
+  "name": "রুহ আফজা শরবত",
+  "image": "/media/701",
+  "cutout": null,
+  "origin": "local",
+  "season": [],
+  "in_season": false,
+  "category": "drinks",
+  "subcategory": "traditional",
+  "gi": null,
+  "age_from_months": null,
+  "macros": null,
+  "has_swaps": true,
+  "verdicts": []
+ }
+]

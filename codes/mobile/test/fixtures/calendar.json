@@ -1,0 +1,1484 @@
+{
+  "today": "2026-12-27",
+  "place": {
+    "code": "dhaka",
+    "name": "ঢাকা",
+    "region": null,
+    "country": "বাংলাদেশ",
+    "country_code": "BD",
+    "timezone": "Asia/Dhaka",
+    "has_table": true
+  },
+  "days": [
+    {
+      "day": "2026-12-27",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 17,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:14",
+        "fajr": "05:22",
+        "iftar": "17:23",
+        "sehri_at": "2026-12-27T05:14:00+06:00",
+        "iftar_at": "2026-12-27T17:23:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2026-12-28",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 18,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:14",
+        "fajr": "05:22",
+        "iftar": "17:24",
+        "sehri_at": "2026-12-28T05:14:00+06:00",
+        "iftar_at": "2026-12-28T17:24:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "monday"
+      ]
+    },
+    {
+      "day": "2026-12-29",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 19,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:15",
+        "fajr": "05:23",
+        "iftar": "17:24",
+        "sehri_at": "2026-12-29T05:15:00+06:00",
+        "iftar_at": "2026-12-29T17:24:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2026-12-30",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 20,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:15",
+        "fajr": "05:23",
+        "iftar": "17:25",
+        "sehri_at": "2026-12-30T05:15:00+06:00",
+        "iftar_at": "2026-12-30T17:25:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2026-12-31",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 21,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:15",
+        "fajr": "05:23",
+        "iftar": "17:26",
+        "sehri_at": "2026-12-31T05:15:00+06:00",
+        "iftar_at": "2026-12-31T17:26:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "thursday"
+      ]
+    },
+    {
+      "day": "2027-01-01",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 22,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:24",
+        "iftar": "17:26",
+        "sehri_at": "2027-01-01T05:16:00+06:00",
+        "iftar_at": "2027-01-01T17:26:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-02",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 23,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:24",
+        "iftar": "17:27",
+        "sehri_at": "2027-01-02T05:16:00+06:00",
+        "iftar_at": "2027-01-02T17:27:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-03",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 24,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:24",
+        "iftar": "17:27",
+        "sehri_at": "2027-01-03T05:16:00+06:00",
+        "iftar_at": "2027-01-03T17:27:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-04",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 25,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:25",
+        "iftar": "17:28",
+        "sehri_at": "2027-01-04T05:17:00+06:00",
+        "iftar_at": "2027-01-04T17:28:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "monday"
+      ]
+    },
+    {
+      "day": "2027-01-05",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 26,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:25",
+        "iftar": "17:29",
+        "sehri_at": "2027-01-05T05:17:00+06:00",
+        "iftar_at": "2027-01-05T17:29:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-06",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 27,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:25",
+        "iftar": "17:29",
+        "sehri_at": "2027-01-06T05:17:00+06:00",
+        "iftar_at": "2027-01-06T17:29:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-07",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 28,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:30",
+        "sehri_at": "2027-01-07T05:18:00+06:00",
+        "iftar_at": "2027-01-07T17:30:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "thursday"
+      ]
+    },
+    {
+      "day": "2027-01-08",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 29,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:31",
+        "sehri_at": "2027-01-08T05:18:00+06:00",
+        "iftar_at": "2027-01-08T17:31:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-09",
+      "lunar": {
+        "year": 1448,
+        "month": 7,
+        "day": 30,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:32",
+        "sehri_at": "2027-01-09T05:18:00+06:00",
+        "iftar_at": "2027-01-09T17:32:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-10",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 1,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:32",
+        "sehri_at": "2027-01-10T05:18:00+06:00",
+        "iftar_at": "2027-01-10T17:32:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-11",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 2,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:33",
+        "sehri_at": "2027-01-11T05:18:00+06:00",
+        "iftar_at": "2027-01-11T17:33:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "monday"
+      ]
+    },
+    {
+      "day": "2027-01-12",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 3,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:34",
+        "sehri_at": "2027-01-12T05:19:00+06:00",
+        "iftar_at": "2027-01-12T17:34:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-13",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 4,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:34",
+        "sehri_at": "2027-01-13T05:19:00+06:00",
+        "iftar_at": "2027-01-13T17:34:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-14",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 5,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:35",
+        "sehri_at": "2027-01-14T05:19:00+06:00",
+        "iftar_at": "2027-01-14T17:35:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "thursday"
+      ]
+    },
+    {
+      "day": "2027-01-15",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 6,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:36",
+        "sehri_at": "2027-01-15T05:19:00+06:00",
+        "iftar_at": "2027-01-15T17:36:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-16",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 7,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:37",
+        "sehri_at": "2027-01-16T05:19:00+06:00",
+        "iftar_at": "2027-01-16T17:37:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-17",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 8,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:37",
+        "sehri_at": "2027-01-17T05:19:00+06:00",
+        "iftar_at": "2027-01-17T17:37:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-18",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 9,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:38",
+        "sehri_at": "2027-01-18T05:19:00+06:00",
+        "iftar_at": "2027-01-18T17:38:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "monday"
+      ]
+    },
+    {
+      "day": "2027-01-19",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 10,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:39",
+        "sehri_at": "2027-01-19T05:19:00+06:00",
+        "iftar_at": "2027-01-19T17:39:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-20",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 11,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:40",
+        "sehri_at": "2027-01-20T05:19:00+06:00",
+        "iftar_at": "2027-01-20T17:40:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-21",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 12,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:40",
+        "sehri_at": "2027-01-21T05:19:00+06:00",
+        "iftar_at": "2027-01-21T17:40:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "thursday"
+      ]
+    },
+    {
+      "day": "2027-01-22",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 13,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:41",
+        "sehri_at": "2027-01-22T05:19:00+06:00",
+        "iftar_at": "2027-01-22T17:41:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "ayyam-al-bid"
+      ]
+    },
+    {
+      "day": "2027-01-23",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 14,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:42",
+        "sehri_at": "2027-01-23T05:19:00+06:00",
+        "iftar_at": "2027-01-23T17:42:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "ayyam-al-bid"
+      ]
+    },
+    {
+      "day": "2027-01-24",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 15,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:42",
+        "sehri_at": "2027-01-24T05:19:00+06:00",
+        "iftar_at": "2027-01-24T17:42:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "ayyam-al-bid"
+      ]
+    },
+    {
+      "day": "2027-01-25",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 16,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:43",
+        "sehri_at": "2027-01-25T05:19:00+06:00",
+        "iftar_at": "2027-01-25T17:43:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "monday"
+      ]
+    },
+    {
+      "day": "2027-01-26",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 17,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:19",
+        "fajr": "05:27",
+        "iftar": "17:44",
+        "sehri_at": "2027-01-26T05:19:00+06:00",
+        "iftar_at": "2027-01-26T17:44:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-27",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 18,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:45",
+        "sehri_at": "2027-01-27T05:18:00+06:00",
+        "iftar_at": "2027-01-27T17:45:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-28",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 19,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:45",
+        "sehri_at": "2027-01-28T05:18:00+06:00",
+        "iftar_at": "2027-01-28T17:45:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "thursday"
+      ]
+    },
+    {
+      "day": "2027-01-29",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 20,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:46",
+        "sehri_at": "2027-01-29T05:18:00+06:00",
+        "iftar_at": "2027-01-29T17:46:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-30",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 21,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:47",
+        "sehri_at": "2027-01-30T05:18:00+06:00",
+        "iftar_at": "2027-01-30T17:47:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-01-31",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 22,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:26",
+        "iftar": "17:47",
+        "sehri_at": "2027-01-31T05:18:00+06:00",
+        "iftar_at": "2027-01-31T17:47:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-02-01",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 23,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:25",
+        "iftar": "17:48",
+        "sehri_at": "2027-02-01T05:17:00+06:00",
+        "iftar_at": "2027-02-01T17:48:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "monday"
+      ]
+    },
+    {
+      "day": "2027-02-02",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 24,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:25",
+        "iftar": "17:49",
+        "sehri_at": "2027-02-02T05:17:00+06:00",
+        "iftar_at": "2027-02-02T17:49:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-02-03",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 25,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:25",
+        "iftar": "17:49",
+        "sehri_at": "2027-02-03T05:17:00+06:00",
+        "iftar_at": "2027-02-03T17:49:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-02-04",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 26,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:24",
+        "iftar": "17:50",
+        "sehri_at": "2027-02-04T05:16:00+06:00",
+        "iftar_at": "2027-02-04T17:50:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "thursday"
+      ]
+    },
+    {
+      "day": "2027-02-05",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 27,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:24",
+        "iftar": "17:51",
+        "sehri_at": "2027-02-05T05:16:00+06:00",
+        "iftar_at": "2027-02-05T17:51:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-02-06",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 28,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:24",
+        "iftar": "17:51",
+        "sehri_at": "2027-02-06T05:16:00+06:00",
+        "iftar_at": "2027-02-06T17:51:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-02-07",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 29,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:15",
+        "fajr": "05:23",
+        "iftar": "17:52",
+        "sehri_at": "2027-02-07T05:15:00+06:00",
+        "iftar_at": "2027-02-07T17:52:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": []
+    },
+    {
+      "day": "2027-02-08",
+      "lunar": {
+        "year": 1448,
+        "month": 8,
+        "day": 30,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:15",
+        "fajr": "05:23",
+        "iftar": "17:53",
+        "sehri_at": "2027-02-08T05:15:00+06:00",
+        "iftar_at": "2027-02-08T17:53:00+06:00",
+        "official": false,
+        "night": null
+      },
+      "fasts": [
+        "monday"
+      ]
+    },
+    {
+      "day": "2027-02-09",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 1,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:18",
+        "fajr": "05:21",
+        "iftar": "17:52",
+        "sehri_at": "2027-02-09T05:18:00+06:00",
+        "iftar_at": "2027-02-09T17:52:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-10",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 2,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:20",
+        "iftar": "17:52",
+        "sehri_at": "2027-02-10T05:17:00+06:00",
+        "iftar_at": "2027-02-10T17:52:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-11",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 3,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:17",
+        "fajr": "05:20",
+        "iftar": "17:53",
+        "sehri_at": "2027-02-11T05:17:00+06:00",
+        "iftar_at": "2027-02-11T17:53:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-12",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 4,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:19",
+        "iftar": "17:53",
+        "sehri_at": "2027-02-12T05:16:00+06:00",
+        "iftar_at": "2027-02-12T17:53:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-13",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 5,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:16",
+        "fajr": "05:19",
+        "iftar": "17:54",
+        "sehri_at": "2027-02-13T05:16:00+06:00",
+        "iftar_at": "2027-02-13T17:54:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-14",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 6,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:15",
+        "fajr": "05:18",
+        "iftar": "17:55",
+        "sehri_at": "2027-02-14T05:15:00+06:00",
+        "iftar_at": "2027-02-14T17:55:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-15",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 7,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:15",
+        "fajr": "05:18",
+        "iftar": "17:55",
+        "sehri_at": "2027-02-15T05:15:00+06:00",
+        "iftar_at": "2027-02-15T17:55:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-16",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 8,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:14",
+        "fajr": "05:17",
+        "iftar": "17:56",
+        "sehri_at": "2027-02-16T05:14:00+06:00",
+        "iftar_at": "2027-02-16T17:56:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-17",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 9,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:13",
+        "fajr": "05:17",
+        "iftar": "17:56",
+        "sehri_at": "2027-02-17T05:13:00+06:00",
+        "iftar_at": "2027-02-17T17:56:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-18",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 10,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:13",
+        "fajr": "05:16",
+        "iftar": "17:57",
+        "sehri_at": "2027-02-18T05:13:00+06:00",
+        "iftar_at": "2027-02-18T17:57:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-19",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 11,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:12",
+        "fajr": "05:15",
+        "iftar": "17:58",
+        "sehri_at": "2027-02-19T05:12:00+06:00",
+        "iftar_at": "2027-02-19T17:58:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-20",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 12,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:11",
+        "fajr": "05:15",
+        "iftar": "17:58",
+        "sehri_at": "2027-02-20T05:11:00+06:00",
+        "iftar_at": "2027-02-20T17:58:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-21",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 13,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:11",
+        "fajr": "05:14",
+        "iftar": "17:59",
+        "sehri_at": "2027-02-21T05:11:00+06:00",
+        "iftar_at": "2027-02-21T17:59:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-22",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 14,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:10",
+        "fajr": "05:13",
+        "iftar": "17:59",
+        "sehri_at": "2027-02-22T05:10:00+06:00",
+        "iftar_at": "2027-02-22T17:59:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-23",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 15,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:09",
+        "fajr": "05:12",
+        "iftar": "18:00",
+        "sehri_at": "2027-02-23T05:09:00+06:00",
+        "iftar_at": "2027-02-23T18:00:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-24",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 16,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:09",
+        "fajr": "05:12",
+        "iftar": "18:00",
+        "sehri_at": "2027-02-24T05:09:00+06:00",
+        "iftar_at": "2027-02-24T18:00:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-25",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 17,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:08",
+        "fajr": "05:11",
+        "iftar": "18:01",
+        "sehri_at": "2027-02-25T05:08:00+06:00",
+        "iftar_at": "2027-02-25T18:01:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    },
+    {
+      "day": "2027-02-26",
+      "lunar": {
+        "year": 1448,
+        "month": 9,
+        "day": 18,
+        "confirmed": false
+      },
+      "times": {
+        "sehri_ends": "05:07",
+        "fajr": "05:10",
+        "iftar": "18:01",
+        "sehri_at": "2027-02-26T05:07:00+06:00",
+        "iftar_at": "2027-02-26T18:01:00+06:00",
+        "official": true,
+        "night": null
+      },
+      "fasts": [
+        "ramadan"
+      ]
+    }
+  ],
+  "fasts": [
+    {
+      "slug": "ramadan",
+      "kind": "lunar",
+      "stance": "obligatory",
+      "name": "রমজান",
+      "reason": "সিয়ামের মাস। শুরু আর শেষ চাঁদের ওপর নির্ভর করে।",
+      "pick": null,
+      "source": null,
+      "note": null,
+      "next_day": "2027-02-09",
+      "next_last": "2027-03-09"
+    },
+    {
+      "slug": "eid-al-fitr",
+      "kind": "lunar",
+      "stance": "forbidden",
+      "name": "ঈদুল ফিতর",
+      "reason": "ঈদের দিন সিয়াম রাখা নিষেধ। আগের সন্ধ্যায় চাঁদ দেখা না গেলে এটা রমজানের ৩০তম সিয়াম।",
+      "pick": null,
+      "source": {
+        "title": "তাশরিকের দিনগুলোর সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/42106",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-03-10",
+      "next_last": "2027-03-10"
+    },
+    {
+      "slug": "eid-al-adha",
+      "kind": "lunar",
+      "stance": "forbidden",
+      "name": "ঈদুল আজহা",
+      "reason": "ঈদের দিন সিয়াম রাখা নিষেধ।",
+      "pick": null,
+      "source": {
+        "title": "তাশরিকের দিনগুলোর সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/42106",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-05-17",
+      "next_last": "2027-05-17"
+    },
+    {
+      "slug": "tashriq",
+      "kind": "lunar",
+      "stance": "forbidden",
+      "name": "তাশরিকের দিন",
+      "reason": "ঈদুল আজহার পরের তিন দিন খাওয়া, পান করা আর আল্লাহকে স্মরণের দিন (মুসলিম ১১৪১)। কিছু হাজির জন্য নিয়ম আলাদা।",
+      "pick": null,
+      "source": {
+        "title": "তাশরিকের দিনগুলোর সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/42106",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-05-18",
+      "next_last": "2027-05-20"
+    },
+    {
+      "slug": "arafah",
+      "kind": "lunar",
+      "stance": "sunnah",
+      "name": "আরাফার দিন",
+      "reason": "জিলহজের ৯ তারিখ। হজে গিয়ে যাঁরা আরাফায় আছেন, তাঁদের জন্য নয় (মুসলিম ১১৬২)।",
+      "pick": null,
+      "source": {
+        "title": "নফল সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/21979",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-05-16",
+      "next_last": "2027-05-16"
+    },
+    {
+      "slug": "ashura",
+      "kind": "lunar",
+      "stance": "sunnah",
+      "name": "আশুরা ও আগের দিন",
+      "reason": "মুহাররমের ১০ তারিখ, সঙ্গে ৯ তারিখ (বুখারি ২০০৬, মুসলিম ১১৩২)।",
+      "pick": null,
+      "source": {
+        "title": "নফল সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/21979",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-06-15",
+      "next_last": "2027-06-16"
+    },
+    {
+      "slug": "dhul-hijjah-nine",
+      "kind": "lunar",
+      "stance": "sunnah",
+      "name": "জিলহজের প্রথম ৯ দিন",
+      "reason": "ঈদুল আজহার আগের দিনগুলো (আবু দাউদ ২৪৩৭)।",
+      "pick": null,
+      "source": {
+        "title": "জিলহজের দশ দিনের সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/41633",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-05-08",
+      "next_last": "2027-05-16"
+    },
+    {
+      "slug": "shawwal-six",
+      "kind": "lunar",
+      "stance": "sunnah",
+      "name": "শাওয়ালের ৬ সিয়াম",
+      "reason": "ঈদের পর মাসের যেকোনো ৬ দিন, টানা বা আলাদা আলাদা (মুসলিম ১১৬৪)।",
+      "pick": 6,
+      "source": {
+        "title": "শাওয়ালের ছয় সিয়াম কি টানা রাখতে হয়?",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/7858",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-03-11",
+      "next_last": "2027-04-08"
+    },
+    {
+      "slug": "ayyam-al-bid",
+      "kind": "lunar",
+      "stance": "sunnah",
+      "name": "আইয়ামে বীজ",
+      "reason": "চান্দ্র মাসের ১৩, ১৪ ও ১৫ তারিখ, পূর্ণিমার আশপাশে (নাসাঈ ২৪২৪)।",
+      "pick": null,
+      "source": {
+        "title": "নফল সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/21979",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2027-01-22",
+      "next_last": "2027-01-24"
+    },
+    {
+      "slug": "monday",
+      "kind": "weekly",
+      "stance": "sunnah",
+      "name": "সোমবার",
+      "reason": "নবীজি (সা.) বলেছেন, সোমবারে তাঁর জন্ম, আর এই দিনেই তাঁর কাছে ওহি এসেছে (মুসলিম ১১৬২)।",
+      "pick": null,
+      "source": {
+        "title": "নফল সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/21979",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2026-12-28",
+      "next_last": "2026-12-28"
+    },
+    {
+      "slug": "thursday",
+      "kind": "weekly",
+      "stance": "sunnah",
+      "name": "বৃহস্পতিবার",
+      "reason": "সোম ও বৃহস্পতিবার আমল পেশ করা হয়। নবীজি (সা.) তখন সিয়াম অবস্থায় থাকতে পছন্দ করতেন (নাসাঈ ২৩৫৮)।",
+      "pick": null,
+      "source": {
+        "title": "নফল সিয়াম",
+        "publisher": "Islam Question & Answer",
+        "url": "https://islamqa.info/en/answers/21979",
+        "year": null
+      },
+      "note": null,
+      "next_day": "2026-12-31",
+      "next_last": "2026-12-31"
+    }
+  ],
+  "next": {
+    "day": "2027-02-09",
+    "lunar": {
+      "year": 1448,
+      "month": 9,
+      "day": 1,
+      "confirmed": false
+    },
+    "times": {
+      "sehri_ends": "05:18",
+      "fajr": "05:21",
+      "iftar": "17:52",
+      "sehri_at": "2027-02-09T05:18:00+06:00",
+      "iftar_at": "2027-02-09T17:52:00+06:00",
+      "official": true,
+      "night": null
+    },
+    "fasts": [
+      "ramadan"
+    ]
+  },
+  "method": {
+    "slug": "bangladesh",
+    "name": "বাংলাদেশ (সূর্য দিগন্তের ১৮° নিচে)",
+    "fajr_angle": 18,
+    "sehri_care": 4,
+    "fajr_care": 3,
+    "iftar_care": 3
+  },
+  "methods": [
+    {
+      "slug": "bangladesh",
+      "name": "বাংলাদেশ (সূর্য দিগন্তের ১৮° নিচে)",
+      "fajr_angle": 18,
+      "sehri_care": 4,
+      "fajr_care": 3,
+      "iftar_care": 3
+    }
+  ],
+  "night": null
+}

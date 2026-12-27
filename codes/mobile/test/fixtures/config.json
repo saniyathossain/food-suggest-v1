@@ -1,0 +1,27 @@
+{
+ "min_version": "0.1.0",
+ "latest_version": "0.1.0",
+ "links": {
+  "app_store": null,
+  "play_store": null,
+  "privacy": null
+ },
+ "request_timeout_ms": 15000,
+ "features": {
+  "fasting_reminders": true,
+  "graphs": true,
+  "treat_day": true
+ },
+ "counting": {
+  "is_on": false,
+  "screens": false,
+  "batch": 20,
+  "every_seconds": 120,
+  "keep": 300
+ },
+ "notice": null,
+ "security": {
+  "lock_after_minutes": 5,
+  "rooted": "warn"
+ }
+}

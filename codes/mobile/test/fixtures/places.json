@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "value": "dhaka",
+      "label": "ঢাকা",
+      "hint": "বাংলাদেশ"
+    }
+  ],
+  "next_cursor": null,
+  "total": 1
+}

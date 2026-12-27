@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+#include "Variant.xcconfig"
+// the symbol table names the folders of the machine that built the app: cut it from every release build, not only from an archive
+DEPLOYMENT_POSTPROCESSING = YES
+STRIP_INSTALLED_PRODUCT = YES

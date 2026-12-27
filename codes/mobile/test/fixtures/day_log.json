@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-27",
+  "profile_id": 92,
+  "entries": [
+    {
+      "id": 287,
+      "meal": "breakfast",
+      "grams": 120,
+      "note": "",
+      "food": "white-rice",
+      "name": "সাদা ভাত",
+      "image": "/media/32",
+      "variant": null,
+      "nutrients": {
+        "kcal": 156,
+        "protein_g": 3.2,
+        "fat_g": 0.3,
+        "carb_g": 33.8,
+        "fibre_g": 0.5,
+        "sugar_g": 0.1,
+        "sat_fat_g": 0.1,
+        "sodium_mg": 1.2,
+        "potassium_mg": 42,
+        "iron_mg": 1.4,
+        "calcium_mg": 12
+      }
+    },
+    {
+      "id": 288,
+      "meal": "lunch",
+      "grams": 173,
+      "note": "",
+      "food": "beef",
+      "name": "গরুর মাংস",
+      "image": "/media/48",
+      "variant": null,
+      "nutrients": {
+        "kcal": 352.9,
+        "protein_g": 43.6,
+        "fat_g": 18.5,
+        "carb_g": 0,
+        "fibre_g": 0,
+        "sugar_g": 0,
+        "sat_fat_g": 7.2,
+        "sodium_mg": 129.8,
+        "potassium_mg": 628,
+        "iron_mg": 4.8,
+        "calcium_mg": 26
+      }
+    },
+    {
+      "id": 289,
+      "meal": "dinner",
+      "grams": 226,
+      "note": "",
+      "food": "lau",
+      "name": "লাউ",
+      "image": "/media/59",
+      "variant": null,
+      "nutrients": {
+        "kcal": 33.9,
+        "protein_g": 1.4,
+        "fat_g": 0,
+        "carb_g": 8.3,
+        "fibre_g": 2.7,
+        "sugar_g": null,
+        "sat_fat_g": 0,
+        "sodium_mg": 4.5,
+        "potassium_mg": 384.2,
+        "iron_mg": 0.6,
+        "calcium_mg": 54.2
+      }
+    }
+  ],
+  "meals": [
+    {
+      "meal": "sehri",
+      "entries": 0,
+      "kcal": 0
+    },
+    {
+      "meal": "breakfast",
+      "entries": 1,
+      "kcal": 156
+    },
+    {
+      "meal": "lunch",
+      "entries": 1,
+      "kcal": 352.9
+    },
+    {
+      "meal": "snack",
+      "entries": 0,
+      "kcal": 0
+    },
+    {
+      "meal": "iftar",
+      "entries": 0,
+      "kcal": 0
+    },
+    {
+      "meal": "dinner",
+      "entries": 1,
+      "kcal": 33.9
+    }
+  ],
+  "totals": {
+    "kcal": 542.8,
+    "protein_g": 48.2,
+    "fat_g": 18.8,
+    "carb_g": 42.1,
+    "fibre_g": 3.2,
+    "sugar_g": 0.1,
+    "sat_fat_g": 7.3,
+    "sodium_mg": 135.5,
+    "potassium_mg": 1054.2,
+    "iron_mg": 6.8,
+    "calcium_mg": 92.2
+  },
+  "meters": [
+    {
+      "key": "kcal",
+      "kind": "limit",
+      "unit": "kcal",
+      "amount": 542.8,
+      "target": 2000,
+      "share": 0.27,
+      "over": false
+    },
+    {
+      "key": "sugar",
+      "kind": "limit",
+      "unit": "g",
+      "amount": 0.1,
+      "target": 50,
+      "share": 0,
+      "over": false
+    },
+    {
+      "key": "sat_fat",
+      "kind": "limit",
+      "unit": "g",
+      "amount": 7.3,
+      "target": 20,
+      "share": 0.37,
+      "over": false
+    },
+    {
+      "key": "sodium",
+      "kind": "limit",
+      "unit": "mg",
+      "amount": 135.5,
+      "target": 2000,
+      "share": 0.07,
+      "over": false
+    },
+    {
+      "key": "protein",
+      "kind": "goal",
+      "unit": "g",
+      "amount": 48.2,
+      "target": 50,
+      "share": 0.96,
+      "over": false
+    },
+    {
+      "key": "fibre",
+      "kind": "goal",
+      "unit": "g",
+      "amount": 3.2,
+      "target": 25,
+      "share": 0.13,
+      "over": false
+    },
+    {
+      "key": "iron",
+      "kind": "goal",
+      "unit": "mg",
+      "amount": 6.8,
+      "target": 14,
+      "share": 0.49,
+      "over": false
+    },
+    {
+      "key": "calcium",
+      "kind": "goal",
+      "unit": "mg",
+      "amount": 92.2,
+      "target": 800,
+      "share": 0.12,
+      "over": false
+    },
+    {
+      "key": "potassium",
+      "kind": "goal",
+      "unit": "mg",
+      "amount": 1054.2,
+      "target": 3500,
+      "share": 0.3,
+      "over": false
+    }
+  ],
+  "unreported": 0,
+  "note": "একজন সাধারণ প্রাপ্তবয়স্কের দিনের মাপে (WHO ও EU রেফারেন্স)। সাধারণ নির্দেশনা, ব্যক্তিগত পরামর্শ নয়: আপনার নিজের প্রয়োজন আলাদা হতে পারে।"
+}
