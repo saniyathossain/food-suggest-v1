@@ -1,103 +1,115 @@
 1
-00:00:00,669 --> 00:00:01,879
+00:00:00,325 --> 00:00:01,535
 Can I eat mango?
 
 2
-00:00:01,879 --> 00:00:03,889
+00:00:01,535 --> 00:00:03,545
 Everyone has a different answer.
 
 3
-00:00:04,856 --> 00:00:05,866
+00:00:03,886 --> 00:00:04,916
 Meet Pathya.
 
 4
-00:00:05,866 --> 00:00:07,956
+00:00:04,916 --> 00:00:07,126
 Food guidance made for Bangladesh,
 
 5
-00:00:07,956 --> 00:00:09,506
-in English and Bangla.
+00:00:07,126 --> 00:00:08,686
+on your phone and on the web,
 
 6
-00:00:10,473 --> 00:00:11,643
-Choose your conditions,
+00:00:08,686 --> 00:00:10,256
+in English and Bangla.
 
 7
-00:00:11,643 --> 00:00:13,593
-and every food gets a clear sign:
+00:00:10,596 --> 00:00:11,766
+Choose your conditions,
 
 8
-00:00:13,593 --> 00:00:16,143
-eat more, go easy, or avoid.
+00:00:11,766 --> 00:00:13,716
+and every food gets a clear sign:
 
 9
-00:00:17,109 --> 00:00:19,459
-Search over four hundred local foods,
+00:00:13,716 --> 00:00:16,266
+eat more, go easy, or avoid.
 
 10
-00:00:19,459 --> 00:00:21,319
-even with a spelling mistake.
+00:00:16,607 --> 00:00:18,957
+Search over four hundred local foods,
 
 11
-00:00:22,286 --> 00:00:23,961
-See your day, meal by meal,
+00:00:18,957 --> 00:00:20,817
+even with a spelling mistake.
 
 12
-00:00:23,961 --> 00:00:25,286
-with one treat a week.
+00:00:21,158 --> 00:00:22,833
+See your day, meal by meal,
 
 13
-00:00:26,253 --> 00:00:27,242
-Log what you eat,
+00:00:22,833 --> 00:00:24,158
+with one treat a week.
 
 14
-00:00:27,242 --> 00:00:30,343
-and watch calories, sugar and salt at a glance.
+00:00:24,499 --> 00:00:25,489
+Log what you eat,
 
 15
-00:00:31,309 --> 00:00:32,389
-Not sure what to cook?
+00:00:25,489 --> 00:00:28,589
+and watch calories, sugar and salt at a glance.
 
 16
-00:00:32,389 --> 00:00:34,379
-Say how you feel, and get a dish.
+00:00:28,930 --> 00:00:30,010
+Not sure what to cook?
 
 17
-00:00:35,346 --> 00:00:37,221
-Cook step by step with timers,
+00:00:30,010 --> 00:00:32,000
+Say how you feel, and get a dish.
 
 18
-00:00:37,221 --> 00:00:40,316
-or build your own recipe and count its calories.
+00:00:32,340 --> 00:00:34,215
+Cook step by step with timers,
 
 19
-00:00:41,283 --> 00:00:42,763
-Check your medicines together,
+00:00:34,215 --> 00:00:37,310
+or build your own recipe and count its calories.
 
 20
-00:00:42,763 --> 00:00:45,073
-and set quiet daily reminders.
+00:00:37,651 --> 00:00:39,131
+Check your medicines together,
 
 21
-00:00:46,039 --> 00:00:46,909
-Find suhoor and iftar times
+00:00:39,131 --> 00:00:41,441
+and set quiet daily reminders.
 
 22
-00:00:46,909 --> 00:00:48,969
-for the whole year.
+00:00:41,782 --> 00:00:42,652
+Find suhoor and iftar times
 
 23
-00:00:49,936 --> 00:00:51,161
-Care for your family,
+00:00:42,652 --> 00:00:44,712
+for the whole year.
 
 24
-00:00:51,161 --> 00:00:54,166
-follow your lab values, and build better habits.
+00:00:45,053 --> 00:00:46,278
+Care for your family,
 
 25
-00:00:55,133 --> 00:00:55,723
-Pathya.
+00:00:46,278 --> 00:00:49,283
+follow your lab values, and build better habits.
 
 26
-00:00:55,723 --> 00:00:57,303
+00:00:49,623 --> 00:00:52,653
+Water, weight, seasonal foods and short reads,
+
+27
+00:00:52,653 --> 00:00:55,073
+in light or dark, even offline.
+
+28
+00:00:55,414 --> 00:00:56,004
+Pathya.
+
+29
+00:00:56,004 --> 00:00:57,584
 Food that fits your body.

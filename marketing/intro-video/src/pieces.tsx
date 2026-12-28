@@ -5,7 +5,7 @@ import { arrive, countdown, land, spokenAt, travel } from './motion';
 import type { IconName } from './parts';
 import { Card, Food, Icon, Lands, NUMBER, Ring, Sign } from './parts';
 
-/** The piece beside the phone in each scene. All are laid out for a column of 880 px and count frames from the start of their scene. */
+/** The piece beside the screens in each scene. All are laid out for a column of 880 px and count frames from the start of their scene. */
 
 const ANSWERS: [string, number, number][] = [
   ['Yes, it is only fruit.', 0, 0],
@@ -28,7 +28,7 @@ export function Answers() {
 }
 
 export function Languages() {
-  const frame = useCurrentFrame(), said = spokenAt('meet', 2);
+  const frame = useCurrentFrame(), said = spokenAt('meet', 3);
   const slide = travel(frame, said + 26, 26);
   return (
     <Lands at={said - 8} style={{ width: 'fit-content' }}>
@@ -94,12 +94,23 @@ export function Search() {
   );
 }
 
+export function Treat() {
+  return (
+    <Lands at={spokenAt('day', 1)}>
+      <Card style={{ display: 'flex', alignItems: 'center', gap: 24, padding: '14px 40px 14px 30px', background: '#fbe3e6', height: 128 }}>
+        <Food name="ice-cream" width={66} />
+        <div style={{ fontSize: 40, fontWeight: 600, whiteSpace: 'nowrap' }}>One treat a week</div>
+      </Card>
+    </Lands>
+  );
+}
+
 const MEALS: [string, string][] = [['egg', 'Breakfast'], ['guava', 'Mid-morning'], ['rui-fish', 'Lunch'], ['nuts', 'Snack'], ['broccoli', 'Dinner']];
 /** The day as a low hill: the middle of the plate of each meal. */
 const hill = (index: number): [number, number] => [76 + index * 182, 176 - 118 * (1 - ((index - 2) / 2) ** 2)];
 
 export function Day() {
-  const frame = useCurrentFrame(), said = spokenAt('day', 1);
+  const frame = useCurrentFrame();
   const line = travel(frame, 14, 88), round = 1100;
   return (
     <div style={{ fontFamily: TEXT }}>
@@ -117,12 +128,7 @@ export function Day() {
           );
         })}
       </div>
-      <Lands at={said} style={{ width: 'fit-content', margin: '18px auto 0' }}>
-        <Card style={{ display: 'flex', alignItems: 'center', gap: 24, padding: '14px 40px 14px 30px', background: '#fbe3e6', height: 128 }}>
-          <Food name="ice-cream" width={66} />
-          <div style={{ fontSize: 40, fontWeight: 600 }}>One treat a week</div>
-        </Card>
-      </Lands>
+      <div style={{ width: 'fit-content', margin: '18px auto 0' }}><Treat /></div>
     </div>
   );
 }
@@ -228,8 +234,24 @@ function Pill({ from, to }: { from: string; to: string }) {
   );
 }
 
-export function Medicines() {
+export function Reminder() {
   const frame = useCurrentFrame(), said = spokenAt('medicines', 1);
+  return (
+    <Lands at={said + 4} from={-60}>
+      <div style={{ fontFamily: TEXT, display: 'flex', alignItems: 'center', gap: 26, height: 144, padding: '0 38px 0 28px', borderRadius: 44, background: 'oklch(1 0 0 / 0.82)', backdropFilter: 'blur(24px)', boxShadow: '0 24px 60px -24px oklch(0.35 0.03 70 / 0.45), inset 0 0 0 1.5px oklch(1 0 0 / 0.8)' }}>
+        <Img src={staticFile('logo.svg')} style={{ width: 88, height: 88 }} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 38, fontWeight: 600 }}>Pathya</div>
+          <div style={{ fontSize: 34, color: COLOR.quiet, whiteSpace: 'nowrap' }}>A reminder you set</div>
+        </div>
+        <span style={{ color: COLOR.accent, display: 'flex', rotate: `${Math.sin(Math.max(0, frame - said - 18) / 4) * 16 * Math.exp(-Math.max(0, frame - said - 18) / 26)}deg` }}><Icon name="bell" size={56} /></span>
+      </div>
+    </Lands>
+  );
+}
+
+export function Medicines() {
+  const frame = useCurrentFrame();
   const near = arrive(frame, 16, 60), link = arrive(frame, 56, 40);
   return (
     <div style={{ display: 'grid', gap: 26, fontFamily: TEXT }}>
@@ -240,16 +262,7 @@ export function Medicines() {
           <div style={{ translate: `${(1 - near) * 70}px 0` }}><Pill from="#ee8050" to="#fbd9c8" /></div>
         </Card>
       </Lands>
-      <Lands at={said + 4} from={-60}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 26, height: 144, padding: '0 38px 0 28px', borderRadius: 44, background: 'oklch(1 0 0 / 0.72)', backdropFilter: 'blur(24px)', boxShadow: '0 24px 60px -24px oklch(0.35 0.03 70 / 0.45), inset 0 0 0 1.5px oklch(1 0 0 / 0.8)' }}>
-          <Img src={staticFile('logo.svg')} style={{ width: 88, height: 88 }} />
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 38, fontWeight: 600 }}>Pathya</div>
-            <div style={{ fontSize: 34, color: COLOR.quiet }}>A reminder you set</div>
-          </div>
-          <span style={{ color: COLOR.accent, display: 'flex', rotate: `${Math.sin(Math.max(0, frame - said - 18) / 4) * 16 * Math.exp(-Math.max(0, frame - said - 18) / 26)}deg` }}><Icon name="bell" size={56} /></span>
-        </div>
-      </Lands>
+      <Reminder />
     </div>
   );
 }
@@ -314,13 +327,20 @@ export function Family() {
   );
 }
 
-export function Window({ width }: { width: number }) {
+const EXTRAS: [IconName, string][] = [
+  ['drop', 'Water'], ['scale', 'BMI'], ['leaf', 'In season'], ['book', 'Short reads'], ['cook', '56 recipes'], ['chart', 'Weekly graphs'], ['printer', 'Print for the doctor'], ['moon', 'Dark mode'], ['offline', 'Works offline'],
+];
+
+/** Everything else that the app and the website do, named one by one. */
+export function More() {
+  const later = spokenAt('more', 1);
   return (
-    <div style={{ width, borderRadius: width * 0.022, overflow: 'hidden', background: '#fff', boxShadow: `0 ${width * 0.045}px ${width * 0.09}px -${width * 0.03}px oklch(0.3 0.03 70 / 0.4), 0 0 0 1.5px oklch(0.35 0.012 80 / 0.1)` }}>
-      <div style={{ height: width * 0.034, display: 'flex', alignItems: 'center', gap: width * 0.007, paddingLeft: width * 0.016, background: 'oklch(0.965 0.004 85)' }}>
-        {['#f0645a', '#f2b93b', '#4fbf5b'].map((color) => <div key={color} style={{ width: width * 0.011, height: width * 0.011, borderRadius: 20, background: color }} />)}
-      </div>
-      <Img src={staticFile('screens/web.webp')} style={{ width: '100%', display: 'block' }} />
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, fontFamily: TEXT, fontSize: 38, fontWeight: 600 }}>
+      {EXTRAS.map(([icon, name], index) => (
+        <Lands key={name} at={index < 7 ? 20 + index * 20 : later + 4 + (index - 7) * 44}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, height: 88, padding: '0 34px 0 26px', borderRadius: 50, background: COLOR.card, boxShadow: '0 16px 36px -20px oklch(0.35 0.03 70 / 0.45)' }}><Icon name={icon} size={40} />{name}</div>
+        </Lands>
+      ))}
     </div>
   );
 }

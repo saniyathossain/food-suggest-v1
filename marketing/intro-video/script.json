@@ -1,6 +1,6 @@
 [
   { "id": "hook", "phrases": ["Can I eat mango?", "Everyone has a different answer."] },
-  { "id": "meet", "phrases": ["Meet Pathya.", "Food guidance made for Bangladesh,", "in English and Bangla."] },
+  { "id": "meet", "phrases": ["Meet Pathya.", "Food guidance made for Bangladesh,", "on your phone and on the web,", "in English and Bangla."] },
   { "id": "signs", "phrases": ["Choose your conditions,", "and every food gets a clear sign:", "eat more, go easy, or avoid."] },
   { "id": "search", "phrases": ["Search over four hundred local foods,", "even with a spelling mistake."] },
   { "id": "day", "phrases": ["See your day, meal by meal,", "with one treat a week."] },
@@ -10,5 +10,6 @@
   { "id": "medicines", "phrases": ["Check your medicines together,", "and set quiet daily reminders."] },
   { "id": "fasting", "phrases": ["Find suhoor and iftar times", "for the whole year."] },
   { "id": "family", "phrases": ["Care for your family,", "follow your lab values, and build better habits."] },
+  { "id": "more", "phrases": ["Water, weight, seasonal foods and short reads,", "in light or dark, even offline."] },
   { "id": "end", "phrases": ["Pathya.", "Food that fits your body."] }
 ]

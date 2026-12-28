@@ -1,6 +1,6 @@
 # Pathya, the one-minute film
 
-Two sizes of the same film, 60 seconds at 60 frames a second, with an English voice and subtitles:
+The app and the website together in one film. Two sizes, 60 seconds at 60 frames a second, with an English voice and subtitles:
 
 - `PathyaWide`: 1920 × 1080, for YouTube and the website
 - `PathyaTall`: 1080 × 1920, for Reels, Shorts and TikTok
@@ -12,10 +12,15 @@ Two sizes of the same film, 60 seconds at 60 frames a second, with an English vo
 | When each line is spoken | `src/timeline.json`, written by `tools/timing.mjs` |
 | Voice, music and taps in one file | `public/sound/film.wav`, written by `tools/sound.mjs` |
 | The finished films and their subtitles | `../videos/` |
-| The scenes | `src/Film.tsx`, `src/pieces.tsx`, `src/Phone.tsx` |
+| The scenes | `src/Film.tsx`, `src/pieces.tsx` |
+| What the phone and the website show, and when | `src/Phone.tsx`, `src/Browser.tsx`, drawn by `src/Views.tsx` |
+| Pictures of the app | `public/screens/`, 1170 px wide |
+| Pictures of the website | `public/web/`: `w-*` from a window 1120 px wide for the wide film, `n-*` from one 820 px wide for the tall film |
 
 The music is worked out note by note in `tools/sound.mjs`. The food pictures are from Pixabay, the fonts are under the SIL Open Font
-License, the icons are Hugeicons (MIT). The screens are the real iPhone app with the sample member Rahima Akter.
+License, the icons are Hugeicons (MIT). The screens are the real iPhone app and
+the real website, with the sample member Rahima Akter. Both show the same feature at the same time; `STANDS` in `src/Film.tsx` says where
+each of them stands, and they change sides so that no part of a page stays hidden.
 
 ## Change a word
 

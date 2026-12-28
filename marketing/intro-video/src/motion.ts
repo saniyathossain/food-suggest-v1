@@ -4,7 +4,7 @@ import timeline from './timeline.json';
 export const FPS = timeline.fps;
 export const FRAMES = timeline.frames;
 
-export type SceneId = 'hook' | 'meet' | 'signs' | 'search' | 'day' | 'meals' | 'mood' | 'cook' | 'medicines' | 'fasting' | 'family' | 'end';
+export type SceneId = 'hook' | 'meet' | 'signs' | 'search' | 'day' | 'meals' | 'mood' | 'cook' | 'medicines' | 'fasting' | 'family' | 'more' | 'end';
 
 export const scenes = timeline.scenes;
 
@@ -20,6 +20,10 @@ export function spokenAt(id: SceneId, phrase: number): number {
   return Math.round(scene.phrases[phrase].from * FPS) - scene.from;
 }
 
+export const startOf = (id: SceneId): number => sceneOf(id).from;
+/** The same, counted from the start of the film. */
+export const wordAt = (id: SceneId, phrase: number): number => startOf(id) + spokenAt(id, phrase);
+
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 const BOTH = Easing.bezier(0.65, 0, 0.35, 1);
 
@@ -30,6 +34,12 @@ export const arrive = (frame: number, at: number, length = 48): number =>
 /** 0 to 1: slow at both ends, for something that travels. */
 export const travel = (frame: number, at: number, length = 60): number =>
   interpolate(frame, [at, at + length], [0, 1], { easing: BOTH, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
+/** 1 while the film is dark, for the nights of fasting. */
+export const nightAt = (frame: number): number => {
+  const { from, frames } = sceneOf('fasting');
+  return travel(frame, from, 26) - travel(frame, from + frames - 18, 26);
+};
 
 /** 0 to 1 with a small overshoot, for something light that lands. */
 export const land = (frame: number, at: number): number => spring({ frame: frame - at, fps: FPS, config: { damping: 15, stiffness: 130, mass: 0.8 } });

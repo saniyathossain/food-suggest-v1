@@ -5,252 +5,277 @@
     {
       "id": "hook",
       "from": 0,
-      "says": 0.669,
+      "says": 0.325,
       "head": 0.27,
       "length": 2.97,
       "phrases": [
         {
           "text": "Can I eat mango?",
-          "from": 0.669,
-          "to": 1.879
+          "from": 0.325,
+          "to": 1.535
         },
         {
           "text": "Everyone has a different answer.",
-          "from": 1.879,
-          "to": 3.889
+          "from": 1.535,
+          "to": 3.545
         }
       ],
-      "frames": 251
+      "frames": 214
     },
     {
       "id": "meet",
-      "from": 251,
-      "says": 4.856,
+      "from": 214,
+      "says": 3.886,
       "head": 0.29,
-      "length": 4.4,
+      "length": 6.12,
       "phrases": [
         {
           "text": "Meet Pathya.",
-          "from": 4.856,
-          "to": 5.866
+          "from": 3.886,
+          "to": 4.916
         },
         {
           "text": "Food guidance made for Bangladesh,",
-          "from": 5.866,
-          "to": 7.956
+          "from": 4.916,
+          "to": 7.126
+        },
+        {
+          "text": "on your phone and on the web,",
+          "from": 7.126,
+          "to": 8.686
         },
         {
           "text": "in English and Bangla.",
-          "from": 7.956,
-          "to": 9.506
+          "from": 8.686,
+          "to": 10.256
         }
       ],
-      "frames": 337
+      "frames": 402
     },
     {
       "id": "signs",
-      "from": 588,
-      "says": 10.473,
+      "from": 616,
+      "says": 10.596,
       "head": 0.27,
       "length": 5.42,
       "phrases": [
         {
           "text": "Choose your conditions,",
-          "from": 10.473,
-          "to": 11.643
+          "from": 10.596,
+          "to": 11.766
         },
         {
           "text": "and every food gets a clear sign:",
-          "from": 11.643,
-          "to": 13.593
+          "from": 11.766,
+          "to": 13.716
         },
         {
           "text": "eat more, go easy, or avoid.",
-          "from": 13.593,
-          "to": 16.143
+          "from": 13.716,
+          "to": 16.266
         }
       ],
-      "frames": 398
+      "frames": 361
     },
     {
       "id": "search",
-      "from": 986,
-      "says": 17.109,
+      "from": 977,
+      "says": 16.607,
       "head": 0.26,
       "length": 3.96,
       "phrases": [
         {
           "text": "Search over four hundred local foods,",
-          "from": 17.109,
-          "to": 19.459
+          "from": 16.607,
+          "to": 18.957
         },
         {
           "text": "even with a spelling mistake.",
-          "from": 19.459,
-          "to": 21.319
+          "from": 18.957,
+          "to": 20.817
         }
       ],
-      "frames": 311
+      "frames": 273
     },
     {
       "id": "day",
-      "from": 1297,
-      "says": 22.286,
+      "from": 1250,
+      "says": 21.158,
       "head": 0.28,
       "length": 2.75,
       "phrases": [
         {
           "text": "See your day, meal by meal,",
-          "from": 22.286,
-          "to": 23.961
+          "from": 21.158,
+          "to": 22.833
         },
         {
           "text": "with one treat a week.",
-          "from": 23.961,
-          "to": 25.286
+          "from": 22.833,
+          "to": 24.158
         }
       ],
-      "frames": 238
+      "frames": 200
     },
     {
       "id": "meals",
-      "from": 1535,
-      "says": 26.253,
+      "from": 1450,
+      "says": 24.499,
       "head": 0.3,
       "length": 3.84,
       "phrases": [
         {
           "text": "Log what you eat,",
-          "from": 26.253,
-          "to": 27.242
+          "from": 24.499,
+          "to": 25.489
         },
         {
           "text": "and watch calories, sugar and salt at a glance.",
-          "from": 27.242,
-          "to": 30.343
+          "from": 25.489,
+          "to": 28.589
         }
       ],
-      "frames": 303
+      "frames": 266
     },
     {
       "id": "mood",
-      "from": 1838,
-      "says": 31.309,
+      "from": 1716,
+      "says": 28.93,
       "head": 0.27,
       "length": 2.82,
       "phrases": [
         {
           "text": "Not sure what to cook?",
-          "from": 31.309,
-          "to": 32.389
+          "from": 28.93,
+          "to": 30.01
         },
         {
           "text": "Say how you feel, and get a dish.",
-          "from": 32.389,
-          "to": 34.379
+          "from": 30.01,
+          "to": 32
         }
       ],
-      "frames": 243
+      "frames": 205
     },
     {
       "id": "cook",
-      "from": 2081,
-      "says": 35.346,
+      "from": 1921,
+      "says": 32.34,
       "head": 0.27,
       "length": 4.72,
       "phrases": [
         {
           "text": "Cook step by step with timers,",
-          "from": 35.346,
-          "to": 37.221
+          "from": 32.34,
+          "to": 34.215
         },
         {
           "text": "or build your own recipe and count its calories.",
-          "from": 37.221,
-          "to": 40.316
+          "from": 34.215,
+          "to": 37.31
         }
       ],
-      "frames": 356
+      "frames": 319
     },
     {
       "id": "medicines",
-      "from": 2437,
-      "says": 41.283,
+      "from": 2240,
+      "says": 37.651,
       "head": 0.28,
       "length": 3.54,
       "phrases": [
         {
           "text": "Check your medicines together,",
-          "from": 41.283,
-          "to": 42.763
+          "from": 37.651,
+          "to": 39.131
         },
         {
           "text": "and set quiet daily reminders.",
-          "from": 42.763,
-          "to": 45.073
+          "from": 39.131,
+          "to": 41.441
         }
       ],
-      "frames": 285
+      "frames": 247
     },
     {
       "id": "fasting",
-      "from": 2722,
-      "says": 46.039,
+      "from": 2487,
+      "says": 41.782,
       "head": 0.34,
       "length": 2.68,
       "phrases": [
         {
           "text": "Find suhoor and iftar times",
-          "from": 46.039,
-          "to": 46.909
+          "from": 41.782,
+          "to": 42.652
         },
         {
           "text": "for the whole year.",
-          "from": 46.909,
-          "to": 48.969
+          "from": 42.652,
+          "to": 44.712
         }
       ],
-      "frames": 234
+      "frames": 197
     },
     {
       "id": "family",
-      "from": 2956,
-      "says": 49.936,
+      "from": 2684,
+      "says": 45.053,
       "head": 0.27,
       "length": 3.98,
       "phrases": [
         {
           "text": "Care for your family,",
-          "from": 49.936,
-          "to": 51.161
+          "from": 45.053,
+          "to": 46.278
         },
         {
           "text": "follow your lab values, and build better habits.",
-          "from": 51.161,
-          "to": 54.166
+          "from": 46.278,
+          "to": 49.283
         }
       ],
-      "frames": 312
+      "frames": 274
+    },
+    {
+      "id": "more",
+      "from": 2958,
+      "says": 49.623,
+      "head": 0.3,
+      "length": 5.2,
+      "phrases": [
+        {
+          "text": "Water, weight, seasonal foods and short reads,",
+          "from": 49.623,
+          "to": 52.653
+        },
+        {
+          "text": "in light or dark, even offline.",
+          "from": 52.653,
+          "to": 55.073
+        }
+      ],
+      "frames": 347
     },
     {
       "id": "end",
-      "from": 3268,
-      "says": 55.133,
+      "from": 3305,
+      "says": 55.414,
       "head": 0.28,
       "length": 1.92,
       "phrases": [
         {
           "text": "Pathya.",
-          "from": 55.133,
-          "to": 55.723
+          "from": 55.414,
+          "to": 56.004
         },
         {
           "text": "Food that fits your body.",
-          "from": 55.723,
-          "to": 57.303
+          "from": 56.004,
+          "to": 57.584
         }
       ],
-      "frames": 332
+      "frames": 295
     }
   ]
 }
